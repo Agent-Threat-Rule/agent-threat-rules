@@ -83,6 +83,7 @@ Adopters whose adoption is itself a public-good interoperability artefact
 - **Evidence**: <https://github.com/MISP/misp-taxonomies/pull/323> and <https://github.com/MISP/misp-galaxy/pull/1207>
 - **Since**: 2026-05-10
 - **Status**: shipped
+- **Still-present**: agent-threat-rules/machinetag.json contains "Agent Threat Rules"
 
 ### OWASP Agent Security Regression Harness
 - **Org**: OWASP Foundation
@@ -107,6 +108,7 @@ Adopters whose adoption is itself a public-good interoperability artefact
 - **Evidence**: <https://github.com/finos/common-cloud-controls/pull/986>
 - **Since**: 2026-07-02
 - **Status**: shipped
+- **Still-present**: catalogs/ai-ml/gen-ai/metadata.yaml contains "id: agent-threat-rules"
 
 ### FINOS AI Governance Framework
 - **Org**: FINOS (Fintech Open Source Foundation, a Linux Foundation project)
@@ -159,6 +161,7 @@ deployment publicly (merged PR, public docs, conference talk, etc.).
 - **Evidence**: <https://github.com/gendigitalinc/sage/pull/33>
 - **Since**: 2026-05-11
 - **Status**: shipped
+- **Still-present**: threats/agent-layer.yaml contains "ATR (Agent Threat Rules)"
 
 ## Tier 2 — Open-source tooling & SDK integrations
 
@@ -197,6 +200,7 @@ Listed when the integration code has been merged or released.
 - **Evidence**: <https://github.com/SigmaHQ/sigma/pull/6015>
 - **Since**: 2026-05-09
 - **Status**: shipped
+- **Still-present**: README.md contains "Agent-Threat-Rule/agent-threat-rules"
 
 ### Microsoft PyRIT
 - **Org**: Microsoft
@@ -283,6 +287,7 @@ Listed when the integration code has been merged or released.
 - **Evidence**: <https://github.com/ajaynyayapathi/ATR-to-Yara-L-Converter/blob/main/atr-to-yaral/README.md>
 - **Since**: 2026-09-12
 - **Status**: shipped
+- **Still-present**: atr-to-yaral/README.md contains "Agent Threat Rules"
 
 ---
 
@@ -293,6 +298,7 @@ Listed when the integration code has been merged or released.
 - **Evidence**: <https://github.com/mughalhere/prompt-protection/blob/main/docs/ATR.md>
 - **Since**: 2026-09-15
 - **Status**: shipped
+- **Still-present**: docs/ATR.md contains "Agent Threat Rules"
 - **Categories**: prompt-injection, tool-poisoning, context-exfiltration, agent-manipulation, privilege-escalation, excessive-autonomy, data-poisoning, model-abuse, skill-compromise
 
 ### Tencent AI-Infra-Guard
@@ -497,6 +503,7 @@ discoverability.
 - **Evidence**: <https://github.com/OWASP/www-project-agentic-skills-top-10/pull/48>
 - **Since**: 2026-07-09
 - **Status**: shipped
+- **Still-present**: threat-intelligence.md contains "Agent-Threat-Rule/agent-threat-rules"
 
 ### AMD GAIA
 - **Org**: AMD
@@ -505,6 +512,7 @@ discoverability.
 - **Evidence**: <https://github.com/amd/gaia/pull/1809>
 - **Since**: 2026-06-24
 - **Status**: shipped
+- **Still-present**: docs/integrations/guard-proxy.mdx contains "Agent Threat Rules"
 
 ### ProjectRecon/awesome-ai-agents-security
 - **Org**: ProjectRecon (independent)
