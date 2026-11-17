@@ -32,8 +32,6 @@ export const ADOPTER_INTEGRATION_ZH: Readonly<Record<string, string>> = {
     "IBM 的 AI 風險知識圖譜在 OWASP Agentic Skills Top 10 的關聯資料裡，把 Agent Threat Rules 列為外部參考，也列為建議措施（「Use Agent Threat Rules as a supplementary shareable detection layer」）。由 IBM 維護者 ingelise 撰寫並合併，不是 ATR 開的 PR。",
 
   // Tier 1
-  "Cisco AI Defense":
-    "ATR 規則包在開源的 cisco-ai-defense/skill-scanner repo 裡，是選配的規則包，要加 `--rule-packs atr` 才會啟用，不在該掃描器的核心發版檢查範圍內；截至 2026-12-13 在 main 上。這裡說的是那個 repo，不是任何 Cisco 產品。",
   "Gen Digital Sage":
     "改寫自 ATR 的 agent 層威脅模式，貢獻給 Sage 的 agentic AI 風險評分層。",
 
@@ -52,6 +50,8 @@ export const ADOPTER_INTEGRATION_ZH: Readonly<Record<string, string>> = {
     "AGT repo 裡有兩個 ATR 範例目錄，examples/acs-atr-annotator（ACS annotator adapter）和 examples/atr-import（把 ATR YAML 編譯成 ACS manifest 和 Rego bundle）。ATR 維護者送的，AGT 維護者合併，後來 AGT 維護者自己重構時也更新過這些範例（2026-07、2026-09）。",
   "Microsoft Agent Framework":
     "Agent Framework repo 裡的 Python 範例 `atr_validation_middleware.py`：一個結果可重現的 action-boundary 驗證 middleware，在工具執行前用 `pyatr` 引擎檢查這次工具呼叫的參數，命中 high 或 critical 等級的規則就擋下這次呼叫。由 ATR 維護者貢獻，Agent Framework 維護者 eavanvalkenburg 合併。",
+  "Cisco AI Defense":
+    "ATR 規則包在開源的 cisco-ai-defense/skill-scanner repo 裡，是選配的規則包，要加 `--rule-packs atr` 才會啟用，不在該掃描器的核心發版檢查範圍內；截至 2026-12-13 在 main 上。這裡說的是那個 repo，不是任何 Cisco 產品。",
   "Cisco AI BOM":
     "`security_enrichment.py` 用 pyatr 替偵測到的 skill、prompt、agent 與 MCP 元件標上 MITRE ATLAS 技術 ID。",
   "Google ADK":

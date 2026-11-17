@@ -145,15 +145,6 @@ Adopters who ship ATR in a publicly-available customer-facing product or
 internal-but-public tooling. Listed when the adopter has confirmed the
 deployment publicly (merged PR, public docs, conference talk, etc.).
 
-### Cisco AI Defense
-- **Org**: Cisco
-- **Type**: rule-import
-- **Integration**: ATR rule pack merged into the open-source cisco-ai-defense/skill-scanner repository as an optional signature pack, enabled with `--rule-packs atr` and outside that scanner's core release gate. This describes that repository, not any Cisco product. As of 2026-12-13 the pack is on main
-- **Evidence**: <https://github.com/cisco-ai-defense/skill-scanner/pull/99> (and predecessor PoC #79)
-- **Since**: 2026-04-22
-- **Status**: shipped
-- **Still-present**: skill_scanner/data/packs/atr/pack.yaml contains "name: atr"
-
 ### Gen Digital Sage
 - **Org**: Gen Digital (Norton / Avast / LifeLock parent)
 - **Type**: rule-import
@@ -228,6 +219,15 @@ Listed when the integration code has been merged or released.
 - **Since**: 2026-07-08
 - **Still-present**: python/samples/02-agents/middleware/atr_validation_middleware.py contains "Agent Threat Rules"
 - **Status**: shipped
+
+### Cisco AI Defense
+- **Org**: Cisco
+- **Type**: rule-import
+- **Integration**: ATR rule pack merged into the open-source cisco-ai-defense/skill-scanner repository as an optional signature pack, enabled with `--rule-packs atr` and outside that scanner's core release gate. This describes that repository, not any Cisco product. As of 2026-12-13 the pack is on main
+- **Evidence**: <https://github.com/cisco-ai-defense/skill-scanner/pull/99> (and predecessor PoC #79)
+- **Since**: 2026-04-22
+- **Status**: shipped
+- **Still-present**: skill_scanner/data/packs/atr/pack.yaml contains "name: atr"
 
 ### Cisco AI BOM
 - **Org**: Cisco
@@ -688,6 +688,7 @@ noted here with the reason and the original "Since" date preserved.
 - **OpenAI Guardrails** (was Tier 2 · since 2026-06-16) — evidence PR openai/openai-guardrails-python#77 was closed without merge by an OpenAI maintainer on 2026-08-18, who recommended a separately maintained integration instead. Removed 2026-08-23.
 - **TalEliyahu/Awesome-AI-Security** (was Tier 3 · since 2026-04-10) — the listing was merged but is no longer present in the project README; it was removed upstream some time before 2026-05-09. Removed 2026-08-23.
 - **Microsoft Agent Governance Toolkit** (was Tier 1 · since 2026-04-26) — the rule-pack YAML that evidence PR microsoft/agent-governance-toolkit#1277 added under examples/atr-community-rules was removed upstream on 2026-07-30 in AGT's v4-removal refactor (microsoft/agent-governance-toolkit#3451), and the weekly sync workflow for that directory is pinned to an old ATR release and opens no sync PRs. Removed from Tier 1 2026-10-15; the merged example directories (microsoft/agent-governance-toolkit#2308 and #3025) are listed under Tier 2 from that evidence.
+- **Cisco AI Defense** (was Tier 1 · since 2026-04-22) — the ATR rule pack in cisco-ai-defense/skill-scanner is an optional signature pack, enabled with `--rule-packs atr` and outside that scanner's core release gate, and on 2026-11-02 and 2026-11-05 its maintainers said they will most likely remove it because of its false-positive rate (cisco-ai-defense/skill-scanner#289). Removed from Tier 1 2026-11-17; the entry is listed under Tier 2 for as long as the pack remains in the repository.
 - **Cisco a2a-scanner** (was Tier 2 · since 2026-06-26) — evidence PR cisco-ai-defense/a2a-scanner#14 was withdrawn and closed by its ATR author on 2026-10-14 after no maintainer response. Removed 2026-10-15.
 - **e2b-dev/awesome-ai-agents** (was Tier 3 · since 2026-05-16) — evidence PR e2b-dev/awesome-ai-agents#959 was withdrawn and closed by its ATR author on 2026-10-15 after no maintainer response. Removed 2026-10-15.
 - **e2b-dev/awesome-ai-sdks** (was Tier 3 · since 2026-05-16) — evidence PR e2b-dev/awesome-ai-sdks#194 was withdrawn and closed by its ATR author on 2026-10-15 after no maintainer response. Removed 2026-10-15.
