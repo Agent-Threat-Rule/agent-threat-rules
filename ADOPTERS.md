@@ -1,11 +1,32 @@
 # ADOPTERS
 
 Projects and organizations that have integrated Agent Threat Rules (ATR) into
-public, ongoing work. Inclusion here is self-declared by the adopter via PR
-and reflects the state at the time of the merge. Entries are sorted by
-adoption tier and then alphabetically. The maintainers reserve the right to
-move an entry between tiers if its public status changes (e.g. a project is
-archived) — entries are not removed without notice.
+public, ongoing work. Every entry points at public evidence, and a weekly job
+re-checks each evidence link against GitHub and writes the result to
+[data/adopters-verification.json](./data/adopters-verification.json).
+
+How the entries got here, so the list is not read as more than it is:
+
+- Most entries were recorded by the ATR maintainer from that evidence. Unless
+  an entry says otherwise, its evidence pull request was opened by the ATR
+  maintainer. For a `shipped` entry the project's own maintainers reviewed and
+  merged it; for an `in-review` entry they have not yet.
+- Where the project's own maintainers wrote the change, the entry says so
+  (as of 2026-11-17: IBM AI Atlas Nexus, NVIDIA NeMo Agent Toolkit and
+  xlabs-club/awesome-x-ops).
+- Some entries were added by the adopters themselves, by pull request to this
+  file, and those entries say so too (as of 2026-11-17: atr-to-yaral in
+  [#603](https://github.com/Agent-Threat-Rule/agent-threat-rules/pull/603)
+  and prompt-protection in
+  [#571](https://github.com/Agent-Threat-Rule/agent-threat-rules/pull/571)).
+  That is the route the template below describes, and it is open to anyone.
+
+A merged pull request shows that a project's maintainers accepted a change.
+It does not by itself show whether, or how, that project's users run ATR;
+each entry's Integration line says what was merged. Entries are grouped by
+adoption tier. The maintainers reserve the right to move an entry between
+tiers if its public status changes (e.g. a project is archived) — entries are
+not removed without notice.
 
 Entries the maintainers add themselves cite public evidence: a merged pull
 request, or a file in the project's own repository. An entry of the second
@@ -258,7 +279,7 @@ Listed when the integration code has been merged or released.
 ### atr-to-yaral
 - **Org**: Ajay Nyayapathi
 - **Type**: adapter
-- **Integration**: Converts ATR YAML rules into YARA-L 2.0 rules for Google SecOps (Chronicle), including a real RE2 compile-check gate, Unicode-escape translation, and canary testing against each rule's own test cases
+- **Integration**: Converts ATR YAML rules into YARA-L 2.0 rules for Google SecOps (Chronicle), including a real RE2 compile-check gate, Unicode-escape translation, and canary testing against each rule's own test cases. Written by its author in their own repository — ATR did not write it; the author added this entry in Agent-Threat-Rule/agent-threat-rules#603
 - **Evidence**: <https://github.com/ajaynyayapathi/ATR-to-Yara-L-Converter/blob/main/atr-to-yaral/README.md>
 - **Since**: 2026-09-12
 - **Status**: shipped
@@ -268,7 +289,7 @@ Listed when the integration code has been merged or released.
 ### prompt-protection
 - **Org**: Independent
 - **Type**: adapter
-- **Integration**: `prompt-protection/atr` compiles ATR rule packs into the library's own scoring engine and emits the spec ScanResult shape, honouring scan-target, agent-source, status and maturity-lane filtering; conditions it cannot express faithfully are skipped with a reason rather than approximated
+- **Integration**: `prompt-protection/atr` compiles ATR rule packs into the library's own scoring engine and emits the spec ScanResult shape, honouring scan-target, agent-source, status and maturity-lane filtering; conditions it cannot express faithfully are skipped with a reason rather than approximated. Written by the library's author — ATR did not write it; the author added this entry in Agent-Threat-Rule/agent-threat-rules#571
 - **Evidence**: <https://github.com/mughalhere/prompt-protection/blob/main/docs/ATR.md>
 - **Since**: 2026-09-15
 - **Status**: shipped

@@ -65,9 +65,9 @@ export const ADOPTER_INTEGRATION_ZH: Readonly<Record<string, string>> = {
   "NVIDIA NeMo Guardrails":
     "替 NeMo Guardrails 函式庫加上 Agent Threat Rules 偵測 rail。",
   "atr-to-yaral":
-    "把 ATR YAML 規則轉成 Google SecOps（Chronicle）用的 YARA-L 2.0 規則，內含實際執行的 RE2 編譯檢查閘、Unicode 跳脫字元轉換，並拿每條規則自己的測試案例做 canary 測試。",
+    "把 ATR YAML 規則轉成 Google SecOps（Chronicle）用的 YARA-L 2.0 規則，內含實際執行的 RE2 編譯檢查閘、Unicode 跳脫字元轉換，並拿每條規則自己的測試案例做 canary 測試。由作者在自己的 repository 寫成，ATR 沒有參與撰寫；這一筆是作者自己對本 repository 開 PR 登記的（#603）。",
   "prompt-protection":
-    "`prompt-protection/atr` 把 ATR 規則包編譯進這個函式庫自己的評分引擎，輸出規格定義的 ScanResult 結構，並遵守 scan-target、agent-source、status 與 maturity 車道的篩選；轉不過去的條件會寫明原因後跳過，不拿差不多的條件頂替。",
+    "`prompt-protection/atr` 把 ATR 規則包編譯進這個函式庫自己的評分引擎，輸出規格定義的 ScanResult 結構，並遵守 scan-target、agent-source、status 與 maturity 車道的篩選；轉不過去的條件會寫明原因後跳過，不拿差不多的條件頂替。由函式庫作者寫成，ATR 沒有參與撰寫；這一筆是作者自己對本 repository 開 PR 登記的（#571）。",
   "Tencent AI-Infra-Guard":
     "一組偵測 MCP 威脅的 prompt 範本，ATR 的各類攻擊都有。ATR 維護者送的，AI-Infra-Guard 維護者合併進掃描器的 `data/mcp/` 規則集，格式用它自己的 `prompt_template` schema，每個新增檔案的作者都標 `ATR (Agent Threat Rules)`。",
   "Dify plugin marketplace":

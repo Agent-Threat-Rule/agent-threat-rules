@@ -397,8 +397,11 @@ This is Microsoft Copilot operating inside AGT, not an MSRC endorsement. Coverag
 
 ### Integrating ATR into your project
 
-The full adopter list lives in [ADOPTERS.md](./ADOPTERS.md). New adopters
-self-declare via PR — the maintainers do not pre-approve entries.
+The full adopter list lives in [ADOPTERS.md](./ADOPTERS.md). Most entries
+were recorded by the ATR maintainer from a pull request the maintainer opened
+and the project's own maintainers merged; the file says which entries are the
+exception. Adopters can also add themselves by PR — the maintainers do not
+pre-approve entries.
 
 If you are planning an integration and want a structured intake (spec
 walkthrough, review of design, sample code for your language), open an
