@@ -230,14 +230,31 @@ Lanes are opt-in and backward-compatible for detection: the default is `hunt`, s
 
 ### Detection and enforcement are separate switches
 
-Detection always runs. **Blocking is opt-in and off by default.** In the default
-mode `atr guard` reports what it found and changes nothing: it emits no
-permission decision to the host, and it dispatches no response action above the
-`observe` blast-radius tier (`alert` / `snapshot` / `shadow` / `escalate` still
-run). Turning blocking on is the explicit operator directive [SPEC.md](SPEC.md)
-§5.5 requires before an engine may execute response actions automatically.
+Detection always runs. **In `atr guard` and the action executor, blocking is
+opt-in and off by default.** In the default mode `atr guard` reports what it
+found and changes nothing: it emits no permission decision to the host, and it
+dispatches no response action above the `observe` blast-radius tier (`alert` /
+`snapshot` / `shadow` / `escalate` still run). Turning blocking on is the
+explicit operator directive [SPEC.md](SPEC.md) §5.5 requires before an engine
+may execute response actions automatically.
 ([spec/atr-method-v1.1.md](spec/atr-method-v1.1.md) §5.6 says the same thing for
 hash matches specifically; §5.5 of SPEC.md is the engine-wide one.)
+
+**Scope of that default.** It covers the two channels the engine
+itself drives: the Claude Code hook (`atr guard`) and `ActionExecutor`. It does
+not cover the framework integrations shipped in this repository. An integrator
+wires one of those in on purpose, and each acts on a match by default, against
+a severity floor of its own: `critical` for the LangChain and Pydantic AI
+guardrails, `critical` and `high` for the Mastra processor and the goose
+plugin, and `ATR_MIN_SEVERITY` (default `high`) for the OpenShell and NemoClaw
+command-line adapters. None of them reads `--blocking` or `ATR_BLOCKING`. The
+Mastra, OpenShell and NemoClaw adapters, the goose plugin and the LangChain
+guardrail evaluate in the `hunt` lane and take no lane option, so the lane
+guidance in this section cannot be applied to them; the Pydantic AI guardrail
+is the one that blocks only on `enforce`-lane rules.
+[docs/ENFORCEMENT-MODEL.md](docs/ENFORCEMENT-MODEL.md) §3 lists the floors, and
+the 4.0.0 entry in [CHANGELOG.md](CHANGELOG.md) records why the adapters were
+left as they are.
 
 **ATR never answers `permissionDecision: "allow"` — in either mode.** That
 decision is not neutral in the Claude Code contract; it is an affirmative
