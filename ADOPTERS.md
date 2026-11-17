@@ -148,7 +148,7 @@ deployment publicly (merged PR, public docs, conference talk, etc.).
 ### Cisco AI Defense
 - **Org**: Cisco
 - **Type**: rule-import
-- **Integration**: ATR rule pack merged into the open-source cisco-ai-defense/skill-scanner repository. This describes that repository, not any Cisco product. As of 2026-12-13 the pack is on main
+- **Integration**: ATR rule pack merged into the open-source cisco-ai-defense/skill-scanner repository as an optional signature pack, enabled with `--rule-packs atr` and outside that scanner's core release gate. This describes that repository, not any Cisco product. As of 2026-12-13 the pack is on main
 - **Evidence**: <https://github.com/cisco-ai-defense/skill-scanner/pull/99> (and predecessor PoC #79)
 - **Since**: 2026-04-22
 - **Status**: shipped

@@ -33,7 +33,7 @@ export const ADOPTER_INTEGRATION_ZH: Readonly<Record<string, string>> = {
 
   // Tier 1
   "Cisco AI Defense":
-    "ATR 規則包在開源的 cisco-ai-defense/skill-scanner repo 裡，截至 2026-12-13 在 main 上。這裡說的是那個 repo，不是任何 Cisco 產品。",
+    "ATR 規則包在開源的 cisco-ai-defense/skill-scanner repo 裡，是選配的規則包，要加 `--rule-packs atr` 才會啟用，不在該掃描器的核心發版檢查範圍內；截至 2026-12-13 在 main 上。這裡說的是那個 repo，不是任何 Cisco 產品。",
   "Gen Digital Sage":
     "改寫自 ATR 的 agent 層威脅模式，貢獻給 Sage 的 agentic AI 風險評分層。",
 
