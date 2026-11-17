@@ -30,7 +30,7 @@ ATR (Agent Threat Rules) is an open detection rule format for AI agent security 
 
 ## Status of This Document
 
-ATR is published as a **Working Draft** at version `4.1.5`. The rule format defined in `SPEC.md` is stable and merged into open-source repos at Microsoft, Cisco, and Gen Digital, and integrated by community projects (MISP / CIRCL, OWASP Agent Security Regression Harness, SigmaHQ, FINOS Common Cloud Controls); full list with PR links in [§6 Adoption](#6-adoption). Governance is currently single-maintainer (BDFL) transitioning to a Technical Steering Committee per [GOVERNANCE.md](GOVERNANCE.md).
+ATR is published as a **Working Draft** at version `4.1.5`. The rule format defined in `SPEC.md` is stable and merged into open-source repos at Microsoft, Cisco, and Gen Digital, and referenced or integrated by community projects (MISP / CIRCL, SigmaHQ, FINOS Common Cloud Controls); full list with PR links in [§6 Adoption](#6-adoption). Governance is currently single-maintainer (BDFL) transitioning to a Technical Steering Committee per [GOVERNANCE.md](GOVERNANCE.md).
 
 All numbers in this document are sourced from [`data/stats.json`](data/stats.json), which is the canonical record of the project's current state. Where this README and `stats.json` disagree, `stats.json` is authoritative.
 
@@ -387,16 +387,16 @@ test_cases:
 
 ## 6. Adoption
 
-Merged integrations, as of 2026-07-05 (every PR state re-verified against GitHub on that date):
+Merged integrations, as of 2026-11-17 (every row re-checked against GitHub on that date; [ADOPTERS.md](./ADOPTERS.md) is the full list and is re-verified weekly):
 
 | Organization | Integration | Reference |
 |---|---|---|
 | Microsoft Agent Governance Toolkit | Example directories in the AGT repository (ATR import example, merged 2026-05-18; ACS annotator adapter example, merged 2026-06-15). The rule-pack YAML from the earlier example PRs (#908, #1277) was removed upstream on 2026-07-30 (AGT PR #3451). | [PR #3025](https://github.com/microsoft/agent-governance-toolkit/pull/3025) · [PR #2308](https://github.com/microsoft/agent-governance-toolkit/pull/2308) |
-| Cisco AI Defense (skill-scanner) | Full rule pack merged into the open-source scanner repository (2026-04-22); original PoC (merged 2026-04-03). This is a merge into that repository, not a statement about any vendor product. | [PR #99](https://github.com/cisco-ai-defense/skill-scanner/pull/99) · [PR #79](https://github.com/cisco-ai-defense/skill-scanner/pull/79) |
+| Cisco AI Defense (skill-scanner) | Full rule pack merged into the open-source scanner repository (2026-04-22); original PoC (merged 2026-04-03). It is an optional pack, enabled with `--rule-packs atr`. On 2026-11-02 a maintainer said it will most likely be removed because of its false-positive rate (skill-scanner PR #289); as of 2026-11-17 it is still on main. This is a merge into that repository, not a statement about any vendor product. | [PR #99](https://github.com/cisco-ai-defense/skill-scanner/pull/99) · [PR #79](https://github.com/cisco-ai-defense/skill-scanner/pull/79) |
 | MISP (CIRCL) | Threat-intel cluster (galaxy, merged 2026-05-10) + rule-ID tagging vocabulary (taxonomies, merged 2026-05-10) | [galaxy #1207](https://github.com/MISP/misp-galaxy/pull/1207) · [taxonomies #323](https://github.com/MISP/misp-taxonomies/pull/323) |
-| Gen Digital Sage (Norton / Avast / AVG parent) | Rule pack merged 2026-05-11 | [PR #33](https://github.com/gendigitalinc/sage/pull/33) |
-| OWASP Agent Security Regression Harness | Four regression scenarios derived from ATR rules, contributed by the ATR maintainer (merged 2026-05-11) | [PR #74](https://github.com/OWASP/agent-security-regression-harness/pull/74) |
-| Microsoft PyRIT | ATR adversarial-payload dataset loader for the red-team orchestration framework (merged 2026-05-27) | [PR #1715](https://github.com/microsoft/PyRIT/pull/1715) |
+| Gen Digital Sage (Norton / Avast / AVG parent) | ATR-derived agent-layer threat patterns merged into Sage's threat definitions (2026-05-11) | [PR #33](https://github.com/gendigitalinc/sage/pull/33) |
+| OWASP Agent Security Regression Harness | Four ATR-derived regression scenarios contributed to the harness (merged 2026-05-11). The scenario files carry no ATR attribution upstream, so this is a contribution to the harness, not a reference to ATR by it | [PR #74](https://github.com/OWASP/agent-security-regression-harness/pull/74) |
+| Microsoft PyRIT | ATR adversarial-payload dataset loader for the red-team orchestration framework (merged 2026-05-27). An AgentThreatRulesScorer was merged 2026-08-17, reverted the next day, merged again without a new dependency on 2026-09-24, and ships from PyRIT v1.2.0 (2026-11-13) | [PR #1715](https://github.com/microsoft/PyRIT/pull/1715) · [PR #2624](https://github.com/microsoft/PyRIT/pull/2624) |
 | SigmaHQ | Cross-listed in the Sigma tools directory as a sibling detection-rule format (merged 2026-06-11) | [PR #6015](https://github.com/SigmaHQ/sigma/pull/6015) |
 | rulezet (CIRCL) | `atr_format` importer/converter — ATR as a first-class rule format in the rulezet platform (merged 2026-06-18) | [PR #50](https://github.com/rulezet/rulezet-core/pull/50) |
 | AMD GAIA | Official integrations doc — guarding the Lemonade model endpoint with an offline ATR I/O guard (merged 2026-06-24) | [PR #1809](https://github.com/amd/gaia/pull/1809) |

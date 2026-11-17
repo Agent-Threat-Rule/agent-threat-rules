@@ -109,10 +109,10 @@ Skills that passed all checks with zero findings were candidates for auto-whitel
 |-------|-------|
 | **Deployer** | Cisco AI Defense |
 | **Framework** | cisco-ai-defense/skill-scanner |
-| **Integration method** | ATR community rule pack shipped as first-party rules |
+| **Integration method** | ATR rule pack bundled in the repository as an optional signature pack, enabled with `--rule-packs atr` |
 | **Rules loaded** | ATR community rule pack (subset of ATR detection rules) |
 | **Since** | 2026-04-03 |
-| **Status** | Merged to main |
+| **Status** | Merged to main. On 2026-11-02 a maintainer said the pack will most likely be removed because of its false-positive rate (skill-scanner PR #289); it is still on main as of 2026-11-17 |
 | **Reference** | [PR #79](https://github.com/cisco-ai-defense/skill-scanner/pull/79) |
 
 ---
@@ -192,7 +192,7 @@ If you are using ATR rules in your project, we welcome deployment reports. They 
 |---|---------|--------|-------|--------|
 | 1 | Runtime guard integration (maintainer's company) | npm (`agent-threat-rules`) | 61 | Active |
 | 2 | Batch Skill Audit | Direct engine | 61 | Completed |
-| 3 | Cisco AI Defense skill-scanner | First-party rule pack | ATR community pack | Merged 2026-04-03 |
+| 3 | Cisco AI Defense skill-scanner | Optional rule pack (`--rule-packs atr`) | ATR community pack | Merged 2026-04-03; its maintainers said on 2026-11-02 they will most likely remove it |
 | 4 | Microsoft Agent Governance Toolkit | Example directories | None shipped | Examples merged 2026-04-13 onward |
 | 5 | OWASP Agentic AI Top 10 (precize) | Mapping reference | Full rule set | Merged 2026-03-30 |
 
