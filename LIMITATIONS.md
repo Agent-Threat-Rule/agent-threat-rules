@@ -116,6 +116,17 @@ ATR inspects message content, not protocol structure. Attacks that operate at th
 ### Behavioral Patterns Across Turns
 Gradual trust escalation across multiple conversation turns, where no single message contains a detectable pattern but the sequence constitutes an attack, is not correlated. ATR evaluates each event independently. The `sequence` operator checks pattern co-occurrence within a single event, not cross-event ordering. A patient attacker who builds rapport over 20 turns before injecting a payload on turn 21 is undetectable.
 
+### The Action Layer (draft) and What It Does Not Do
+
+`spec/atr-flow-v0.1.md` adds an experimental `flow` method: a rule that judges a tool call against the facts of its session (did untrusted content enter it, did the user name this destination, was a credential store read). It exists to address the two sections above, and it is not a fix for them. It is a draft, its five rules are in `rules-preview/flow` and are not loaded unless an operator asks, pyatr does not implement it, and **no detection or false-positive figure exists for it yet**. Its limits, stated in full in §9 of that document:
+
+- **The taint is session-wide, not data-flow tracking.** Once untrusted content has entered a session, every later tool call is judged as possibly steered by it. The method cannot tell whether what is being sent is what was read.
+- **A destination hidden by encoding or indirection is missed.** Base64 or hex, a host built inside program code, a redirect, a proxy, an SSH alias, a variable set outside the command.
+- **Allowed channels pass.** Data sent to a package registry, the workspace's existing git remote, this machine, or any host the user named for any reason is not flagged; neither is data in the path of a plain retrieval or in a web search query.
+- **Files inside the workspace are trusted**, including a repository cloned a minute ago.
+- **It knows only what the host reports.** A host that does not report an event, a tool acting outside the host's hooks, or a process that edits the facts directory defeats it. The Claude Code hook does not report tool descriptions, so the rule on changed descriptions does not fire there.
+- **It fails open.** With no session store, no correlation key, a store that cannot be read, or a facts file that was corrupted and reset, flow rules do not fire. The guard reports which (`atr_flow`) and blocks nothing.
+
 ### Novel Attacks
 By definition, regex detects what it has been written to detect. Any attack that does not match a known pattern passes through. ATR provides zero protection against attack techniques that have not yet been documented, catalogued, and converted into patterns.
 

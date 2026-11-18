@@ -4,6 +4,80 @@ All notable changes to ATR will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- **The action layer: event identity, session facts and a `flow` detection
+  method (draft, unmeasured).** A pattern rule judges one text. A flow rule
+  judges a tool call against what entered the session before it and what the
+  user asked for. Specified in `spec/atr-flow-v0.1.md`, which lists its limits.
+  No detection or false-positive figure exists for it yet, and pyatr does not
+  implement it.
+  - `AgentEvent` gains optional `eventId`, `parentEventId`, `provenance`,
+    `outcome` and `correlationKey`, and hosts now fill `agentId`. Events without
+    them evaluate as before.
+  - `atr guard` handles `UserPromptSubmit` (an `llm_input` event whose
+    provenance is the user; never blocked, in either mode) and carries Claude
+    Code's `tool_use_id`, `cwd`, `transcript_path` and `agent_id`, which it used
+    to drop.
+  - `SessionFactStore`, with an in-memory and a file-backed implementation
+    (`~/.atr/sessions`, one file per hashed correlation key, atomic writes under
+    a lock, expiry, size caps, recovery from a corrupted file). It holds derived
+    facts only: destinations the user named, when untrusted content came in and
+    of which class, classes of sensitive resource read, hashes of tool
+    descriptions, and counters. No prompt, command, path, URL or tool output.
+  - Extractors for the destinations of a tool call (a shell command reader with
+    per-program argument readers, and tool arguments such as `url`, `to` and
+    `webhook`), with canonical hosts and a registrable-domain comparison; for
+    sensitive-resource classes; and for writes to persistent locations and
+    edits that turn a guard off.
+  - `detection.method: flow` with six predicates, and `response.decision:
+    ask | deny`, which a flow rule's match asks for in place of the severity
+    matrix. The lane gate and the blocking opt-in apply to it unchanged.
+  - A decision log (`decisions.jsonl` beside the facts): one JSON line per
+    flow `ask` or `deny`, and one when the tool call it was made on is later
+    seen to run. It holds rule ids, hashes, classes and a decision, and no
+    content.
+  - Five rules in `rules-preview/flow`, outside the rule set and not shipped in
+    the npm package: untrusted content, then data sent to a destination the
+    user never named (ask); a credential store read, then the same (deny);
+    untrusted content, then a write to an instruction, hook, start-up or
+    scheduler location (ask); untrusted content, then approvals, hooks or a
+    sandbox turned off (deny); a tool called after its description changed
+    (ask; needs a host that reports tool descriptions, which the Claude Code
+    hook does not). They are `maturity: draft` with provisional ids
+    ATR-2026-98001 to -98005, and nothing loads them unless asked:
+    `atr guard --extra-rules rules-preview/flow`. They stay there until they
+    are measured on agent trajectories; the text corpora the rule gates use
+    cannot exercise them.
+  - `test_cases` may hold a `sequence:` of events for a flow rule; `atr test`
+    runs them.
+  - `ATREngine.evaluateFlowWithStore()`, `evaluateFlow()` and `getFlowRules()`;
+    `evaluateWithVerdict()` returns a `flow` report with a status
+    (`evaluated`, `no_flow_rules`, `no_store`, `no_correlation_key`,
+    `store_error`). `atr guard --extra-rules <dir>` loads a second rule
+    directory.
+
+Default behaviour that changes:
+
+- None for detection: the bundled rule set holds no flow rule, so `atr guard`
+  fires nothing new and, with no flow rule loaded, writes no session facts.
+  With flow rules loaded (`--extra-rules`), it keeps session facts and a
+  decision log under `~/.atr/sessions` (`--session-dir`, `ATR_SESSION_DIR`;
+  off with `--no-session-facts` or `ATR_SESSION_FACTS=off`), and in the hunt
+  lane with blocking on those rules can produce `ask` and `deny`.
+- `atr init` registers the guard for `UserPromptSubmit` and `PostToolUse` as
+  well as `PreToolUse`. It adds only what is missing and changes no other hook;
+  settings from an earlier `atr init` are upgraded on the next run. Prompts and
+  tool results are then scanned by the existing rules as well, and each hook
+  event starts a guard process, so this adds one per prompt and per tool
+  result.
+- The guard's JSON output carries `atr_flow` (the flow status) on every event,
+  and `HookOutput` an optional `flow_status`.
+- `HookInput.tool_name` and `tool_input` are optional in the type, because a
+  `UserPromptSubmit` event has neither.
+- A session fact store that cannot be read is a guard error: allowed through by
+  default, denied under `--fail-open false`.
+
 ### Fixed
 
 - **verify-adopters no longer reports an API problem as drift.**
