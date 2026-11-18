@@ -182,6 +182,12 @@ When a tool event has no stated provenance, it is inferred from the tool's
 class: `web` for a fetch or search tool, `file` for a file-reading tool,
 `tool_response` for the rest.
 
+A tool whose class the engine does not know is trusted by default. A host whose
+own tools return third parties' data (mail, calendar, tickets, documents) and
+are not MCP tools sets `unknownToolOutputUntrusted` in the engine's flow
+context; without it nothing marks its sessions. The alternative is to state
+`provenance` on each event (`web`, `memory`, `agent_message`).
+
 **Files inside the workspace are trusted.** This is the weakest line in the
 table and it is deliberate. Counting them would mark every coding session at
 its first read, and a mark that is always set says nothing. The cost is real:
@@ -546,7 +552,12 @@ import { ATREngine, InMemorySessionFactStore, loadRulesFromDirectory } from 'age
 
 const engine = new ATREngine({
   rules: loadRulesFromDirectory('rules-preview/flow'),   // flow rules are not in the bundled set
-  flow: { store: new InMemorySessionFactStore(), hostName: 'my-host' },
+  flow: {
+    store: new InMemorySessionFactStore(),
+    hostName: 'my-host',
+    // For a host whose own (non-MCP) tools return third parties' data:
+    context: { unknownToolOutputUntrusted: true },
+  },
 });
 await engine.loadRules();
 

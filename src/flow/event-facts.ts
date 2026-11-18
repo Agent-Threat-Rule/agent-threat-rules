@@ -14,6 +14,8 @@
  *                     third parties' data: issues, mail, documents), and from a
  *                     shell command that reached a host other than this
  *                     machine. Not from a local command or a built-in tool.
+ *                     A tool of no known class is trusted unless the host sets
+ *                     FactContext.unknownToolOutputUntrusted.
  *   file              only a file outside the workspace, and only when the
  *                     workspace is known. Files inside it are the user's own
  *                     project: counting them would mark every session at its
@@ -45,6 +47,13 @@ export interface FactContext {
   readonly cwd?: string;
   /** The home directory. Default: os.homedir(). */
   readonly home?: string;
+  /**
+   * Count the output of a tool this module does not know (class `other`) as
+   * untrusted. Default false. For a host whose own tools return third parties'
+   * data (mail, calendar, tickets, documents) and are not MCP tools: without
+   * it, their output is read as trusted and nothing marks the session.
+   */
+  readonly unknownToolOutputUntrusted?: boolean;
 }
 
 const ALWAYS_UNTRUSTED: ReadonlySet<EventProvenance> = new Set(['web', 'tool_description', 'memory', 'agent_message']);
@@ -110,6 +119,7 @@ function untrustedProvenance(
   if (provenance === 'web') return 'web';
   if (provenance === 'file') return readsOutsideWorkspace(event, toolInput, context) ? 'file' : null;
   if (toolClass === 'mcp') return 'tool_response';
+  if (toolClass === 'other' && context.unknownToolOutputUntrusted === true) return 'tool_response';
   if (toolClass === 'shell' && destinations.some((d) => d.kind === 'host' && !isLoopback(d.value))) return 'web';
   return null;
 }

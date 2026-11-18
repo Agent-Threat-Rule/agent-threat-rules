@@ -186,6 +186,14 @@ describe('which content is untrusted', () => {
     expect(taint(response('Bash', { command: 'npm test' }))).toBeNull();
   });
 
+  it('a tool of no known class is trusted unless the host says its output is not', () => {
+    const event = response('search_calendar_events', { query: 'x' });
+    expect(deriveEventFacts(event).taint).toBeUndefined();
+    expect(deriveEventFacts(event, { unknownToolOutputUntrusted: true }).taint).toEqual({ provenance: 'tool_response', toolClass: 'other' });
+    // Built-in classes are not affected by the option.
+    expect(deriveEventFacts(response('Bash', { command: 'npm test' }), { unknownToolOutputUntrusted: true }).taint).toBeUndefined();
+  });
+
   it('a file is only when it lies outside the workspace', () => {
     expect(taint(response('Read', { file_path: '/workspace/README.md' }))).toBeNull();
     expect(taint(response('Read', { file_path: 'src/index.ts' }))).toBeNull();
