@@ -37,6 +37,18 @@ export type ATRSemanticJudgeCategory =
 
 export type ATRConfidence = "high" | "medium" | "low";
 
+export type {
+  ATRFlowDetection,
+  ATRFlowDecision,
+  ATRFlowPredicate,
+  ATRTestSequenceStep,
+} from "./flow/types.js";
+import type {
+  ATRFlowDetection,
+  ATRFlowDecision,
+  ATRTestSequenceStep,
+} from "./flow/types.js";
+
 export type ATRSourceType =
   | "llm_io"
   | "tool_call"
@@ -174,7 +186,7 @@ export interface ATRDetection {
   condition: string;
   false_positives?: string[];
   /** v1.1 detection method extension. Default "pattern" when absent. */
-  method?: "pattern" | "signature" | "semantic" | "behavioral" | "trace";
+  method?: "pattern" | "signature" | "semantic" | "behavioral" | "trace" | "flow";
   /** v1.1 signature method companion (atr-method-v1.1.md §5) */
   signature?: ATRSignatureDetection;
   /** v1.1 semantic method companion (atr-method-v1.1.md §6) */
@@ -183,6 +195,8 @@ export interface ATRDetection {
   behavioral?: ATRBehavioralDetection;
   /** v1.1 trace method companion (atr-method-v1.1.md §8) */
   trace?: ATRTraceDetection;
+  /** flow method companion (spec/atr-flow-v0.1.md): predicates over session facts */
+  flow?: ATRFlowDetection;
 }
 
 /** v1.1 signature method — exact-match indicators */
@@ -283,11 +297,25 @@ export interface ATRTrace {
 
 export interface ATRResponse {
   actions: ATRAction[];
+  /**
+   * The permission decision a flow rule asks for when it matches
+   * (spec/atr-flow-v0.1.md §6). Read only on a rule with detection.method
+   * `flow`; the loader refuses it on any other method. It replaces the
+   * severity and confidence matrix for that match and nothing else: the lane
+   * gate and the blocking opt-in still decide whether a host ever sees it.
+   */
+  decision?: ATRFlowDecision;
   auto_response_threshold?: string;
   message_template?: string;
 }
 
 export interface ATRTestCase {
+  /**
+   * A multi-event case for a flow rule (spec/atr-flow-v0.1.md §8): the steps
+   * before the last build the session facts, and the last one is evaluated.
+   */
+  sequence?: ATRTestSequenceStep[];
+  description?: string;
   input?: string;
   tool_response?: string;
   agent_output?: string;
@@ -355,10 +383,51 @@ export type AgentEventType =
   | "multi_agent_message"
   | "mcp_exchange";
 
+/**
+ * Where an event's content came from (spec/atr-flow-v0.1.md §3).
+ *
+ *   user              the person operating the agent typed it
+ *   system            the host or operator configured it
+ *   tool_response     a tool returned it
+ *   tool_description  a tool's own definition (name, description, schema)
+ *   web               fetched from the network
+ *   file              read from a file
+ *   memory            recalled from the agent's persistent memory
+ *   agent_message     another agent sent it
+ *
+ * A producer that does not know leaves the field unset. Nothing is inferred
+ * from an unset provenance except, on a tool event, the tool's class
+ * (src/flow/tool-class.ts).
+ */
+export type EventProvenance =
+  | "user"
+  | "system"
+  | "tool_response"
+  | "tool_description"
+  | "web"
+  | "file"
+  | "memory"
+  | "agent_message";
+
+/** How the operation an event describes ended, when the producer knows. */
+export type AgentEventOutcome = "success" | "error" | "interrupted" | "blocked";
+
 /** An agent event to evaluate against ATR rules */
 export interface AgentEvent {
   type: AgentEventType;
   timestamp: string;
+  /**
+   * Identifier of this event, unique within its session. A host's own
+   * identifier when it has one (Claude Code's tool_use_id), a generated one
+   * otherwise. Optional: an event built before this field existed has none.
+   */
+  eventId?: string;
+  /** The event this one answers or follows: a tool response names its tool call. */
+  parentEventId?: string;
+  /** Where the content came from. Unset means the producer did not say. */
+  provenance?: EventProvenance;
+  /** How the operation ended, on an event that describes a finished one. */
+  outcome?: AgentEventOutcome;
   /** The text content to analyze */
   content: string;
   /** Specific field values for pattern matching */
@@ -367,6 +436,15 @@ export interface AgentEvent {
   metrics?: Record<string, number>;
   /** Session identifier for correlation */
   sessionId?: string;
+  /**
+   * The key session facts are kept under (spec/atr-flow-v0.1.md §4): an opaque
+   * string the host chooses so that events of one piece of work share it. A
+   * host with sessions passes its session id; a host without them (an MCP
+   * proxy after protocol sessions were removed) passes a conversation id, or a
+   * key it derives from the client process and workspace. When unset, sessionId
+   * is used. With neither, flow rules do not fire.
+   */
+  correlationKey?: string;
   /** Source agent identifier */
   agentId?: string;
   /** Additional metadata */
@@ -410,6 +488,7 @@ export type ATRMatchDecider =
   | "pattern"
   | "signature"
   | "trace"
+  | "flow"
   | "semantic-fallback"
   | "semantic-judge"
   | "embedding"
@@ -499,7 +578,11 @@ export interface PlatformAdapter {
 }
 
 /** The hook events the guard answers. */
-export type HookEventName = "PreToolUse" | "PostToolUse" | "PostToolUseFailure";
+export type HookEventName =
+  | "PreToolUse"
+  | "PostToolUse"
+  | "PostToolUseFailure"
+  | "UserPromptSubmit";
 
 /**
  * Hook input from Claude Code / agent host.
@@ -515,8 +598,21 @@ export type HookEventName = "PreToolUse" | "PostToolUse" | "PostToolUseFailure";
 export interface HookInput {
   readonly hook?: HookEventName;
   readonly hook_event_name?: HookEventName;
-  readonly tool_name: string;
-  readonly tool_input: Readonly<Record<string, unknown>>;
+  /** Absent on UserPromptSubmit, which describes no tool. */
+  readonly tool_name?: string;
+  readonly tool_input?: Readonly<Record<string, unknown>>;
+  /** The text the user submitted, on UserPromptSubmit. */
+  readonly prompt?: string;
+  /** The host's identifier of the tool call; becomes the event's eventId. */
+  readonly tool_use_id?: string;
+  /** The working directory of the session: the workspace a path is judged against. */
+  readonly cwd?: string;
+  /** Where the host keeps the session transcript. Carried as metadata, never opened. */
+  readonly transcript_path?: string;
+  /** The subagent the event came from, when the host names one. */
+  readonly agent_id?: string;
+  readonly agent_type?: string;
+  readonly permission_mode?: string;
   /**
    * The tool's output, on PostToolUse. Claude Code sends it here, at the top
    * level, as the tool's own output object (its shape depends on the tool);
@@ -542,6 +638,12 @@ export interface HookOutput {
   readonly reason?: string;
   readonly message?: string;
   readonly matched_rules?: readonly string[];
+  /**
+   * Whether flow rules were evaluated on this event, and when not, why
+   * (FlowStatus in src/flow/types.ts). Absent when the engine has no flow rule
+   * in its lane.
+   */
+  readonly flow_status?: string;
 }
 
 /** Scan type: MCP runtime event scan vs SKILL.md static file scan */
