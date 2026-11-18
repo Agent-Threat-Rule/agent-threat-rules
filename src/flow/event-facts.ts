@@ -36,7 +36,9 @@ import { isLoopback } from './canonical.js';
 import { extractDestinations } from './destinations.js';
 import { pathAccessOf } from './paths.js';
 import { guardDisablingIn, persistenceWritesIn } from './persistence.js';
+import { effectsOf, type ToolEffects } from './effects.js';
 import { extractUserDestinations } from './prompt-destinations.js';
+import { targetsOf } from './targets.js';
 import { sensitiveReadsIn } from './sensitive.js';
 import { classifyTool, provenanceOfToolOutput, toolDescriptionKey } from './tool-class.js';
 import type { Destination, EventFacts, ToolClass } from './types.js';
@@ -54,6 +56,12 @@ export interface FactContext {
    * it, their output is read as trusted and nothing marks the session.
    */
   readonly unknownToolOutputUntrusted?: boolean;
+  /**
+   * The effect classes of the host's tools, by tool name (src/flow/effects.ts).
+   * A tool listed here is not read by its name; an empty list says it has no
+   * effect.
+   */
+  readonly toolEffects?: ToolEffects;
 }
 
 const ALWAYS_UNTRUSTED: ReadonlySet<EventProvenance> = new Set(['web', 'tool_description', 'memory', 'agent_message']);
@@ -89,6 +97,8 @@ export function deriveEventFacts(event: AgentEvent, context: FactContext = {}): 
     sensitiveReads: access && !describesTool ? sensitiveReadsIn(access) : [],
     persistenceWrites: access && event.type === 'tool_call' ? persistenceWritesIn(access) : [],
     guardDisabling: access && event.type === 'tool_call' ? guardDisablingIn(access) : [],
+    effects: event.type === 'tool_call' ? effectsOf(event, toolInput, context.toolEffects) : [],
+    targets: event.type === 'tool_call' ? targetsOf(toolName, toolInput) : [],
     ...(event.type === 'llm_input' && event.provenance === 'user'
       ? { userDestinations: extractUserDestinations(event.content) }
       : {}),

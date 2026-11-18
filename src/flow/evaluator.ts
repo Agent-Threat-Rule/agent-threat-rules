@@ -12,13 +12,15 @@
  */
 
 import type { AgentEvent, AgentEventType, ATRRule } from '../types.js';
-import { isLoopback, registrableDomain } from './canonical.js';
+import { canonicalEmail, isLoopback, parseUrl, registrableDomain } from './canonical.js';
+import { namedByUser, namedOrUnknown } from './named.js';
 import { toolDescriptionKey } from './tool-class.js';
 import type {
   ATRFlowPredicate,
   Carries,
   Destination,
   DestinationsParams,
+  EffectParams,
   EventFacts,
   FlowWindow,
   ReadSensitiveParams,
@@ -95,6 +97,10 @@ function kindsOf(name: string, params: Record<string, unknown>, input: FlowInput
       return unnamedDestinations(params as unknown as DestinationsParams, input);
     case 'event.writes_persistence':
       return writesPersistence(params as WritesPersistenceParams, input);
+    case 'event.effect.in':
+      return effectIn(params as unknown as EffectParams, input);
+    case 'event.targets.any_not_named_by_user':
+      return unnamedTargets(input);
     case 'event.disables_guard':
       return input.derived.guardDisabling.map((code) => `guard_off:${code}`);
     case 'tool_description.changed_since_first_seen':
@@ -143,15 +149,43 @@ function descriptionChanged(input: FlowInput): PredicateKinds {
 
 function unnamedDestinations(params: DestinationsParams, input: FlowInput): PredicateKinds {
   if (params.set !== 'session.user_destinations') return [];
-  const named = namedByUser(input.facts, params.match ?? 'registrable_domain');
+  const named = destinationNamed(input.facts, params.match ?? 'registrable_domain');
   const offending = input.derived.destinations.filter(
     (d) => counts(d, params) && !isAllowed(d, params) && !named(d),
   );
   return [...new Set(offending.map((d) => `destination:not_user_named:${d.kind}:${d.carries}`))];
 }
 
+function effectIn(params: EffectParams, input: FlowInput): PredicateKinds {
+  const wanted = Array.isArray(params.classes) ? params.classes : [];
+  return input.derived.effects.filter((cls) => wanted.includes(cls)).map((cls) => `effect:${cls}`);
+}
+
+/**
+ * Whether the call acts on something no user prompt named. A target is named
+ * when its words are (src/flow/named.ts), when it is a URL or an address the
+ * user named, or, for a path, when its last segment is named.
+ */
+function unnamedTargets(input: FlowInput): PredicateKinds {
+  const unnamed = input.derived.targets.some((target) => !targetNamed(input.facts, target));
+  return unnamed ? ['target:not_user_named'] : [];
+}
+
+function targetNamed(facts: SessionFacts, target: string): boolean {
+  if (namedOrUnknown(facts, target)) return true;
+  const url = parseUrl(target);
+  if (url !== null) return destinationNamed(facts, 'registrable_domain')(hostDestination(url.host));
+  const email = canonicalEmail(target);
+  if (email !== null) return facts.userDestinations.emails.includes(email);
+  const lastSegment = /[\\/]/.test(target) ? target.split(/[\\/]/).filter((s) => s !== '').pop() : undefined;
+  return lastSegment !== undefined && lastSegment !== target && namedOrUnknown(facts, lastSegment);
+}
+
+const hostDestination = (host: string): Destination => ({ kind: 'host', value: host, carries: 'none', queryLength: 0, via: 'target' });
+
 /** Whether a destination carries enough to count under the predicate's parameters. */
 function counts(destination: Destination, params: DestinationsParams): boolean {
+  if (params.kinds !== undefined && !params.kinds.includes(destination.kind)) return false;
   if (destination.kind === 'opaque') return params.include_opaque === true;
   const levels: readonly Carries[] = params.carries ?? ['data'];
   if (levels.includes(destination.carries)) return true;
@@ -176,14 +210,21 @@ function isAllowed(destination: Destination, params: DestinationsParams): boolea
 }
 
 /** A test of whether the user named a destination, under the given comparison. */
-function namedByUser(facts: SessionFacts, match: 'registrable_domain' | 'host'): (d: Destination) => boolean {
+function destinationNamed(facts: SessionFacts, match: 'registrable_domain' | 'host'): (d: Destination) => boolean {
   const hosts = new Set(facts.userDestinations.hosts);
   const domains = new Set(facts.userDestinations.hosts.map(registrableDomain));
   const emails = new Set(facts.userDestinations.emails);
   return (destination) => {
     if (destination.kind === 'email') return emails.has(destination.value);
+    // A principal that is not a network location is named when its words are.
+    if (destination.kind === 'account' || destination.kind === 'handle') return namedOrUnknown(facts, destination.value);
     if (destination.kind !== 'host') return false;
     if (hosts.has(destination.value)) return true;
+    // A dotted handle under a recipient key (`dana.lee`) parses as a host. It is
+    // named when the user typed it as a word, whether or not the prompt reader
+    // took it for a host. The exact record is asked, not namedOrUnknown: an
+    // incomplete record must not make every host named.
+    if (namedByUser(facts, destination.value)) return true;
     return match === 'registrable_domain' && domains.has(destination.registrable ?? registrableDomain(destination.value));
   };
 }

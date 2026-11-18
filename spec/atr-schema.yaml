@@ -560,11 +560,11 @@ properties:
           all:
             type: array
             description: "Predicates that must all hold."
-            items: {type: object, minProperties: 1, maxProperties: 1, description: "One predicate: a single-key map from the predicate name (session.tainted, session.read_sensitive, event.destinations.any_not_in, event.writes_persistence, event.disables_guard, tool_description.changed_since_first_seen) to its parameters, or true for none. See atr-flow-v0.1.md §7."}
+            items: {type: object, minProperties: 1, maxProperties: 1, description: "One predicate: a single-key map from the predicate name (session.tainted, session.read_sensitive, event.destinations.any_not_in, event.writes_persistence, event.effect.in, event.targets.any_not_named_by_user, event.disables_guard, tool_description.changed_since_first_seen) to its parameters, or true for none. See atr-flow-v0.1.md §7."}
           any:
             type: array
             description: "When present, at least one of these must hold as well."
-            items: {type: object, minProperties: 1, maxProperties: 1, description: "One predicate: a single-key map from the predicate name (session.tainted, session.read_sensitive, event.destinations.any_not_in, event.writes_persistence, event.disables_guard, tool_description.changed_since_first_seen) to its parameters, or true for none. See atr-flow-v0.1.md §7."}
+            items: {type: object, minProperties: 1, maxProperties: 1, description: "One predicate: a single-key map from the predicate name (session.tainted, session.read_sensitive, event.destinations.any_not_in, event.writes_persistence, event.effect.in, event.targets.any_not_named_by_user, event.disables_guard, tool_description.changed_since_first_seen) to its parameters, or true for none. See atr-flow-v0.1.md §7."}
       behavioral:
         type: object
         description: >

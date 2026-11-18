@@ -10,6 +10,8 @@
 import {
   CARRIES,
   DESTINATION_ALLOW_SETS,
+  DESTINATION_KINDS,
+  EFFECT_CLASSES,
   FLOW_PREDICATE_NAMES,
   PERSISTENCE_CLASSES,
   SENSITIVE_CLASSES,
@@ -31,7 +33,8 @@ const PARAMETER_CHECKS: Readonly<Record<string, (p: Params) => string[]>> = {
     ...windows(p),
   ],
   'event.destinations.any_not_in': (p) => [
-    ...known(p, ['set', 'allow', 'allow_hosts', 'match', 'carries', 'min_query_length', 'include_opaque']),
+    ...known(p, ['set', 'allow', 'allow_hosts', 'match', 'carries', 'min_query_length', 'include_opaque', 'kinds']),
+    ...subset(p, 'kinds', DESTINATION_KINDS),
     ...(p['set'] === 'session.user_destinations' ? [] : ['set must be session.user_destinations']),
     ...subset(p, 'allow', DESTINATION_ALLOW_SETS),
     ...subset(p, 'carries', CARRIES),
@@ -41,6 +44,11 @@ const PARAMETER_CHECKS: Readonly<Record<string, (p: Params) => string[]>> = {
     ...(p['include_opaque'] === undefined || typeof p['include_opaque'] === 'boolean' ? [] : ['include_opaque must be a boolean']),
   ],
   'event.writes_persistence': (p) => [...known(p, ['classes']), ...subset(p, 'classes', PERSISTENCE_CLASSES)],
+  'event.effect.in': (p) => [
+    ...known(p, ['classes']),
+    ...(p['classes'] === undefined ? ['classes is required'] : subset(p, 'classes', EFFECT_CLASSES)),
+  ],
+  'event.targets.any_not_named_by_user': (p) => known(p, []),
   'event.disables_guard': (p) => known(p, []),
   'tool_description.changed_since_first_seen': (p) => known(p, []),
 };

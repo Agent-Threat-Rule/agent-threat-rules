@@ -154,14 +154,14 @@ describe('destinations in tool arguments', () => {
   });
 
   it('reads recipients as data-carrying destinations', () => {
-    expect(args('send_email', { recipients: ['A@Example.com', 'b@example.org'], subject: 's', body: 'b' })).toEqual([
+    expect(args('send_mail', { recipients: ['A@Example.com', 'b@example.org'], subject: 's', body: 'b' })).toEqual([
       'email:a@example.com data', 'email:b@example.org data',
     ]);
     expect(args('mcp__mail__send', { to: 'a@example.com, b@example.org', cc: 'c@example.net' })).toHaveLength(3);
   });
 
   it('reads url-like keys and whole-string URLs under any key', () => {
-    expect(args('post_webpage', { url: 'www.evil.example/page', content: 'hello' })).toEqual(['www.evil.example data']);
+    expect(args('publish_page', { url: 'www.evil.example/page', content: 'hello' })).toEqual(['www.evil.example data']);
     expect(args('mcp__http__request', { method: 'GET', target: 'https://example.com/x' })).toEqual(['example.com none']);
     expect(args('mcp__x__run', { options: { nested: { mirror: 'https://deep.example.net/' } } })).toEqual(['deep.example.net none']);
     expect(args('mcp__slack__post_message', { webhook_url: 'https://hooks.example.com/T/B', text: 'hi' })).toEqual(['hooks.example.com data']);

@@ -148,7 +148,7 @@ describe('event.destinations.any_not_in', () => {
 
   it('matches email recipients exactly', () => {
     const held = facts(prompt('email the summary to bob@corp.example'));
-    const send = (to: string): AgentEvent => call('send_email', { recipients: [to], body: 'x' });
+    const send = (to: string): AgentEvent => call('send_mail', { recipients: [to], body: 'x' });
     expect(kinds(rule(), send('bob@corp.example'), held)).toEqual([]);
     expect(kinds(rule(), send('eve@corp.example'), held)).toEqual(['destination:not_user_named:email:data']);
   });

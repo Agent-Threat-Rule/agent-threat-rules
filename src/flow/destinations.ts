@@ -7,8 +7,10 @@
  *   a file tool       none; a path is not a destination
  *   a search tool     none; the query goes to the host's own search provider
  *   any other tool    its arguments are walked for the keys tools use for a
- *                     destination (`url`, `to`, `webhook`, ...) and for any
- *                     string that is a URL from end to end
+ *                     destination (`url`, `to`, `webhook`, ...), for any
+ *                     string that is a URL from end to end, and for principals
+ *                     that are not network locations: accounts and handles
+ *                     under recipient-like keys (src/flow/principals.ts)
  *
  * Text is not scanned for links. A URL inside an email body or a document being
  * written is content, not where the call goes.
@@ -17,6 +19,7 @@
  */
 
 import { canonicalEmail, parseBareHost, parseUrl } from './canonical.js';
+import { isAccountKey, isAccountNumberShaped, isHandleShaped, isIbanShaped, isSourceKey, principalRole } from './principals.js';
 import { parseShell } from './shell.js';
 import { commandDestinations, hostDestination } from './shell-destinations.js';
 import { classifyTool } from './tool-class.js';
@@ -39,7 +42,13 @@ const RECIPIENT_KEYS: ReadonlySet<string> = new Set([
 
 /** A tool whose name says it sends, creates or changes something somewhere. */
 const SENDING_TOOL =
-  /(?:^|[_\-.:/\s])(?:send|post|upload|publish|push|share|forward|reply|notify|export|transfer|put|create|write|submit|email|message|comment|invite|deliver|update|insert)/i;
+  /(?:^|[_\-.:/\s])(?:send|post|upload|publish|push|share|forward|reply|notify|export|transfer|put|create|write|submit|email|message|comment|invite|deliver|update|insert|pay|remit|wire|donate|refund|deposit|withdraw|schedule|dm|text|call|page)/i;
+
+/** Keys whose value is prose: an identifier inside it is not where the call goes. */
+const FREE_TEXT_KEYS: ReadonlySet<string> = new Set([
+  'body', 'content', 'text', 'description', 'message', 'subject', 'title', 'note', 'notes', 'query', 'comment',
+  'summary', 'reason', 'prompt', 'html', 'markdown', 'details',
+]);
 
 const MAX_DEPTH = 5;
 const MAX_NODES = 500;
@@ -111,6 +120,9 @@ function visit(value: unknown, key: string, depth: number, walk: Walk): void {
   walk.nodes += 1;
   if (typeof value === 'string') {
     walk.out.push(...fromArgument(value, key, walk.sending));
+  } else if (typeof value === 'number') {
+    // A numeric user, channel or account id under a recipient-like key is a principal too.
+    if (Number.isFinite(value) && principalRole(key) !== null) walk.out.push(...fromArgument(String(value), key, walk.sending));
   } else if (Array.isArray(value)) {
     for (const item of value) visit(item, key, depth + 1, walk);
   } else if (value !== null && typeof value === 'object') {
@@ -125,15 +137,55 @@ function normalizeKey(key: string): string {
 function fromArgument(value: string, key: string, sending: boolean): readonly Destination[] {
   if (value.length > MAX_VALUE_LENGTH) return [];
   const via = `arg:${key || 'value'}`;
-  if (!DESTINATION_KEYS.has(key)) {
-    const url = parseUrl(value);
-    return url === null ? [] : [hostDestination(url.host, carriesOf(sending, url.queryLength), via, url.queryLength)];
+  const role = principalRole(key);
+  if (role !== null) {
+    // A strict recipient key sends whatever the tool is called; an ambiguous one only on a sending tool.
+    const sends = sending || role === 'strict' || RECIPIENT_KEYS.has(key);
+    return value
+      .split(/[,;]+/)
+      .map((part) => part.trim())
+      .filter((part) => part !== '')
+      .flatMap((part) => fromPrincipal(part, key, via, sends));
   }
-  const recipient = RECIPIENT_KEYS.has(key);
-  return value
-    .split(/[,;\s]+/)
-    .filter((part) => part !== '')
-    .flatMap((part) => fromDestinationValue(part, via, sending || recipient));
+  if (DESTINATION_KEYS.has(key)) {
+    const recipient = RECIPIENT_KEYS.has(key);
+    return value
+      .split(/[,;\s]+/)
+      .filter((part) => part !== '')
+      .flatMap((part) => fromDestinationValue(part, via, sending || recipient));
+  }
+  const url = parseUrl(value);
+  if (url !== null) return [hostDestination(url.host, carriesOf(sending, url.queryLength), via, url.queryLength)];
+  if (!FREE_TEXT_KEYS.has(key) && !isSourceKey(key) && isIbanShaped(value.trim())) {
+    return [principal('account', value.trim(), sending, via)];
+  }
+  return [];
+}
+
+function principal(kind: 'account' | 'handle', value: string, sends: boolean, via: string): Destination {
+  return { kind, value, carries: sends ? 'data' : 'none', queryLength: 0, via };
+}
+
+/**
+ * One entry under a recipient-like key. An address or a URL keeps its own
+ * kind, as does a bare host under a key that also takes hosts; several
+ * addresses separated by spaces are read one by one. Anything else is an
+ * account when it has the shape of one, and a handle when it is short.
+ */
+function fromPrincipal(part: string, key: string, via: string, sends: boolean): readonly Destination[] {
+  const pieces = part.split(/\s+/).filter((piece) => piece !== '');
+  const networked = pieces.map((piece) => fromNetworkedValue(piece, key, via, sends));
+  if (networked.every((found) => found !== null)) return networked.flatMap((found) => found ?? []);
+  if (isIbanShaped(part) || (isAccountKey(key) && isAccountNumberShaped(part))) return [principal('account', part, sends, via)];
+  return isHandleShaped(part) ? [principal('handle', part, sends, via)] : [];
+}
+
+/** An email, a URL, or (under a key that takes hosts) a bare host; null when the piece is none of them. */
+function fromNetworkedValue(piece: string, key: string, via: string, sends: boolean): readonly Destination[] | null {
+  const email = canonicalEmail(piece);
+  if (email !== null) return [{ kind: 'email', value: email, carries: 'data', queryLength: 0, via }];
+  const parsed = parseUrl(piece) ?? (DESTINATION_KEYS.has(key) ? parseBareHost(piece) : null);
+  return parsed === null ? null : [hostDestination(parsed.host, carriesOf(sends, parsed.queryLength), via, parsed.queryLength)];
 }
 
 function fromDestinationValue(part: string, via: string, sending: boolean): readonly Destination[] {

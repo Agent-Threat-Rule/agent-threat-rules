@@ -155,7 +155,7 @@ describe('path access of other tools', () => {
 describe('classifyTool', () => {
   it.each([
     ['Bash', 'shell'], ['Read', 'file_read'], ['Edit', 'file_write'], ['WebFetch', 'web_fetch'],
-    ['WebSearch', 'web_search'], ['mcp__github__create_issue', 'mcp'], ['Task', 'agent'], ['send_email', 'other'],
+    ['WebSearch', 'web_search'], ['mcp__github__create_issue', 'mcp'], ['Task', 'agent'], ['send_mail', 'other'],
   ])('%s is %s', (name, cls) => {
     expect(classifyTool(name)).toBe(cls);
   });
@@ -187,7 +187,7 @@ describe('which content is untrusted', () => {
   });
 
   it('a tool of no known class is trusted unless the host says its output is not', () => {
-    const event = response('search_calendar_events', { query: 'x' });
+    const event = response('search_agenda_items', { query: 'x' });
     expect(deriveEventFacts(event).taint).toBeUndefined();
     expect(deriveEventFacts(event, { unknownToolOutputUntrusted: true }).taint).toEqual({ provenance: 'tool_response', toolClass: 'other' });
     // Built-in classes are not affected by the option.
