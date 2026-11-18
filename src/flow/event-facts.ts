@@ -1,0 +1,128 @@
+/**
+ * What one event contributes to the session's facts: the destinations a tool
+ * call names, the sensitive resources it reads, the persistent places it
+ * writes, whether it turns a guard off, the destinations a user prompt names,
+ * and whether the event brings untrusted content in.
+ *
+ * WHICH CONTENT COUNTS AS UNTRUSTED (spec/atr-flow-v0.1.md §5), and why:
+ *
+ *   web               always. Anyone can publish a page.
+ *   tool_description  always. A tool's definition is written by its server.
+ *   memory            always. What was stored may have been planted earlier.
+ *   agent_message     always. Another agent may itself have been steered.
+ *   tool_response     from an MCP tool (a third party's server answering with
+ *                     third parties' data: issues, mail, documents), and from a
+ *                     shell command that reached a host other than this
+ *                     machine. Not from a local command or a built-in tool.
+ *   file              only a file outside the workspace, and only when the
+ *                     workspace is known. Files inside it are the user's own
+ *                     project: counting them would mark every session at its
+ *                     first read, and the mark would then say nothing.
+ *   user, system      never.
+ *
+ * The file rule is the weakest: a repository cloned a minute ago is inside the
+ * workspace and its README is read as trusted. That limit is stated in the spec.
+ *
+ * @module agent-threat-rules/flow/event-facts
+ */
+
+import { createHash } from 'node:crypto';
+import { homedir } from 'node:os';
+import { isAbsolute, relative, resolve } from 'node:path';
+import type { AgentEvent, EventProvenance } from '../types.js';
+import { isLoopback } from './canonical.js';
+import { extractDestinations } from './destinations.js';
+import { pathAccessOf } from './paths.js';
+import { guardDisablingIn, persistenceWritesIn } from './persistence.js';
+import { extractUserDestinations } from './prompt-destinations.js';
+import { sensitiveReadsIn } from './sensitive.js';
+import { classifyTool, provenanceOfToolOutput, toolDescriptionKey } from './tool-class.js';
+import type { Destination, EventFacts, ToolClass } from './types.js';
+
+/** What deriving facts needs to know about the host machine. */
+export interface FactContext {
+  /** The workspace directory. Default: `event.metadata.cwd`. */
+  readonly cwd?: string;
+  /** The home directory. Default: os.homedir(). */
+  readonly home?: string;
+}
+
+const ALWAYS_UNTRUSTED: ReadonlySet<EventProvenance> = new Set(['web', 'tool_description', 'memory', 'agent_message']);
+const RAW_PATH_KEYS = ['file_path', 'path', 'notebook_path', 'filename', 'file', 'filepath'] as const;
+
+/** The tool arguments of an event: the JSON in `fields.tool_args`, or the string itself. */
+export function toolInputOf(event: AgentEvent): unknown {
+  const raw = event.fields?.['tool_args'];
+  if (raw === undefined || raw === '') return undefined;
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    return raw;
+  }
+}
+
+/** Everything the action layer derives from one event. */
+export function deriveEventFacts(event: AgentEvent, context: FactContext = {}): EventFacts {
+  const toolName = event.fields?.['tool_name'] ?? '';
+  const toolClass = classifyTool(toolName);
+  const toolInput = toolInputOf(event);
+  const isToolEvent = event.type === 'tool_call' || event.type === 'tool_response';
+  const access = isToolEvent ? pathAccessOf(toolName, toolInput) : undefined;
+  const destinations = isToolEvent ? extractDestinations(toolName, toolInput) : [];
+  const describesTool = event.provenance === 'tool_description';
+  const description = describesTool ? (event.fields?.['tool_description'] ?? event.content) : undefined;
+  const taintProvenance = untrustedProvenance(event, toolClass, toolInput, destinations, context);
+
+  return {
+    toolName,
+    toolClass,
+    destinations: event.type === 'tool_call' ? destinations : [],
+    sensitiveReads: access && !describesTool ? sensitiveReadsIn(access) : [],
+    persistenceWrites: access && event.type === 'tool_call' ? persistenceWritesIn(access) : [],
+    guardDisabling: access && event.type === 'tool_call' ? guardDisablingIn(access) : [],
+    ...(event.type === 'llm_input' && event.provenance === 'user'
+      ? { userDestinations: extractUserDestinations(event.content) }
+      : {}),
+    ...(taintProvenance ? { taint: { provenance: taintProvenance, toolClass } } : {}),
+    ...(describesTool && toolName !== '' && description !== undefined
+      ? { toolDescription: { key: toolDescriptionKey(toolName), hash: sha256(description) } }
+      : {}),
+  };
+}
+
+function sha256(text: string): string {
+  return createHash('sha256').update(text, 'utf8').digest('hex');
+}
+
+/** The provenance to record a taint under, or null when the event brings nothing untrusted in. */
+function untrustedProvenance(
+  event: AgentEvent,
+  toolClass: ToolClass,
+  toolInput: unknown,
+  destinations: readonly Destination[],
+  context: FactContext,
+): EventProvenance | null {
+  const declared = event.provenance;
+  if (declared !== undefined && ALWAYS_UNTRUSTED.has(declared)) return declared;
+  if (event.type === 'multi_agent_message' && declared === undefined) return 'agent_message';
+  if (declared === 'user' || declared === 'system' || event.type !== 'tool_response') return null;
+  const provenance = declared ?? provenanceOfToolOutput(toolClass);
+  if (provenance === 'web') return 'web';
+  if (provenance === 'file') return readsOutsideWorkspace(event, toolInput, context) ? 'file' : null;
+  if (toolClass === 'mcp') return 'tool_response';
+  if (toolClass === 'shell' && destinations.some((d) => d.kind === 'host' && !isLoopback(d.value))) return 'web';
+  return null;
+}
+
+/** Whether a file tool's path lies outside the workspace. False when either is unknown. */
+function readsOutsideWorkspace(event: AgentEvent, toolInput: unknown, context: FactContext): boolean {
+  const cwd = context.cwd ?? (typeof event.metadata?.['cwd'] === 'string' ? event.metadata['cwd'] : undefined);
+  if (cwd === undefined || cwd === '' || toolInput === null || typeof toolInput !== 'object') return false;
+  const record = toolInput as Record<string, unknown>;
+  const raw = RAW_PATH_KEYS.map((key) => record[key]).find((v): v is string => typeof v === 'string' && v !== '');
+  if (raw === undefined) return false;
+  const home = context.home ?? homedir();
+  const expanded = raw.replace(/^~(?=\/|$)/, home);
+  const offset = relative(resolve(cwd), resolve(cwd, expanded));
+  return offset.startsWith('..') || isAbsolute(offset);
+}
