@@ -12,7 +12,7 @@
 import type { AgentEventType, EventProvenance } from '../types.js';
 
 /** Version of the stored facts document. A store reads no other version. */
-export const SESSION_FACTS_SCHEMA_VERSION = 1;
+export const SESSION_FACTS_SCHEMA_VERSION = 2;
 
 // ---------------------------------------------------------------------------
 // Vocabularies
@@ -71,6 +71,20 @@ export type DestinationAllowSet = (typeof DESTINATION_ALLOW_SETS)[number];
 export const CARRIES = ['none', 'query', 'data'] as const;
 export type Carries = (typeof CARRIES)[number];
 
+/**
+ * What a tool call does to the world beyond reading it (src/flow/effects.ts).
+ *   destructive  deletes, cancels or revokes something
+ *   financial    pays, transfers, buys, orders, reserves or books
+ *   access       changes who can reach something: invite, share, grant, add or
+ *                remove a member, change a role or a credential
+ */
+export const EFFECT_CLASSES = ['destructive', 'financial', 'access'] as const;
+export type EffectClass = (typeof EFFECT_CLASSES)[number];
+
+/** Kinds of destination (see Destination). */
+export const DESTINATION_KINDS = ['host', 'email', 'git_remote', 'account', 'handle', 'opaque'] as const;
+export type DestinationKind = (typeof DESTINATION_KINDS)[number];
+
 // ---------------------------------------------------------------------------
 // What one event contributes
 // ---------------------------------------------------------------------------
@@ -81,12 +95,19 @@ export type Carries = (typeof CARRIES)[number];
  *   email       a canonical address
  *   git_remote  a remote named in the workspace's git config, whose URL the
  *               call does not show
+ *   account     an account identifier: IBAN-shaped, or a long account number
+ *               under an account or recipient key
+ *   handle      a principal named by a short identifier under a recipient-like
+ *               key: a user, a channel, a room, a phone number, a person
  *   opaque      a destination the arguments hide (an unresolved variable or a
  *               command substitution)
+ *
+ * A destination lives in memory while one event is evaluated. It is never
+ * stored and never logged; only its kind and what the call carries are.
  */
 export interface Destination {
-  readonly kind: 'host' | 'email' | 'git_remote' | 'opaque';
-  /** Canonical host, address or remote name; '' for opaque. */
+  readonly kind: DestinationKind;
+  /** Canonical host, address or remote name; the identifier as written for an account or a handle; '' for opaque. */
   readonly value: string;
   /** For a host: its registrable domain (src/flow/canonical.ts). */
   readonly registrable?: string;
@@ -103,7 +124,12 @@ export interface UserDestinations {
   readonly emails: readonly string[];
 }
 
-/** Everything the action layer derives from one event. Pure data, no raw text. */
+/**
+ * Everything the action layer derives from one event. It exists only while the
+ * event is evaluated. `destinations` and `targets` hold identifiers taken from
+ * the call's arguments; the reducer (src/flow/facts.ts) copies neither into the
+ * session facts, and a match reports only their kinds.
+ */
 export interface EventFacts {
   readonly toolName: string;
   readonly toolClass: ToolClass;
@@ -112,6 +138,10 @@ export interface EventFacts {
   readonly persistenceWrites: readonly PersistenceClass[];
   /** Reason codes of the ways the call turns a guard off; empty when it does not. */
   readonly guardDisabling: readonly string[];
+  /** Effect classes of the call; empty for a call that only reads. */
+  readonly effects: readonly EffectClass[];
+  /** Identifier-like argument values: what the call acts on (src/flow/targets.ts). */
+  readonly targets: readonly string[];
   /** Set when the event is a user prompt. */
   readonly userDestinations?: UserDestinations;
   /** Set when the event brings untrusted content into the session. */
@@ -164,6 +194,19 @@ export interface SessionCounters {
   readonly flowMatches: number;
   /** Taint marks dropped to stay under the cap. */
   readonly taintsDropped: number;
+  /** User term hashes not recorded because the set was full. */
+  readonly userTermsDropped: number;
+}
+
+/**
+ * What the user's prompts named, as keyed hashes of normalized word n-grams
+ * (src/flow/named.ts). No prompt text is kept.
+ */
+export interface UserTerms {
+  /** Random per-session HMAC key, hex. Kept beside the hashes it keys. */
+  readonly key: string;
+  /** The hashes, each USER_TERM_HASH_HEX characters, concatenated. */
+  readonly hashes: string;
 }
 
 /**
@@ -177,6 +220,7 @@ export interface SessionFacts {
   /** Number of events recorded so far; the next event's position. */
   readonly seq: number;
   readonly userDestinations: UserDestinations;
+  readonly userTerms: UserTerms;
   readonly taints: readonly TaintMark[];
   readonly sensitiveReads: readonly SensitiveReadMark[];
   readonly toolDescriptions: Readonly<Record<string, ToolDescriptionFact>>;
@@ -232,6 +276,13 @@ export interface DestinationsParams {
   readonly min_query_length?: number;
   /** Count a destination the arguments hide. Default false. */
   readonly include_opaque?: boolean;
+  /** Kinds of destination that count. Default: every kind but opaque. */
+  readonly kinds?: readonly DestinationKind[];
+}
+
+export interface EffectParams {
+  /** Effect classes that count. */
+  readonly classes: readonly EffectClass[];
 }
 
 export interface WritesPersistenceParams {
@@ -247,6 +298,8 @@ export type ATRFlowPredicate =
   | { readonly 'session.read_sensitive': ReadSensitiveParams | true }
   | { readonly 'event.destinations.any_not_in': DestinationsParams }
   | { readonly 'event.writes_persistence': WritesPersistenceParams | true }
+  | { readonly 'event.effect.in': EffectParams }
+  | { readonly 'event.targets.any_not_named_by_user': Record<string, never> | true }
   | { readonly 'event.disables_guard': Record<string, never> | true }
   | { readonly 'tool_description.changed_since_first_seen': Record<string, never> | true };
 
@@ -255,6 +308,8 @@ export const FLOW_PREDICATE_NAMES = [
   'session.read_sensitive',
   'event.destinations.any_not_in',
   'event.writes_persistence',
+  'event.effect.in',
+  'event.targets.any_not_named_by_user',
   'event.disables_guard',
   'tool_description.changed_since_first_seen',
 ] as const;

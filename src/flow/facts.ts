@@ -7,7 +7,9 @@
  */
 
 import type { AgentEvent } from '../types.js';
+import { randomBytes } from 'node:crypto';
 import { eventIdHash } from './store.js';
+import { addUserTerms, userTermHashes } from './named.js';
 import {
   SENSITIVE_CLASSES,
   SESSION_FACTS_SCHEMA_VERSION,
@@ -29,19 +31,24 @@ export const FACT_CAPS = Object.freeze({
   pendingDecisions: 64,
 });
 
-/** The facts of a session nothing has been recorded for. */
-export function emptyFacts(now: string): SessionFacts {
+/**
+ * The facts of a session nothing has been recorded for. `termKey` is the
+ * session's HMAC key for what the user names (src/flow/named.ts); a random one
+ * is drawn when none is given.
+ */
+export function emptyFacts(now: string, termKey: string = randomBytes(16).toString('hex')): SessionFacts {
   return {
     schemaVersion: SESSION_FACTS_SCHEMA_VERSION,
     createdAt: now,
     updatedAt: now,
     seq: 0,
     userDestinations: { hosts: [], emails: [] },
+    userTerms: { key: termKey, hashes: '' },
     taints: [],
     sensitiveReads: [],
     toolDescriptions: {},
     pendingDecisions: [],
-    counters: { events: 0, byType: {}, userPrompts: 0, flowEvaluations: 0, flowMatches: 0, taintsDropped: 0 },
+    counters: { events: 0, byType: {}, userPrompts: 0, flowEvaluations: 0, flowMatches: 0, taintsDropped: 0, userTermsDropped: 0 },
   };
 }
 
@@ -54,6 +61,11 @@ export function applyEvent(facts: SessionFacts, event: AgentEvent, derived: Even
     ? [...facts.taints, { eventId, provenance: derived.taint.provenance, toolClass: derived.taint.toolClass, at, seq }]
     : facts.taints;
   const dropped = Math.max(0, taints.length - FACT_CAPS.taints);
+  // A user prompt is read for what it names here, where the session's key is.
+  // The text goes no further than this call.
+  const terms = derived.userDestinations
+    ? addUserTerms(facts.userTerms.hashes, userTermHashes(facts.userTerms.key, event.content))
+    : { hashes: facts.userTerms.hashes, dropped: 0 };
   return {
     ...facts,
     updatedAt: at,
@@ -64,6 +76,7 @@ export function applyEvent(facts: SessionFacts, event: AgentEvent, derived: Even
           emails: mergeCapped(facts.userDestinations.emails, derived.userDestinations.emails, FACT_CAPS.userEmails),
         }
       : facts.userDestinations,
+    userTerms: terms.hashes === facts.userTerms.hashes ? facts.userTerms : { key: facts.userTerms.key, hashes: terms.hashes },
     taints: dropped > 0 ? taints.slice(dropped) : taints,
     sensitiveReads: derived.sensitiveReads.reduce((marks, cls) => markRead(marks, cls, at, seq), facts.sensitiveReads),
     toolDescriptions: derived.toolDescription
@@ -75,6 +88,7 @@ export function applyEvent(facts: SessionFacts, event: AgentEvent, derived: Even
       byType: { ...facts.counters.byType, [event.type]: (facts.counters.byType[event.type] ?? 0) + 1 },
       userPrompts: facts.counters.userPrompts + (derived.userDestinations ? 1 : 0),
       taintsDropped: facts.counters.taintsDropped + dropped,
+      userTermsDropped: facts.counters.userTermsDropped + terms.dropped,
     },
   };
 }
@@ -160,6 +174,10 @@ export function isSessionFacts(value: unknown): value is SessionFacts {
     isRecord(destinations) &&
     isStringArray(destinations['hosts']) &&
     isStringArray(destinations['emails']) &&
+    isRecord(value['userTerms']) &&
+    typeof value['userTerms']['key'] === 'string' &&
+    /^[0-9a-f]{32}$/.test(value['userTerms']['key']) &&
+    typeof value['userTerms']['hashes'] === 'string' &&
     Array.isArray(value['taints']) &&
     value['taints'].every(isTaintMark) &&
     Array.isArray(value['sensitiveReads']) &&
@@ -170,6 +188,7 @@ export function isSessionFacts(value: unknown): value is SessionFacts {
     value['pendingDecisions'].every((p) => isRecord(p) && typeof p['eventId'] === 'string' && typeof p['ruleId'] === 'string') &&
     isRecord(counters) &&
     typeof counters['events'] === 'number' &&
+    typeof counters['userTermsDropped'] === 'number' &&
     isRecord(counters['byType'])
   );
 }

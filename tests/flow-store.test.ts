@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { FileSessionFactStore, resolveSessionDir } from '../src/flow/file-store.js';
@@ -96,7 +96,8 @@ describe('the facts reducer', () => {
 
   it('recognises its own documents and nothing else', () => {
     expect(isSessionFacts(emptyFacts(T0))).toBe(true);
-    expect(isSessionFacts({ ...emptyFacts(T0), schemaVersion: 2 })).toBe(false);
+    expect(isSessionFacts({ ...emptyFacts(T0), schemaVersion: 1 })).toBe(false);
+    expect(isSessionFacts({ ...emptyFacts(T0), userTerms: { key: 'not-hex', hashes: '' } })).toBe(false);
     expect(isSessionFacts({ ...emptyFacts(T0), taints: 'no' })).toBe(false);
     expect(isSessionFacts(null)).toBe(false);
     expect(isSessionFacts([])).toBe(false);
@@ -142,7 +143,7 @@ describe('FileSessionFactStore', () => {
     await new FileSessionFactStore({ dir }).update('k', record(webResponse('e1')));
     const facts = await new FileSessionFactStore({ dir }).load('k');
     expect(facts?.taints.map((t) => t.eventId)).toEqual([eventIdHash('e1')]);
-    expect(facts?.schemaVersion).toBe(1);
+    expect(facts?.schemaVersion).toBe(2);
   });
 
   it('leaves no temporary or lock file behind', async () => {
@@ -194,6 +195,15 @@ describe('FileSessionFactStore', () => {
     utimesSync(lock, old, old);
     await store.update('k', record(webResponse('e1')));
     expect((await store.load('k'))?.seq).toBe(1);
+  });
+
+  it('ends in lock_timeout, not in a loop, on a stale lock it cannot remove', async () => {
+    // A directory where the lock file should be: it looks stale and unlink fails on it.
+    const store = new FileSessionFactStore({ dir, staleLockMs: 0, lockTimeoutMs: 200 });
+    mkdirSync(join(dir, `${correlationKeyHash('k')}.json.lock`));
+    const started = Date.now();
+    await expect(store.update('k', record(webResponse('e1')))).rejects.toMatchObject({ code: 'lock_timeout' });
+    expect(Date.now() - started).toBeLessThan(5_000);
   });
 
   it('gives up with lock_timeout on a lock that is held, and writes nothing', async () => {

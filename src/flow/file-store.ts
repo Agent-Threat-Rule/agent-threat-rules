@@ -39,6 +39,7 @@ import {
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { isSessionFacts } from './facts.js';
+import { USER_TERM_HASH_HEX } from './named.js';
 import { FactStoreError, correlationKeyHash, type FactReducer, type SessionFactStore } from './store.js';
 import type { SessionFacts } from './types.js';
 
@@ -184,6 +185,16 @@ export class FileSessionFactStore implements SessionFactStore {
         fitted = { ...fitted, taints: kept, counters: { ...fitted.counters, taintsDropped: fitted.counters.taintsDropped + dropped } };
       } else if (fitted.userDestinations.hosts.length + fitted.userDestinations.emails.length > 1) {
         fitted = { ...fitted, userDestinations: { hosts: half(fitted.userDestinations.hosts), emails: half(fitted.userDestinations.emails) } };
+      } else if (fitted.userTerms.hashes.length > USER_TERM_HASH_HEX) {
+        // Keep the earliest half: the first prompts state the task. What goes is counted, and
+        // the record is then incomplete (namedOrUnknown in src/flow/named.ts).
+        const total = fitted.userTerms.hashes.length / USER_TERM_HASH_HEX;
+        const kept = Math.floor(total / 2);
+        fitted = {
+          ...fitted,
+          userTerms: { key: fitted.userTerms.key, hashes: fitted.userTerms.hashes.slice(0, kept * USER_TERM_HASH_HEX) },
+          counters: { ...fitted.counters, userTermsDropped: fitted.counters.userTermsDropped + (total - kept) },
+        };
       } else if (Object.keys(fitted.toolDescriptions).length > 0) {
         fitted = { ...fitted, toolDescriptions: {} };
       } else {
@@ -219,10 +230,13 @@ export class FileSessionFactStore implements SessionFactStore {
           throw new FactStoreError('io', `cannot create the session lock: ${describe(cause)}`, { cause });
         }
       }
-      if (this.lockIsStale(lock)) continue;
+      // The deadline is checked before every retry, including the retry after a
+      // stale lock was removed: a lock that can be seen but not removed must
+      // end in lock_timeout, not in a loop.
       if (this.now() >= deadline) {
         throw new FactStoreError('lock_timeout', `session facts stayed locked for ${this.lockTimeoutMs} ms`);
       }
+      if (this.lockIsStale(lock)) continue;
       sleepSync(Math.min(5 + attempt * 5, 50));
     }
   }
