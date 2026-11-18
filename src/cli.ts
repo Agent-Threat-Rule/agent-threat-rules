@@ -29,6 +29,8 @@ import {
 } from './enforcement.js';
 import type { ModelDecisions } from './verdict.js';
 import { LANES, type Lane } from './quality/rule-contract.js';
+import { GUARD_COMMAND, mergeGuardHooks } from './cli/init-hooks.js';
+import { resolveGuardFlow } from './cli/guard-flow.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -63,6 +65,7 @@ ${BOLD}Usage:${RESET}
   atr convert <splunk|elastic|numbat|quarry> [--rules <dir>] [--output <file|dir>]
                                            Convert rules to SIEM query format
   atr guard [--rules <dir>] [--dry-run] [--lane <l>] [--blocking]
+            [--extra-rules <dir>] [--session-dir <dir>] [--no-session-facts]
                                            Start as Claude Code hook (stdio)
   atr init [--global]                      Setup ATR guard hook for Claude Code
   atr mcp                                  Start MCP server (stdio transport)
@@ -108,6 +111,20 @@ ${BOLD}Options:${RESET}
                    no response action above the observe tier. Overrides
                    ATR_BLOCKING.
   --no-blocking    Force blocking off even if ATR_BLOCKING is set.
+  --extra-rules <dir>
+                   Load the rules in this directory beside the main rule set
+                   (guard mode). Flow rules are not in the bundled set; in the
+                   source repository they are in rules-preview/flow.
+  --session-dir <dir>
+                   Where the guard keeps session facts (derived facts only, no
+                   prompt or tool text) once a flow rule is loaded. Default
+                   ~/.atr/sessions. Overrides ATR_SESSION_DIR.
+  --decision-log <file>
+                   Where flow ask/deny decisions are logged, one JSON line each.
+                   Default <session-dir>/decisions.jsonl. Overrides ATR_DECISION_LOG.
+  --no-session-facts
+                   Keep no session facts. Flow rules then do not fire (the guard
+                   reports atr_flow: no_store). Same as ATR_SESSION_FACTS=off.
   --dry-run        Log actions without executing (guard mode)
   --fail-open      Default to allow on errors (guard mode, default: true)
   --timeout <ms>   Evaluation timeout in ms (guard mode, default: 5000)
@@ -168,7 +185,7 @@ function parseArgs(argv: string[]): { command: string; target: string; options: 
   for (let i = 1; i < args.length; i++) {
     if (args[i].startsWith('--')) {
       const key = args[i].slice(2);
-      if (key === 'json' || key === 'sarif' || key === 'help' || key === 'dry-run' || key === 'fail-open' || key === 'global' || key === 'svg' || key === 'no-report' || key === 'report-to-cloud' || key === 'semantic' || key === 'semantic-no-json-mode' || key === 'blocking' || key === 'no-blocking') {
+      if (key === 'json' || key === 'sarif' || key === 'help' || key === 'dry-run' || key === 'fail-open' || key === 'global' || key === 'svg' || key === 'no-report' || key === 'report-to-cloud' || key === 'semantic' || key === 'semantic-no-json-mode' || key === 'blocking' || key === 'no-blocking' || key === 'no-session-facts') {
         options[key] = 'true';
       } else {
         options[key] = args[++i] ?? '';
@@ -666,8 +683,20 @@ async function cmdGuard(options: Record<string, string>): Promise<void> {
 
   // Everything below receives the resolved posture explicitly. None of these
   // constructors reads the environment.
-  const engine = new ATREngine({ rulesDir, lane: policy.lane });
+  // The action layer's session facts and decision log. The environment is read
+  // here, in the CLI, and the result handed to the engine explicitly.
+  const guardFlow = resolveGuardFlow(options, process.env, policy.blocking);
+  // --extra-rules: a second directory loaded beside the main one, for rules that
+  // are not part of the bundled set (rules-preview/ in the source repository).
+  const extraRules = loadExtraRules(options['extra-rules']);
+  const engine = new ATREngine({
+    rulesDir,
+    lane: policy.lane,
+    ...(extraRules.length > 0 ? { rules: extraRules } : {}),
+    ...(guardFlow.flow ? { flow: guardFlow.flow } : {}),
+  });
   const ruleCount = await engine.loadRules();
+  const flowRuleCount = engine.getFlowRules().length;
 
   const adapter = new StdioAdapter();
   const executor = new ActionExecutor({ adapter, dryRun, blocking: policy.blocking });
@@ -689,10 +718,23 @@ async function cmdGuard(options: Record<string, string>): Promise<void> {
     `[atr-guard] lane=${engine.getLane()} blocking=${handler.isBlocking() ? 'on' : 'off'}` +
     `${handler.isBlocking()
       ? ' (deny/ask only; never approves a tool call)'
-      : ' (advisory: detections are reported, nothing is blocked)'}\n`
+      : ' (advisory: detections are reported, nothing is blocked)'}\n` +
+    `[atr-guard] flow-rules=${flowRuleCount} ` +
+    `${flowRuleCount === 0 && guardFlow.flow ? 'session-facts=idle (no flow rule loaded; nothing is written)' : guardFlow.banner}\n`
   );
 
   await handler.startStdioLoop();
+}
+
+/** Rules from the `--extra-rules` directory. A directory that cannot be read is a usage error. */
+function loadExtraRules(dir: string | undefined): ATRRule[] {
+  if (dir === undefined || dir.trim() === '') return [];
+  const path = resolve(dir);
+  if (!existsSync(path) || !statSync(path).isDirectory()) {
+    console.error(`${RED}Error: --extra-rules "${dir}" is not a directory.${RESET}`);
+    process.exit(1);
+  }
+  return loadRulesFromDirectory(path);
 }
 
 // --- MCP command ---
@@ -993,13 +1035,6 @@ function cmdInit(options: Record<string, string>): void {
     }
   }
 
-  const hookEntry = {
-    // Empty matcher means "match all tools" in Claude Code hooks —
-    // this is intentional so every tool call is scanned against ATR rules.
-    matcher: '',
-    hooks: [{ type: 'command', command: 'npx agent-threat-rules guard' }],
-  };
-
   // Determine target settings file
   const settingsPath = isGlobal
     ? join(homedir(), '.claude', 'settings.json')
@@ -1030,52 +1065,15 @@ function cmdInit(options: Record<string, string>): void {
     }
   }
 
-  // Navigate into hooks.PreToolUse, creating structure as needed
-  if (!settings['hooks'] || typeof settings['hooks'] !== 'object') {
-    settings['hooks'] = {};
-  }
-  const hooks = settings['hooks'] as Record<string, unknown>;
-
-  if (!Array.isArray(hooks['PreToolUse'])) {
-    hooks['PreToolUse'] = [];
-  }
-  const preToolUse = hooks['PreToolUse'] as Array<Record<string, unknown>>;
-
-  // Check if the guard hook is already configured. The command lives inside
-  // each entry's nested `hooks` array; we also tolerate the legacy flat
-  // `command` field so re-running init stays idempotent on older configs.
-  const hasGuardCommand = (entry: unknown): boolean => {
-    if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
-      return false;
-    }
-    const e = entry as Record<string, unknown>;
-    if (e['command'] === 'npx agent-threat-rules guard') {
-      return true;
-    }
-    const nested = e['hooks'];
-    return (
-      Array.isArray(nested) &&
-      nested.some(
-        (h) =>
-          typeof h === 'object' &&
-          h !== null &&
-          (h as Record<string, unknown>)['command'] === 'npx agent-threat-rules guard'
-      )
-    );
-  };
-
-  const alreadyConfigured = preToolUse.some(hasGuardCommand);
-
-  if (alreadyConfigured) {
+  // Register the guard for the three events the action layer needs, leaving
+  // every other hook, and any guard entry already there, as it is.
+  const merge = mergeGuardHooks(settings);
+  if (merge.added.length === 0) {
     console.log(`${GREEN}ATR guard hook already configured${RESET} in ${settingsPath}`);
     return;
   }
 
-  // Add the hook entry
-  preToolUse.push(hookEntry);
-
-  // Write back
-  writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + '\n', 'utf-8');
+  writeFileSync(settingsPath, JSON.stringify(merge.settings, null, 2) + '\n', 'utf-8');
 
   const relPath = settingsPath.startsWith(cwd + sep)
     ? settingsPath.slice(cwd.length + 1)
@@ -1083,10 +1081,17 @@ function cmdInit(options: Record<string, string>): void {
 
   console.log(`\n${GREEN}ATR guard hook configured successfully.${RESET}\n`);
   console.log(`  File: ${relPath}`);
-  console.log(`  Hook: PreToolUse -> npx agent-threat-rules guard\n`);
+  for (const event of merge.added) {
+    console.log(`  Hook: ${event} -> ${GUARD_COMMAND}`);
+  }
+  if (merge.present.length > 0) {
+    console.log(`  ${DIM}Already present, left as it was: ${merge.present.join(', ')}${RESET}`);
+  }
+  console.log('');
   console.log(`${DIM}Every tool call Claude Code makes will now be scanned against ATR`);
   console.log(`threat detection rules before execution. Suspicious actions will be`);
-  console.log(`flagged with severity and recommendation.${RESET}\n`);
+  console.log(`flagged with severity and recommendation. Prompts and tool results are`);
+  console.log(`scanned too.${RESET}\n`);
   console.log(`${BOLD}Mode: advisory.${RESET} ${DIM}The guard reports detections and does NOT block:`);
   console.log(`it emits no permissionDecision, so Claude Code's own permission flow is`);
   console.log(`untouched. Turn blocking on when you have chosen a lane you trust:`);

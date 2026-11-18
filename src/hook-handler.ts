@@ -1,7 +1,7 @@
 /**
  * Hook Handler - Bridges Claude Code hooks to the ATR engine.
  *
- * Converts HookInput (PreToolUse/PostToolUse) into AgentEvents,
+ * Converts HookInput (PreToolUse/PostToolUse/UserPromptSubmit) into AgentEvents,
  * evaluates them, and returns HookOutput for the agent host.
  *
  * Supports a stdio JSON-lines loop for use as a Claude Code hook process.
@@ -27,6 +27,7 @@
  * @module agent-threat-rules/hook-handler
  */
 
+import { randomUUID } from 'node:crypto';
 import { createInterface } from 'node:readline';
 import type {
   AgentEvent,
@@ -39,6 +40,7 @@ import type { ATREngine } from './engine.js';
 import type { ActionExecutor } from './action-executor.js';
 import { blockingFromConfig } from './enforcement.js';
 import { toolOutputText } from './hook-tool-output.js';
+import { classifyTool, provenanceOfToolOutput } from './flow/tool-class.js';
 
 /** Default evaluation timeout in milliseconds */
 const DEFAULT_TIMEOUT_MS = 5_000;
@@ -93,6 +95,7 @@ function hookInputToEvent(input: HookInput): AgentEvent {
   // tool_response under hook_event_name and tool_call under ATR's own `hook`.
   // Rules admitted only on tool_call could not fire on any real event.
   const hookEvent = hookEventOf(input);
+  if (hookEvent === 'UserPromptSubmit') return userPromptEvent(input);
   const isPreTool = hookEvent === 'PreToolUse';
   const type = isPreTool ? 'tool_call' : 'tool_response';
 
@@ -124,7 +127,51 @@ function hookInputToEvent(input: HookInput): AgentEvent {
     timestamp: input.timestamp ?? new Date().toISOString(),
     content,
     fields: Object.freeze(fields),
+    ...eventIdentity(input, isPreTool),
+    // What a tool call says is the agent's own; only what comes back has a source.
+    ...(isPreTool ? {} : { provenance: provenanceOfToolOutput(classifyTool(input.tool_name ?? '')) }),
+    ...(isPreTool
+      ? {}
+      : { outcome: hookEvent !== 'PostToolUseFailure' ? ('success' as const) : input.is_interrupt ? ('interrupted' as const) : ('error' as const) }),
+  });
+}
+
+/**
+ * What the host says about who and where: the session, the subagent, the
+ * workspace, and an identifier for the event.
+ *
+ * A tool call takes the host's tool_use_id as its event id. Its result is a
+ * second event, so it takes `<tool_use_id>:result` and names the call as its
+ * parent. A host that sends no id gets a generated one, which no later event
+ * can name.
+ */
+function eventIdentity(input: HookInput, isCall: boolean): Partial<AgentEvent> {
+  const toolUseId = typeof input.tool_use_id === 'string' && input.tool_use_id !== '' ? input.tool_use_id : undefined;
+  const metadata: Record<string, unknown> = {
+    ...(typeof input.cwd === 'string' ? { cwd: input.cwd } : {}),
+    ...(typeof input.transcript_path === 'string' ? { transcript_path: input.transcript_path } : {}),
+    ...(typeof input.permission_mode === 'string' ? { permission_mode: input.permission_mode } : {}),
+    ...(typeof input.agent_type === 'string' ? { agent_type: input.agent_type } : {}),
+  };
+  return {
+    eventId: toolUseId === undefined ? randomUUID() : isCall ? toolUseId : `${toolUseId}:result`,
+    ...(toolUseId !== undefined && !isCall ? { parentEventId: toolUseId } : {}),
     sessionId: input.session_id,
+    ...(typeof input.agent_id === 'string' && input.agent_id !== '' ? { agentId: input.agent_id } : {}),
+    ...(Object.keys(metadata).length > 0 ? { metadata: Object.freeze(metadata) } : {}),
+  };
+}
+
+/** A prompt the user submitted: an llm_input event whose provenance is the user. */
+function userPromptEvent(input: HookInput): AgentEvent {
+  const prompt = typeof input.prompt === 'string' ? input.prompt : '';
+  return Object.freeze({
+    type: 'llm_input' as const,
+    timestamp: input.timestamp ?? new Date().toISOString(),
+    content: prompt,
+    fields: Object.freeze({ user_input: prompt, content: prompt }),
+    ...eventIdentity({ ...input, tool_use_id: undefined }, true),
+    provenance: 'user' as const,
   });
 }
 
@@ -295,6 +342,29 @@ export function toClaudeCodePostToolUse(
 }
 
 /**
+ * Map a verdict to what the guard prints for a UserPromptSubmit event.
+ *
+ * ATR NEVER HOLDS BACK THE USER'S OWN PROMPT, in either mode. The prompt is
+ * read for two things: the destinations the user names, which the session
+ * facts record, and whatever the rules find in it, which is reported here under
+ * the atr_* keys. Claude Code blocks a prompt on `decision: 'block'`; this
+ * function never sets it, and emits no hookSpecificOutput, so nothing is added
+ * to the model's context either.
+ */
+export function toClaudeCodeUserPromptSubmit(
+  output: HookOutput,
+  options: HookContractOptions = {}
+): Record<string, unknown> {
+  return {
+    ...(options.blocking ? {} : { atr_advisory: true }),
+    atr_hook_event: 'UserPromptSubmit',
+    atr_decision: output.decision,
+    atr_reason: output.reason ?? output.message ?? '',
+    ...(output.matched_rules ? { matched_rules: output.matched_rules } : {}),
+  };
+}
+
+/**
  * Run a promise with a timeout. Resolves to the promise result
  * or rejects with a timeout error.
  *
@@ -336,6 +406,11 @@ function withTimeout<T>(
  */
 export function hookEventOf(input: HookInput): string | undefined {
   return input.hook_event_name ?? input.hook;
+}
+
+/** Add `atr_flow` to a host payload when the engine reported a flow status. */
+function withFlowStatus(output: HookOutput, payload: Record<string, unknown>): Record<string, unknown> {
+  return output.flow_status === undefined ? payload : { ...payload, atr_flow: output.flow_status };
 }
 
 export class HookHandler {
@@ -393,6 +468,19 @@ export class HookHandler {
   }
 
   /**
+   * Handle a UserPromptSubmit hook event: the prompt is evaluated as an
+   * llm_input event whose provenance is the user, which is also how the
+   * destinations it names reach the session facts.
+   */
+  async handleUserPromptSubmit(input: HookInput): Promise<HookOutput> {
+    try {
+      return await this.evaluateAndRespond(hookInputToEvent(input));
+    } catch (err) {
+      return this.handleError(err);
+    }
+  }
+
+  /**
    * Start a stdio JSON-lines loop.
    *
    * Reads one JSON object per line from stdin, dispatches to the
@@ -421,7 +509,7 @@ export class HookHandler {
       try {
         const input = JSON.parse(trimmed) as HookInput;
         const named = hookEventOf(input);
-        if (named === 'PostToolUse' || named === 'PostToolUseFailure') hookType = named;
+        if (named === 'PostToolUse' || named === 'PostToolUseFailure' || named === 'UserPromptSubmit') hookType = named;
         output = await this.dispatch(input);
       } catch (err) {
         output = this.handleError(err);
@@ -433,9 +521,11 @@ export class HookHandler {
       const payload =
         format === 'generic'
           ? (output as unknown as Record<string, unknown>)
-          : hookType === 'PreToolUse'
+          : withFlowStatus(output, hookType === 'PreToolUse'
             ? toClaudeCodePreToolUse(output, contractOptions)
-            : toClaudeCodePostToolUse(output, contractOptions, hookType);
+            : hookType === 'UserPromptSubmit'
+              ? toClaudeCodeUserPromptSubmit(output, contractOptions)
+              : toClaudeCodePostToolUse(output, contractOptions, hookType));
 
       process.stdout.write(JSON.stringify(payload) + '\n');
     }
@@ -452,6 +542,8 @@ export class HookHandler {
         return this.handlePostToolUse(input);
       case 'PostToolUseFailure':
         return this.handlePostToolUseFailure(input);
+      case 'UserPromptSubmit':
+        return this.handleUserPromptSubmit(input);
       default:
         return allowOutput(`Unknown hook type: ${String(hookEventOf(input))}`);
     }
@@ -461,14 +553,29 @@ export class HookHandler {
    * Evaluate an event with timeout and convert the verdict to HookOutput.
    */
   private async evaluateAndRespond(event: AgentEvent): Promise<HookOutput> {
-    const { verdict } = await withTimeout(
+    const { verdict, flow } = await withTimeout(
       this.engine.evaluateWithVerdict(event, this.executor),
       this.timeoutMs
     );
 
+    // A store that could not be read means flow rules did not look at this
+    // event. That is a guard error, and it follows the guard's error policy:
+    // allowed through by default, denied under failOpen: false.
+    if (flow?.status === 'store_error') {
+      process.stderr.write(`[atr-guard] Session facts unavailable (${flow.reason ?? 'unknown'}); flow rules not evaluated\n`);
+      if (!this.failOpen) {
+        return Object.freeze({
+          decision: 'deny' as VerdictOutcome,
+          reason: `Guard error (fail-closed): session facts unavailable (${flow.reason ?? 'unknown'})`,
+          flow_status: flow.status,
+        });
+      }
+    }
+
     const matchedRules = verdict.matches.map((m) => m.rule.id);
 
     return Object.freeze({
+      ...(flow ? { flow_status: flow.status } : {}),
       decision: verdict.outcome,
       reason: verdict.reason,
       message: verdict.outcome === 'deny'
