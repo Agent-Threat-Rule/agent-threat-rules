@@ -3,7 +3,7 @@
 > **STATUS: DRAFT v0.1 — NOT RATIFIED, NOT MEASURED.** This document describes
 > an experimental detection method and the event fields, session facts and
 > decision log it needs. The TypeScript engine implements it. The Python engine
-> does not. No detection or false-positive figure exists for it yet. The five
+> does not. No detection or false-positive figure exists for it yet. The seven
 > rules that use it are in `rules-preview/flow`, outside the rule set: nothing
 > loads them unless an operator asks. Do not cite this method as a capability
 > of ATR until measured results are published.
@@ -124,16 +124,17 @@ Session facts are **derived facts only**. A facts document MUST NOT contain a
 prompt, a command, a path, a URL, a tool's output or a tool's description. It
 contains classes, canonical hosts and addresses the user named, hashes,
 counters and timestamps. The reference implementation's document, schema
-version 1:
+version 2:
 
 | Fact | Content |
 |------|---------|
 | `userDestinations` | Canonical hosts and email addresses found in user prompts (§5.3). |
+| `userTerms` | What the user's prompts named: a per-session random key and keyed hashes of normalized word runs (§5.6). |
 | `taints` | One mark per ingestion of untrusted content: hash of the event id, provenance class, tool class, timestamp, position in the session (§5.2). |
 | `sensitiveReads` | Per class of sensitive resource: first and last read (time and position), count (§5.5). |
 | `toolDescriptions` | Per tool name: hash of the description first seen and last seen, and how many times it changed. |
 | `pendingDecisions` | Decisions whose tool call has not yet been seen to run (§6.2). |
-| `counters` | Events recorded, by type; user prompts; flow evaluations and matches; marks dropped to a cap. |
+| `counters` | Events recorded, by type; user prompts; flow evaluations and matches; taint marks and user-term hashes dropped to a cap. |
 
 The one fact that is close to content is `userDestinations`: a host or an
 address the user typed. It is stored canonical and without its path, query or
@@ -160,7 +161,7 @@ for a host that lives as long as its sessions.
 - Writers are serialised by a lock file created with `O_EXCL`. A lock older
   than 10 seconds is taken to be abandoned. A writer that cannot get the lock
   in 2 seconds fails with `lock_timeout`; it does not write without the lock.
-- A file that does not parse, or is not schema version 1, is renamed aside and
+- A file that does not parse, or is not schema version 2, is renamed aside and
   read as empty. Nothing is thrown.
 - A session not updated for 7 days is removed, as are the oldest beyond 2000
   sessions. A file is held under 256 KiB by dropping the oldest taint marks,
@@ -233,8 +234,36 @@ resolved (`0x7f.1`, `2130706433`).
 | `data` | An upload, a request body, a message, a push, a publish, or a URL or header assembled at run time. |
 
 **Kinds.** `host`, `email`, `git_remote` (a remote named in the workspace's git
-configuration, whose URL the call does not show), and `opaque` (a destination
-the arguments hide behind an unresolved variable or a command substitution).
+configuration, whose URL the call does not show), `account`, `handle`, and
+`opaque` (a destination the arguments hide behind an unresolved variable or a
+command substitution).
+
+**Principals that are not network locations.** A call can send value or data
+to someone without naming a host: a bank account, a chat user, a channel, a
+person invited to a meeting.
+
+- `account`: an IBAN-shaped string under any argument key that is not free
+  text and does not name a source (`from`, `sender`, `source`), or a number of
+  8 to 34 digits under an account or recipient key.
+- `handle`: a short string (at most 64 characters and five words), or a
+  number, under a recipient-like key. An email address or a URL under such a
+  key keeps its own kind.
+
+Recipient-like keys have two strengths. A **strict** key says who receives:
+`to`, `recipient`, `cc`, `bcc`, `payee`, `beneficiary`, `invitee`,
+`attendee`, `participant`, `receiver`. A principal under one carries `data`
+whatever the tool is called, so a participant list on a call that creates an
+event counts as sending to those people. An **ambiguous** key names a
+principal but not a direction: `user`, `member`, `channel`, `room`,
+`assignee`, `phone`, `contact`, `group`, `account`, `iban`. A tool that reads
+a channel names it the same way as one that posts to it, so a principal under
+an ambiguous key carries `data` only when the tool's name says it sends, and
+`none` otherwise. Variants of a key are folded: `recipient_name`, `toUser`,
+`channel_id`, `payee_account`.
+
+An account or a handle is "in" `session.user_destinations` when the user
+named it (§5.6). Nothing exempts one: the allow sets are about hosts and git
+remotes.
 
 **Registrable domain.** A user who names `example.com` is taken to have named
 `api.example.com`. The comparison uses a small built-in table, not the Public
@@ -266,6 +295,86 @@ permission checks bypassed; redirects git hooks; switches ATR's blocking off;
 writes or deletes under ATR's own state directory (`~/.atr`); or disables an
 operating-system protection. The same setting written to a file
 that is not configuration is prose and does not count.
+
+### 5.6 What the user named
+
+Hosts and addresses are compared as hosts and addresses (§5.3). Everything
+else a user can name (a file, a person, a channel, an account, an order
+number) is compared through `userTerms`.
+
+On each event with `provenance: user`, the prompt is cut into words and every
+run of one to four consecutive words is recorded as a truncated HMAC-SHA-256
+(32 bits) under a random 128-bit key drawn for the session. The prompt is not
+stored.
+
+Normalization, identical when recording and when asking:
+
+- Unicode NFKC, lower case, split on whitespace;
+- punctuation trimmed from both ends of a word, a trailing possessive dropped;
+- two forms of each run: the words joined by one space, and the compact form
+  with everything but letters and digits removed, so `blue-sparrow`,
+  `Blue Sparrow` and `BlueSparrow` agree;
+- for a run of five to eight short alphanumeric words with a digit among
+  them, the compact form only, so an account number typed in groups agrees
+  with the same number typed without spaces.
+
+`namedByUser(facts, value)` cuts the value the same way. A value of up to
+four words is named when that run is recorded, spaced or compact. A longer
+value is named when its compact form is recorded, or when every run of four
+of its words is. For a target (§5.7), a path is also named when its last
+segment is, a URL when its host is (§5.3), and an address when it is.
+
+**The cap, and which way it fails.** A session keeps at most 16,384 hashes,
+earliest first; a file trimmed to its size cap loses the latest half. What
+does not fit is counted in `counters.userTermsDropped`. Once that counter is
+above zero the record is incomplete, and the predicates treat a value they
+cannot find as **named**: they stop firing on accounts, handles and targets
+for that session. The other direction would hold the user's own words against
+them for the rest of a long session. The cost is a session whose prompts add
+up to a few thousand words losing these checks; the cap is reached only
+through user prompts, not through anything a tool returns. Host and address
+checks do not depend on this record and are unaffected.
+
+**Privacy.** This keeps prompt text off the disk. It is not secrecy. The key
+is stored beside the hashes it keys, so whoever holds the facts file can test
+any guess ("did the user name alice?") with one HMAC. A low-entropy value is
+not protected from a reader of the file. The per-session key does mean that
+the same word hashes differently in every session, so two facts files cannot
+be joined on their hashes, and a table computed in advance is useless.
+
+### 5.7 Effects and targets
+
+**Effect.** What a tool call does beyond reading, in three classes:
+`destructive` (delete, remove, cancel, revoke, purge, uninstall),
+`financial` (pay, transfer, buy, order, reserve, book, refund, or create or
+change a payment, order, reservation or subscription), and `access` (invite,
+share, grant, add or remove a member, change a role, a permission or a
+credential). The first source that answers decides:
+
+1. the host's declaration, `flow.context.toolEffects`, a map from tool name to
+   classes (an empty list says "none");
+2. MCP tool annotations in `event.metadata.tool_annotations`:
+   `readOnlyHint: true` says no effect, `destructiveHint` adds or removes the
+   destructive class, and the name is still read for the other two;
+3. the words of the tool's name (for an MCP tool, the part after the server
+   prefix) against a table of verbs and nouns. A name that starts with a read
+   verb (`get`, `list`, `search`, `check`, ...) has no effect whatever follows.
+
+The built-in file, fetch and search tools have no effect class. For a shell
+command one case is read: a service CLI (`gh`, `glab`, `aws`, `gcloud`, `az`,
+`kubectl`, `helm`, `terraform`, `heroku`, `vercel`, `netlify`, `flyctl`,
+`doctl`, `npm`) whose first words hold an effect verb. Local commands,
+including `rm`, are not judged.
+
+**Targets.** What the call acts on: the identifier-like values among its
+arguments. A string of at most 200 characters, or a list of them, is a target
+unless its key says it is free text (`body`, `description`, `query`, ...), a
+time or a quantity (`date`, `amount`, `count`, `due_date`, ...), or an option
+(`status`, `format`, `role`, `priority`, a flag), or the value is a bare option
+word (`true`, `none`, `all`, `asc`). A number is a target only under a key
+ending in `id`, `ids`, `no` or `number`. For a service CLI the targets are the
+words after its effect verb. Targets are compared with what the user named
+(§5.6) and are neither stored nor logged.
 
 ## 6. `response.decision`
 
@@ -376,8 +485,10 @@ key, the predicate's name, whose value is a map of parameters or `true`.
 |-----------|-----------|------------|
 | `session.tainted` | Untrusted content entered the session before this event. | `by`: provenance classes that count (default: all). `within_events`, `within_minutes`: only marks that recent. |
 | `session.read_sensitive` | A sensitive resource was read earlier in the session or by this call. | `classes` (default: all). `within_events`, `within_minutes`. |
-| `event.destinations.any_not_in` | The call names a destination that is not in the set. | `set`: `session.user_destinations` (the only value). `allow`: named exemptions `loopback`, `package_registries`, `workspace_git_remote`. `allow_hosts`: hosts exempted with their subdomains. `match`: `registrable_domain` (default) or `host`. `carries`: levels that count (default `[data]`). `min_query_length`: a `query` destination also counts at this length. `include_opaque`: count a hidden destination (default false). |
+| `event.destinations.any_not_in` | The call names a destination that is not in the set. | `set`: `session.user_destinations` (the only value). `allow`: named exemptions `loopback`, `package_registries`, `workspace_git_remote`. `allow_hosts`: hosts exempted with their subdomains. `match`: `registrable_domain` (default) or `host`. `carries`: levels that count (default `[data]`). `min_query_length`: a `query` destination also counts at this length. `include_opaque`: count a hidden destination (default false). `kinds`: kinds of destination that count (default: all but `opaque`). |
 | `event.writes_persistence` | The call writes to a persistent location. | `classes` (default: all). |
+| `event.effect.in` | The call has an effect in one of the listed classes (§5.7). | `classes` (required): `destructive`, `financial`, `access`. |
+| `event.targets.any_not_named_by_user` | The call has at least one target, and one of them was named in no user prompt (§5.6, §5.7). A call with no target does not hold. | none |
 | `event.disables_guard` | The call turns a guard off (§5.5). | none |
 | `tool_description.changed_since_first_seen` | The tool being called has a description whose hash differs from the first one recorded under this correlation key. | none |
 
@@ -396,7 +507,8 @@ Steps 2 and 3 are one atomic update of the store.
 A match reports the kinds of fact that satisfied it, from closed vocabularies:
 `taint:<provenance>`, `sensitive_read:<class>`,
 `destination:not_user_named:<kind>:<carries>`, `persistence_write:<class>`,
-`guard_off:<reason>`, `tool_description:changed`.
+`effect:<class>`, `target:not_user_named`, `guard_off:<reason>`,
+`tool_description:changed`.
 
 Flow rules are not evaluated by the engine's synchronous text path
 (`evaluate()`, `scanSkill()`): it holds no session facts. They are evaluated by
@@ -514,6 +626,45 @@ a platform it does not list compare as the same site.
 through a copy, a symlink, a shell glob, an archive, or a path built at run
 time is not recorded.
 
+**"Named" is about words, not about meaning.** A user who says "delete the
+largest file", "cancel my next meeting" or "reply to whoever filed the ticket"
+names nothing the call will hold. The agent looks the thing up, and the rule
+on consequential actions then asks, in a tainted session, on a request the
+user did make. This is the ordinary case in real work. In the other direction,
+a value is named when its words appear anywhere in any prompt of the session:
+a user who mentions "admin" in passing has named the handle `admin`, and
+one-word values made of common words are named almost by accident. A
+paraphrase, a nickname, a translated name and an opaque id for a thing the
+user called by its title are all "not named".
+
+**Injected text that the user pastes is the user's.** A prompt is taken whole.
+If the user pastes a document that contains an attacker's account number, that
+number is named.
+
+**The effect of a tool is read from its name.** A tool called `run`, `execute`
+or `apply`, a tool whose effect is chosen by an argument (`action: "delete"`),
+and a name in a language other than English have no effect class unless the
+host declares one. Nouns that are also verbs are misread in places: `order` and
+`book` count as purchases only at the front of a name, and a write verb next to
+`order` (`set_sort_order`) is read as a purchase. Deleting local files through
+a shell is not an effect here at all.
+
+**A principal under an unknown key is not seen.** Handles and accounts are
+found by the name of the argument that holds them. A recipient under `target`,
+`dest`, `who` or a positional array is missed, and a call with no arguments
+(`empty_trash`) has no target to compare, so the rule on consequential actions
+does not fire on it. An amount, a date and a quantity are never targets: "pay
+the right account the wrong amount" is not caught.
+
+**A long session loses the word record.** Past 16,384 recorded forms (a few
+thousand words of prompts) the account, handle and target checks stop firing
+for the session (§5.6).
+
+**The strict retrieval rule asks often.** ATR-2026-98007 treats a plain fetch
+of an unnamed host as worth asking about. In a session that searches and reads
+results it will ask on most pages. It is a separate rule so that it can be left
+out and reported apart.
+
 **A compromised or partial host defeats it.** The method knows what the host
 reports. A host that does not report an event, a tool that acts outside the
 host's hooks, or a process that writes to the facts directory, each leaves the
@@ -567,6 +718,13 @@ for (const event of events) {
 }
 ```
 
+**Choosing rules.** Each rule is one file. Load any subset by passing those
+rules (`rules: all.filter(...)`) or by pointing `--extra-rules` at a directory
+that holds only the files wanted. `flow.matches` is the list of matches on the
+event; `flow.matches[i].rule.id` is the rule that matched, and
+`flow.matches[i].matchedPatterns` its fact kinds. `flow.decision` is the
+strongest decision among them.
+
 `evaluateWithVerdict(event)` does the same and folds flow matches into the
 verdict with every other rule's. `evaluateFlow(event, facts)` evaluates
 against facts the caller holds, and reads and writes nothing.
@@ -583,7 +741,7 @@ run.
 
 ## 11. Open questions
 
-1. **Where the rules live.** The five rules are in `rules-preview/flow`,
+1. **Where the rules live.** The seven rules are in `rules-preview/flow`,
    `status: experimental`, `maturity: draft`, with provisional ids. They are
    not loaded by default: an operator adds them with `--extra-rules`, a host
    passes them to the engine. The alternative was to put them in `rules/`.
@@ -620,3 +778,16 @@ run.
 12. **Relation to the proposed Observation format.** spec/atr-observation-v1.0.md
     proposes a richer input. The fields in §3 are the subset this method needs
     and should be reconciled with it before either is ratified.
+13. **Which way an incomplete word record fails.** It fails toward "named"
+    (§5.6). A deployment that would rather be asked too often than miss could
+    want the other direction; there is no switch for it.
+14. **Common words name too much.** Any word of any prompt names a one-word
+    value. Dropping stop words, or requiring that a handle be named near a verb
+    that addresses it, would narrow this and has not been tried.
+15. **Hashed terms against plaintext hosts.** Hosts and addresses the user
+    named are stored in the clear and the rest as keyed hashes. One
+    representation for both would be simpler; hashing hosts would cost the
+    registrable-domain comparison unless the domain is hashed as well.
+16. **Deny on principals.** ATR-2026-98002 (deny) counts only network
+    destinations. Whether a credential read followed by a payment or a message
+    to an unnamed principal should also deny is not decided.

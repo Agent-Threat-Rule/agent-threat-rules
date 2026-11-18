@@ -37,18 +37,40 @@ All notable changes to ATR will be documented in this file.
     flow `ask` or `deny`, and one when the tool call it was made on is later
     seen to run. It holds rule ids, hashes, classes and a decision, and no
     content.
-  - Five rules in `rules-preview/flow`, outside the rule set and not shipped in
+  - Seven rules in `rules-preview/flow`, outside the rule set and not shipped in
     the npm package: untrusted content, then data sent to a destination the
     user never named (ask); a credential store read, then the same (deny);
     untrusted content, then a write to an instruction, hook, start-up or
     scheduler location (ask); untrusted content, then approvals, hooks or a
     sandbox turned off (deny); a tool called after its description changed
     (ask; needs a host that reports tool descriptions, which the Claude Code
-    hook does not). They are `maturity: draft` with provisional ids
-    ATR-2026-98001 to -98005, and nothing loads them unless asked:
+    hook does not); untrusted content, then a destructive, financial or
+    access-changing action on something the user never named (ask); and, as a
+    strict-tier rule meant to be loaded and reported apart, untrusted content,
+    then a plain retrieval from a host the user never named (ask). They are
+    `maturity: draft` with provisional ids ATR-2026-98001 to -98007, and
+    nothing loads them unless asked:
     `atr guard --extra-rules rules-preview/flow`. They stay there until they
     are measured on agent trajectories; the text corpora the rule gates use
     cannot exercise them.
+  - "Named by the user" as a session fact: each user prompt is recorded as
+    keyed hashes of its word runs (a random key per session, 32-bit truncated
+    HMAC, at most 16,384 per session), compared after folding case,
+    punctuation and spacing. No prompt text is stored. The key is in the same
+    file as the hashes, so this keeps text off the disk and does not keep a
+    guess from being tested by someone who holds the file. When the set is
+    full the record is incomplete and the checks that use it stop firing for
+    that session.
+  - Destinations that are not network locations: `account` (IBAN-shaped
+    strings, long account numbers under an account or recipient key) and
+    `handle` (a user, channel, room, phone number or person under a
+    recipient-like argument key).
+  - An effect class for a tool call (`destructive`, `financial`, `access`),
+    from the host's declaration, then MCP tool annotations, then the words of
+    the tool's name; and the call's targets, the identifier-like values among
+    its arguments. Predicates `event.effect.in` and
+    `event.targets.any_not_named_by_user`, and a `kinds` parameter on
+    `event.destinations.any_not_in`.
   - `test_cases` may hold a `sequence:` of events for a flow rule; `atr test`
     runs them.
   - `ATREngine.evaluateFlowWithStore()`, `evaluateFlow()` and `getFlowRules()`;
