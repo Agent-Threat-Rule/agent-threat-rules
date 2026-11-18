@@ -97,7 +97,7 @@ export interface FileDecisionLogOptions {
   /** The session directory the default path is placed in. */
   readonly sessionDir?: string;
   readonly env?: Readonly<Record<string, string | undefined>>;
-  /** Size at which the file is renamed to `<path>.1` and a new one started. Default 10 MiB. */
+  /** Size at which the file is renamed to `<path>.<time>` and a new one started. Default 10 MiB. */
   readonly maxBytes?: number;
 }
 
@@ -132,7 +132,9 @@ export class FileDecisionLog implements DecisionLog {
 
   private rotateIfLarge(): void {
     try {
-      if (statSync(this.path).size >= this.maxBytes) renameSync(this.path, `${this.path}.1`);
+      // A name of its own for every rotated file: the log is a record, and an
+      // earlier part of it is never written over.
+      if (statSync(this.path).size >= this.maxBytes) renameSync(this.path, `${this.path}.${Date.now()}`);
     } catch {
       // No file yet, or another process rotated it first.
     }

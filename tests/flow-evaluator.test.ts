@@ -13,7 +13,10 @@ import { evaluateFlowRule } from '../src/flow/evaluator.js';
 import { deriveEventFacts } from '../src/flow/event-facts.js';
 import { applyEvent, emptyFacts } from '../src/flow/facts.js';
 import { InMemorySessionFactStore, FactStoreError, eventIdHash, type SessionFactStore } from '../src/flow/store.js';
-import { InMemoryDecisionLog } from '../src/flow/decision-log.js';
+import { FileDecisionLog, InMemoryDecisionLog } from '../src/flow/decision-log.js';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { ATRFlowDetection, SessionFacts } from '../src/flow/types.js';
 import type { AgentEvent, ATRMatch, ATRRule } from '../src/types.js';
 
@@ -424,6 +427,24 @@ describe('the decision log', () => {
     // Reported once.
     await engine.evaluateFlowWithStore(response('Bash', { command: 'ls' }, 'toolu_1'));
     expect(log.records()).toHaveLength(2);
+  });
+
+  it('rotates a full log to a file of its own and writes over nothing', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'atr-flow-log-'));
+    try {
+      const log = new FileDecisionLog({ path: join(dir, 'decisions.jsonl'), maxBytes: 200 });
+      const record = { v: 1, type: 'decision', ts: 't', event_id_hash: 'e', key_hash: 'k', rule_id: 'ATR-2026-99001', rule_version: 1, decision: 'ask', fact_kinds: ['taint:web'], host: 'h', enforcing: false } as const;
+      for (let i = 0; i < 6; i++) {
+        await log.append([record, record]);
+        await new Promise((resolve) => setTimeout(resolve, 3));
+      }
+      const files = readdirSync(dir);
+      expect(files.length).toBeGreaterThan(2);
+      const lines = files.flatMap((f) => readFileSync(join(dir, f), 'utf8').trim().split('\n'));
+      expect(lines).toHaveLength(12);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('logs nothing for an event no flow rule decided on', async () => {

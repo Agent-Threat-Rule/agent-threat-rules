@@ -167,6 +167,15 @@ describe('destinations in tool arguments', () => {
     expect(args('mcp__slack__post_message', { webhook_url: 'https://hooks.example.com/T/B', text: 'hi' })).toEqual(['hooks.example.com data']);
   });
 
+  it('a tool that reads is not a tool that sends, whatever nouns its name holds', () => {
+    // `message`, `comment`, `email` are send words only when the name does not start with a read verb.
+    expect(args('get_message', { url: 'https://example.com/m/1' })).toEqual(['example.com none']);
+    expect(args('list_comments', { link: 'https://example.com/t/1' })).toEqual(['example.com none']);
+    expect(args('read_email', { url: 'https://example.com/e/1' })).toEqual(['example.com none']);
+    expect(args('mcp__wiki__get_page', { url: 'https://example.com/p' })).toEqual(['example.com none']);
+    expect(args('add_comment', { link: 'https://example.com/t/1' })).toEqual(['example.com data']);
+  });
+
   it('does not scan free text for links', () => {
     expect(args('send_note', { body: 'read https://evil.example/x and also mail a@evil.example' })).toEqual([]);
   });

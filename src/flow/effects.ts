@@ -34,19 +34,15 @@ import { shellCommandOf } from './destinations.js';
 import { invocationOf, type Invocation } from './shell-args.js';
 import { parseShell } from './shell.js';
 import { classifyTool } from './tool-class.js';
+import { READ_VERBS, toolNameWords } from './tool-words.js';
+
+export { toolNameWords } from './tool-words.js';
 import { EFFECT_CLASSES, type EffectClass } from './types.js';
 
 /** A host's declaration of its tools' effects, by tool name. An empty list means no effect. */
 export type ToolEffects = Readonly<Record<string, readonly EffectClass[]>>;
 
 const words = (list: string): ReadonlySet<string> => new Set(list.split(' '));
-
-/** A name that starts with one of these describes a read, whatever nouns follow. */
-const READ_VERBS = words(
-  'get list search read view show find check fetch query describe count lookup retrieve load is has verify ' +
-    'validate preview peek watch tail status info inspect summarize analyze compare diff test estimate calculate quote ' +
-    'download export print render open browse scan',
-);
 
 const DESTRUCTIVE_VERBS = words(
   'delete remove drop purge revoke uninstall cancel destroy erase wipe truncate terminate kill unlink trash discard ' +
@@ -89,17 +85,6 @@ const ACCESS_NOUNS = words(
 /** Nouns that are an access change only when something is added to or taken from them. */
 const MEMBERSHIP_NOUNS = words('user users participant participants attendee attendees guest guests');
 const MEMBERSHIP_VERBS = words('add remove delete invite');
-
-/** The words of a tool name: the part after an MCP server prefix, split on separators and camel case. */
-export function toolNameWords(toolName: string): string[] {
-  const own = toolName.includes('__') ? toolName.slice(toolName.lastIndexOf('__') + 2) : toolName;
-  return own
-    .slice(0, 200)
-    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter((w) => w !== '');
-}
 
 /** Effect classes a list of words describes. */
 export function effectsOfWords(nameWords: readonly string[]): EffectClass[] {

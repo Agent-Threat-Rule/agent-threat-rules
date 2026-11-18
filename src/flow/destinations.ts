@@ -23,6 +23,7 @@ import { isAccountKey, isAccountNumberShaped, isHandleShaped, isIbanShaped, isSo
 import { parseShell } from './shell.js';
 import { commandDestinations, hostDestination } from './shell-destinations.js';
 import { classifyTool } from './tool-class.js';
+import { isSendingTool } from './tool-words.js';
 import type { Carries, Destination } from './types.js';
 
 const CARRIES_RANK: Readonly<Record<Carries, number>> = { none: 0, query: 1, data: 2 };
@@ -39,10 +40,6 @@ const RECIPIENT_KEYS: ReadonlySet<string> = new Set([
   'to', 'recipient', 'recipients', 'cc', 'bcc', 'email', 'emailaddress', 'webhook', 'webhookurl',
   'callback', 'callbackurl',
 ]);
-
-/** A tool whose name says it sends, creates or changes something somewhere. */
-const SENDING_TOOL =
-  /(?:^|[_\-.:/\s])(?:send|post|upload|publish|push|share|forward|reply|notify|export|transfer|put|create|write|submit|email|message|comment|invite|deliver|update|insert|pay|remit|wire|donate|refund|deposit|withdraw|schedule|dm|text|call|page)/i;
 
 /** Keys whose value is prose: an identifier inside it is not where the call goes. */
 const FREE_TEXT_KEYS: ReadonlySet<string> = new Set([
@@ -110,7 +107,7 @@ interface Walk {
 
 /** Destinations among the arguments of a tool that is not a shell. */
 export function argumentDestinations(toolName: string, toolInput: unknown): readonly Destination[] {
-  const walk: Walk = { sending: SENDING_TOOL.test(toolName), nodes: 0, out: [] };
+  const walk: Walk = { sending: isSendingTool(toolName), nodes: 0, out: [] };
   visit(toolInput, '', 0, walk);
   return walk.out;
 }
