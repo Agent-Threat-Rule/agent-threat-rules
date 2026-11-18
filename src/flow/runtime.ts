@@ -1,0 +1,207 @@
+/**
+ * Running flow rules on an event: derive the event's facts, evaluate the rules
+ * against the session's facts, record the event, and log what was decided.
+ *
+ * Two entry points:
+ *
+ *   evaluateFlowRules()  pure and synchronous. The caller supplies the facts.
+ *   runFlow()            reads and updates a SessionFactStore, and appends to a
+ *                        DecisionLog when one is given.
+ *
+ * runFlow never throws. A store that cannot be read yields `store_error` with a
+ * reason and no match; a decision log that cannot be written is reported in
+ * `logError` and does not change the evaluation.
+ *
+ * @module agent-threat-rules/flow/runtime
+ */
+
+import { ruleConfidence } from '../rule-confidence.js';
+import type { AgentEvent, ATRMatch, ATRRule } from '../types.js';
+import type { DecisionLog, DecisionLogRecord } from './decision-log.js';
+import { deriveEventFacts, type FactContext } from './event-facts.js';
+import { evaluateFlowRule } from './evaluator.js';
+import { addPendingDecisions, applyEvent, countFlowEvaluation, emptyFacts, takePendingDecisions } from './facts.js';
+import { FactStoreError, correlationKeyHash, eventIdHash, safeIdentifier, type SessionFactStore } from './store.js';
+import type { ATRFlowDecision, EventFacts, FlowStatus, PendingDecision, SessionFacts } from './types.js';
+
+/** What flow evaluation found on one event. */
+export interface FlowEvaluation {
+  readonly status: FlowStatus;
+  /** Why flow rules were not evaluated, when they were not. */
+  readonly reason?: string;
+  readonly matches: readonly ATRMatch[];
+  /** Flow rules evaluated on the event. */
+  readonly rulesEvaluated: number;
+  /** The strongest decision a matched rule declares; null when none matched or none declares one. */
+  readonly decision: ATRFlowDecision | null;
+  /** Set when the decision log could not be written. */
+  readonly logError?: string;
+}
+
+export interface FlowRuntimeConfig {
+  readonly store?: SessionFactStore;
+  readonly decisionLog?: DecisionLog;
+  /** Name of the agent host, written to the decision log. Default `unknown`. */
+  readonly hostName?: string;
+  /** Whether the host acts on decisions (blocking on). Written to the decision log. */
+  readonly enforcing?: boolean;
+  readonly context?: FactContext;
+  /**
+   * Record an event's facts when the engine holds no flow rule to read them.
+   * Default true, so the facts are there when a rule is added. `atr guard` sets
+   * it false: with no flow rule loaded it writes nothing to disk.
+   */
+  readonly recordWithoutRules?: boolean;
+}
+
+/** The key an event's facts are kept under: its correlation key, else its session id. */
+export function correlationKeyOf(event: AgentEvent): string | undefined {
+  const key = event.correlationKey ?? event.sessionId;
+  return typeof key === 'string' && key !== '' ? key : undefined;
+}
+
+/** The decision a flow rule declares, or null. */
+export function declaredDecision(rule: ATRRule): ATRFlowDecision | null {
+  const decision = rule.response?.decision;
+  return rule.detection?.method === 'flow' && (decision === 'ask' || decision === 'deny') ? decision : null;
+}
+
+function strongest(matches: readonly ATRMatch[]): ATRFlowDecision | null {
+  const decisions = matches.map((m) => declaredDecision(m.rule));
+  return decisions.includes('deny') ? 'deny' : decisions.includes('ask') ? 'ask' : null;
+}
+
+/** Evaluate flow rules against facts the caller holds. Pure. */
+export function evaluateFlowRules(
+  rules: readonly ATRRule[],
+  event: AgentEvent,
+  facts: SessionFacts,
+  derived: EventFacts = deriveEventFacts(event),
+): readonly ATRMatch[] {
+  return rules.flatMap((rule) => {
+    const result = evaluateFlowRule(rule, { event, derived, facts });
+    if (!result.matched) return [];
+    const match: ATRMatch = {
+      rule,
+      matchedConditions: [...result.predicates],
+      matchedPatterns: [...result.factKinds],
+      confidence: ruleConfidence(rule.tags?.confidence, 1),
+      timestamp: event.timestamp,
+      scan_context: 'native',
+      decidedBy: 'flow',
+    };
+    return [match];
+  });
+}
+
+interface Step {
+  readonly matches: readonly ATRMatch[];
+  readonly ran: readonly PendingDecision[];
+}
+
+/** One atomic step on the facts: evaluate against them, then record the event. */
+function step(
+  rules: readonly ATRRule[],
+  event: AgentEvent,
+  derived: EventFacts,
+  current: SessionFacts | null,
+): { readonly next: SessionFacts; readonly result: Step } {
+  const before = current ?? emptyFacts(event.timestamp);
+  const matches = rules.length > 0 ? evaluateFlowRules(rules, event, before, derived) : [];
+  const recorded = applyEvent(before, event, derived);
+  const counted = rules.length > 0 ? countFlowEvaluation(recorded, matches.length) : recorded;
+  const answered = event.type === 'tool_response' ? takePendingDecisions(counted, idOf(event.parentEventId)) : { facts: counted, taken: [] };
+  const eventId = idOf(event.eventId);
+  const pending =
+    event.type === 'tool_call' && eventId !== undefined
+      ? matches.flatMap((m) => {
+          const decision = declaredDecision(m.rule);
+          return decision === null ? [] : [{ eventId, ruleId: m.rule.id, ruleVersion: m.rule.rule_version ?? 1, decision, at: event.timestamp }];
+        })
+      : [];
+  return { next: addPendingDecisions(answered.facts, pending), result: { matches, ran: answered.taken } };
+}
+
+const idOf = (id: string | undefined): string | undefined => (id === undefined || id === '' ? undefined : eventIdHash(id));
+
+function logRecords(event: AgentEvent, key: string, result: Step, config: FlowRuntimeConfig): readonly DecisionLogRecord[] {
+  const base = { v: 1 as const, ts: event.timestamp, key_hash: correlationKeyHash(key), host: safeIdentifier(config.hostName ?? 'unknown') };
+  const decisions = result.matches.flatMap((m): DecisionLogRecord[] => {
+    const decision = declaredDecision(m.rule);
+    if (decision === null) return [];
+    return [{
+      ...base,
+      type: 'decision',
+      event_id_hash: idOf(event.eventId) ?? 'none',
+      rule_id: m.rule.id,
+      rule_version: m.rule.rule_version ?? 1,
+      decision,
+      fact_kinds: m.matchedPatterns,
+      enforcing: config.enforcing === true,
+    }];
+  });
+  const outcomes = result.ran.map((p): DecisionLogRecord => ({
+    ...base,
+    type: 'outcome',
+    event_id_hash: p.eventId,
+    rule_id: p.ruleId,
+    rule_version: p.ruleVersion,
+    decision: p.decision,
+    observed: 'tool_ran',
+  }));
+  return [...decisions, ...outcomes];
+}
+
+const notEvaluated = (status: FlowStatus, reason: string): FlowEvaluation => ({
+  status, reason, matches: [], rulesEvaluated: 0, decision: null,
+});
+
+/**
+ * Evaluate flow rules on an event against the store's facts, record the event,
+ * and log decisions. The event is recorded even when `rules` is empty (unless
+ * `recordWithoutRules` is false), so the facts are there when a rule is added.
+ */
+export async function runFlow(rules: readonly ATRRule[], event: AgentEvent, config: FlowRuntimeConfig): Promise<FlowEvaluation> {
+  if (!config.store) {
+    return rules.length === 0
+      ? notEvaluated('no_flow_rules', 'no flow rule is loaded in this lane')
+      : notEvaluated('no_store', 'no session fact store is configured');
+  }
+  if (rules.length === 0 && config.recordWithoutRules === false) {
+    return notEvaluated('no_flow_rules', 'no flow rule is loaded in this lane');
+  }
+  const key = correlationKeyOf(event);
+  if (key === undefined) return notEvaluated('no_correlation_key', 'the event carries no correlation key or session id');
+
+  let result: Step | undefined;
+  try {
+    const derived = deriveEventFacts(event, config.context);
+    await config.store.update(key, (current) => {
+      const stepped = step(rules, event, derived, current);
+      result = stepped.result;
+      return stepped.next;
+    });
+  } catch (error) {
+    const code = error instanceof FactStoreError ? error.code : 'unexpected';
+    return notEvaluated('store_error', `${code}: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  const done = result ?? { matches: [], ran: [] };
+  const logError = await writeLog(config.decisionLog, logRecords(event, key, done, config));
+  return {
+    status: rules.length === 0 ? 'no_flow_rules' : 'evaluated',
+    matches: done.matches,
+    rulesEvaluated: rules.length,
+    decision: strongest(done.matches),
+    ...(logError ? { logError } : {}),
+  };
+}
+
+async function writeLog(log: DecisionLog | undefined, records: readonly DecisionLogRecord[]): Promise<string | undefined> {
+  if (!log || records.length === 0) return undefined;
+  try {
+    await log.append(records);
+    return undefined;
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+}

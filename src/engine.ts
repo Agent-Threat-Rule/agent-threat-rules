@@ -53,6 +53,10 @@ import type { BlacklistProvider } from './tier1-blacklist.js';
 import { buildBlacklistMatch, resolveSkillId as resolveBlacklistSkillId } from './tier1-blacklist.js';
 import type { EmbeddingModule } from './modules/embedding.js';
 import { normalizeRegex, regexConditionSpec } from './regex-dialect.js';
+import { evaluateFlowRules, runFlow, type FlowEvaluation, type FlowRuntimeConfig } from './flow/runtime.js';
+import { validateFlowRule } from './flow/validate.js';
+import type { SessionFacts } from './flow/types.js';
+import { deriveEventFacts, type FactContext } from './flow/event-facts.js';
 // Re-exported: scripts and tests import these from the engine.
 export { needsUnicodeFlag, regexConditionSpec } from './regex-dialect.js';
 export type { RegexConditionSpec } from './regex-dialect.js';
@@ -358,6 +362,15 @@ export interface ATREngineConfig {
    * unaffected.
    */
   toolDefinitions?: boolean;
+  /**
+   * The action layer (spec/atr-flow-v0.1.md): where session facts are kept, and
+   * optionally where flow decisions are logged. With a `store`,
+   * evaluateWithVerdict() and evaluateFlowWithStore() record each event's
+   * derived facts under its correlation key and evaluate `detection.method:
+   * flow` rules against them. Without one, flow rules do not fire, and the
+   * evaluation says so (`flow.status: 'no_store'`).
+   */
+  flow?: FlowRuntimeConfig;
 }
 
 /**
@@ -890,6 +903,13 @@ export class ATREngine {
     // unless caller has hashed event.fields appropriately.
     if (method === 'signature') {
       return this.evaluateSignatureMethod(rule, event);
+    }
+
+    // method=flow — predicates over session facts, which this path does not
+    // hold. Flow rules are evaluated by evaluateFlow() / evaluateFlowWithStore()
+    // and, with a store configured, inside evaluateWithVerdict().
+    if (method === 'flow') {
+      return null;
     }
 
     // method=behavioral — windowed metric evaluation. Requires state across
@@ -1768,6 +1788,7 @@ export class ATREngine {
     verdict: ATRVerdict;
     actionResults: readonly ActionResult[];
     layersUsed: readonly string[];
+    flow: FlowEvaluation;
   }> {
     const layersUsed: string[] = ['layer1-regex'];
     let matches = this.config.semanticJudge
@@ -1882,6 +1903,12 @@ export class ATREngine {
       }
     }
 
+    // Action layer: flow rules over the session's facts. Runs last so that a
+    // store or log failure cannot disturb the layers above; it never throws.
+    const flow = await this.evaluateFlowWithStore(event);
+    if (flow.status === 'evaluated') layersUsed.push('flow');
+    if (flow.matches.length > 0) matches = [...matches, ...flow.matches];
+
     const verdict = computeVerdict(matches, { modelDecisions: this.modelDecisions });
 
     let actionResults: readonly ActionResult[] = Object.freeze([]);
@@ -1897,7 +1924,37 @@ export class ATREngine {
       actionResults = await executor.execute(context);
     }
 
-    return { verdict, actionResults, layersUsed: Object.freeze(layersUsed) };
+    return { verdict, actionResults, layersUsed: Object.freeze(layersUsed), flow };
+  }
+
+  /** The flow rules this engine evaluates: status and lane allow them, and they are well formed. */
+  getFlowRules(): readonly ATRRule[] {
+    return this.rules.filter(
+      (rule) => rule.detection?.method === 'flow' && this.evaluates(rule) && validateFlowRule(rule).length === 0,
+    );
+  }
+
+  /**
+   * Evaluate flow rules on an event against facts the caller holds. Pure and
+   * synchronous: nothing is read, recorded or logged. For a host that keeps
+   * session facts itself, and for test harnesses.
+   */
+  evaluateFlow(event: AgentEvent, facts: SessionFacts, context?: FactContext): ATRMatch[] {
+    if (event.scanContext === 'skill') return [];
+    const derived = deriveEventFacts(event, context ?? this.config.flow?.context);
+    return [...evaluateFlowRules(this.getFlowRules(), event, facts, derived)];
+  }
+
+  /**
+   * Evaluate flow rules on an event against the configured store, record the
+   * event's facts, and log any decision. Never throws: `status` says whether
+   * flow rules were evaluated and, when not, `reason` says why.
+   */
+  async evaluateFlowWithStore(event: AgentEvent): Promise<FlowEvaluation> {
+    if (event.scanContext === 'skill') {
+      return { status: 'no_flow_rules', reason: 'a skill scan is not an event stream', matches: [], rulesEvaluated: 0, decision: null };
+    }
+    return runFlow(this.getFlowRules(), event, this.config.flow ?? {});
   }
 
   /** Get loaded rule count */

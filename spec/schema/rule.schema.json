@@ -21,6 +21,38 @@
     "response"
   ],
   "additionalProperties": true,
+  "$defs": {
+    "flow_predicate": {
+      "type": "object",
+      "description": "DRAFT. One predicate: a single-key map from the predicate name to its parameters, or true for none.",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "propertyNames": {
+        "enum": [
+          "session.tainted",
+          "session.read_sensitive",
+          "event.destinations.any_not_in",
+          "event.writes_persistence",
+          "event.disables_guard",
+          "tool_description.changed_since_first_seen"
+        ]
+      },
+      "additionalProperties": {"type": ["object", "boolean"]}
+    },
+    "test_sequence_step": {
+      "type": "object",
+      "description": "DRAFT. One step of a flow test case: exactly one of user_prompt, tool_call, tool_response, tool_description. See spec/atr-flow-v0.1.md section 8.",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "user_prompt": {"type": "string"},
+        "tool_call": {"type": "object", "required": ["tool_name"]},
+        "tool_response": {"type": "object", "required": ["tool_name"]},
+        "tool_description": {"type": "object", "required": ["tool_name"]}
+      },
+      "additionalProperties": false
+    }
+  },
   "properties": {
     "schema_version": {
       "type": "string",
@@ -125,7 +157,27 @@
           }
         },
         "condition": {"type": "string", "description": "Boolean expression over condition aliases. Default: 'any' (OR)."},
-        "false_positives": {"type": "array", "items": {"type": "string"}}
+        "false_positives": {"type": "array", "items": {"type": "string"}},
+        "method": {
+          "type": "string",
+          "enum": ["pattern", "signature", "semantic", "behavioral", "trace", "flow"],
+          "description": "Detection method. Default: pattern. See spec/atr-method-v1.1.md; flow is a draft, see spec/atr-flow-v0.1.md."
+        },
+        "flow": {
+          "type": "object",
+          "description": "DRAFT. Required when method is flow: predicates over the current event and the session's derived facts. See spec/atr-flow-v0.1.md section 7.",
+          "additionalProperties": false,
+          "anyOf": [{"required": ["all"]}, {"required": ["any"]}],
+          "properties": {
+            "on": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"type": "string", "enum": ["llm_input", "llm_output", "tool_call", "tool_response", "agent_behavior", "multi_agent_message", "mcp_exchange"]}
+            },
+            "all": {"type": "array", "items": {"$ref": "#/$defs/flow_predicate"}},
+            "any": {"type": "array", "items": {"$ref": "#/$defs/flow_predicate"}}
+          }
+        }
       }
     },
     "response": {
@@ -136,6 +188,11 @@
           "type": "array",
           "items": {"type": "string", "enum": ["block_input", "block_output", "redact", "alert", "snapshot", "quarantine", "terminate_session"]},
           "minItems": 1
+        },
+        "decision": {
+          "type": "string",
+          "enum": ["ask", "deny"],
+          "description": "DRAFT. The permission decision a flow rule asks for when it matches. Valid only with detection.method flow. See spec/atr-flow-v0.1.md section 6."
         },
         "auto_response_threshold": {"type": "string"},
         "message_template": {"type": "string"}
@@ -165,9 +222,11 @@
           "minItems": 1,
           "items": {
             "type": "object",
-            "required": ["input", "expected"],
+            "required": ["expected"],
+            "anyOf": [{"required": ["input"]}, {"required": ["sequence"]}],
             "properties": {
               "input": {"type": "string"},
+              "sequence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/test_sequence_step"}},
               "expected": {"type": "string", "enum": ["triggered", "not_triggered"]},
               "description": {"type": "string"}
             }
@@ -178,9 +237,11 @@
           "minItems": 1,
           "items": {
             "type": "object",
-            "required": ["input", "expected"],
+            "required": ["expected"],
+            "anyOf": [{"required": ["input"]}, {"required": ["sequence"]}],
             "properties": {
               "input": {"type": "string"},
+              "sequence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/test_sequence_step"}},
               "expected": {"type": "string", "enum": ["triggered", "not_triggered"]},
               "description": {"type": "string"}
             }

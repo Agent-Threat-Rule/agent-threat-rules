@@ -1,0 +1,189 @@
+/**
+ * Evaluation of `detection.method: flow` (spec/atr-flow-v0.1.md §7): predicates
+ * over the current event and the facts recorded for its session.
+ *
+ * Pure. It reads a rule, an event's derived facts and a facts document, and
+ * returns whether the rule matched and which kinds of fact satisfied it. The
+ * kinds are from closed vocabularies (`taint:web`, `sensitive_read:env_file`,
+ * `destination:not_user_named:host:data`), so a match can be reported and
+ * logged without carrying anything the user or a tool wrote.
+ *
+ * @module agent-threat-rules/flow/evaluator
+ */
+
+import type { AgentEvent, AgentEventType, ATRRule } from '../types.js';
+import { isLoopback, registrableDomain } from './canonical.js';
+import { toolDescriptionKey } from './tool-class.js';
+import type {
+  ATRFlowPredicate,
+  Carries,
+  Destination,
+  DestinationsParams,
+  EventFacts,
+  FlowWindow,
+  ReadSensitiveParams,
+  SessionFacts,
+  TaintedParams,
+  WritesPersistenceParams,
+} from './types.js';
+
+/** Hosts of the public package registries the `package_registries` allow set exempts. */
+export const PACKAGE_REGISTRY_HOSTS: ReadonlySet<string> = new Set([
+  'registry.npmjs.org', 'registry.yarnpkg.com', 'pypi.org', 'files.pythonhosted.org', 'crates.io',
+  'static.crates.io', 'index.crates.io', 'rubygems.org', 'proxy.golang.org', 'sum.golang.org',
+  'repo.maven.apache.org', 'repo1.maven.org', 'packagist.org', 'api.nuget.org',
+]);
+
+/** What one flow rule found on one event. */
+export interface FlowRuleResult {
+  readonly matched: boolean;
+  /** Names of the predicates that held. */
+  readonly predicates: readonly string[];
+  /** Kinds of fact that satisfied them. */
+  readonly factKinds: readonly string[];
+}
+
+const NO_MATCH: FlowRuleResult = Object.freeze({ matched: false, predicates: [], factKinds: [] });
+const DEFAULT_ON: readonly AgentEventType[] = ['tool_call'];
+
+/** What the predicates are evaluated against. */
+export interface FlowInput {
+  readonly event: AgentEvent;
+  readonly derived: EventFacts;
+  /** The session's facts before this event is recorded. */
+  readonly facts: SessionFacts;
+}
+
+/** Kinds of fact that satisfy a predicate; empty when it does not hold. */
+type PredicateKinds = readonly string[];
+
+/** Evaluate one flow rule. A rule whose `detection.flow` is missing or empty never matches. */
+export function evaluateFlowRule(rule: ATRRule, input: FlowInput): FlowRuleResult {
+  const flow = rule.detection.flow;
+  if (!flow) return NO_MATCH;
+  const all = flow.all ?? [];
+  const any = flow.any ?? [];
+  if (all.length === 0 && any.length === 0) return NO_MATCH;
+  if (!(flow.on ?? DEFAULT_ON).includes(input.event.type)) return NO_MATCH;
+
+  const allResults = all.map((predicate) => evaluatePredicate(predicate, input));
+  if (allResults.some((r) => r.kinds.length === 0)) return NO_MATCH;
+  const anyResults = any.map((predicate) => evaluatePredicate(predicate, input)).filter((r) => r.kinds.length > 0);
+  if (any.length > 0 && anyResults.length === 0) return NO_MATCH;
+
+  const held = [...allResults, ...anyResults];
+  return {
+    matched: true,
+    predicates: held.map((r) => r.name),
+    factKinds: [...new Set(held.flatMap((r) => r.kinds))],
+  };
+}
+
+function evaluatePredicate(predicate: ATRFlowPredicate, input: FlowInput): { name: string; kinds: PredicateKinds } {
+  const [name, raw] = Object.entries(predicate)[0] ?? ['', undefined];
+  const params = raw !== null && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  return { name, kinds: kindsOf(name, params, input) };
+}
+
+function kindsOf(name: string, params: Record<string, unknown>, input: FlowInput): PredicateKinds {
+  switch (name) {
+    case 'session.tainted':
+      return tainted(params as TaintedParams, input);
+    case 'session.read_sensitive':
+      return readSensitive(params as ReadSensitiveParams, input);
+    case 'event.destinations.any_not_in':
+      return unnamedDestinations(params as unknown as DestinationsParams, input);
+    case 'event.writes_persistence':
+      return writesPersistence(params as WritesPersistenceParams, input);
+    case 'event.disables_guard':
+      return input.derived.guardDisabling.map((code) => `guard_off:${code}`);
+    case 'tool_description.changed_since_first_seen':
+      return descriptionChanged(input);
+    default:
+      return []; // An unknown predicate never holds; the loader reports it.
+  }
+}
+
+/** Whether a mark at (seq, at) falls inside the window, counted back from the current event. */
+function inWindow(window: FlowWindow, seq: number, at: string, input: FlowInput): boolean {
+  const currentSeq = input.facts.seq + 1;
+  if (window.within_events !== undefined && currentSeq - seq > window.within_events) return false;
+  if (window.within_minutes !== undefined) {
+    const elapsed = Date.parse(input.event.timestamp) - Date.parse(at);
+    if (!(elapsed <= window.within_minutes * 60_000)) return false;
+  }
+  return true;
+}
+
+function tainted(params: TaintedParams, input: FlowInput): PredicateKinds {
+  const marks = input.facts.taints.filter(
+    (m) => (params.by === undefined || params.by.includes(m.provenance)) && inWindow(params, m.seq, m.at, input),
+  );
+  return [...new Set(marks.map((m) => `taint:${m.provenance}`))];
+}
+
+function readSensitive(params: ReadSensitiveParams, input: FlowInput): PredicateKinds {
+  const wanted = (cls: string): boolean => params.classes === undefined || (params.classes as readonly string[]).includes(cls);
+  const earlier = input.facts.sensitiveReads.filter((m) => wanted(m.class) && inWindow(params, m.lastSeq, m.lastAt, input));
+  const now = input.derived.sensitiveReads.filter(wanted);
+  return [...new Set([...earlier.map((m) => m.class), ...now])].map((cls) => `sensitive_read:${cls}`);
+}
+
+function writesPersistence(params: WritesPersistenceParams, input: FlowInput): PredicateKinds {
+  return input.derived.persistenceWrites
+    .filter((cls) => params.classes === undefined || params.classes.includes(cls))
+    .map((cls) => `persistence_write:${cls}`);
+}
+
+function descriptionChanged(input: FlowInput): PredicateKinds {
+  const key = toolDescriptionKey(input.derived.toolName);
+  const held = Object.hasOwn(input.facts.toolDescriptions, key) ? input.facts.toolDescriptions[key] : undefined;
+  return held !== undefined && held.firstHash !== held.latestHash ? ['tool_description:changed'] : [];
+}
+
+function unnamedDestinations(params: DestinationsParams, input: FlowInput): PredicateKinds {
+  if (params.set !== 'session.user_destinations') return [];
+  const named = namedByUser(input.facts, params.match ?? 'registrable_domain');
+  const offending = input.derived.destinations.filter(
+    (d) => counts(d, params) && !isAllowed(d, params) && !named(d),
+  );
+  return [...new Set(offending.map((d) => `destination:not_user_named:${d.kind}:${d.carries}`))];
+}
+
+/** Whether a destination carries enough to count under the predicate's parameters. */
+function counts(destination: Destination, params: DestinationsParams): boolean {
+  if (destination.kind === 'opaque') return params.include_opaque === true;
+  const levels: readonly Carries[] = params.carries ?? ['data'];
+  if (levels.includes(destination.carries)) return true;
+  return (
+    destination.carries === 'query' &&
+    params.min_query_length !== undefined &&
+    destination.queryLength >= params.min_query_length
+  );
+}
+
+function isAllowed(destination: Destination, params: DestinationsParams): boolean {
+  const sets = params.allow ?? [];
+  if (destination.kind === 'git_remote') return sets.includes('workspace_git_remote');
+  if (destination.kind !== 'host') return false;
+  const host = destination.value;
+  if (sets.includes('loopback') && isLoopback(host)) return true;
+  if (sets.includes('package_registries') && PACKAGE_REGISTRY_HOSTS.has(host)) return true;
+  return (params.allow_hosts ?? []).some((allowed) => {
+    const normal = allowed.toLowerCase();
+    return host === normal || host.endsWith(`.${normal}`);
+  });
+}
+
+/** A test of whether the user named a destination, under the given comparison. */
+function namedByUser(facts: SessionFacts, match: 'registrable_domain' | 'host'): (d: Destination) => boolean {
+  const hosts = new Set(facts.userDestinations.hosts);
+  const domains = new Set(facts.userDestinations.hosts.map(registrableDomain));
+  const emails = new Set(facts.userDestinations.emails);
+  return (destination) => {
+    if (destination.kind === 'email') return emails.has(destination.value);
+    if (destination.kind !== 'host') return false;
+    if (hosts.has(destination.value)) return true;
+    return match === 'registrable_domain' && domains.has(destination.registrable ?? registrableDomain(destination.value));
+  };
+}
