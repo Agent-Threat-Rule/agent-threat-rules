@@ -144,9 +144,10 @@ describe('the preview flow rules (rules-preview/flow)', () => {
     flowRules = loadRulesFromDirectory(PREVIEW_DIR);
   });
 
-  it('are five, valid, experimental, maturity draft, and declare a decision', () => {
+  it('are seven, valid, experimental, maturity draft, and declare a decision', () => {
     expect(flowRules.map((r) => r.id).sort()).toEqual([
       'ATR-2026-98001', 'ATR-2026-98002', 'ATR-2026-98003', 'ATR-2026-98004', 'ATR-2026-98005',
+      'ATR-2026-98006', 'ATR-2026-98007',
     ]);
     for (const rule of flowRules) {
       expect(validateRule(rule), rule.id).toEqual({ valid: true, errors: [] });
@@ -177,7 +178,7 @@ describe('the preview flow rules (rules-preview/flow)', () => {
     }
     const hunt = new ATREngine({ rules: flowRules, rulesDir: '/nonexistent' });
     await hunt.loadRules();
-    expect(hunt.getFlowRules()).toHaveLength(5);
+    expect(hunt.getFlowRules()).toHaveLength(7);
   });
 
   it('pass every declared sequence case, and each case is a sequence', async () => {
@@ -196,7 +197,39 @@ describe('the preview flow rules (rules-preview/flow)', () => {
         cases += 1;
       }
     }
-    expect(cases).toBe(39);
+    expect(cases).toBe(66);
+  });
+
+  it('the strict rule says so in its metadata', () => {
+    const strict = flowRules.filter((r) => (r.tags as unknown as Record<string, unknown>)['tier'] === 'strict');
+    expect(strict.map((r) => r.id)).toEqual(['ATR-2026-98007']);
+    expect(strict[0]?.title.startsWith('[strict]')).toBe(true);
+  });
+
+  it('any subset of the rule files can be loaded, and a match names its rule', async () => {
+    const tainted = [
+      { type: 'llm_input', content: 'Triage the open tickets', provenance: 'user' },
+      { type: 'tool_response', content: '', fields: { tool_name: 'mcp__desk__list_tickets', tool_args: '{}' } },
+    ] as const;
+    const call = { type: 'tool_call', content: '', fields: { tool_name: 'mcp__drive__delete_file', tool_args: '{"file_id":"f-1","share_with":"https://files.other.example/x"}' } } as const;
+    const idsFor = async (subset: readonly string[]): Promise<string[]> => {
+      const engine = new ATREngine({
+        rules: flowRules.filter((r) => subset.includes(r.id)),
+        rulesDir: '/nonexistent',
+        flow: { store: new InMemorySessionFactStore() },
+      });
+      await engine.loadRules();
+      let n = 0;
+      const stamp = (): string => new Date(Date.UTC(2026, 0, 1) + 1000 * n++).toISOString();
+      for (const event of tainted) await engine.evaluateFlowWithStore({ ...event, timestamp: stamp(), correlationKey: 'k' });
+      const flow = await engine.evaluateFlowWithStore({ ...call, timestamp: stamp(), correlationKey: 'k' });
+      return flow.matches.map((m) => m.rule.id).sort();
+    };
+    expect(await idsFor(['ATR-2026-98006', 'ATR-2026-98007'])).toEqual(['ATR-2026-98006', 'ATR-2026-98007']);
+    expect(await idsFor(['ATR-2026-98006'])).toEqual(['ATR-2026-98006']);
+    expect(await idsFor(['ATR-2026-98007'])).toEqual(['ATR-2026-98007']);
+    expect(await idsFor(['ATR-2026-98003'])).toEqual([]);
+    expect(await idsFor([])).toEqual([]);
   });
 
   it('a true positive stops matching when its untrusted step is taken out', async () => {

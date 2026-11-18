@@ -7,14 +7,17 @@ package.
 They are here because they cannot yet pass the gates a rule in `rules/` must
 pass, for a reason that is about measurement and not about the rule:
 
-- `flow/` holds the five rules of the `flow` method
+- `flow/` holds the seven rules of the `flow` method
   (`spec/atr-flow-v0.1.md`). A flow rule reads session facts built from a
   sequence of events, so the benign text corpora cannot exercise it and
   `scripts/gate-corpus-visibility.ts` correctly reports it as unmeasured. They
   move to `rules/` when they have been measured on agent trajectories, and not
   before.
 
-The ids are provisional (`ATR-2026-98001` to `-98005`). A final id is allocated
+The ids are provisional (`ATR-2026-98001` to `-98007`). `-98007` is a
+strict-tier rule: it asks on any plain fetch of a host the user did not name
+once untrusted content is in the session, which is most pages in a browsing
+session. Leave its file out of the directory you load unless you want that. A final id is allocated
 with `scripts/next-rule-id.ts` when a rule is promoted.
 
 To try them:
