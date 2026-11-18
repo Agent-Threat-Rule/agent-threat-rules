@@ -81,11 +81,6 @@ function commandClasses(invocation: Invocation): readonly SensitiveClass[] {
   );
 }
 
-/** A bare `env`, which prints the environment (with a command after it, it runs that command). */
-function dumpsEnvironment(access: PathAccess): boolean {
-  return /(?:^|\n)\s*env\s*(?:\n|$)/.test(access.commandText);
-}
-
 /** The classes of sensitive resource a tool call reads. */
 export function sensitiveReadsOf(toolName: string, toolInput: unknown): readonly SensitiveClass[] {
   return sensitiveReadsIn(pathAccessOf(toolName, toolInput));
@@ -96,7 +91,7 @@ export function sensitiveReadsIn(access: PathAccess): readonly SensitiveClass[] 
   return unique([
     ...access.reads.flatMap(classifySensitivePath),
     ...access.invocations.flatMap(commandClasses),
-    ...(dumpsEnvironment(access) ? (['process_env'] as const) : []),
+    ...(access.dumpsEnvironment ? (['process_env'] as const) : []),
   ]);
 }
 

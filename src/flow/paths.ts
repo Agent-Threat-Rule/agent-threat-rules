@@ -11,7 +11,7 @@
  */
 
 import { invocationOf, parseArgs, type Invocation } from './shell-args.js';
-import { parseShell, type ShellWord, type SimpleCommand } from './shell.js';
+import { basename, parseShell, type ShellWord, type SimpleCommand } from './shell.js';
 import { shellCommandOf } from './destinations.js';
 import { classifyTool } from './tool-class.js';
 
@@ -22,6 +22,8 @@ export interface PathAccess {
   readonly deletes: readonly string[];
   /** Programs a shell call runs, wrappers removed. Empty for other tools. */
   readonly invocations: readonly Invocation[];
+  /** A shell call runs a bare `env`, which prints the environment. */
+  readonly dumpsEnvironment: boolean;
   /** Words of a shell call's assignments and commands, for checks that read them as text. */
   readonly commandText: string;
   /** Text a file tool would write. Never stored; read once for guard checks. */
@@ -31,7 +33,7 @@ export interface PathAccess {
 }
 
 const EMPTY: PathAccess = Object.freeze({
-  reads: [], writes: [], deletes: [], invocations: [], commandText: '', writtenText: '', removedText: '',
+  reads: [], writes: [], deletes: [], invocations: [], dumpsEnvironment: false, commandText: '', writtenText: '', removedText: '',
 });
 
 const PATH_KEYS = ['file_path', 'path', 'notebook_path', 'filename', 'file', 'filepath', 'target_file', 'absolute_path'] as const;
@@ -92,6 +94,7 @@ function shellAccess(command: string): PathAccess {
       const invocation = invocationOf(c);
       return invocation === null ? [] : [invocation];
     }),
+    dumpsEnvironment: commands.some((c) => c.words.length === 1 && basename(c.words[0]?.text ?? '') === 'env'),
     commandText: commands.map((c) => c.words.map((w) => w.text).join(' ')).join('\n'),
     writtenText: '',
     removedText: '',

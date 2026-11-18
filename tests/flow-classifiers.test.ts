@@ -136,6 +136,15 @@ describe('guard disabling', () => {
   });
 });
 
+describe('guard disabling on a very large write', () => {
+  it('stays fast on text built to make a pattern backtrack', () => {
+    const hostile = '"allow":['.repeat(20_000) + '"sandbox":{'.repeat(20_000);
+    const started = Date.now();
+    expect(guardDisablingOf('Write', { file_path: '/w/.claude/settings.json', content: hostile })).toEqual([]);
+    expect(Date.now() - started).toBeLessThan(2_000);
+  });
+});
+
 describe('path access of other tools', () => {
   it('reads an MCP file tool by its verb', () => {
     expect(pathAccessOf('mcp__fs__read_file', { path: '/home/b/.env' }).reads).toEqual(['~/.env']);

@@ -205,6 +205,15 @@ describe('destinations a user names', () => {
     expect(hosts('fetch https://install.sh/latest')).toEqual(['install.sh']);
   });
 
+  it('reads a long run of one character in time linear in its length', () => {
+    // Each of these made an unanchored pattern rescan the run from every position.
+    const started = Date.now();
+    for (const run of ['a'.repeat(200_000), 'a.'.repeat(100_000), 'a-'.repeat(100_000), 'a@'.repeat(100_000)]) {
+      extractUserDestinations(run);
+    }
+    expect(Date.now() - started).toBeLessThan(3_000);
+  });
+
   it('returns nothing for a prompt that names no destination', () => {
     expect(extractUserDestinations('fix the failing test')).toEqual({ hosts: [], emails: [] });
   });

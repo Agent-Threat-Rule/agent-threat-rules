@@ -12,6 +12,9 @@
  *
  * Only the canonical host or address is returned. The prompt is not kept.
  *
+ * Every pattern is bounded and anchored on its left, so a long run of one
+ * character in a pasted prompt costs time linear in its length.
+ *
  * @module agent-threat-rules/flow/prompt-destinations
  */
 
@@ -21,9 +24,9 @@ import type { UserDestinations } from './types.js';
 const MAX_PROMPT_LENGTH = 200_000;
 const MAX_PER_PROMPT = 200;
 
-const URL_IN_TEXT = /\b[a-z][a-z0-9+.-]{1,15}:\/\/[^\s"'`<>)\]}\\]+/gi;
-const EMAIL_IN_TEXT = /[A-Za-z0-9._%+-]{1,64}@[\p{L}\p{N}.-]{1,253}\.[\p{L}\p{N}-]{2,63}/gu;
-const SCP_IN_TEXT = /\b[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,63}:[^\s"'`]+/g;
+const URL_IN_TEXT = /\b[a-z][a-z0-9+.-]{1,15}:\/\/[^\s"'`<>)\]}\\]{1,2048}/gi;
+const EMAIL_IN_TEXT = /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@[\p{L}\p{N}.-]{1,253}\.[\p{L}\p{N}-]{2,63}/gu;
+const SCP_IN_TEXT = /(?<![A-Za-z0-9._-])[A-Za-z0-9._-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,63}:[^\s"'`]{1,2048}/g;
 const BARE_HOST_IN_TEXT = /(?<![\p{L}\p{N}@/._-])(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+[\p{L}][\p{L}\p{N}-]{1,62}(?![\p{L}\p{N}_-])/gu;
 const IPV4_IN_TEXT = /(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?!\d|\.\d)/g;
 
