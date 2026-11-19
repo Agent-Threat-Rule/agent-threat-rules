@@ -81,6 +81,36 @@ export function evaluateFlowRule(rule: ATRRule, input: FlowInput): FlowRuleResul
   };
 }
 
+/** One predicate of a flow rule, evaluated. */
+export interface FlowPredicateResult {
+  readonly name: string;
+  /** The list the rule holds it in: every `all` predicate must hold, and one of `any`. */
+  readonly group: 'all' | 'any';
+  readonly holds: boolean;
+  /** Kinds of fact that satisfy it, from the closed vocabularies; empty when it does not hold. */
+  readonly kinds: readonly string[];
+}
+
+/**
+ * Every predicate of a flow rule, evaluated without stopping at the first that
+ * does not hold and without regard to the event types the rule is `on`. For
+ * explaining a verdict (src/flow/explain.ts); evaluateFlowRule decides it.
+ */
+export function evaluateFlowPredicates(rule: ATRRule, input: FlowInput): readonly FlowPredicateResult[] {
+  const flow = rule.detection.flow;
+  if (!flow) return [];
+  const one = (group: 'all' | 'any') => (predicate: ATRFlowPredicate): FlowPredicateResult => {
+    const { name, kinds } = evaluatePredicate(predicate, input);
+    return { name, group, holds: kinds.length > 0, kinds };
+  };
+  return [...(flow.all ?? []).map(one('all')), ...(flow.any ?? []).map(one('any'))];
+}
+
+/** Whether a flow rule looks at events of this type. */
+export function flowRuleAppliesTo(rule: ATRRule, type: AgentEventType): boolean {
+  return (rule.detection.flow?.on ?? DEFAULT_ON).includes(type);
+}
+
 function evaluatePredicate(predicate: ATRFlowPredicate, input: FlowInput): { name: string; kinds: PredicateKinds } {
   const [name, raw] = Object.entries(predicate)[0] ?? ['', undefined];
   const params = raw !== null && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};

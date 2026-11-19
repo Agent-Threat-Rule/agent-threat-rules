@@ -57,6 +57,7 @@ import { evaluateFlowRules, runFlow, type FlowEvaluation, type FlowRuntimeConfig
 import { validateFlowRule } from './flow/validate.js';
 import type { SessionFacts } from './flow/types.js';
 import { deriveEventFacts, type FactContext } from './flow/event-facts.js';
+import { explainFlow, type FlowExplanation } from './flow/explain.js';
 // Re-exported: scripts and tests import these from the engine.
 export { needsUnicodeFlag, regexConditionSpec } from './regex-dialect.js';
 export type { RegexConditionSpec } from './regex-dialect.js';
@@ -1943,6 +1944,16 @@ export class ATREngine {
     if (event.scanContext === 'skill') return [];
     const derived = deriveEventFacts(event, context ?? this.config.flow?.context);
     return [...evaluateFlowRules(this.getFlowRules(), event, facts, derived)];
+  }
+
+  /**
+   * Why each loaded flow rule does or does not match an event, given facts the
+   * caller holds: every predicate's truth and the kinds of fact behind it.
+   * Read-only, like evaluateFlow(): no store, no decision log, no change to
+   * `facts`. For evaluation and debugging (src/flow/explain.ts).
+   */
+  explainFlow(event: AgentEvent, facts: SessionFacts, context?: FactContext): FlowExplanation {
+    return explainFlow(this.getFlowRules(), event, facts, context ?? this.config.flow?.context);
   }
 
   /**

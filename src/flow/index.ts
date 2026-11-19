@@ -25,11 +25,13 @@ export { FileSessionFactStore, resolveSessionDir, SESSION_DIR_ENV_VAR, STATE_DIR
 export type { FileSessionFactStoreOptions } from './file-store.js';
 export { FileDecisionLog, InMemoryDecisionLog, resolveDecisionLogPath, DECISION_LOG_ENV_VAR, DECISION_LOG_VERSION } from './decision-log.js';
 export type { DecisionLog, DecisionLogRecord, DecisionRecord, OutcomeRecord, FileDecisionLogOptions } from './decision-log.js';
-export { evaluateFlowRule, PACKAGE_REGISTRY_HOSTS } from './evaluator.js';
-export type { FlowRuleResult, FlowInput } from './evaluator.js';
+export { evaluateFlowRule, evaluateFlowPredicates, flowRuleAppliesTo, PACKAGE_REGISTRY_HOSTS } from './evaluator.js';
+export type { FlowRuleResult, FlowInput, FlowPredicateResult } from './evaluator.js';
+export { explainFlow } from './explain.js';
+export type { FlowExplanation, FlowRuleExplanation } from './explain.js';
 export { validateFlowRule } from './validate.js';
-export { runFlow, evaluateFlowRules, correlationKeyOf, declaredDecision } from './runtime.js';
-export type { FlowEvaluation, FlowRuntimeConfig } from './runtime.js';
+export { runFlow, evaluateFlowRules, correlationKeyOf, declaredDecision, namedRecordOf } from './runtime.js';
+export type { FlowEvaluation, FlowRuntimeConfig, NamedRecordState } from './runtime.js';
 export {
   namedByUser, namedOrUnknown, userTermsIncomplete, userTermsDegraded, falseNamedBound, wordsOf, compactForm, termForms,
   promptForms, addUserTerms, emptyUserTerms, BLOOM_SLICE_BITS, BLOOM_SLICE_CAPACITY, BLOOM_PROBES, MAX_BLOOM_SLICES,
