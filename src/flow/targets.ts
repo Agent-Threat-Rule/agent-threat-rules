@@ -22,7 +22,7 @@
  * @module agent-threat-rules/flow/targets
  */
 
-import { effectsOfWords, serviceInvocations } from './effects.js';
+import { cliCommand, cliEffects, serviceInvocations } from './effects.js';
 import { shellCommandOf } from './destinations.js';
 import { classifyTool } from './tool-class.js';
 
@@ -100,27 +100,21 @@ export function argumentTargets(toolInput: unknown): readonly string[] {
 }
 
 /**
- * Targets of a service CLI command: the words after its first effect verb,
- * option values included, option names left out. The subcommand words before
- * the verb (`gh repo`, `aws ec2`) say which service, not which thing.
+ * Targets of a service CLI command that has an effect: its operands, which are
+ * the arguments after the subcommand and the values of its options. The
+ * subcommand words (`gh repo delete`, `aws ec2 terminate-instances`) say what
+ * is done, not to what.
  */
 function shellTargets(command: string): readonly string[] {
   const found = new Set<string>();
   for (const invocation of serviceInvocations(command)) {
-    const texts = invocation.args.map((w) => ({ ...w, text: valueOfOption(w.text) }));
-    const verbAt = texts.findIndex((w) => !w.text.startsWith('-') && effectsOfWords(w.text.toLowerCase().split(/[^a-z0-9]+/)).length > 0);
-    if (verbAt === -1) continue;
-    for (const word of texts.slice(verbAt + 1)) {
-      if (word.text === '' || word.text.startsWith('-') || word.dynamic || word.text.length > MAX_TARGET_CHARS) continue;
-      if (found.size < MAX_TARGETS) found.add(word.text);
+    const cli = cliCommand(invocation);
+    if (cliEffects(cli).length === 0) continue;
+    for (const operand of cli.operands) {
+      if (operand.length <= MAX_TARGET_CHARS && !OPTION_WORDS.has(operand.toLowerCase()) && found.size < MAX_TARGETS) found.add(operand);
     }
   }
   return [...found];
-}
-
-/** `--name=value` is read as `value`; anything else as written. */
-function valueOfOption(text: string): string {
-  return text.startsWith('--') && text.includes('=') ? text.slice(text.indexOf('=') + 1) : text;
 }
 
 /**

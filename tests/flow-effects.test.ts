@@ -91,8 +91,7 @@ describe('effects from a tool name', () => {
     expect(effectsOf(call('execute', { action: 'delete', id: 'x' }), {})).toEqual([]);
     expect(effectsOf(call('manage_item', { operation: 'purchase' }), {})).toEqual([]);
     expect(effectsOfWords(['supprimer', 'fichier'])).toEqual([]);
-    // ... and a false reading: `order` after a write verb is taken for a purchase.
-    expect(effectsOf(call('set_sort_order', {}), {})).toEqual(['financial']);
+    expect(effectsOf(call('archive_project', {}), {})).toEqual([]);
   });
 
   it('gives no effect to the built-in file, fetch and search tools', () => {

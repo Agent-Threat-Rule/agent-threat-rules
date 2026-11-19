@@ -30,7 +30,7 @@ import {
 import type { ModelDecisions } from './verdict.js';
 import { LANES, type Lane } from './quality/rule-contract.js';
 import { GUARD_COMMAND, mergeGuardHooks } from './cli/init-hooks.js';
-import { resolveGuardFlow } from './cli/guard-flow.js';
+import { markFlowEnabled, resolveGuardFlow } from './cli/guard-flow.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -122,6 +122,10 @@ ${BOLD}Options:${RESET}
   --decision-log <file>
                    Where flow ask/deny decisions are logged, one JSON line each.
                    Default <session-dir>/decisions.jsonl. Overrides ATR_DECISION_LOG.
+  --session-facts  Keep session facts in this process whatever rules it loads. Without
+                   it, a process keeps them when it has a flow rule loaded, or when
+                   another guard process on this machine has had one (a marker in
+                   the session directory). Same as ATR_SESSION_FACTS=on.
   --no-session-facts
                    Keep no session facts. Flow rules then do not fire (the guard
                    reports atr_flow: no_store). Same as ATR_SESSION_FACTS=off.
@@ -185,7 +189,7 @@ function parseArgs(argv: string[]): { command: string; target: string; options: 
   for (let i = 1; i < args.length; i++) {
     if (args[i].startsWith('--')) {
       const key = args[i].slice(2);
-      if (key === 'json' || key === 'sarif' || key === 'help' || key === 'dry-run' || key === 'fail-open' || key === 'global' || key === 'svg' || key === 'no-report' || key === 'report-to-cloud' || key === 'semantic' || key === 'semantic-no-json-mode' || key === 'blocking' || key === 'no-blocking' || key === 'no-session-facts') {
+      if (key === 'json' || key === 'sarif' || key === 'help' || key === 'dry-run' || key === 'fail-open' || key === 'global' || key === 'svg' || key === 'no-report' || key === 'report-to-cloud' || key === 'semantic' || key === 'semantic-no-json-mode' || key === 'blocking' || key === 'no-blocking' || key === 'no-session-facts' || key === 'session-facts' || key === 'facts-only' || key === 'scan-all-events') {
         options[key] = 'true';
       } else {
         options[key] = args[++i] ?? '';
@@ -697,6 +701,10 @@ async function cmdGuard(options: Record<string, string>): Promise<void> {
   });
   const ruleCount = await engine.loadRules();
   const flowRuleCount = engine.getFlowRules().length;
+  // Tell the other hook processes of this machine that flow rules are in use,
+  // so that they record facts even when their own flags load none.
+  if (flowRuleCount > 0 && guardFlow.sessionDir !== undefined) markFlowEnabled(guardFlow.sessionDir);
+  const recording = flowRuleCount > 0 || guardFlow.flow?.recordWithoutRules === true;
 
   const adapter = new StdioAdapter();
   const executor = new ActionExecutor({ adapter, dryRun, blocking: policy.blocking });
@@ -720,7 +728,7 @@ async function cmdGuard(options: Record<string, string>): Promise<void> {
       ? ' (deny/ask only; never approves a tool call)'
       : ' (advisory: detections are reported, nothing is blocked)'}\n` +
     `[atr-guard] flow-rules=${flowRuleCount} ` +
-    `${flowRuleCount === 0 && guardFlow.flow ? 'session-facts=idle (no flow rule loaded; nothing is written)' : guardFlow.banner}\n`
+    `${!recording && guardFlow.flow ? 'session-facts=idle (no flow rule loaded; nothing is written)' : guardFlow.banner}\n`
   );
 
   await handler.startStdioLoop();

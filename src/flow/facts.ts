@@ -97,7 +97,7 @@ export function applyEvent(facts: SessionFacts, event: AgentEvent, derived: Even
     userDestinations: named.destinations,
     userTerms: named.terms,
     taints,
-    sensitiveReads: derived.sensitiveReads.reduce((marks, cls) => markRead(marks, cls, at, seq), facts.sensitiveReads),
+    sensitiveReads: completedReads(event, derived).reduce((marks, cls) => markRead(marks, cls, at, seq), facts.sensitiveReads),
     toolDescriptions: described.table,
     counters: {
       ...facts.counters,
@@ -110,6 +110,18 @@ export function applyEvent(facts: SessionFacts, event: AgentEvent, derived: Even
       toolDescriptionsDropped: facts.counters.toolDescriptionsDropped + described.dropped,
     },
   };
+}
+
+/**
+ * The sensitive reads an event leaves in the session: those of a tool result
+ * that did not fail. A call is not a read: it may be refused, by this guard or
+ * by the person asked, and recording it would hold a read that never happened
+ * against everything the session does afterwards. The call's own reads still
+ * count while the call itself is judged (src/flow/evaluator.ts).
+ */
+function completedReads(event: AgentEvent, derived: EventFacts): readonly SensitiveClass[] {
+  if (event.type !== 'tool_response') return [];
+  return event.outcome === undefined || event.outcome === 'success' ? derived.sensitiveReads : [];
 }
 
 interface Named {

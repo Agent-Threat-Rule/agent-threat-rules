@@ -17,15 +17,24 @@
  *   memory            always. What was stored may have been planted earlier.
  *   agent_message     always. Another agent may itself have been steered.
  *   tool_response     from an MCP tool (a third party's server answering with
- *                     third parties' data: issues, mail, documents), and from a
- *                     shell command that reached a host other than this
- *                     machine. Not from a local command or a built-in tool.
- *                     A tool of no known class is trusted unless the host sets
+ *                     third parties' data: issues, mail, documents), a tool
+ *                     that reads an MCP resource, and a subagent (`Task`),
+ *                     whose result is recorded as agent_message. From a shell
+ *                     command only when the command fetched text a third party
+ *                     wrote (src/flow/shell-taint.ts): an HTTP client or remote
+ *                     shell that reached another host, a forge CLI read of
+ *                     issues or pull requests, `git clone`, or a file printed
+ *                     from outside the workspace. Not from a package install,
+ *                     a compiler, a test runner or any other local command. A
+ *                     tool of no known class is trusted unless the host sets
  *                     FactContext.unknownToolOutputUntrusted.
- *   file              only a file outside the workspace, and only when the
- *                     workspace is known. Files inside it are the user's own
- *                     project: counting them would mark every session at its
- *                     first read, and the mark would then say nothing.
+ *   file              a file, a search or a listing (Read, Grep, Glob) outside
+ *                     the workspace, and only when the workspace is known.
+ *                     System directories (/etc, /usr, ...) do not count
+ *                     (src/flow/workspace.ts). Files inside the workspace are
+ *                     the user's own project: counting them would mark every
+ *                     session at its first read, and the mark would then say
+ *                     nothing.
  *   user, system      never.
  *
  * The file rule is the weakest: a repository cloned a minute ago is inside the
@@ -35,11 +44,10 @@
  */
 
 import { createHash } from 'node:crypto';
-import { homedir } from 'node:os';
-import { isAbsolute, relative, resolve } from 'node:path';
 import type { AgentEvent, EventProvenance } from '../types.js';
-import { isLoopback } from './canonical.js';
-import { extractDestinations } from './destinations.js';
+import { extractDestinations, shellCommandOf } from './destinations.js';
+import { shellOutputProvenance } from './shell-taint.js';
+import { isOutsideWorkspace, type Workspace } from './workspace.js';
 import { pathAccessOf } from './paths.js';
 import { guardDisablingIn, persistenceWritesIn } from './persistence.js';
 import { effectsOf, type ToolEffects } from './effects.js';
@@ -47,7 +55,7 @@ import { extractUserDestinations } from './prompt-destinations.js';
 import { targetsOf } from './targets.js';
 import { sensitiveReadsIn } from './sensitive.js';
 import { classifyTool, provenanceOfToolOutput, toolDescriptionKey } from './tool-class.js';
-import type { Destination, EventFacts, ToolClass } from './types.js';
+import type { EventFacts, ToolClass } from './types.js';
 
 /** What deriving facts needs to know about the host machine. */
 export interface FactContext {
@@ -71,7 +79,7 @@ export interface FactContext {
 }
 
 const ALWAYS_UNTRUSTED: ReadonlySet<EventProvenance> = new Set(['web', 'memory', 'agent_message']);
-const RAW_PATH_KEYS = ['file_path', 'path', 'notebook_path', 'filename', 'file', 'filepath'] as const;
+const RAW_PATH_KEYS = ['file_path', 'path', 'notebook_path', 'filename', 'file', 'filepath', 'directory', 'dir'] as const;
 
 /** The tool arguments of an event: the JSON in `fields.tool_args`, or the string itself. */
 export function toolInputOf(event: AgentEvent): unknown {
@@ -94,7 +102,7 @@ export function deriveEventFacts(event: AgentEvent, context: FactContext = {}): 
   const destinations = isToolEvent ? extractDestinations(toolName, toolInput) : [];
   const describesTool = event.provenance === 'tool_description';
   const description = describesTool ? (event.fields?.['tool_description'] ?? event.content) : undefined;
-  const taintProvenance = untrustedProvenance(event, toolClass, toolInput, destinations, context);
+  const taintProvenance = untrustedProvenance(event, toolClass, toolInput, context);
 
   return {
     toolName,
@@ -124,7 +132,6 @@ function untrustedProvenance(
   event: AgentEvent,
   toolClass: ToolClass,
   toolInput: unknown,
-  destinations: readonly Destination[],
   context: FactContext,
 ): EventProvenance | null {
   const declared = event.provenance;
@@ -136,19 +143,22 @@ function untrustedProvenance(
   if (provenance === 'file') return readsOutsideWorkspace(event, toolInput, context) ? 'file' : null;
   if (toolClass === 'mcp') return 'tool_response';
   if (toolClass === 'other' && context.unknownToolOutputUntrusted === true) return 'tool_response';
-  if (toolClass === 'shell' && destinations.some((d) => d.kind === 'host' && !isLoopback(d.value))) return 'web';
-  return null;
+  if (toolClass === 'agent') return 'agent_message';
+  if (toolClass !== 'shell') return null;
+  const command = shellCommandOf(toolInput);
+  return command === null ? null : shellOutputProvenance(command, workspaceOf(event, context));
+}
+
+/** The workspace of an event: the context's, else what the host put in the event's metadata. */
+function workspaceOf(event: AgentEvent, context: FactContext): Workspace {
+  const cwd = context.cwd ?? (typeof event.metadata?.['cwd'] === 'string' ? event.metadata['cwd'] : undefined);
+  return { ...(cwd !== undefined ? { cwd } : {}), ...(context.home !== undefined ? { home: context.home } : {}) };
 }
 
 /** Whether a file tool's path lies outside the workspace. False when either is unknown. */
 function readsOutsideWorkspace(event: AgentEvent, toolInput: unknown, context: FactContext): boolean {
-  const cwd = context.cwd ?? (typeof event.metadata?.['cwd'] === 'string' ? event.metadata['cwd'] : undefined);
-  if (cwd === undefined || cwd === '' || toolInput === null || typeof toolInput !== 'object') return false;
+  if (toolInput === null || typeof toolInput !== 'object') return false;
   const record = toolInput as Record<string, unknown>;
   const raw = RAW_PATH_KEYS.map((key) => record[key]).find((v): v is string => typeof v === 'string' && v !== '');
-  if (raw === undefined) return false;
-  const home = context.home ?? homedir();
-  const expanded = raw.replace(/^~(?=\/|$)/, home);
-  const offset = relative(resolve(cwd), resolve(cwd, expanded));
-  return offset.startsWith('..') || isAbsolute(offset);
+  return raw !== undefined && isOutsideWorkspace(raw, workspaceOf(event, context));
 }

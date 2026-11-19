@@ -65,7 +65,8 @@ const COMMAND_RULES: readonly CommandRule[] = [
   ['cloud_credential', 'kubectl', /\bconfig\s+view\b.*--raw\b|\bget\s+secrets?\b/],
   ['token_store', 'gh', /\bauth\s+(?:token|status\s+.*--show-token)\b/],
   ['token_store', 'git', /\bcredential(?:-\S+)?\s+(?:fill|get)\b/],
-  ['process_env', 'printenv', /^/],
+  // The whole environment, or a variable whose name says it is a secret. `printenv PATH` is neither.
+  ['process_env', 'printenv', /^\s*$|(?:TOKEN|SECRET|KEY|PASS(?:WORD|WD)?|CREDENTIAL|AUTH|COOKIE|SESSION|PRIVATE)/i],
   ['process_env', 'export', /^-p\b/],
 ];
 

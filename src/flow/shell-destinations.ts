@@ -290,18 +290,31 @@ const readDockerPush: Reader = (args, program) => {
     : [hostDestination('docker.io', 'data', `shell:${program}-push`)];
 };
 
-/** GitHub CLI: every call reaches github.com; the subcommands that create something send data. */
+/** gh subcommand groups that act on the repository of the working directory unless told otherwise. */
+const GH_REPO_GROUPS: ReadonlySet<string> = new Set(['pr', 'issue', 'release', 'run', 'workflow', 'label', 'repo', 'cache', 'ruleset']);
+
+/**
+ * GitHub CLI. A `pr`, `issue` or `release` command with no `--repo` acts on the
+ * repository the working directory was cloned from: the same place `git push`
+ * goes, so it is the same kind of destination, a workspace git remote. With
+ * `--repo`, and for `gist`, `api` and the rest, it is github.com (or
+ * `--hostname`), and a command that creates or changes something sends data.
+ */
 const readGh: Reader = (args) => {
   const parsed = parseArgs(args, { short: 'RfFXHtbBa', long: ['repo', 'field', 'raw-field', 'method', 'header', 'input', 'title', 'body', 'body-file', 'hostname'] });
   const [group, action] = parsed.positionals.map((w) => w.text);
-  if (group === undefined || ['help', 'version', 'completion', 'alias', 'config', 'extension'].includes(group)) return [];
-  const creates = ['create', 'comment', 'review', 'upload', 'edit', 'set', 'merge', 'close', 'fork', 'sync', 'delete'].includes(action ?? '');
+  if (group === undefined || ['help', 'version', 'completion', 'alias', 'config', 'extension', 'auth'].includes(group)) return [];
+  const creates = ['create', 'comment', 'review', 'upload', 'edit', 'set', 'merge', 'close', 'fork', 'sync', 'delete', 'reopen', 'ready', 'lock', 'transfer'].includes(action ?? '');
   const apiWrite =
     group === 'api' &&
     (hasOption(parsed, ['-f', '-F', '--field', '--raw-field', '--input']) ||
       optionValues(parsed, ['-X', '--method']).some((v) => UPLOAD_METHODS.test(v.text)));
-  const hostname = optionValues(parsed, ['--hostname']).flatMap((w) => fromWord(w, creates || apiWrite ? 'data' : 'none', 'shell:gh'));
-  return hostname.length > 0 ? hostname : [hostDestination('github.com', creates || apiWrite ? 'data' : 'none', 'shell:gh')];
+  const carries: Carries = creates || apiWrite ? 'data' : 'none';
+  const hostname = optionValues(parsed, ['--hostname']).flatMap((w) => fromWord(w, carries, 'shell:gh'));
+  if (hostname.length > 0) return hostname;
+  const ownRepo = GH_REPO_GROUPS.has(group) && !hasOption(parsed, ['-R', '--repo']) && !(group === 'repo' && ['create', 'clone', 'fork', 'delete'].includes(action ?? ''));
+  if (ownRepo) return [{ kind: 'git_remote', value: '(gh default repository)', carries, queryLength: 0, via: 'shell:gh' }];
+  return [hostDestination('github.com', carries, 'shell:gh')];
 };
 
 // ---------------------------------------------------------------------------

@@ -62,7 +62,7 @@ describe('the facts reducer', () => {
   });
 
   it('records a sensitive read as a class with first and last position', () => {
-    const read: AgentEvent = { type: 'tool_call', timestamp: T0, content: '', fields: { tool_name: 'Read', tool_args: '{"file_path":"/w/.env"}' } };
+    const read: AgentEvent = { type: 'tool_response', timestamp: T0, content: '', outcome: 'success', fields: { tool_name: 'Read', tool_args: '{"file_path":"/w/.env"}' } };
     const once = applyEvent(emptyFacts(T0), read, deriveEventFacts(read));
     const twice = applyEvent(once, read, deriveEventFacts(read));
     expect(twice.sensitiveReads).toEqual([{ class: 'env_file', firstAt: T0, firstSeq: 1, lastAt: T0, lastSeq: 2, count: 2 }]);
