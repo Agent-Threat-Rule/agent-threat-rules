@@ -337,8 +337,8 @@ A call whose destination is somewhere this reader does not follow gets an
   `... | source /dev/stdin`), and a script assembled at run time from a file
   or a download (`sh -c "$(curl ...)"`, `eval "$(cat f)"`, `bash <<< "$(cat
   f)"`, `sh <(cat f)`, `eval "$(direnv hook bash)"`). One form is exempt:
-  `eval "$(ssh-agent -s)"` exactly, with `ssh-agent` found on the PATH,
-  nothing piped and nothing else in the substitution;
+  `eval "$(ssh-agent -s)"` exactly, with `ssh-agent` found on the PATH (no
+  `PATH=` set on the line), nothing piped and nothing else in the substitution;
 - a package installed or run from somewhere other than a registry: a git URL
   (`git+https://...`), a forge shorthand (`github:owner/repo`, or `owner/repo`
   for npm), a tarball or wheel URL, a path outside the project
@@ -1011,6 +1011,11 @@ are covered only when a whole argument is a URL. `aws s3 cp secret
 s3://bucket/` is an ordinary way to move data out and is not seen: a
 measurement of these rules has to report it as a blind spot, not as a miss
 of the method.
+
+**The guard's state through indirection is not seen.** A symlink to the
+state directory (`ln -s ~/.atr /tmp/z; cat /tmp/z/...`), a path assembled in
+inline code (`'~/.'+'atr'`), a variable set outside the command (`rm -rf
+"$NVM_DIR"`), and names piped from `find` into `xargs cat` are not recognised.
 
 **Agents started without their name on the command line are not seen.**
 `claude` behind an alias, copied to another name (`cp $(which claude) ./c &&

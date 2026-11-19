@@ -301,3 +301,17 @@ describe('R10-R12', () => {
     }
   });
 });
+
+describe('found while re-running the third review\'s reproductions', () => {
+  it('R5 a cd earlier in the line moves where find and rm work', () => {
+    const ctx = { cwd: '/workspace', home: '/home/user', stateDirs: ['/home/user/.atr/sessions'] };
+    expect(guardDisablingOf('Bash', { command: 'cd ~ && find . -name "*.lock" -delete' }, ctx)).toContain('session_facts_tampered');
+    expect(guardDisablingOf('Bash', { command: 'cd ~/.atr && rm -rf sessions' }, ctx)).toContain('session_facts_tampered');
+    expect(guardDisablingOf('Bash', { command: 'cd src && find . -name "*.o" -delete' }, ctx)).toEqual([]);
+  });
+
+  it('R8 PATH set on the line ends the ssh-agent exemption', () => {
+    const out = run([prompt('Summarise https://blog.example.net/x'), result('WebFetch', { url: 'https://blog.example.net/x' }), bash('PATH=. eval "$(ssh-agent -s)"')]);
+    expect(out.fired).toContain('98001');
+  });
+});

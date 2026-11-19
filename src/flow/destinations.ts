@@ -123,7 +123,8 @@ function afterDirectoryChange(commands: readonly SimpleCommand[]): (command: Sim
  * not `./ssh-agent`), nothing piped, nothing else in the substitution.
  */
 function assembledScript(command: string): readonly Destination[] {
-  const rest = command.replace(SSH_AGENT_EVAL, 'true');
+  // `PATH=. eval "$(ssh-agent -s)"` runs whatever `ssh-agent` the session put first on the PATH.
+  const rest = /\bPATH=/.test(command) ? command : command.replace(SSH_AGENT_EVAL, 'true');
   return runsAssembledScript(parseShell(rest).commands) ? [unparsedDestination('shell:assembled-script', 'indirect')] : [];
 }
 

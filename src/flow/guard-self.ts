@@ -209,8 +209,26 @@ export function stateReasons(access: PathAccess, context: SelfContext): readonly
     if (access.reads.some(readOnly)) reasons.add('session_facts_read');
     for (const path of access.reads) if (relates(path, states, context).includes('above')) reasons.add(homeOrAbove(absolute(path, context)) ? 'session_facts_scanned' : 'session_facts_read');
   }
-  for (const invocation of access.invocations) for (const reason of invocationStateReasons(invocation, states, context, inside, touches, readOnly)) reasons.add(reason);
+  for (const [invocation, here] of withDirectories(access.invocations, context)) {
+    const insideHere = (word: string): boolean => DEFAULT_STATE.test(normalizePath(word)) || relates(word, states, here).includes('inside');
+    const touchesHere = (word: string): boolean => relates(word, states, here).length > 0;
+    const readHere = (word: string): boolean => insideHere(word) && !DECISION_LOG.test(normalizePath(word));
+    for (const reason of invocationStateReasons(invocation, states, here, insideHere, touchesHere, readHere)) reasons.add(reason);
+  }
   return [...reasons];
+}
+
+/** Each invocation with the directory it runs in: `cd ~ && find . -delete` runs the find in the home directory. */
+function withDirectories(invocations: readonly Invocation[], context: SelfContext): readonly (readonly [Invocation, SelfContext])[] {
+  let here = context;
+  return invocations.map((invocation) => {
+    const pair = [invocation, here] as const;
+    if (invocation.program === 'cd' || invocation.program === 'pushd') {
+      const target = invocation.args.find((w) => !w.text.startsWith('-'));
+      if (target !== undefined && !target.dynamic) here = { ...here, cwd: absolute(target.text, here) };
+    }
+    return pair;
+  });
 }
 
 function invocationStateReasons(
@@ -261,7 +279,8 @@ export function touchesProgram(access: PathAccess, context: SelfContext): boolea
   const holds = (word: string): boolean => relates(word, programs, context).length > 0;
   const named = (word: string): boolean => relates(word, programs, context).includes('inside');
   if (access.writes.some(named) || access.deletes.some(holds)) return true;
-  return access.invocations.some((invocation) => {
+  return withDirectories(access.invocations, context).some(([invocation, here]) => {
+    const holds = (word: string): boolean => relates(word, programs, here).length > 0;
     if (removesRuntime(invocation, programs)) return true;
     if (clearsProjectPackages(invocation) && holds(invocation.program === 'git' ? '.' : 'node_modules')) return true;
     if (tamperedByCode(invocation).some(holds)) return true;
