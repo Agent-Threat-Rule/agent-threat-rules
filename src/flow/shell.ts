@@ -92,11 +92,21 @@ interface LexState {
  * substitutions and scripts handed to another shell, in the order they are met.
  */
 export function parseShell(command: string): ParsedShell {
+  if (lastParse !== null && lastParse.command === command) return lastParse.parsed;
   const state: LexState = { env: new Map(), out: [], nested: [], incomplete: new Set() };
   if (command.length > MAX_COMMAND_LENGTH) state.incomplete.add('length');
   readInto(command.slice(0, MAX_COMMAND_LENGTH), state, 0);
-  return { commands: state.out, incomplete: [...state.incomplete], truncated: state.incomplete.size > 0 };
+  const parsed: ParsedShell = { commands: state.out, incomplete: [...state.incomplete], truncated: state.incomplete.size > 0 };
+  lastParse = { command, parsed };
+  return parsed;
 }
+
+/**
+ * The most recent parse. One event's command is read by several fact
+ * extractors (destinations, paths, effects, taint); a parse is a pure function
+ * of the command and its result is never modified, so they share it.
+ */
+let lastParse: { readonly command: string; readonly parsed: ParsedShell } | null = null;
 
 function readInto(text: string, state: LexState, depth: number): void {
   const before = state.out.length;

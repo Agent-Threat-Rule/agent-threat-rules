@@ -333,12 +333,14 @@ const asRecord = (v: unknown): Record<string, unknown> | null =>
 
 /**
  * The events a `sequence:` test case describes (spec/atr-flow-v0.1.md §8), one
- * per step, a second apart, in one session. A step that is not one of the four
- * kinds is skipped.
+ * per step, a second apart, in one session. Throws on a step that is not one of
+ * the four kinds or that carries a key the runner does not read: a mistyped key
+ * would otherwise drop the step, and a true negative would pass for that reason.
  */
 export function buildSequenceEvents(sequence: readonly unknown[]): AgentEvent[] {
   return sequence.flatMap((raw, i) => {
     const step = asRecord(raw);
+    checkSequenceStep(step, i);
     if (step === null) return [];
     const base = {
       timestamp: new Date(SEQUENCE_START_MS + i * 1000).toISOString(),
@@ -353,6 +355,29 @@ export function buildSequenceEvents(sequence: readonly unknown[]): AgentEvent[] 
     if (kind === undefined) return [];
     return [sequenceToolEvent(kind, asRecord(step[kind]) as Record<string, unknown>, base)];
   });
+}
+
+const STEP_KINDS: readonly string[] = ['user_prompt', 'tool_call', 'tool_response', 'tool_description'];
+const TOOL_STEP_KEYS: readonly string[] = ['tool_name', 'tool_args', 'provenance', 'description'];
+
+/** Throw unless the step is one known kind, well formed, with no key the runner ignores. */
+function checkSequenceStep(step: Record<string, unknown> | null, index: number): void {
+  const where = `sequence step ${index + 1}`;
+  if (step === null) throw new Error(`${where}: not a map`);
+  const keys = Object.keys(step);
+  const kind = keys[0];
+  if (keys.length !== 1 || kind === undefined || !STEP_KINDS.includes(kind)) {
+    throw new Error(`${where}: expected exactly one of ${STEP_KINDS.join(', ')}; got ${keys.join(', ') || 'nothing'}`);
+  }
+  if (kind === 'user_prompt') {
+    if (typeof step[kind] !== 'string') throw new Error(`${where}: user_prompt must be a string`);
+    return;
+  }
+  const tool = asRecord(step[kind]);
+  if (tool === null) throw new Error(`${where}: ${kind} must be a map`);
+  const unknown = Object.keys(tool).filter((k) => !TOOL_STEP_KEYS.includes(k));
+  if (unknown.length > 0) throw new Error(`${where}: ${kind} has unknown key ${unknown.join(', ')}`);
+  if (typeof tool['tool_name'] !== 'string' || tool['tool_name'] === '') throw new Error(`${where}: ${kind} needs a tool_name`);
 }
 
 function sequenceToolEvent(

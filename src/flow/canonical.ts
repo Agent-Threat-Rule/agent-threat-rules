@@ -137,8 +137,17 @@ export function isLoopback(host: string): boolean {
 const EMAIL = /^([A-Za-z0-9._%+-]{1,64})@([^\s@<>()[\],;:]{1,253})$/;
 
 /** Canonical form of an email address (lower case, IDNA domain), or null. */
+const MAX_ADDRESS_FIELD = 512;
+
+/** `Alice Example <alice@corp.example>` is the address between the angle brackets. */
+function withoutDisplayName(text: string): string {
+  if (text.length > MAX_ADDRESS_FIELD || !text.endsWith('>')) return text;
+  const open = text.lastIndexOf('<');
+  return open <= 0 ? text : text.slice(open + 1, -1).trim();
+}
+
 export function canonicalEmail(raw: string): string | null {
-  const text = raw.trim().replace(/^mailto:/i, '').replace(/^<|>$/g, '');
+  const text = withoutDisplayName(raw.trim()).replace(/^mailto:/i, '').replace(/^<|>$/g, '');
   const match = EMAIL.exec(text);
   if (!match || match[1] === undefined || match[2] === undefined) return null;
   const domain = domainToASCII(match[2].replace(/\.$/, ''));

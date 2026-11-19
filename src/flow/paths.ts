@@ -49,9 +49,20 @@ const REMOVED_TEXT_KEYS = ['old_string', 'old_str'] as const;
 const WRITING_TOOL = /(?:write|edit|create|append|save|move|rename|patch|replace|insert|update)/i;
 const WRITE_REDIRECT = /^(?:>>?|>\||&>>?)$/;
 
+/** No operating system opens a path longer than this; what the class patterns read is bounded by it. */
+export const MAX_PATH_CHARS = 4096;
+
+/**
+ * The end of an over-long path. The class patterns look at the last segments,
+ * and their cost on a hostile path of 200,000 characters is not bounded otherwise.
+ */
+export function boundedPath(path: string): string {
+  return path.length > MAX_PATH_CHARS ? path.slice(-MAX_PATH_CHARS) : path;
+}
+
 /** Normalise a path for class matching. See the module note. */
 export function normalizePath(raw: string): string {
-  const slashed = raw.trim().replace(/\\/g, '/').toLowerCase();
+  const slashed = boundedPath(raw.trim()).replace(/\\/g, '/').toLowerCase();
   return slashed
     .replace(/^\$\{?home\}?(?=\/|$)/, '~')
     .replace(/^\/(?:users|home)\/[^/]+(?=\/|$)/, '~')
@@ -101,11 +112,12 @@ function shellAccess(command: string): PathAccess {
   const { commands, truncated } = parseShell(command);
   const perCommand = commands.map(commandAccess);
   return {
-    reads: perCommand.flatMap((a) => a.reads),
-    writes: perCommand.flatMap((a) => a.writes),
-    deletes: perCommand.flatMap((a) => a.deletes),
+    // Each path once: a command of 100,000 repeated words names two files, not 100,000.
+    reads: distinct(perCommand.flatMap((a) => a.reads)),
+    writes: distinct(perCommand.flatMap((a) => a.writes)),
+    deletes: distinct(perCommand.flatMap((a) => a.deletes)),
     fullWrites: [],
-    opaqueWrites: perCommand.flatMap((a) => a.opaqueWrites),
+    opaqueWrites: distinct(perCommand.flatMap((a) => a.opaqueWrites)),
     incomplete: truncated,
     invocations: commands.flatMap((c) => {
       const invocation = invocationOf(c);
@@ -118,6 +130,8 @@ function shellAccess(command: string): PathAccess {
     removedText: '',
   };
 }
+
+const distinct = (paths: readonly string[]): readonly string[] => [...new Set(paths)];
 
 interface CommandAccess {
   readonly reads: readonly string[];

@@ -640,8 +640,10 @@ export interface HookOutput {
   readonly matched_rules?: readonly string[];
   /**
    * Whether flow rules were evaluated on this event, and when not, why
-   * (FlowStatus in src/flow/types.ts). Absent when the engine has no flow rule
-   * in its lane.
+   * (FlowStatus in src/flow/types.ts): `evaluated`, `no_store`,
+   * `no_correlation_key`, `store_error` or `store_blocked`. Absent when no flow
+   * rule is loaded for the guard's lane, so a guard without flow rules answers
+   * as it did before the flow method existed.
    */
   readonly flow_status?: string;
 }

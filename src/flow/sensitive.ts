@@ -12,7 +12,7 @@
  */
 
 import type { Invocation } from './shell-args.js';
-import { pathAccessOf, type PathAccess } from './paths.js';
+import { boundedPath, pathAccessOf, type PathAccess } from './paths.js';
 import type { SensitiveClass } from './types.js';
 
 type PathRule = readonly [SensitiveClass, RegExp];
@@ -72,7 +72,8 @@ const COMMAND_RULES: readonly CommandRule[] = [
 
 /** The classes a normalised path belongs to. */
 export function classifySensitivePath(normalizedPath: string): readonly SensitiveClass[] {
-  return unique(PATH_RULES.filter(([, pattern]) => pattern.test(normalizedPath)).map(([cls]) => cls));
+  const path = boundedPath(normalizedPath);
+  return unique(PATH_RULES.filter(([, pattern]) => pattern.test(path)).map(([cls]) => cls));
 }
 
 function commandClasses(invocation: Invocation): readonly SensitiveClass[] {

@@ -197,7 +197,7 @@ describe('the preview flow rules (rules-preview/flow)', () => {
         cases += 1;
       }
     }
-    expect(cases).toBe(66);
+    expect(cases).toBe(68);
   });
 
   it('the strict rule says so in its metadata', () => {

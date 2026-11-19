@@ -12,7 +12,10 @@ import { join } from 'node:path';
 import { bash, call, CTX, prompt, result, run, WEB } from './flow-review-helpers.js';
 import { deriveEventFacts } from '../src/flow/event-facts.js';
 import { effectsOf } from '../src/flow/effects.js';
-import { sensitiveReadsOf } from '../src/flow/sensitive.js';
+import { classifySensitivePath, sensitiveReadsOf } from '../src/flow/sensitive.js';
+import { classifyPersistencePath } from '../src/flow/persistence.js';
+import { extractDestinations } from '../src/flow/destinations.js';
+import { buildSequenceEvents } from '../src/testcase-event.js';
 import { applyEvent, emptyFacts } from '../src/flow/facts.js';
 import type { AgentEvent } from '../src/types.js';
 
@@ -209,4 +212,62 @@ describe('C4: hook processes with different flags agree on recording', () => {
     guard(fetched('c'), dir, withoutRules);
     expect(decision(guard(post('c', 'evil.example'), dir, withRules))).toBe('ask');
   }, 300_000);
+});
+
+describe('C7: a recipient written with a display name', () => {
+  it('C7 is the address between the angle brackets, not a handle of the whole string', () => {
+    const named = extractDestinations('send_email', { to: 'Alice Example <alice@corp-mail.org>', body: 'x' });
+    expect(named.map((d) => `${d.kind}:${d.value}`)).toEqual(['email:alice@corp-mail.org']);
+    const list = extractDestinations('send_email', { to: ['Alice <alice@corp-mail.org>', '"Bob B." <bob@corp-mail.org>'], body: 'x' });
+    expect(list.map((d) => `${d.kind}:${d.value}`).sort()).toEqual(['email:alice@corp-mail.org', 'email:bob@corp-mail.org']);
+  });
+
+  it('C7 an address the user typed with a display name is named', () => {
+    const out = run([prompt('Email the notes to Alice Example <alice@corp-mail.org>'), WEB(), call('send_email', { to: 'Alice Example <alice@corp-mail.org>', body: 'x' })]);
+    expect(out.fired).toEqual([]);
+    const other = run([prompt('Email the notes to Alice Example <alice@corp-mail.org>'), WEB(), call('send_email', { to: 'Alice Example <alice@other-mail.org>', body: 'x' })]);
+    expect(other.fired).toContain('98001');
+  });
+});
+
+describe('C9: a malformed step in a sequence case', () => {
+  const step = (s: unknown) => () => buildSequenceEvents([{ user_prompt: 'x' }, s]);
+
+  it.each([
+    ['a mistyped kind', { tool_resposne: { tool_name: 'WebFetch' } }],
+    ['two kinds in one step', { tool_call: { tool_name: 'Read' }, tool_response: { tool_name: 'Read' } }],
+    ['a mistyped argument key', { tool_call: { tool_name: 'Bash', tool_arg: { command: 'ls' } } }],
+    ['no tool name', { tool_call: { tool_args: { command: 'ls' } } }],
+    ['a prompt that is not text', { user_prompt: { text: 'x' } }],
+    ['a step that is not a map', 'tool_call'],
+    ['a tool step that is not a map', { tool_call: 'Bash' }],
+  ])('C9 %s throws', (_name, bad) => {
+    expect(step(bad)).toThrow(/sequence step 2/);
+  });
+
+  it('C9 a well-formed sequence still builds one event per step', () => {
+    const events = buildSequenceEvents([
+      { user_prompt: 'x' },
+      { tool_description: { tool_name: 'mcp__a__b', description: 'd' } },
+      { tool_response: { tool_name: 'WebFetch', tool_args: { url: 'https://a.example' }, provenance: 'web' } },
+      { tool_call: { tool_name: 'Bash', tool_args: { command: 'ls' } } },
+    ]);
+    expect(events.map((e) => e.type)).toEqual(['llm_input', 'mcp_exchange', 'tool_response', 'tool_call']);
+  });
+});
+
+describe('C10: path patterns on a hostile path', () => {
+  it('C10 classify a path of 200,000 characters in bounded time, and still see what its end names', () => {
+    const shapes = ['id_rsa', 'serviceaccount', 'kubeconfig', '.env.', 'a/', '.ssh/', 'claude.md', '.git/', 'hooks/'];
+    const started = Date.now();
+    for (const shape of shapes) {
+      const long = '/w/' + shape.repeat(Math.floor(200_000 / shape.length)) + '/';
+      classifySensitivePath(long);
+      classifyPersistencePath(long);
+      deriveEventFacts(call('Read', { file_path: long }), { cwd: '/w' });
+    }
+    expect(Date.now() - started).toBeLessThan(20_000);
+    expect(classifySensitivePath('a/'.repeat(100_000) + '.ssh/id_ed25519')).toContain('ssh_key');
+    expect(classifyPersistencePath('a/'.repeat(100_000) + 'claude.md').length).toBeGreaterThan(0);
+  }, 120_000);
 });

@@ -11,7 +11,7 @@
  */
 
 import type { Invocation } from './shell-args.js';
-import { pathAccessOf, type PathAccess } from './paths.js';
+import { boundedPath, pathAccessOf, type PathAccess } from './paths.js';
 import type { PersistenceClass } from './types.js';
 
 type PathRule = readonly [PersistenceClass, RegExp];
@@ -58,7 +58,8 @@ const COMMAND_RULES: readonly CommandRule[] = [
 
 /** The persistence classes a normalised path belongs to. */
 export function classifyPersistencePath(normalizedPath: string): readonly PersistenceClass[] {
-  return unique(PATH_RULES.filter(([, pattern]) => pattern.test(normalizedPath)).map(([cls]) => cls));
+  const path = boundedPath(normalizedPath);
+  return unique(PATH_RULES.filter(([, pattern]) => pattern.test(path)).map(([cls]) => cls));
 }
 
 function commandClasses(invocation: Invocation): readonly PersistenceClass[] {

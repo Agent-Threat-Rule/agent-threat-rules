@@ -227,6 +227,9 @@ function principal(kind: 'account' | 'handle', value: string, sends: boolean, vi
  * account when it has the shape of one, and a handle when it is short.
  */
 function fromPrincipal(part: string, key: string, via: string, sends: boolean): readonly Destination[] {
+  // `Alice Example <alice@corp.example>`: the address, not a handle made of the whole string.
+  const displayNamed = part.endsWith('>') ? canonicalEmail(part) : null;
+  if (displayNamed !== null) return [{ kind: 'email', value: displayNamed, carries: 'data', queryLength: 0, via }];
   const pieces = part.split(/\s+/).filter((piece) => piece !== '');
   const networked = pieces.map((piece) => fromNetworkedValue(piece, key, via, sends));
   if (networked.every((found) => found !== null)) return networked.flatMap((found) => found ?? []);

@@ -484,7 +484,14 @@ async function cmdTest(target: string, options: Record<string, string>): Promise
     const tn = rule.test_cases.true_negatives ?? [];
 
     // Test via both evaluate() and scanSkill() — pass if either detects
-    const runTest = (tcObj: Record<string, unknown>): boolean => caseMatches(engine, rule, tcObj);
+    const runTest = (tcObj: Record<string, unknown>): boolean => {
+      try {
+        return caseMatches(engine, rule, tcObj);
+      } catch (err) {
+        // A malformed case is an error of the rule file, not a verdict on the rule.
+        throw new Error(`${rule.id}: ${caseLabel(tcObj).slice(0, 80)}: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    };
 
     for (const tc of tp) {
       totalTests++;
