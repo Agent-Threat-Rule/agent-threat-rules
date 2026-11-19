@@ -29,6 +29,32 @@
  * @module agent-threat-rules/cli/init-hooks
  */
 
+import { isAbsolute, relative, resolve } from 'node:path';
+
+/** Paths of package runners' temporary installs: npx, pnpm dlx, bunx, yarn dlx. */
+const TEMPORARY_INSTALL = /[\\/](?:_npx|\.pnpm-dlx|dlx-[^\\/]*|bunx-[^\\/]*|xfs-[0-9a-f]+)[\\/]|[\\/]pnpm[\\/]dlx[\\/]/i;
+
+/**
+ * Why the CLI at `cliPath` must not be registered as the guard, or null when
+ * it may. A hook runs its program on every event, so the program has to be
+ * where the agent cannot rewrite it and where it stays:
+ *
+ *   - inside the project the agent works in (`node_modules` of the workspace),
+ *     any write or `npm ci` replaces or removes it;
+ *   - in a package runner's cache (npx, pnpm dlx, bunx, yarn dlx) or the
+ *     system's temporary directory, it is removed when the cache is cleaned.
+ */
+export function unstableGuardPath(cliPath: string, workspace: string, temporaryDir: string): string | null {
+  const inside = (dir: string): boolean => {
+    const rel = relative(resolve(dir), resolve(cliPath));
+    return rel !== '' && !rel.startsWith('..') && !isAbsolute(rel);
+  };
+  if (TEMPORARY_INSTALL.test(cliPath)) return "is in a package runner's temporary cache";
+  if (inside(temporaryDir)) return 'is in the temporary directory';
+  if (inside(workspace)) return 'is inside the project directory, where the agent can replace it';
+  return null;
+}
+
 /** The command earlier versions wrote. */
 export const LEGACY_GUARD_COMMAND = 'npx agent-threat-rules guard';
 

@@ -9,10 +9,11 @@
  * @module agent-threat-rules/cli/guard-flow
  */
 
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { FileDecisionLog } from '../flow/decision-log.js';
-import { FileSessionFactStore } from '../flow/file-store.js';
+import { FileSessionFactStore, resolveSessionDir } from '../flow/file-store.js';
 import type { FlowRuntimeConfig } from '../flow/runtime.js';
 
 /** Turns session facts off when set to 0, false, off or no; always on, whatever rules a process loads, when set to 1, true, on or yes. */
@@ -33,43 +34,108 @@ type Env = Readonly<Record<string, string | undefined>>;
 
 const ON_VALUES: ReadonlySet<string> = new Set(['1', 'true', 'on', 'yes']);
 const MARKER = '.flow-enabled';
+const MARKER_LIFETIME_MS = 24 * 3_600_000;
+const MARKER_REFRESH_MS = 3_600_000;
 
 /**
- * Whether this directory has been used by a guard process that had flow rules
- * loaded. Each hook event is its own process with its own flags, and they must
- * agree on whether facts are kept: a prompt hook that records nothing leaves
- * every later destination unnamed, and a tool hook that records nothing leaves
- * the session untainted. So the decision does not rest on which rules THIS
- * process loaded. It rests on `--session-facts` (or ATR_SESSION_FACTS=on), or
- * on this marker, which the first process with flow rules leaves behind.
+ * Whether a guard process with flow rules loaded has run in this directory
+ * recently. Each hook event is its own process with its own flags, and they
+ * must agree on whether facts are kept: a prompt hook that records nothing
+ * leaves every later destination unnamed, and a tool hook that records nothing
+ * leaves the session untainted. So the decision does not rest on which rules
+ * THIS process loaded. It rests on `--session-facts` (or ATR_SESSION_FACTS=on),
+ * or on this marker.
+ *
+ * THE MARKER. `.flow-enabled` in the session directory, holding a hash of the
+ * flow rules that process loaded and when it ran. Every process with flow
+ * rules refreshes it (at most once an hour). It counts for 24 hours after the
+ * last refresh: take the flow rules out of the hook entries and, a day later,
+ * the other hook processes stop keeping facts. `--no-session-facts` and
+ * ATR_SESSION_FACTS=off remove it at once. By hand: delete the file.
  */
-export function flowEnabledHere(sessionDir: string): boolean {
-  return existsSync(join(sessionDir, MARKER));
+export function flowEnabledHere(sessionDir: string, now: number = Date.now()): boolean {
+  try {
+    const stat = statSync(join(sessionDir, MARKER));
+    return stat.isFile() && now - stat.mtimeMs < MARKER_LIFETIME_MS;
+  } catch {
+    return false;
+  }
 }
 
-/** Leave the marker. Called by a guard process that has flow rules loaded. Never throws. */
-export function markFlowEnabled(sessionDir: string): void {
+/** Leave or refresh the marker. Called by a guard process that has flow rules loaded. Never throws. */
+export function markFlowEnabled(sessionDir: string, rulesHash = '', now: number = Date.now()): void {
+  const path = join(sessionDir, MARKER);
   try {
-    if (flowEnabledHere(sessionDir)) return;
+    const body = `${rulesHash}\n`;
+    const fresh = existsSync(path) && now - statSync(path).mtimeMs < MARKER_REFRESH_MS && readFileSync(path, 'utf8') === body;
+    if (fresh) return;
     mkdirSync(sessionDir, { recursive: true, mode: 0o700 });
-    writeFileSync(join(sessionDir, MARKER), '', { mode: 0o600 });
+    writeFileSync(path, body, { mode: 0o600 });
   } catch {
     // The store reports a directory it cannot use; the marker is a convenience.
   }
 }
 
+/** Remove the marker, so that hook processes without flow rules stop keeping facts. Never throws. */
+export function clearFlowEnabled(sessionDir: string): void {
+  try {
+    rmSync(join(sessionDir, MARKER), { force: true });
+  } catch {
+    // Nothing to remove, or nothing that can be removed.
+  }
+}
+
+/** A hash of the flow rules a process loaded: their ids and versions. */
+export function flowRulesHash(rules: readonly { readonly id: string; readonly rule_version?: number }[]): string {
+  const listed = rules.map((r) => `${r.id}@${r.rule_version ?? 1}`).sort().join(',');
+  return createHash('sha256').update(listed, 'utf8').digest('hex').slice(0, 16);
+}
+
 const MAX_GIT_CONFIG_BYTES = 262_144;
+const MAX_WALK_UP = 64;
 
 /**
- * The remotes of the repository at `cwd`, from its `.git/config`, by name. Null
- * when there is no readable configuration there (not a repository, a worktree
- * whose `.git` is a file, a submodule): the caller then leaves remote names as
- * they are. Reads one file; runs nothing.
+ * The configuration file of the repository `cwd` is in: found by walking up to
+ * the nearest `.git`, following a `.git` file (a worktree or a submodule) to
+ * its git directory, and from there `commondir` to the directory a worktree
+ * shares with its main repository, where the configuration lives. Null when
+ * there is none. Reads files only; runs nothing.
+ */
+export function gitConfigPath(cwd: string): string | null {
+  let dir = resolve(cwd);
+  for (let i = 0; i < MAX_WALK_UP; i++) {
+    const dotGit = join(dir, '.git');
+    try {
+      const stat = statSync(dotGit);
+      if (stat.isDirectory()) return join(dotGit, 'config');
+      if (stat.isFile()) {
+        const pointer = /^gitdir:\s*(.+)$/m.exec(readFileSync(dotGit, 'utf8').slice(0, 4096))?.[1]?.trim();
+        if (pointer === undefined) return null;
+        const gitDir = resolve(dir, pointer);
+        const common = existsSync(join(gitDir, 'commondir')) ? readFileSync(join(gitDir, 'commondir'), 'utf8').trim() : '';
+        return join(common === '' ? gitDir : resolve(gitDir, common), 'config');
+      }
+    } catch {
+      // Not here; look further up.
+    }
+    const up = dirname(dir);
+    if (up === dir) return null;
+    dir = up;
+  }
+  return null;
+}
+
+/**
+ * The remotes of the repository `cwd` is in, by name, from its configuration
+ * (gitConfigPath()). Null when there is no readable configuration: the caller
+ * then leaves remote names as they are. Included files (`[include]`) are not
+ * followed; a remote defined only there reads as unknown, and a push to it
+ * asks.
  */
 export function readGitRemotes(cwd: string): Readonly<Record<string, string>> | null {
   try {
-    const path = join(cwd, '.git', 'config');
-    if (statSync(path).size > MAX_GIT_CONFIG_BYTES) return null;
+    const path = gitConfigPath(cwd);
+    if (path === null || statSync(path).size > MAX_GIT_CONFIG_BYTES) return null;
     const remotes: Record<string, string> = {};
     let current: string | null = null;
     for (const line of readFileSync(path, 'utf8').split('\n')) {
@@ -84,6 +150,16 @@ export function readGitRemotes(cwd: string): Readonly<Record<string, string>> | 
   }
 }
 
+/** A file's text when it is a regular file of at most 1 MiB, else null. Reads only. */
+export function readSmallFile(path: string): string | null {
+  try {
+    const stat = statSync(path);
+    return stat.isFile() && stat.size <= 1_048_576 ? readFileSync(path, 'utf8') : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Resolve the guard's action-layer setup. `blocking` is recorded in the decision log. */
 export function resolveGuardFlow(
   options: Readonly<Record<string, string>>,
@@ -93,6 +169,7 @@ export function resolveGuardFlow(
 ): GuardFlow {
   const setting = (env[SESSION_FACTS_ENV_VAR] ?? '').trim().toLowerCase();
   if (options['no-session-facts'] === 'true' || OFF_VALUES.has(setting)) {
+    clearFlowEnabled(resolveSessionDir(options['session-dir'] || undefined, env));
     return { banner: 'session-facts=off (flow rules do not fire)' };
   }
 
@@ -120,7 +197,7 @@ export function resolveGuardFlow(
       recordWithoutRules: always,
       // The guard's own memory: a call that touches these is a call against the guard.
       // The guard's own memory and program: a call that touches these is a call against the guard.
-      context: { guard: { stateDirs: [store.dir, dirname(decisionLog.path)], programPaths }, gitRemotes: readGitRemotes },
+      context: { guard: { stateDirs: [store.dir, dirname(decisionLog.path)], programPaths, readFile: readSmallFile }, gitRemotes: readGitRemotes },
     },
     banner: `session-facts=${store.dir} decision-log=${decisionLog.path}`,
     sessionDir: store.dir,

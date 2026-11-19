@@ -24,6 +24,8 @@ export interface PathAccess {
   readonly invocations: readonly Invocation[];
   /** Paths a file tool writes whole: the new content replaces whatever was there. */
   readonly fullWrites: readonly string[];
+  /** The same files as written in the call, not normalized: to open one, case and all. */
+  readonly fullWritesAsWritten?: readonly string[];
   /** Paths written in a way that does not show the new content: a copy, a move, an in-place edit. */
   readonly opaqueWrites: readonly string[];
   /** The reader gave up before the end of a shell command (src/flow/shell.ts). */
@@ -68,7 +70,18 @@ export function normalizePath(raw: string): string {
     .replace(/^\/(?:users|home)\/[^/]+(?=\/|$)/, '~')
     .replace(/^\/(?:root|var\/root)(?=\/|$)/, '~')
     .replace(/\/{2,}/g, '/')
-    .replace(/\/\.\//g, '/');
+    .replace(/\/\.\//g, '/')
+    .split('/')
+    .reduce(dropParentSteps, [] as string[])
+    .join('/');
+}
+
+/** `a/b/../c` is `a/c`. A `..` with nothing before it to undo stays. Appends in place to the list it builds. */
+function dropParentSteps(kept: string[], part: string): string[] {
+  const last = kept[kept.length - 1];
+  if (part === '..' && last !== undefined && last !== '..' && last !== '' && last !== '~') kept.pop();
+  else kept.push(part);
+  return kept;
 }
 
 /** The files a tool call reads, writes and deletes. */
@@ -88,6 +101,7 @@ export function pathAccessOf(toolName: string, toolInput: unknown): PathAccess {
     reads: writes ? [] : paths,
     writes: writes ? paths : [],
     fullWrites: writes && isWholeFileWrite(record) ? paths : [],
+    fullWritesAsWritten: writes && isWholeFileWrite(record) ? PATH_KEYS.flatMap((key) => (typeof record[key] === 'string' ? [record[key] as string] : [])) : [],
     writtenText: writes ? textUnder(record, WRITTEN_TEXT_KEYS) : '',
     removedText: writes ? textUnder(record, REMOVED_TEXT_KEYS) : '',
   };

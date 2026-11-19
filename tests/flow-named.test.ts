@@ -203,8 +203,9 @@ describe('long prompts do not switch the record off (review M1)', () => {
     const facts = after('wire 20 to the account ending 4471', huge);
     expect(Date.now() - started).toBeLessThan(30_000);
     expect(userTermsDegraded(facts)).toBeNull();
-    expect(facts.userTerms.slices.length).toBeLessThanOrEqual(15);
-    expect(falseNamedBound(facts)).toBeCloseTo(facts.userTerms.slices.length * FALSE_NAMED_PER_SLICE);
+    expect(facts.userTerms.slices.length).toBeLessThanOrEqual(40);
+    expect(falseNamedBound(facts)).toBeLessThanOrEqual(facts.userTerms.slices.length * FALSE_NAMED_PER_SLICE + 1e-12);
+    expect(falseNamedBound(facts) * 2).toBeLessThan(0.01);
     expect(namedByUser(facts, '4471')).toBe(true);
     expect(namedByUser(facts, lastWord)).toBe(true);
     // Measured false "named" rate on values nobody typed stays under the bound.
@@ -223,14 +224,14 @@ describe('long prompts do not switch the record off (review M1)', () => {
 
   it('M1 a slice is started when the one before it is full', () => {
     const terms = addUserTerms(emptyUserTerms(KEY), Array.from({ length: BLOOM_SLICE_CAPACITY + 200 }, (_, i) => `f${i}`)).terms;
-    // A form the filter already reports as present is not added again, so a few of the 24,005 are not counted.
+    // A form the filter already reports as present is not added again, so a few may not be counted.
     expect(terms.counts).toHaveLength(2);
     expect(terms.counts[0]).toBe(BLOOM_SLICE_CAPACITY);
     expect(terms.counts[1]).toBeGreaterThan(100);
     expect(terms.counts[1]).toBeLessThanOrEqual(200);
   });
 
-  it('M1 only saturation, a prompt past the read limit, or migration degrades the record, and then it answers "named"', () => {
+  it('M7 saturation, a prompt past the read limit, migration or an error over 1% degrade the record, and then it answers "not named"', () => {
     const full: SessionFacts = {
       ...after('tell Dana'),
       userTerms: { key: KEY, slices: Array(MAX_BLOOM_SLICES).fill(Buffer.alloc(32_768, 0xff).toString('base64')), counts: Array(MAX_BLOOM_SLICES).fill(BLOOM_SLICE_CAPACITY) },
@@ -242,12 +243,18 @@ describe('long prompts do not switch the record off (review M1)', () => {
     const overlong = after('x '.repeat(250_001));
     expect(overlong.counters.userTermsDropped).toBe(1);
     expect(userTermsDegraded(overlong)).toBe('saturated');
-    expect(namedOrUnknown(overlong, 'never-typed-anywhere')).toBe(true);
+    expect(namedOrUnknown(overlong, 'never-typed-anywhere')).toBe(false);
     expect(namedByUser(overlong, 'never-typed-anywhere')).toBe(false);
 
     const migrated: SessionFacts = { ...after('tell Dana'), userTerms: { ...emptyUserTerms(KEY), migrated: true } };
     expect(userTermsDegraded(migrated)).toBe('migrated');
-    expect(namedOrUnknown(migrated, 'mallory')).toBe(true);
+    expect(namedOrUnknown(migrated, 'mallory')).toBe(false);
+
+    // Slices an older version filled to 24,000 forms each: the error is over 1%, and the record is not believed.
+    const old: SessionFacts = { ...full, userTerms: { ...full.userTerms, counts: Array(MAX_BLOOM_SLICES).fill(24_000) } };
+    expect(userTermsDegraded(old)).toBe('over_bound');
+    expect(namedByUser(old, 'dana')).toBe(true);
+    expect(namedOrUnknown(old, 'dana')).toBe(false);
   });
 
   it('M1 with the record complete, the predicates\' question is the exact one', () => {

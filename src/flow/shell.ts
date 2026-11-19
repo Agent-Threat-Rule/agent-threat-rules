@@ -33,6 +33,8 @@
  * @module agent-threat-rules/flow/shell
  */
 
+import { afterOptionsOf, wrappedScripts } from './wrappers.js';
+
 /** One word of a command, after quote removal and variable resolution. */
 export interface ShellWord {
   readonly text: string;
@@ -138,12 +140,7 @@ function withoutPrefixes(words: readonly string[]): readonly string[] {
 
 /** The words after a program's options. `valueFlags` are the short options that take a value. */
 function afterOptions(args: readonly string[], valueFlags: string): readonly string[] {
-  let i = 0;
-  while (i < args.length && /^-./.test(args[i] as string)) {
-    const flag = args[i] as string;
-    i += !flag.startsWith('--') && flag.length === 2 && valueFlags.includes(flag[1] as string) ? 2 : 1;
-  }
-  return args.slice(i);
+  return afterOptionsOf(args, valueFlags);
 }
 
 const quoted = (word: string): string => `'${word.replace(/'/g, `'\\''`)}'`;
@@ -165,6 +162,10 @@ function inlineScripts(command: SimpleCommand): readonly string[] {
   const words = withoutPrefixes(command.words.map((w) => w.text));
   const program = basename(words[0] ?? '');
   const args = words.slice(1);
+  return [...ownScripts(command, program, args), ...wrappedScripts(program, args)];
+}
+
+function ownScripts(command: SimpleCommand, program: string, args: readonly string[]): readonly string[] {
   if (program === 'eval') return [args.join(' ')];
   if (program === 'watch') return [afterOptions(args, 'nd').join(' ')];
   if (program === 'script' || program === 'su') return [optionValue(args, /^(?:-[a-z]*c|--command)$/) ?? ''];

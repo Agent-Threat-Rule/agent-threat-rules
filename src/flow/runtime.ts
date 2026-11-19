@@ -54,10 +54,16 @@ export interface FlowEvaluation {
 }
 
 export interface NamedRecordState {
-  /** `degraded`: the record is known to be incomplete, and values it cannot find are treated as named. */
+  /** `degraded`: the record is known to be incomplete or not to be believed; values it cannot find are treated as not named. */
   readonly state: 'complete' | 'degraded';
-  /** `saturated`: over about 1.5 million forms of user prompts. `migrated`: facts written by an older version. */
-  readonly reason?: 'saturated' | 'migrated';
+  /**
+   * `saturated`: forms the user typed were not recorded (a prompt past the read
+   * limit, or the filter full). `migrated`: facts written by an older version.
+   * `over_bound`: the filter's error toward "named" is over 1% per lookup.
+   * In each case values not found are treated as not named, and the account,
+   * handle and target checks ask.
+   */
+  readonly reason?: 'saturated' | 'migrated' | 'over_bound';
   /** Upper bound of the probability that a form the user never wrote is reported as named. */
   readonly falseNamedBound: number;
   /** Slices of the filter in use. */

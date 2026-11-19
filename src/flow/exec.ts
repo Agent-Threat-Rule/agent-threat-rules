@@ -223,7 +223,10 @@ function recordCopies(invocation: Invocation, out: Accumulator): void {
 
 /** Files a downloader saves: `curl -o x`, `curl -O url`, `wget -O x`, `wget url`. */
 function downloads(invocation: Invocation): readonly string[] {
-  const parsed = parseArgs(invocation.args, { short: 'oOPdHXAeuTKiw', long: ['output', 'output-document', 'directory-prefix', 'data', 'header'] });
+  const spec = invocation.program === 'curl'
+    ? { short: 'odHXAeuTKwrbcEFxy', long: ['output', 'data', 'header', 'user-agent', 'request', 'user', 'referer', 'form', 'upload-file'] }
+    : { short: 'OPoaHUeiTt', long: ['output-document', 'directory-prefix', 'output-file', 'header', 'user-agent', 'post-file', 'post-data'] };
+  const parsed = parseArgs(invocation.args, spec);
   const urls = parsed.positionals.map((w) => w.text).filter((t) => /^[a-z]+:\/\//i.test(t));
   const remoteName = (url: string): string => (url.split(/[?#]/)[0] ?? '').split('/').filter((s) => s !== '').pop() ?? '';
   if (invocation.program === 'curl') {
@@ -295,6 +298,8 @@ function recordRuns(command: SimpleCommand, invocation: Invocation, here: Worksp
   const program = invocation.program;
   const isRunner = SHELLS.has(program) || INTERPRETERS.test(program) || program === 'source' || program === '.';
   if (isRunner) runnerFiles(command, invocation).forEach(ran);
+  // `python -m mod` is read elsewhere as the program `mod`; here, as python running mod.py.
+  if (!isRunner && /^python[\d.]*$/.test(command.words[0]?.text.split('/').pop() ?? '')) ran(`${program.split('.').pop() ?? program}.py`);
   else if (program.includes('/') || /\.(?:sh|py|js|mjs|ts|rb|pl)$/.test(program)) ran(program);
   for (const word of invocation.assignments) loadedFiles(word.text).forEach(ran);
   const tool = toolFiles(invocation);
@@ -351,7 +356,7 @@ function loadedFiles(assignment: string): readonly string[] {
 }
 
 /** Whether the command line runs a script assembled at run time: `sh -c "$(cat f)"`, `eval "$(...)"`, `bash <<< "$(...)"`, `sh <(...)`. */
-function runsAssembledScript(commands: readonly SimpleCommand[]): boolean {
+export function runsAssembledScript(commands: readonly SimpleCommand[]): boolean {
   return commands.some((command) => {
     const invocation = invocationOf(command);
     if (invocation === null) return false;

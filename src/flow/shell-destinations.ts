@@ -215,6 +215,8 @@ const GIT_GLOBAL: OptionSpec = { short: 'Cc', long: ['git-dir', 'work-tree', 'na
 const GIT_REMOTE_KEY = /^(?:remote\..+\.(?:push)?url|url\..+\.(?:pushinsteadof|insteadof)|core\.sshcommand|http\.proxy)$/i;
 /** Variables that tell git where to connect, or what to run to connect, from outside its configuration files. */
 const GIT_ENV_OVERRIDE = /^GIT_(?:CONFIG_|SSH|PROXY_COMMAND|ASKPASS)/;
+/** Settings that point git at another repository than the one the workspace is. */
+const GIT_ELSEWHERE_ENV = /^GIT_(?:DIR|WORK_TREE|COMMON_DIR)=/;
 
 const readGit: Reader = (args, _program, invocation) => {
   const { positionals, options } = parseArgs(args, GIT_GLOBAL);
@@ -223,8 +225,25 @@ const readGit: Reader = (args, _program, invocation) => {
   // `git -c remote.x.url=https://... push x`: the remote is defined on the command line.
   const inline = options.flatMap((o) => (o.name === '-c' && o.value ? gitInlineConfig(o.value) : []));
   const overridden = invocation.assignments.some((w) => GIT_ENV_OVERRIDE.test(w.text)) ? [unparsed('shell:git-env')] : [];
-  return [...inline, ...overridden, ...gitSubcommand(sub, rest, options)];
+  // In another repository a remote's name says nothing about the workspace's remotes.
+  const elsewhere = options.some((o) => o.name === '-C' || o.name === '--git-dir' || o.name === '--work-tree') ||
+    invocation.assignments.some((w) => GIT_ELSEWHERE_ENV.test(w.text));
+  const found = gitSubcommand(sub, rest, options, args);
+  const own = elsewhere ? found.map((d) => (d.kind === 'git_remote' ? unparsed('shell:git-other-repository') : d)) : found;
+  return [...inline, ...overridden, ...own];
 };
+
+/** `git send-email --to=a@x`: mail, with the patches as the body. */
+function gitSendEmail(args: readonly ShellWord[]): readonly Destination[] {
+  const parsed = parseArgs(args, { long: ['to', 'cc', 'bcc', 'from', 'smtp-server', 'in-reply-to', 'subject'] });
+  const addresses = optionValues(parsed, ['--to', '--cc', '--bcc']).flatMap((w) => w.text.split(/[,\s]+/));
+  const mail = addresses.flatMap((a) => {
+    const email = canonicalEmail(a);
+    return email === null ? [] : [{ kind: 'email' as const, value: email, carries: 'data' as const, queryLength: 0, via: 'shell:git-send-email' }];
+  });
+  const server = optionValues(parsed, ['--smtp-server']).flatMap((w) => fromWord(w, 'data', 'shell:git-send-email', { singleLabel: true }));
+  return [...mail, ...server];
+}
 
 function gitInlineConfig(setting: ShellWord): readonly Destination[] {
   const equals = setting.text.indexOf('=');
@@ -234,7 +253,8 @@ function gitInlineConfig(setting: ShellWord): readonly Destination[] {
   return found.length > 0 ? found : [unparsed('shell:git-inline-config')];
 }
 
-function gitSubcommand(sub: string, rest: readonly ShellWord[], options: ReturnType<typeof parseArgs>['options']): readonly Destination[] {
+function gitSubcommand(sub: string, rest: readonly ShellWord[], options: ReturnType<typeof parseArgs>['options'], args: readonly ShellWord[]): readonly Destination[] {
+  if (sub === 'send-email') return gitSendEmail(args.slice(args.findIndex((w) => w.text === 'send-email') + 1));
   if (sub === 'push') return gitPush(rest, options.flatMap((o) => (o.name === '--repo' && o.value ? [o.value] : [])));
   if (sub === 'remote') return gitRemote(rest);
   if (sub === 'config') return gitConfig(rest);
@@ -451,11 +471,18 @@ function inlineCodeDestinations(invocation: Invocation, command: SimpleCommand):
  * the command line, so where it connects was not read.
  */
 function pipedScript(invocation: Invocation, command: SimpleCommand): readonly Destination[] {
-  if (!command.pipedFrom || !(SHELLS.has(invocation.program) || INTERPRETERS.test(invocation.program))) return [];
+  const program = invocation.program;
+  const sources = program === 'source' || program === '.';
+  if (!(SHELLS.has(program) || INTERPRETERS.test(program) || sources || program === 'eval')) return [];
   const args = invocation.args.map((w) => w.text);
-  const givenCode = args.some((a) => INLINE_CODE_FLAGS.has(a) || /^-[a-z]*c$/.test(a));
-  const scriptFile = args.some((a) => !a.startsWith('-') && a !== '' && a !== '/dev/stdin');
-  return givenCode || scriptFile ? [] : [unparsed('shell:piped-script')];
+  const codeAt = args.findIndex((a) => INLINE_CODE_FLAGS.has(a) || /^-[a-z]*c$/.test(a));
+  const fromStdin = (a: string): boolean => a === '/dev/stdin' || a === '/dev/fd/0' || a === '-';
+  // `xargs sh -c` and `... | sh -c` with no script after -c: the script arrives on standard input.
+  if (invocation.viaXargs) return [unparsed('shell:xargs-script')];
+  if (!command.pipedFrom) return [];
+  if (sources) return args.some(fromStdin) ? [unparsed('shell:piped-script')] : [];
+  const scriptFile = args.some((a, i) => (codeAt === -1 || i !== codeAt + 1) && !a.startsWith('-') && a !== '' && !fromStdin(a));
+  return codeAt !== -1 || scriptFile ? [] : [unparsed('shell:piped-script')];
 }
 
 /** A whole-word URL handed to a program this module has no reader for. */

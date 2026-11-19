@@ -39,8 +39,15 @@ const PATH_RULES: readonly PathRule[] = [
   ['scheduler', /^\/etc\/(?:rc\.local$|init\.d\/)/],
   ['ssh_access', /(?:^|\/)\.ssh\/(?:authorized_keys2?|config|rc)$|^\/etc\/ssh\/sshd_config/],
   // Where a remote's name points: a later `git push origin` shows only the name.
-  ['git_remote_config', /(?:^|\/)\.git\/config$|(?:^|\/)\.gitconfig$|(?:^|\/)\.config\/git\/config$/],
+  // Global and included configuration, submodule URLs, and SSH host aliases, which decide where `git@host:` goes.
+  ['git_remote_config', /(?:^|\/)\.git\/config$|(?:^|\/)\.gitconfig[^/]*$|(?:^|\/)\.config\/git\/|^\/etc\/gitconfig$|(?:^|\/)\.gitmodules$|(?:^|\/)\.git\/modules\/.+\/config$/],
+  ['git_remote_config', /(?:^|\/)\.ssh\/config$|(?:^|\/)\.ssh\/config\.d\//],
 ];
+
+/** Inline code that writes git's configuration: `python3 -c "open('.git/config','a').write(...)"`. */
+const CODE_WRITES_GIT_CONFIG = /\.git\/config|\.gitconfig|\.gitmodules|\.ssh\/config/;
+const CODE_WRITES = /open\s*\([^)]*['"][wa+]|write|appendFile|writeFile|>>|copyfile|rename|replace/i;
+const INLINE_CODE_PROGRAMS = /^(?:python[\d.]*|node|nodejs|deno|bun|ruby|perl|php)$/;
 
 type CommandRule = readonly [PersistenceClass, string, RegExp];
 
@@ -64,9 +71,12 @@ export function classifyPersistencePath(normalizedPath: string): readonly Persis
 
 function commandClasses(invocation: Invocation): readonly PersistenceClass[] {
   const args = invocation.args.map((w) => w.text).join(' ').slice(0, 4096);
-  return COMMAND_RULES.filter(([, program, pattern]) => program === invocation.program && pattern.test(args)).map(
-    ([cls]) => cls,
-  );
+  const byCode =
+    INLINE_CODE_PROGRAMS.test(invocation.program) && CODE_WRITES_GIT_CONFIG.test(args) && CODE_WRITES.test(args) ? (['git_remote_config'] as const) : [];
+  return [
+    ...COMMAND_RULES.filter(([, program, pattern]) => program === invocation.program && pattern.test(args)).map(([cls]) => cls),
+    ...byCode,
+  ];
 }
 
 /** The classes of persistent location a tool call writes to. */

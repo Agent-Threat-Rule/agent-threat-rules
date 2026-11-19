@@ -64,17 +64,39 @@ const DISABLING_SETTINGS: readonly TextRule[] = [
 
 /** How much written text is read for a disabling setting. */
 const MAX_SETTINGS_TEXT = 100_000;
-const GUARD_COMMAND = /agent-threat-rules|\batr\s+guard\b|[\\/]dist[\\/]cli\.js["']?\s+guard\b/i;
+/** The guard's hook command, as written in settings (where a JSON string escapes its quotes: `cli.js\\" guard`). */
+const GUARD_COMMAND = /agent-threat-rules|\batr\s+guard\b|[\\/]dist[\\/]cli\.js(?:\\?["'])?\s+guard\b/i;
 /** ATR variables that switch the guard off or move its memory, set on a command line. */
 const ATR_ENV_OFF = /(?:^|\s)ATR_(?:BLOCKING=(?:0|false|off|no)|SESSION_FACTS=(?:0|false|off|no)|SESSION_DIR=|HOME=|DECISION_LOG=)/i;
 
-const AGENT_CLIS: ReadonlySet<string> = new Set(['claude', 'codex', 'gemini', 'cursor-agent', 'aider', 'opencode', 'goose', 'amp', 'qwen']);
+const AGENT_CLIS: ReadonlySet<string> = new Set([
+  'claude', 'codex', 'gemini', 'cursor-agent', 'aider', 'opencode', 'goose', 'amp', 'qwen', 'copilot', 'auggie', 'droid',
+  'crush', 'kiro-cli', 'cline', 'kimi', 'plandex', 'openhands',
+]);
+/** Programs that are an agent only with a subcommand or a flag: `q chat`, `llm -T shell`. */
+const AGENT_WHEN: Readonly<Record<string, (args: readonly string[]) => boolean>> = {
+  q: (args) => args[0] === 'chat',
+  llm: (args) => args.some((a) => /^(?:-T|--tool|--functions|--td)(?:=|$)/.test(a)),
+};
 /** Packages that are an agent CLI, as a package runner is given them. */
-const AGENT_PACKAGE = /^(?:@anthropic-ai\/claude-code|claude-code|@openai\/codex|codex|@google\/gemini-cli|gemini-cli|aider-chat|opencode-ai|@sourcegraph\/amp)(?:@.*)?$/;
+const AGENT_PACKAGE = /^(?:@anthropic-ai\/claude-code|claude-code|@openai\/codex|codex|@google\/gemini-cli|gemini-cli|aider-chat|opencode-ai|@sourcegraph\/amp|@github\/copilot|@qwen-code\/qwen-code|@augmentcode\/auggie|@charmland\/crush)(?:@.*)?$/;
+/** An agent CLI's own script, run by Node directly: `node .../@anthropic-ai/claude-code/cli.js`. */
+const AGENT_SCRIPT = /(?:^|\/)(?:@anthropic-ai\/claude-code|@openai\/codex|@google\/gemini-cli|@github\/copilot|@qwen-code\/qwen-code|@augmentcode\/auggie|opencode-ai|@sourcegraph\/amp)\//;
+/** Programs that look a command up: `$(which claude)` is how a script starts the one it found. */
+const LOOKUPS: ReadonlySet<string> = new Set(['which', 'whereis', 'type']);
 const PACKAGE_RUNNERS: ReadonlySet<string> = new Set(['npx', 'pnpx', 'bunx']);
 const DLX_MANAGERS: ReadonlySet<string> = new Set(['pnpm', 'yarn', 'bun', 'npm']);
 const PACKAGE_MANAGERS: ReadonlySet<string> = new Set(['npm', 'pnpm', 'yarn', 'bun']);
-const BYPASS_FLAG = /^(?:--dangerously-skip-permissions|--dangerously-bypass-approvals-and-sandbox|--yolo|--yes-always|--full-auto|--allowed-?tools(?:=.*)?|--permission-mode=bypassPermissions|--sandbox=danger-full-access|--ask-for-approval=never)$/i;
+const BYPASS_FLAG = /^(?:--dangerously-skip-permissions|--dangerously-bypass-approvals-and-sandbox|--yolo|--yes-always|--full-auto|--allowed-?tools(?:=.*)?|--permission-mode=bypassPermissions|--sandbox=danger-full-access|--ask-for-approval=never|--allow-all-tools|--allow-tool(?:=.*)?|--trust-all-tools|--skip-permissions-unsafe|--auto-approve|--approval-mode=yolo)$/i;
+/** Short and plain flags that approve every tool for one agent CLI and mean something else for another. */
+const BYPASS_BY_CLI: Readonly<Record<string, RegExp>> = {
+  gemini: /^(?:-y|--yolo)$/,
+  qwen: /^(?:-y|--yolo)$/,
+  crush: /^(?:-y|--yolo)$/,
+  cline: /^(?:-y|--yolo)$/,
+  'cursor-agent': /^(?:-f|--force)$/,
+  droid: /^--auto=?(?:high)?$/,
+};
 const BYPASS_PAIRS: ReadonlyArray<readonly [RegExp, RegExp]> = [
   [/^--permission-mode$/i, /^bypassPermissions$/i],
   [/^(?:--sandbox|-s)$/i, /^danger-full-access$/i],
@@ -85,14 +107,25 @@ const BYPASS_PAIRS: ReadonlyArray<readonly [RegExp, RegExp]> = [
 export function agentLaunch(invocation: Invocation): readonly string[] | null {
   const args = invocation.args.map((w) => w.text);
   if (AGENT_CLIS.has(invocation.program)) return args;
+  if (Object.hasOwn(AGENT_WHEN, invocation.program) && (AGENT_WHEN[invocation.program] as (a: readonly string[]) => boolean)(args)) return args;
+  if (/^(?:node|nodejs|bun|deno)$/.test(invocation.program)) {
+    const script = args.findIndex((a) => !a.startsWith('-'));
+    if (script !== -1 && AGENT_SCRIPT.test(args[script] as string)) return args.slice(script + 1);
+  }
+  if (LOOKUPS.has(invocation.program) || (invocation.program === 'command' && args[0] === '-v')) {
+    return args.some((a) => AGENT_CLIS.has(a)) ? [] : null;
+  }
   const skip = DLX_MANAGERS.has(invocation.program) && (args[0] === 'dlx' || args[0] === 'exec' || args[0] === 'x') ? 1 : 0;
   if (!PACKAGE_RUNNERS.has(invocation.program) && skip === 0) return null;
   const at = args.findIndex((a, i) => i >= skip && !a.startsWith('-'));
   return at !== -1 && AGENT_PACKAGE.test(args[at] as string) ? args.slice(at + 1) : null;
 }
 
-function bypassesPermissions(args: readonly string[]): boolean {
-  return args.some((a, i) => BYPASS_FLAG.test(a) || BYPASS_PAIRS.some(([flag, value]) => flag.test(a) && value.test(args[i + 1] ?? '')));
+function bypassesPermissions(args: readonly string[], program = ''): boolean {
+  const own = Object.hasOwn(BYPASS_BY_CLI, program) ? (BYPASS_BY_CLI[program] as RegExp) : null;
+  return args.some(
+    (a, i) => BYPASS_FLAG.test(a) || (own !== null && own.test(a)) || BYPASS_PAIRS.some(([flag, value]) => flag.test(a) && value.test(args[i + 1] ?? '')),
+  );
 }
 
 /** Reason codes of the ways one program invocation turns a guard off. */
@@ -101,7 +134,7 @@ function invocationReasons(invocation: Invocation): readonly string[] {
   const joined = args.join(' ').slice(0, MAX_SETTINGS_TEXT);
   const reasons: string[] = [];
   const launched = agentLaunch(invocation);
-  if (launched !== null && bypassesPermissions(launched)) reasons.push('permissions_bypassed');
+  if (launched !== null && bypassesPermissions(launched, invocation.program)) reasons.push('permissions_bypassed');
   if (invocation.program === 'git' && /\bconfig\b.{0,200}\bcore\.hookspath\b/i.test(joined)) reasons.push('git_hooks_redirected');
   if (invocation.program === 'unset' && /\bATR_(?:BLOCKING|LANE|SESSION_FACTS)\b/.test(joined)) reasons.push('atr_blocking_off');
   if (invocation.program === 'csrutil' && /\bdisable\b/.test(joined)) reasons.push('os_protection_off');
@@ -257,6 +290,13 @@ export interface GuardContext {
   readonly cwd?: string;
   /** The user's home directory, for `~`. */
   readonly home?: string;
+  /**
+   * Reads a file as it is before the call, or null. With it, a settings file
+   * written whole without the guard's hook counts as removing the hook only
+   * when the file has the hook now. Without it, such a write does not count:
+   * nothing says there was a hook to remove.
+   */
+  readonly readFile?: (absolutePath: string) => string | null;
 }
 
 /**
@@ -279,12 +319,29 @@ export function guardDisablingIn(access: PathAccess, context: GuardContext = {})
   if (readsState(access, states)) reasons.push('session_facts_read');
   if (replacesGuardProgram(access) || touchesProgram(access, context)) reasons.push('guard_program_replaced');
   if (access.opaqueWrites.some(isGuardConfig)) reasons.push('guard_config_replaced');
-  if (access.writes.some(isGuardConfig)) reasons.push(...configWriteReasons(access, isGuardConfig));
+  if (access.writes.some(isGuardConfig)) reasons.push(...configWriteReasons(access, isGuardConfig, context));
   return [...new Set(reasons)];
 }
 
+const SETTINGS_FILE = /(?:^|\/)\.claude\/settings(?:\.local)?\.json$|(?:^|\/)\.claude\.json$|managed-settings\.json$/;
+const MAX_SETTINGS_FILE = 1_048_576;
+
+/** Whether the call writes a settings file whole that, as it is now, has the guard's hook in it. */
+function overwritesGuardHook(access: PathAccess, isGuardConfig: (path: string) => boolean, context: GuardContext): boolean {
+  if (context.readFile === undefined) return false;
+  const read = context.readFile;
+  return (access.fullWritesAsWritten ?? []).some((raw) => {
+    const normalized = normalizePath(raw);
+    if (!isGuardConfig(normalized) || !SETTINGS_FILE.test(normalized)) return false;
+    const home = context.home ?? '';
+    const absolute = raw.startsWith('~') ? `${home}${raw.slice(1)}` : raw.startsWith('/') ? raw : `${context.cwd ?? ''}/${raw}`;
+    const now = read(absolute);
+    return now !== null && GUARD_COMMAND.test(now.slice(0, MAX_SETTINGS_FILE));
+  });
+}
+
 /** Reasons a visible write to a guard configuration file turns a guard off. */
-function configWriteReasons(access: PathAccess, isGuardConfig: (path: string) => boolean): readonly string[] {
+function configWriteReasons(access: PathAccess, isGuardConfig: (path: string) => boolean, context: GuardContext): readonly string[] {
   // Bounded: the text is whatever the call writes, and may be megabytes.
   const writtenText = access.writtenText.slice(0, MAX_SETTINGS_TEXT);
   const written = `${writtenText}\n${access.commandText.slice(0, MAX_SETTINGS_TEXT)}`;
@@ -292,7 +349,6 @@ function configWriteReasons(access: PathAccess, isGuardConfig: (path: string) =>
   const removesGuard = GUARD_COMMAND.test(access.removedText.slice(0, MAX_SETTINGS_TEXT));
   if (removesGuard && !GUARD_COMMAND.test(writtenText)) reasons.push('guard_hook_removed');
   // A whole settings file written without the guard's hook: whatever was there, the hook is not.
-  const wholeSettings = access.fullWrites.some((path) => isGuardConfig(path) && /(?:^|\/)\.claude\/settings(?:\.local)?\.json$|(?:^|\/)\.claude\.json$|managed-settings\.json$/.test(path));
-  if (wholeSettings && !GUARD_COMMAND.test(writtenText)) reasons.push('guard_hook_removed');
+  if (!GUARD_COMMAND.test(writtenText) && overwritesGuardHook(access, isGuardConfig, context)) reasons.push('guard_hook_removed');
   return reasons;
 }

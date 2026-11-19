@@ -30,23 +30,31 @@
  *
  * STORAGE. A scalable Bloom filter: slices of 2^18 bits, seven probes per
  * form derived from one HMAC-SHA-256, a new slice when the current one holds
- * 24,000 forms, at most 64 slices. A slice costs 32 KiB (44 KiB as base64),
- * whether it holds one form or 24,000.
+ * 10,000 forms, at most 64 slices (640,000 forms). A slice costs 32 KiB
+ * (44 KiB as base64), whether it holds one form or 10,000.
  *
- *   False "named" probability, per form asked: at most 0.53% for each slice
- *   in use. A session whose prompts add up to about 20,000 characters uses
- *   one slice (under 0.53%). A 200,000-character prompt uses up to about
- *   fifteen when every word in it is different (8%), and fewer when words
- *   repeat, as they do in prose and in logs. A lookup asks one or two forms
- *   (the words, and the compact form of a value that holds a digit). There
- *   are no false "not named" answers.
+ *   False "named" probability per form asked: the sum over slices in use of
+ *   (1 - e^(-7n/2^18))^7, n the slice's forms; 0.0039% for a full slice. A
+ *   lookup asks one form, or two for a value of several words with a digit.
+ *   Measured on 40,000 values nobody typed (scratch measurement, 2026-11-18):
  *
- *   The record becomes incomplete, and is reported as degraded, in three
- *   cases: the 64 slices are full (about 1.5 million forms, around a million
- *   characters of prompts in which no word repeats); one prompt is longer than
- *   what is read of it (500,000 characters, or 250,000 characters of unspaced
- *   script); or the facts were written by an older version. The first two are
- *   counted in counters.userTermsDropped.
+ *     slices   forms     bound per form   one form   two forms
+ *          1    10,000          0.004%      0.003%      0.007%
+ *          8    80,000          0.031%      0.013%      0.077%
+ *         32   320,000          0.124%      0.128%      0.258%
+ *         64   640,000          0.247%      0.290%      0.498%
+ *
+ *   So a lookup is wrong toward "named" less than 1% of the time even with
+ *   every slice full. A prompt of about 20,000 characters fills well under one
+ *   slice; one of 200,000 characters in which no word repeats, about 38 (in
+ *   prose and logs, where words repeat, fewer). There are no false "not named"
+ *   answers.
+ *
+ *   The record is reported as degraded when the 64 slices are full, when one
+ *   prompt is longer than what is read of it (500,000 characters, or 250,000
+ *   characters of unspaced script), when the facts were written by an older
+ *   version, or when slices an older version filled push the error over 1%.
+ *   Each fails toward asking (namedOrUnknown()).
  *
  * WHO CAN FILL IT. Only events whose provenance is `user`. Nothing a tool
  * returns, no tool description and no size limit of a store adds to, removes
@@ -66,14 +74,31 @@ import type { SessionFacts, UserTerms } from './types.js';
 
 /** Bits in one slice of the filter. A power of two. */
 export const BLOOM_SLICE_BITS = 1 << 18;
-/** Forms a slice takes before a new one is started. */
-export const BLOOM_SLICE_CAPACITY = 24_000;
+/**
+ * Forms a slice takes before a new one is started. Chosen so that a full
+ * filter, every slice full, answers "named" for a value nobody typed with
+ * probability under 1% per lookup (two forms asked): 64 x 2 x 0.0039%.
+ */
+export const BLOOM_SLICE_CAPACITY = 10_000;
 /** Probes per form. */
 export const BLOOM_PROBES = 7;
 /** Most slices a session keeps. */
 export const MAX_BLOOM_SLICES = 64;
-/** Upper bound of the false "named" probability per form asked, per slice in use. */
-export const FALSE_NAMED_PER_SLICE = 0.0053;
+/** False "named" probability per form asked of one full slice: (1 - e^(-k n / m))^k. */
+export const FALSE_NAMED_PER_SLICE = sliceFalsePositive(BLOOM_SLICE_CAPACITY);
+/**
+ * The most a lookup may be wrong toward "named" before the record stops being
+ * believed. Past it, the account, handle and target checks treat every value
+ * as not named, and ask.
+ */
+export const MAX_FALSE_NAMED_PER_LOOKUP = 0.01;
+/** Forms one lookup asks at most: the words, and the compact form of a value with a digit. */
+const FORMS_PER_LOOKUP = 2;
+
+/** The false-positive probability of one slice holding `forms` forms. */
+function sliceFalsePositive(forms: number): number {
+  return (1 - Math.exp((-BLOOM_PROBES * forms) / BLOOM_SLICE_BITS)) ** BLOOM_PROBES;
+}
 /** Longest run of words recorded in spaced form. */
 export const MAX_NGRAM_WORDS = 4;
 
@@ -318,7 +343,8 @@ function namedUnspaced(terms: UserTerms, chars: readonly string[]): boolean {
 }
 
 /** Why the record of what the user named cannot be relied on to be whole, or null when it can. */
-export function userTermsDegraded(facts: SessionFacts): 'saturated' | 'migrated' | null {
+export function userTermsDegraded(facts: SessionFacts): 'saturated' | 'migrated' | 'over_bound' | null {
+  if (userTermsOverBound(facts)) return 'over_bound';
   if (facts.counters.userTermsDropped > 0) return 'saturated';
   return facts.userTerms.migrated === true ? 'migrated' : null;
 }
@@ -330,23 +356,29 @@ export function userTermsIncomplete(facts: SessionFacts): boolean {
 
 /** The false "named" bound per form asked, for the slices this session uses. */
 export function falseNamedBound(facts: SessionFacts): number {
-  return facts.userTerms.slices.length * FALSE_NAMED_PER_SLICE;
+  return facts.userTerms.counts.reduce((sum, forms) => sum + sliceFalsePositive(forms), 0);
+}
+
+/** Whether the record is wrong toward "named" too often to be believed (falseNamedBound per lookup over 1%). */
+export function userTermsOverBound(facts: SessionFacts): boolean {
+  return falseNamedBound(facts) * FORMS_PER_LOOKUP > MAX_FALSE_NAMED_PER_LOOKUP;
 }
 
 /**
  * The question the predicates ask: was the value named, as far as the record
- * can say. When the record is incomplete the answer is yes.
+ * can say.
  *
- * WHY IT FAILS TOWARD "NAMED". A form that could not be recorded is something
- * the user did type. Answering "not named" for it would hold the user's own
- * request against them for the rest of the session. The record becomes
- * incomplete in three ways only: more than about 1.5 million forms of user
- * prompts, one user prompt of more than 500,000 characters, or a facts file
- * written by an older version, whose prompts were never recorded this way.
- * None can be caused by a tool, a tool description or a web page; the first
- * two need the user to type or paste that much. The state is reported in every flow evaluation
- * (`namedRecord`), so a measurement can set such sessions apart.
+ * WHICH WAY IT FAILS. Toward "not named", so that the check asks. Forms the
+ * record could not take (a prompt longer than what is read of it, a record
+ * full) are forms the user typed and the record does not have: values from
+ * them read as not named, and the call that uses one is asked about. A record
+ * migrated from an older version has none of the earlier prompts, and is read
+ * the same way. A record whose error toward "named" would exceed 1% per lookup
+ * (possible only with slices filled by an older version) is not believed at
+ * all. Only the user's own prompts fill the record, so every one of these
+ * asks follows something the user pasted, and the state is reported with
+ * every flow evaluation (`namedRecord`).
  */
 export function namedOrUnknown(facts: SessionFacts, value: string): boolean {
-  return userTermsIncomplete(facts) || namedByUser(facts, value);
+  return !userTermsOverBound(facts) && namedByUser(facts, value);
 }

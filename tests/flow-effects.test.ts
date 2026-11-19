@@ -335,11 +335,11 @@ describe('event.effect.in and event.targets.any_not_named_by_user', () => {
     expect(JSON.stringify(result)).not.toContain('very-private-identifier');
   });
 
-  it('once the record of what the user named is incomplete, the target predicate stops holding', () => {
+  it('once the record of what the user named is incomplete, the target predicate still holds: it fails toward asking (M7)', () => {
     const flood = prompt('x '.repeat(250_001)); // past what is read of one prompt
     const held = facts(prompt('Summarise the tickets'), flood, tainting);
     expect(held.counters.userTermsDropped).toBeGreaterThan(0);
-    expect(kinds(rule, del({ file_id: 'f-88213' }), held)).toEqual([]);
+    expect(kinds(rule, del({ file_id: 'f-88213' }), held)).toContain('target:not_user_named');
   });
 });
 

@@ -5,7 +5,7 @@
  * (host cap, deep validation) and M1 (named-record state in the result).
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { RULES } from './flow-review-helpers.js';
@@ -218,13 +218,41 @@ describe('T5: taking over a lock', () => {
     expect(readFileSync(lockOf('k'), 'utf8')).toBe(String(process.ppid));
   });
 
-  it('T5 release removes only a lock this process owns', async () => {
+  it('T5/M10 a writer whose lock was taken over meanwhile writes nothing and leaves the new lock alone', async () => {
     const store = new FileSessionFactStore({ dir });
-    await store.update('k', (c) => {
+    await store.update('k', (c) => c ?? emptyFacts(T0));
+    const before = readFileSync(join(dir, `${correlationKeyHash('k')}.json`), 'utf8');
+    await expect(store.update('k', (c) => {
       writeFileSync(lockOf('k'), String(process.ppid)); // another writer took it over meanwhile
-      return c ?? emptyFacts(T0);
-    });
+      return { ...(c ?? emptyFacts(T0)), seq: 99 };
+    })).rejects.toThrow(/taken over/);
     expect(readFileSync(lockOf('k'), 'utf8')).toBe(String(process.ppid));
+    expect(readFileSync(join(dir, `${correlationKeyHash('k')}.json`), 'utf8')).toBe(before);
+  });
+
+  it('M10 a lock past the ceiling is taken over even when the process it names is running', async () => {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(lockOf('k'), '1'); // process 1 is always running
+    const old = new Date(Date.now() - 5 * 3_600_000);
+    utimesSync(lockOf('k'), old, old);
+    const store = new FileSessionFactStore({ dir, lockTimeoutMs: 300 });
+    await expect(store.update('k', (c) => c ?? emptyFacts(T0))).resolves.toBeTruthy();
+  });
+
+  it('M10 a fresh lock of a running process is waited for, not taken over', async () => {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(lockOf('k'), `${process.ppid} ${Date.now() - 1000} t`);
+    const store = new FileSessionFactStore({ dir, lockTimeoutMs: 150 });
+    await expect(store.update('k', (c) => c ?? emptyFacts(T0))).rejects.toThrow(/locked/);
+  });
+
+  it.runIf(process.platform !== 'win32')('M10 a lock naming a process id that a later process now holds is taken over once it is stale', async () => {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(lockOf('k'), `${process.ppid} 1000 t`); // the owner "started" in 1970: not the process running now
+    const old = new Date(Date.now() - 15_000);
+    utimesSync(lockOf('k'), old, old);
+    const store = new FileSessionFactStore({ dir, lockTimeoutMs: 1000 });
+    await expect(store.update('k', (c) => c ?? emptyFacts(T0))).resolves.toBeTruthy();
   });
 });
 
@@ -297,17 +325,20 @@ describe('M1: the state of the named record is in every evaluation', () => {
   it('M1 complete, with the false-named bound, in an ordinary session', async () => {
     const store = new InMemorySessionFactStore();
     const out = await runFlow(RULES, userPrompt('tell Dana'), { store });
-    expect(out.namedRecord).toEqual({ state: 'complete', falseNamedBound: 0.0053, slices: 1 });
+    expect(out.namedRecord?.state).toBe('complete');
+    expect(out.namedRecord?.slices).toBe(1);
+    expect(out.namedRecord?.falseNamedBound).toBeGreaterThan(0);
+    expect(out.namedRecord?.falseNamedBound).toBeLessThan(1e-9); // a handful of forms in a 2^18-bit slice
   });
 
-  it('M1 degraded, with the reason, and the target rule then silent', async () => {
+  it('M1/M7 degraded, with the reason, and the target rule then asks', async () => {
     const store = new InMemorySessionFactStore();
     await runFlow(RULES, userPrompt('x '.repeat(250_001)), { store });
     await runFlow(RULES, fetched(), { store });
     const out = await runFlow(RULES, destructive, { store });
     expect(out.namedRecord?.state).toBe('degraded');
     expect(out.namedRecord?.reason).toBe('saturated');
-    expect(out.matches.map((m) => m.rule.id)).not.toContain('ATR-2026-98006');
+    expect(out.matches.map((m) => m.rule.id)).toContain('ATR-2026-98006');
   });
 
   it('M1 a prompt of 200,000 or 400,000 characters does not degrade the record, and the target rule still fires', async () => {

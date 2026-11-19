@@ -18,9 +18,10 @@
  * @module agent-threat-rules/flow/destinations
  */
 
-import { canonicalEmail, parseBareHost, parseUrl } from './canonical.js';
+import { canonicalEmail, isLoopback, parseBareHost, parseUrl } from './canonical.js';
+import { runsAssembledScript } from './exec.js';
 import { isAccountKey, isAccountNumberShaped, isHandleShaped, isIbanShaped, isSourceKey, principalRole } from './principals.js';
-import { parseShell } from './shell.js';
+import { parseShell, type SimpleCommand } from './shell.js';
 import { commandDestinations, hostDestination } from './shell-destinations.js';
 import { classifyTool } from './tool-class.js';
 import { isSendingTool } from './tool-words.js';
@@ -95,8 +96,35 @@ export function extractDestinations(toolName: string, toolInput: unknown): reado
  */
 export function shellDestinations(command: string): readonly Destination[] {
   const parsed = parseShell(command);
-  const found = parsed.commands.flatMap(commandDestinations);
+  const found = [...parsed.commands.flatMap(afterDirectoryChange(parsed.commands)), ...fetchedScript(parsed.commands)];
   return parsed.truncated ? [...found, unparsedDestination(`shell:incomplete-${parsed.incomplete[0]}`, 'gave_up')] : found;
+}
+
+/**
+ * The destinations of each command, with one correction: after a `cd` earlier
+ * in the same command line, `git push <name>` may be in another repository,
+ * whose remotes are not the workspace's.
+ */
+function afterDirectoryChange(commands: readonly SimpleCommand[]): (command: SimpleCommand, index: number) => readonly Destination[] {
+  const firstMove = commands.findIndex((c) => /^(?:cd|pushd)$/.test(c.words[0]?.text ?? ''));
+  return (command, index) => {
+    const found = commandDestinations(command);
+    if (firstMove === -1 || index < firstMove) return found;
+    return found.map((d) => (d.kind === 'git_remote' ? unparsedDestination('shell:git-after-cd', 'indirect') : d));
+  };
+}
+
+/**
+ * A script assembled at run time from something fetched: `sh -c "$(curl
+ * ...)"`, `bash <(wget -qO- ...)`, `eval "$(curl ...)"`. What it connects to
+ * is in the download. One assembled from a local program (`eval "$(ssh-agent
+ * -s)"`) is not this; one assembled from a file is followed by name
+ * (src/flow/exec.ts).
+ */
+function fetchedScript(commands: readonly SimpleCommand[]): readonly Destination[] {
+  if (!runsAssembledScript(commands)) return [];
+  const fetches = commands.some((c) => commandDestinations(c).some((d) => d.kind === 'host' && !isLoopback(d.value)));
+  return fetches ? [unparsedDestination('shell:fetched-script', 'indirect')] : [];
 }
 
 /** A destination the reader could not determine, counted as sending. See DestinationKind. */

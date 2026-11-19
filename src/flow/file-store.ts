@@ -10,12 +10,17 @@
  *   document or the new one, never half of one.
  *
  *   Writers are serialised by a lock file created with O_EXCL that holds its
- *   owner's process id. A writer that finds it held waits and retries. A lock
- *   whose owner is no longer running, or that names no owner and is older
- *   than `staleLockMs`, is taken over by renaming it away, which only one
- *   contender can do, and checking that what was renamed is the lock that was
- *   judged. A writer that cannot get the lock in `lockTimeoutMs` throws
- *   FactStoreError('blocked'); it does not write without the lock.
+ *   owner's process id, the time that process started and a random token. A
+ *   writer that finds it held waits and retries. A lock is taken over when it
+ *   is older than `lockCeilingMs` (30 s; a holder keeps it for well under a
+ *   second), when its owner is no longer running or its process id now
+ *   belongs to a later process, or when it names no owner and is older than
+ *   `staleLockMs`. Taking over renames the lock away, which only one
+ *   contender can do, and puts it back if what was renamed is not the lock
+ *   that was judged. A holder checks its token is still in the lock just
+ *   before it writes, and writes nothing if it is not. A writer that cannot
+ *   get the lock in `lockTimeoutMs` throws FactStoreError('blocked'); it does
+ *   not write without the lock.
  *
  *   A file that does not parse is moved aside (`<hash>.corrupt-<time>-<pid>`)
  *   under the lock and read as "no facts". Nothing is thrown for it: a damaged
@@ -52,6 +57,7 @@ import {
   chmodSync, closeSync, existsSync, linkSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, statSync,
   unlinkSync, utimesSync, writeFileSync, writeSync,
 } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { isSessionFacts, migrateFacts, trimTaints } from './facts.js';
@@ -82,6 +88,8 @@ export interface FileSessionFactStoreOptions {
   readonly lockTimeoutMs?: number;
   /** Age at which a lock that names no live owner is taken to be abandoned. Default 10000 ms. */
   readonly staleLockMs?: number;
+  /** Age at which any lock is taken to be abandoned, whoever it names. Default 30000 ms. */
+  readonly lockCeilingMs?: number;
   /** Called with the file name each time a file is set aside or migrated. */
   readonly onRecover?: (file: string, reason: string) => void;
   /** Clock, for tests. */
@@ -117,6 +125,24 @@ function storeError(what: string, cause: unknown): FactStoreError {
   return new FactStoreError(REFUSED.has(code) ? 'blocked' : 'io', `${what}: ${detail}`, { cause });
 }
 
+/** When this process started, to the millisecond as well as the clock allows. */
+const PROCESS_STARTED_MS = Math.round(Date.now() - process.uptime() * 1000);
+
+/**
+ * Whether the process now running under `pid` started at another time than
+ * `started`: the id was reused. Asked of `ps`, only for a lock past the stale
+ * age; when `ps` cannot answer, the ceiling decides instead.
+ */
+function startedOtherwise(pid: number, started: number): boolean {
+  try {
+    const out = spawnSync('ps', ['-o', 'lstart=', '-p', String(pid)], { encoding: 'utf8', timeout: 500 });
+    const at = Date.parse((out.stdout ?? '').trim());
+    return Number.isFinite(at) && Math.abs(at - started) > 2000;
+  } catch {
+    return false;
+  }
+}
+
 function isAlive(pid: number): boolean {
   try {
     process.kill(pid, 0);
@@ -133,6 +159,7 @@ export class FileSessionFactStore implements SessionFactStore {
   private readonly maxSessions: number;
   private readonly lockTimeoutMs: number;
   private readonly staleLockMs: number;
+  private readonly lockCeilingMs: number;
   private readonly onRecover: (file: string, reason: string) => void;
   private readonly now: () => number;
 
@@ -143,6 +170,7 @@ export class FileSessionFactStore implements SessionFactStore {
     this.maxSessions = options.maxSessions ?? 2000;
     this.lockTimeoutMs = options.lockTimeoutMs ?? 2000;
     this.staleLockMs = options.staleLockMs ?? 10_000;
+    this.lockCeilingMs = Math.max(options.lockCeilingMs ?? 30_000, this.staleLockMs);
     this.onRecover = options.onRecover ?? (() => undefined);
     this.now = options.now ?? Date.now;
   }
@@ -156,13 +184,17 @@ export class FileSessionFactStore implements SessionFactStore {
     const file = this.fileOf(correlationKey);
     this.ensureDir();
     const lock = `${file}.lock`;
-    this.acquire(lock);
+    const token = this.acquire(lock);
     try {
       const next = this.fit(reducer(this.read(file, true)));
-      this.writeAtomic(file, JSON.stringify(next));
+      const body = JSON.stringify(next);
+      // A lock judged abandoned by mistake (a holder paused past the ceiling)
+      // may have been taken over: write only while the lock is still ours.
+      this.confirmHeld(lock, token);
+      this.writeAtomic(file, body);
       return next;
     } finally {
-      this.release(lock);
+      this.release(lock, token);
       this.sweepIfDue();
     }
   }
@@ -259,10 +291,12 @@ export class FileSessionFactStore implements SessionFactStore {
     }
   }
 
-  private acquire(lock: string): void {
+  /** Take the lock. Returns the token written into it, by which the holder knows it is still its own. */
+  private acquire(lock: string): string {
     const deadline = this.now() + this.lockTimeoutMs;
+    const token = `${process.pid} ${PROCESS_STARTED_MS} ${Math.random().toString(36).slice(2, 12)}`;
     for (let attempt = 0; ; attempt++) {
-      if (this.tryCreate(lock)) return;
+      if (this.tryCreate(lock, token)) return token;
       // The deadline is checked before every retry, including the one after a
       // takeover: a lock that keeps coming back must end here, not in a loop.
       if (this.now() >= deadline) {
@@ -272,8 +306,8 @@ export class FileSessionFactStore implements SessionFactStore {
     }
   }
 
-  /** Create the lock with this process's id in it. False when it exists. */
-  private tryCreate(lock: string): boolean {
+  /** Create the lock with this process's id, start time and a token in it. False when it exists. */
+  private tryCreate(lock: string, token: string): boolean {
     let fd: number;
     try {
       fd = openSync(lock, 'wx', 0o600);
@@ -282,25 +316,47 @@ export class FileSessionFactStore implements SessionFactStore {
       throw storeError('cannot create the session lock', cause);
     }
     try {
-      writeSync(fd, String(process.pid));
+      writeSync(fd, token);
     } finally {
       closeSync(fd);
     }
     return true;
   }
 
-  /** Whether the lock as it is now belongs to nobody: its owner is gone, or it names none and is old. */
+  /**
+   * Whether the lock as it is now belongs to nobody. A lock is abandoned when
+   * it is older than the ceiling, whoever it names (a holder updates it in well
+   * under a second, and a process id can be reused); when the process it
+   * names is not running; when that process id now belongs to a process that
+   * started later than the lock's owner did; or when it names no owner and is
+   * older than `staleLockMs`.
+   */
   private abandoned(lock: string): { ino: number } | null {
     try {
       const stat = statSync(lock);
       if (!stat.isFile()) return null;
-      const pid = Number.parseInt(readFileSync(lock, 'utf8').trim(), 10);
-      const owned = Number.isSafeInteger(pid) && pid > 0;
-      if (owned ? isAlive(pid) : this.now() - stat.mtimeMs < this.staleLockMs) return null;
-      return { ino: stat.ino };
+      const age = this.now() - stat.mtimeMs;
+      if (age > this.lockCeilingMs) return { ino: stat.ino };
+      const [pidText, startedText] = readFileSync(lock, 'utf8').trim().split(/\s+/);
+      const pid = Number.parseInt(pidText ?? '', 10);
+      if (!(Number.isSafeInteger(pid) && pid > 0)) return age < this.staleLockMs ? null : { ino: stat.ino };
+      if (!isAlive(pid)) return { ino: stat.ino };
+      const started = Number.parseInt(startedText ?? '', 10);
+      return age > this.staleLockMs && Number.isSafeInteger(started) && startedOtherwise(pid, started) ? { ino: stat.ino } : null;
     } catch {
       return null; // gone or unreadable: the next attempt to create it decides
     }
+  }
+
+  /** Throw unless the lock still holds this writer's token. */
+  private confirmHeld(lock: string, token: string): void {
+    let held = '';
+    try {
+      held = readFileSync(lock, 'utf8').trim();
+    } catch {
+      held = '';
+    }
+    if (held !== token) throw new FactStoreError('blocked', 'the session lock was taken over before the write');
   }
 
   /**
@@ -331,9 +387,9 @@ export class FileSessionFactStore implements SessionFactStore {
     return true;
   }
 
-  private release(lock: string): void {
+  private release(lock: string, token: string): void {
     try {
-      if (readFileSync(lock, 'utf8').trim() === String(process.pid)) unlinkSync(lock);
+      if (readFileSync(lock, 'utf8').trim() === token) unlinkSync(lock);
     } catch {
       // Taken over as abandoned by another process; nothing of ours to release.
     }

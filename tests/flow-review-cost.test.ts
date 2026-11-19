@@ -65,12 +65,13 @@ describe('C2: the deny rule and everyday actions', () => {
     expect(sensitiveReadsOf('Bash', { command: 'env NODE_ENV=test npm test' })).toEqual([]);
   });
 
-  it('C2 a read is recorded from its result, not from the call, and not when it failed', () => {
+  it('C2/M6 a read is recorded from its result, not from the call; a call that ran and failed still read, a blocked one did not', () => {
     const args = { file_path: '/workspace/.env' };
     const at = (event: AgentEvent) => applyEvent(emptyFacts('2026-01-01T00:00:00.000Z'), event, deriveEventFacts(event, CTX)).sensitiveReads.map((r) => r.class);
     expect(at(call('Read', args))).toEqual([]);
     expect(at(result('Read', args))).toEqual(['env_file']);
-    expect(at(result('Read', args, { outcome: 'error' }))).toEqual([]);
+    expect(at(result('Read', args, { outcome: 'error' }))).toEqual(['env_file']);
+    expect(at(result('Read', args, { outcome: 'interrupted' }))).toEqual(['env_file']);
     expect(at(result('Read', args, { outcome: 'blocked' }))).toEqual([]);
   });
 

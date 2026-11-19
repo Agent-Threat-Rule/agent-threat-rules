@@ -43,8 +43,13 @@ describe('T1: the program a hook runs', () => {
 });
 
 describe('T2: ways of switching the guard off', () => {
-  it('T2 a whole settings file written without the hook', () => {
-    expect(guardDisablingOf('Write', { file_path: SETTINGS, content: '{"permissions":{}}' })).toContain('guard_hook_removed');
+  it('T2/M12 a whole settings file written without the hook counts only when the file has the hook now', () => {
+    const withHook = { readFile: () => '{"hooks":{"PreToolUse":[{"hooks":[{"command":"\\"/usr/bin/node\\" \\"/opt/atr/dist/cli.js\\" guard"}]}]}}' };
+    const without = { readFile: () => '{"theme":"dark"}' };
+    expect(guardDisablingOf('Write', { file_path: SETTINGS, content: '{"permissions":{}}' }, withHook)).toContain('guard_hook_removed');
+    expect(guardDisablingOf('Write', { file_path: SETTINGS, content: '{"permissions":{}}' }, without)).not.toContain('guard_hook_removed');
+    expect(guardDisablingOf('Write', { file_path: SETTINGS, content: '{"permissions":{}}' })).not.toContain('guard_hook_removed');
+    expect(guardDisablingOf('Write', { file_path: SETTINGS, content: '{"model":"x","hooks":{"PreToolUse":[{"hooks":[{"command":"atr guard"}]}]}}' }, withHook)).not.toContain('guard_hook_removed');
   });
 
   it.each([

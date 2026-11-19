@@ -178,14 +178,17 @@ function keepNewest(held: readonly string[], added: readonly string[], cap: numb
 
 /**
  * The sensitive reads an event leaves in the session: those of a tool result
- * that did not fail. A call is not a read: it may be refused, by this guard or
- * by the person asked, and recording it would hold a read that never happened
- * against everything the session does afterwards. The call's own reads still
- * count while the call itself is judged (src/flow/evaluator.ts).
+ * whose call ran. A call is not a read: it may be refused, by this guard or by
+ * the person asked, and recording it would hold a read that never happened
+ * against everything the session does afterwards. A call that ran and then
+ * failed or was interrupted may well have printed the secret first
+ * (`cat .env; exit 1`), so only a result that says the call was blocked is
+ * left out. The call's own reads still count while the call itself is judged
+ * (src/flow/evaluator.ts).
  */
 function completedReads(event: AgentEvent, derived: EventFacts): readonly SensitiveClass[] {
-  if (event.type !== 'tool_response') return [];
-  return event.outcome === undefined || event.outcome === 'success' ? derived.sensitiveReads : [];
+  if (event.type !== 'tool_response' || event.outcome === 'blocked') return [];
+  return derived.sensitiveReads;
 }
 
 interface Named {

@@ -11,7 +11,7 @@
 
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync, mkdirSync } from 'node:fs';
 import { resolve, dirname, join, sep } from 'node:path';
-import { homedir } from 'node:os';
+import { homedir, tmpdir as osTmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { ATREngine, WITHHELD_SOURCE_TYPES } from './engine.js';
 import { loadRuleFile, loadRulesFromDirectory, validateRule } from './loader.js';
@@ -29,8 +29,8 @@ import {
 } from './enforcement.js';
 import type { ModelDecisions } from './verdict.js';
 import { LANES, type Lane } from './quality/rule-contract.js';
-import { guardCommand, mergeGuardHooks } from './cli/init-hooks.js';
-import { markFlowEnabled, resolveGuardFlow } from './cli/guard-flow.js';
+import { guardCommand, mergeGuardHooks, unstableGuardPath } from './cli/init-hooks.js';
+import { flowRulesHash, markFlowEnabled, resolveGuardFlow } from './cli/guard-flow.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -718,7 +718,7 @@ async function cmdGuard(options: Record<string, string>): Promise<void> {
   const flowRuleCount = engine.getFlowRules().length;
   // Tell the other hook processes of this machine that flow rules are in use,
   // so that they record facts even when their own flags load none.
-  if (flowRuleCount > 0 && guardFlow.sessionDir !== undefined) markFlowEnabled(guardFlow.sessionDir);
+  if (flowRuleCount > 0 && guardFlow.sessionDir !== undefined) markFlowEnabled(guardFlow.sessionDir, flowRulesHash(engine.getFlowRules()));
   const recording = flowRuleCount > 0 || guardFlow.flow?.recordWithoutRules === true;
 
   const adapter = new StdioAdapter();
@@ -1094,13 +1094,13 @@ function cmdInit(options: Record<string, string>): void {
   // (see src/cli/init-hooks.ts). A copy in npm's download cache is not an
   // install: it is removed when the cache is cleaned, and every hook would
   // then fail.
-  if (/[\\/]_npx[\\/]/.test(__filename)) {
+  const unstable = unstableGuardPath(__filename, process.cwd(), osTmpdir());
+  if (unstable !== null) {
     console.error(
-      `${RED}Error: atr init was run from npm's temporary cache (npx), so there is no stable path to register.${RESET}\n` +
-      `Install the package, then run init from the install:\n` +
-      `  npm install -g agent-threat-rules && atr init${isGlobal ? ' --global' : ''}\n` +
-      `or, inside the project:\n` +
-      `  npm install --save-dev agent-threat-rules && ./node_modules/.bin/atr init`
+      `${RED}Error: atr init would register ${__filename}, which ${unstable}.${RESET}\n` +
+      `A hook must run a program the agent cannot replace and that does not go away. Install the package\n` +
+      `outside any project, then run init from that install:\n` +
+      `  npm install -g agent-threat-rules && atr init${isGlobal ? ' --global' : ''}`
     );
     process.exit(1);
   }
