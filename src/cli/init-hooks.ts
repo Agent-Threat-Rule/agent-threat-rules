@@ -1,34 +1,66 @@
 /**
  * The hook entries `atr init` writes into a Claude Code settings file.
  *
- * Three events are registered, because the action layer needs all three
+ * Four events are registered, because the action layer needs them
  * (spec/atr-flow-v0.1.md §10): UserPromptSubmit says which destinations the
- * user named, PostToolUse says what content came in, and PreToolUse is where a
- * tool call can still be held back.
+ * user named, PostToolUse and PostToolUseFailure say what content came in, and
+ * PreToolUse is where a tool call can still be held back.
+ *
+ * WHAT THE ENTRIES RUN. The guard by its absolute path:
+ * `"<node>" "<...>/dist/cli.js" guard`. Earlier versions wrote
+ * `npx agent-threat-rules guard`, which resolves the program again on every
+ * event, starting in the workspace: a `node_modules/.bin/agent-threat-rules`
+ * put there by the agent, or by any dependency, was run in the guard's place.
+ * An entry in that form is rewritten in place, keeping its flags.
+ *
+ * WHAT THE NEW ENTRIES DO. Only PreToolUse judges with the pattern rules, as
+ * before. The other three are written with `--facts-only`: they record session
+ * facts and evaluate flow rules, emit no pattern-rule verdict and block
+ * nothing. A user who wants prompts and tool results scanned by the pattern
+ * rules too runs `atr init --scan-all-events`.
  *
  * The merge is pure, idempotent and additive. It adds an entry for an event
- * only when no entry of that event already runs the guard, and it never edits
- * or removes an entry it did not add: other hooks, and a guard entry the user
- * customised (extra flags, a different matcher), are left as they are. Settings
- * written by an earlier `atr init`, which registered PreToolUse alone, gain the
- * two missing events on the next run and are otherwise unchanged.
+ * only when no entry of that event already runs the guard, rewrites only the
+ * guard's own old-form commands, and never edits or removes anything else:
+ * other hooks, and a guard entry the user customised, keep their matcher and
+ * flags. New entries take the flags of the PreToolUse guard entry (lane,
+ * blocking, rule directories), so that every hook process agrees on them.
  *
  * @module agent-threat-rules/cli/init-hooks
  */
 
-export const GUARD_COMMAND = 'npx agent-threat-rules guard';
+/** The command earlier versions wrote. */
+export const LEGACY_GUARD_COMMAND = 'npx agent-threat-rules guard';
 
 /** The events `atr init` registers the guard for, in the order they are reported. */
-export const GUARD_HOOK_EVENTS = ['UserPromptSubmit', 'PreToolUse', 'PostToolUse'] as const;
+export const GUARD_HOOK_EVENTS = ['UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'PostToolUseFailure'] as const;
 export type GuardHookEvent = (typeof GUARD_HOOK_EVENTS)[number];
+
+/** The flag that limits a guard process to session facts and flow rules. */
+export const FACTS_ONLY_FLAG = '--facts-only';
 
 type Json = Record<string, unknown>;
 
 const isRecord = (v: unknown): v is Json => v !== null && typeof v === 'object' && !Array.isArray(v);
 
-/** Whether a command string runs the guard, with or without flags after it. */
-function runsGuard(command: unknown): boolean {
-  return typeof command === 'string' && /(?:^|\s)(?:npx\s+)?(?:agent-threat-rules|atr)\s+guard(?:\s|$)/.test(command);
+const LEGACY = /^\s*npx\s+(?:agent-threat-rules|atr)\s+guard(?=\s|$)/;
+const BY_NAME = /(?:^|\s)(?:npx\s+)?(?:agent-threat-rules|atr)\s+guard(?:\s|$)/;
+const BY_PATH = /[\\/]cli\.(?:js|ts)["']?\s+guard(?:\s|$)/;
+
+/** Whether a command string runs the guard, in the old form or by path, with or without flags. */
+export function runsGuard(command: unknown): command is string {
+  return typeof command === 'string' && (BY_NAME.test(command) || BY_PATH.test(command));
+}
+
+/** The guard command for a given node binary and CLI file, both quoted. */
+export function guardCommand(nodePath: string, cliPath: string): string {
+  return `"${nodePath}" "${cliPath}" guard`;
+}
+
+/** The flags a guard command was given: everything after `guard`. */
+function flagsOf(command: string): string {
+  const at = command.search(/\sguard(?:\s|$)/);
+  return at === -1 ? '' : command.slice(at).replace(/^\sguard/, '').trim();
 }
 
 /**
@@ -42,37 +74,96 @@ export function hasGuardCommand(entry: unknown): boolean {
   return Array.isArray(nested) && nested.some((h) => isRecord(h) && runsGuard(h['command']));
 }
 
-/** The entry added for an event. Tool events match every tool; a prompt has no matcher. */
-function guardEntry(event: GuardHookEvent): Json {
-  const hooks = [{ type: 'command', command: GUARD_COMMAND }];
-  // An empty matcher means "match all tools" in Claude Code hooks: every tool
-  // call is scanned, MCP tools included.
-  return event === 'UserPromptSubmit' ? { hooks } : { matcher: '', hooks };
+export interface InitHookOptions {
+  /** The guard command without flags (guardCommand()). */
+  readonly command: string;
+  /** Write the extra entries without `--facts-only`, so pattern rules judge prompts and tool results too. */
+  readonly scanAllEvents?: boolean;
 }
 
 export interface GuardHookMerge {
   /** The settings to write. A new object; the input is not changed. */
   readonly settings: Json;
-  /** Events an entry was added for. Empty when everything was already there. */
+  /** Events an entry was added for. */
   readonly added: readonly GuardHookEvent[];
   /** Events whose guard entry was already present. */
   readonly present: readonly GuardHookEvent[];
+  /** Events whose guard entry was in the old `npx` form and was rewritten to the absolute path. */
+  readonly upgraded: readonly GuardHookEvent[];
+  /** Whether anything changed. */
+  readonly changed: boolean;
 }
 
-/** Add the guard's hook entries to parsed settings. See the module note. */
-export function mergeGuardHooks(settings: Json): GuardHookMerge {
+/** Rewrite an old-form guard command to the absolute one, keeping its flags. Other commands are returned as they are. */
+function upgradeCommand(command: unknown, base: string): unknown {
+  if (typeof command !== 'string' || !LEGACY.test(command)) return command;
+  const flags = flagsOf(command);
+  return flags === '' ? base : `${base} ${flags}`;
+}
+
+function upgradeEntry(entry: unknown, base: string): unknown {
+  if (!isRecord(entry)) return entry;
+  const flat = upgradeCommand(entry['command'], base);
+  const nested = Array.isArray(entry['hooks'])
+    ? entry['hooks'].map((h) => (isRecord(h) ? { ...h, command: upgradeCommand(h['command'], base) } : h))
+    : entry['hooks'];
+  const same = flat === entry['command'] && JSON.stringify(nested) === JSON.stringify(entry['hooks']);
+  return same ? entry : { ...entry, ...(entry['command'] !== undefined ? { command: flat } : {}), ...(nested !== undefined ? { hooks: nested } : {}) };
+}
+
+/** The flags of the first guard command among an event's entries. */
+function guardFlags(entries: readonly unknown[]): string {
+  for (const entry of entries) {
+    if (!isRecord(entry)) continue;
+    const commands = [entry['command'], ...(Array.isArray(entry['hooks']) ? entry['hooks'].map((h) => (isRecord(h) ? h['command'] : undefined)) : [])];
+    const found = commands.find(runsGuard);
+    if (found !== undefined) return flagsOf(found);
+  }
+  return '';
+}
+
+/** The entry added for an event. Tool events match every tool; a prompt has no matcher. */
+function guardEntry(event: GuardHookEvent, command: string): Json {
+  const hooks = [{ type: 'command', command }];
+  // An empty matcher means "match all tools" in Claude Code hooks: every tool
+  // call is scanned, MCP tools included.
+  return event === 'UserPromptSubmit' ? { hooks } : { matcher: '', hooks };
+}
+
+function withoutFlag(flags: string, flag: string): string {
+  return flags.split(/\s+/).filter((f) => f !== '' && f !== flag).join(' ');
+}
+
+/** Add the guard's hook entries to parsed settings, and bring its old entries to the absolute form. */
+export function mergeGuardHooks(settings: Json, options: InitHookOptions): GuardHookMerge {
   const hooks = isRecord(settings['hooks']) ? settings['hooks'] : {};
   const added: GuardHookEvent[] = [];
   const present: GuardHookEvent[] = [];
+  const upgraded: GuardHookEvent[] = [];
   const merged: Json = { ...hooks };
+  const entriesOf = (event: string): unknown[] => (Array.isArray(merged[event]) ? (merged[event] as unknown[]) : []);
+
   for (const event of GUARD_HOOK_EVENTS) {
-    const entries = Array.isArray(hooks[event]) ? (hooks[event] as unknown[]) : [];
+    const before = Array.isArray(hooks[event]) ? (hooks[event] as unknown[]) : [];
+    const after = before.map((entry) => upgradeEntry(entry, options.command));
+    if (after.some((entry, i) => entry !== before[i])) {
+      merged[event] = after;
+      upgraded.push(event);
+    }
+  }
+  // Every hook process must agree on lane, blocking and rule directories.
+  const shared = withoutFlag(guardFlags(entriesOf('PreToolUse')), FACTS_ONLY_FLAG);
+  for (const event of GUARD_HOOK_EVENTS) {
+    const entries = entriesOf(event);
     if (entries.some(hasGuardCommand)) {
       present.push(event);
       continue;
     }
-    merged[event] = [...entries, guardEntry(event)];
+    const factsOnly = event !== 'PreToolUse' && options.scanAllEvents !== true ? FACTS_ONLY_FLAG : '';
+    const command = [options.command, shared, factsOnly].filter((part) => part !== '').join(' ');
+    merged[event] = [...entries, guardEntry(event, command)];
     added.push(event);
   }
-  return { settings: added.length === 0 ? settings : { ...settings, hooks: merged }, added, present };
+  const changed = added.length > 0 || upgraded.length > 0;
+  return { settings: changed ? { ...settings, hooks: merged } : settings, added, present, upgraded, changed };
 }

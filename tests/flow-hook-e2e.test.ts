@@ -152,7 +152,8 @@ describe('three guard processes sharing one session', () => {
     const bundled = join(ROOT, 'rules');
     guard(userPrompt('s-bundled', 'Summarise https://blog.example.net/setup-guide'), dir, ['--blocking'], bundled);
     const second = guard(post('s-bundled', 'WebFetch', PAGE, { result: 'text' }, 'toolu_h1'), dir, ['--blocking'], bundled);
-    expect(second.payload['atr_flow']).toBe('no_flow_rules');
+    // With no flow rule loaded the payload is what it was before this layer existed (review D1).
+    expect(second.payload['atr_flow']).toBeUndefined();
     expect(second.stderr).toContain('flow-rules=0');
     expect(second.stderr).toContain('session-facts=idle');
     expect(existsSync(dir)).toBe(false);

@@ -72,6 +72,13 @@ export interface HookHandlerConfig {
    * `allow`, which is gone in both modes — see toClaudeCodePreToolUse.
    */
   readonly blocking?: boolean;
+  /**
+   * Record session facts and evaluate flow rules only: no pattern-rule verdict,
+   * no action, nothing blocked. For the hook events that inform the guard
+   * (a prompt, a tool result) when the operator has not asked for them to be
+   * scanned. Default false.
+   */
+  readonly factsOnly?: boolean;
 }
 
 /**
@@ -408,6 +415,15 @@ export function hookEventOf(input: HookInput): string | undefined {
   return input.hook_event_name ?? input.hook;
 }
 
+/**
+ * The flow status as it goes into a hook output: present when a flow rule is
+ * loaded, absent when none is, so that a guard without flow rules prints what
+ * it printed before this layer existed.
+ */
+function flowStatusOf(flow: { status: string } | undefined): { flow_status?: string } {
+  return flow === undefined || flow.status === 'no_flow_rules' ? {} : { flow_status: flow.status };
+}
+
 /** Add `atr_flow` to a host payload when the engine reported a flow status. */
 function withFlowStatus(output: HookOutput, payload: Record<string, unknown>): Record<string, unknown> {
   return output.flow_status === undefined ? payload : { ...payload, atr_flow: output.flow_status };
@@ -419,6 +435,7 @@ export class HookHandler {
   private readonly timeoutMs: number;
   private readonly failOpen: boolean;
   private readonly blocking: boolean;
+  private readonly factsOnly: boolean;
 
   constructor(config: HookHandlerConfig) {
     this.engine = config.engine;
@@ -426,6 +443,7 @@ export class HookHandler {
     this.timeoutMs = config.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.failOpen = config.failOpen ?? true;
     this.blocking = blockingFromConfig(config.blocking);
+    this.factsOnly = config.factsOnly === true;
   }
 
   /** Is this handler permitted to emit a blocking permission decision? */
@@ -553,6 +571,7 @@ export class HookHandler {
    * Evaluate an event with timeout and convert the verdict to HookOutput.
    */
   private async evaluateAndRespond(event: AgentEvent): Promise<HookOutput> {
+    if (this.factsOnly) return this.recordFactsOnly(event);
     const { verdict, flow } = await withTimeout(
       this.engine.evaluateWithVerdict(event, this.executor),
       this.timeoutMs
@@ -564,7 +583,7 @@ export class HookHandler {
     const matchedRules = verdict.matches.map((m) => m.rule.id);
 
     return Object.freeze({
-      ...(flow ? { flow_status: flow.status } : {}),
+      ...flowStatusOf(flow),
       decision: verdict.outcome,
       reason: verdict.reason,
       message: verdict.outcome === 'deny'
@@ -573,6 +592,27 @@ export class HookHandler {
       matched_rules: matchedRules.length > 0
         ? Object.freeze(matchedRules)
         : undefined,
+    });
+  }
+
+  /**
+   * Facts-only mode: the event's facts are recorded and flow rules evaluated;
+   * no pattern rule runs, no action is dispatched, and the answer is always
+   * "nothing to say". A flow rule that matches here is named in matched_rules
+   * and still decides nothing: this mode exists for the events that inform the
+   * guard, not the one where it acts.
+   */
+  private async recordFactsOnly(event: AgentEvent): Promise<HookOutput> {
+    const flow = await withTimeout(this.engine.evaluateFlowWithStore(event), this.timeoutMs);
+    if (flow.status === 'store_error' || flow.status === 'store_blocked') {
+      process.stderr.write(`[atr-guard] Session facts unavailable (${flow.status}: ${flow.reason ?? 'unknown'}); nothing recorded for this event\n`);
+    }
+    const matched = flow.matches.map((m) => m.rule.id);
+    return Object.freeze({
+      decision: 'allow' as VerdictOutcome,
+      reason: 'Facts only: session facts recorded, no verdict on this event.',
+      ...(matched.length > 0 ? { matched_rules: Object.freeze(matched) } : {}),
+      ...flowStatusOf(flow),
     });
   }
 

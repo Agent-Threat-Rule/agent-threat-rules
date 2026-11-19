@@ -22,8 +22,8 @@
  * @module agent-threat-rules/flow/decision-log
  */
 
-import { appendFileSync, mkdirSync, renameSync, statSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { appendFileSync, mkdirSync, readdirSync, renameSync, statSync, unlinkSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 import { resolveSessionDir } from './file-store.js';
 import type { ATRFlowDecision } from './types.js';
 
@@ -99,6 +99,8 @@ export interface FileDecisionLogOptions {
   readonly env?: Readonly<Record<string, string | undefined>>;
   /** Size at which the file is renamed to `<path>.<time>` and a new one started. Default 10 MiB. */
   readonly maxBytes?: number;
+  /** Rotated files kept; older ones are removed at the next rotation. Default 20. */
+  readonly keepRotated?: number;
 }
 
 /** The decision log's path: the option, else ATR_DECISION_LOG, else `decisions.jsonl` in the session directory. */
@@ -117,10 +119,12 @@ export function resolveDecisionLogPath(options: FileDecisionLogOptions = {}): st
 export class FileDecisionLog implements DecisionLog {
   readonly path: string;
   private readonly maxBytes: number;
+  private readonly keepRotated: number;
 
   constructor(options: FileDecisionLogOptions = {}) {
     this.path = resolveDecisionLogPath(options);
     this.maxBytes = options.maxBytes ?? 10 * 1024 * 1024;
+    this.keepRotated = options.keepRotated ?? 20;
   }
 
   async append(records: readonly DecisionLogRecord[]): Promise<void> {
@@ -134,9 +138,24 @@ export class FileDecisionLog implements DecisionLog {
     try {
       // A name of its own for every rotated file: the log is a record, and an
       // earlier part of it is never written over.
-      if (statSync(this.path).size >= this.maxBytes) renameSync(this.path, `${this.path}.${Date.now()}`);
+      if (statSync(this.path).size < this.maxBytes) return;
+      // The process id and a random part: two processes rotating in the same millisecond do not collide.
+      renameSync(this.path, `${this.path}.${Date.now()}-${process.pid}-${Math.random().toString(36).slice(2, 8)}`);
+      this.sweepRotated();
     } catch {
       // No file yet, or another process rotated it first.
+    }
+  }
+
+  /** Keep the newest `keepRotated` rotated files; remove the rest. Never throws. */
+  private sweepRotated(): void {
+    try {
+      const dir = dirname(this.path);
+      const prefix = `${basename(this.path)}.`;
+      const rotated = readdirSync(dir).filter((name) => name.startsWith(prefix) && /^\d+(?:-\d+-[a-z0-9]+)?$/.test(name.slice(prefix.length))).sort();
+      for (const name of rotated.slice(0, Math.max(0, rotated.length - this.keepRotated))) unlinkSync(join(dir, name));
+    } catch {
+      // Housekeeping must not fail the event that triggered it.
     }
   }
 }

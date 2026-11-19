@@ -22,6 +22,12 @@ export interface PathAccess {
   readonly deletes: readonly string[];
   /** Programs a shell call runs, wrappers removed. Empty for other tools. */
   readonly invocations: readonly Invocation[];
+  /** Paths a file tool writes whole: the new content replaces whatever was there. */
+  readonly fullWrites: readonly string[];
+  /** Paths written in a way that does not show the new content: a copy, a move, an in-place edit. */
+  readonly opaqueWrites: readonly string[];
+  /** The reader gave up before the end of a shell command (src/flow/shell.ts). */
+  readonly incomplete: boolean;
   /** A shell call runs a bare `env`, which prints the environment. */
   readonly dumpsEnvironment: boolean;
   /** Words of a shell call's assignments and commands, for checks that read them as text. */
@@ -33,7 +39,8 @@ export interface PathAccess {
 }
 
 const EMPTY: PathAccess = Object.freeze({
-  reads: [], writes: [], deletes: [], invocations: [], dumpsEnvironment: false, commandText: '', writtenText: '', removedText: '',
+  reads: [], writes: [], deletes: [], fullWrites: [], opaqueWrites: [], incomplete: false, invocations: [], dumpsEnvironment: false,
+  commandText: '', writtenText: '', removedText: '',
 });
 
 const PATH_KEYS = ['file_path', 'path', 'notebook_path', 'filename', 'file', 'filepath', 'target_file', 'absolute_path'] as const;
@@ -69,9 +76,16 @@ export function pathAccessOf(toolName: string, toolInput: unknown): PathAccess {
     ...EMPTY,
     reads: writes ? [] : paths,
     writes: writes ? paths : [],
+    fullWrites: writes && isWholeFileWrite(record) ? paths : [],
     writtenText: writes ? textUnder(record, WRITTEN_TEXT_KEYS) : '',
     removedText: writes ? textUnder(record, REMOVED_TEXT_KEYS) : '',
   };
+}
+
+/** A write that gives the whole new content and names nothing to replace: the file is what the call says. */
+function isWholeFileWrite(record: Record<string, unknown>): boolean {
+  const whole = typeof record['content'] === 'string' || typeof record['file_text'] === 'string';
+  return whole && record['old_string'] === undefined && record['old_str'] === undefined && !Array.isArray(record['edits']);
 }
 
 /** The strings under the given keys, at the top level and inside an `edits` list. */
@@ -84,18 +98,22 @@ function textUnder(record: Record<string, unknown>, keys: readonly string[]): st
 }
 
 function shellAccess(command: string): PathAccess {
-  const { commands } = parseShell(command);
+  const { commands, truncated } = parseShell(command);
   const perCommand = commands.map(commandAccess);
   return {
     reads: perCommand.flatMap((a) => a.reads),
     writes: perCommand.flatMap((a) => a.writes),
     deletes: perCommand.flatMap((a) => a.deletes),
+    fullWrites: [],
+    opaqueWrites: perCommand.flatMap((a) => a.opaqueWrites),
+    incomplete: truncated,
     invocations: commands.flatMap((c) => {
       const invocation = invocationOf(c);
       return invocation === null ? [] : [invocation];
     }),
     dumpsEnvironment: commands.some((c) => c.words.length === 1 && basename(c.words[0]?.text ?? '') === 'env'),
-    commandText: commands.map((c) => c.words.map((w) => w.text).join(' ')).join('\n'),
+    // Here-document bodies are part of what a command writes: `cat > settings.json <<EOF`.
+    commandText: commands.map((c) => [c.words.map((w) => w.text).join(' '), ...c.heredocs].join('\n')).join('\n'),
     writtenText: '',
     removedText: '',
   };
@@ -105,6 +123,7 @@ interface CommandAccess {
   readonly reads: readonly string[];
   readonly writes: readonly string[];
   readonly deletes: readonly string[];
+  readonly opaqueWrites: readonly string[];
 }
 
 /** Programs whose last argument is the file they write. */
@@ -116,7 +135,7 @@ function commandAccess(command: SimpleCommand): CommandAccess {
   const redirected = command.redirects.filter((r) => WRITE_REDIRECT.test(r.op)).map((r) => normalizePath(r.target.text));
   const inputs = command.redirects.filter((r) => r.op === '<').map((r) => normalizePath(r.target.text));
   const invocation = invocationOf(command);
-  if (invocation === null) return { reads: inputs, writes: redirected, deletes: [] };
+  if (invocation === null) return { reads: inputs, writes: redirected, deletes: [], opaqueWrites: [] };
   const operands = parseArgs(invocation.args).positionals.map((w: ShellWord) => normalizePath(w.text));
   const written = writtenOperands(invocation, operands);
   const deleted = DELETERS.has(invocation.program) ? operands : [];
@@ -125,6 +144,7 @@ function commandAccess(command: SimpleCommand): CommandAccess {
     reads: [...inputs, ...operands.filter((p) => !touched.has(p))],
     writes: [...redirected, ...written],
     deletes: deleted,
+    opaqueWrites: invocation.program === 'tee' ? [] : written,
   };
 }
 

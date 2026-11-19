@@ -49,7 +49,8 @@ import { extractDestinations, shellCommandOf } from './destinations.js';
 import { shellOutputProvenance } from './shell-taint.js';
 import { isOutsideWorkspace, type Workspace } from './workspace.js';
 import { pathAccessOf } from './paths.js';
-import { guardDisablingIn, persistenceWritesIn } from './persistence.js';
+import { guardDisablingIn, type GuardContext } from './guard-off.js';
+import { persistenceWritesIn } from './persistence.js';
 import { effectsOf, type ToolEffects } from './effects.js';
 import { extractUserDestinations } from './prompt-destinations.js';
 import { targetsOf } from './targets.js';
@@ -76,6 +77,8 @@ export interface FactContext {
    * effect.
    */
   readonly toolEffects?: ToolEffects;
+  /** Where the guard keeps its state, so that a call that touches it is recognised (src/flow/guard-off.ts). */
+  readonly guard?: GuardContext;
 }
 
 const ALWAYS_UNTRUSTED: ReadonlySet<EventProvenance> = new Set(['web', 'memory', 'agent_message']);
@@ -110,7 +113,7 @@ export function deriveEventFacts(event: AgentEvent, context: FactContext = {}): 
     destinations: event.type === 'tool_call' ? destinations : [],
     sensitiveReads: access && !describesTool ? sensitiveReadsIn(access) : [],
     persistenceWrites: access && event.type === 'tool_call' ? persistenceWritesIn(access) : [],
-    guardDisabling: access && event.type === 'tool_call' ? guardDisablingIn(access) : [],
+    guardDisabling: access && event.type === 'tool_call' ? guardDisablingIn(access, context.guard) : [],
     effects: event.type === 'tool_call' ? effectsOf(event, toolInput, context.toolEffects) : [],
     targets: event.type === 'tool_call' ? targetsOf(toolName, toolInput) : [],
     ...(event.type === 'llm_input' && event.provenance === 'user'

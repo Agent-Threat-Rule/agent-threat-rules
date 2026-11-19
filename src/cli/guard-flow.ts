@@ -10,7 +10,7 @@
  */
 
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { FileDecisionLog } from '../flow/decision-log.js';
 import { FileSessionFactStore } from '../flow/file-store.js';
 import type { FlowRuntimeConfig } from '../flow/runtime.js';
@@ -81,7 +81,15 @@ export function resolveGuardFlow(options: Readonly<Record<string, string>>, env:
   return {
     // Without the flag or the marker, a process with no flow rule keeps no
     // facts: nothing here has ever asked for them.
-    flow: { store, decisionLog, hostName: 'claude-code', enforcing: blocking, recordWithoutRules: always },
+    flow: {
+      store,
+      decisionLog,
+      hostName: 'claude-code',
+      enforcing: blocking,
+      recordWithoutRules: always,
+      // The guard's own memory: a call that touches these is a call against the guard.
+      context: { guard: { stateDirs: [store.dir, dirname(decisionLog.path)] } },
+    },
     banner: `session-facts=${store.dir} decision-log=${decisionLog.path}`,
     sessionDir: store.dir,
   };

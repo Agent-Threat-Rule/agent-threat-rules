@@ -29,7 +29,7 @@ import {
 } from './enforcement.js';
 import type { ModelDecisions } from './verdict.js';
 import { LANES, type Lane } from './quality/rule-contract.js';
-import { GUARD_COMMAND, mergeGuardHooks } from './cli/init-hooks.js';
+import { guardCommand, mergeGuardHooks } from './cli/init-hooks.js';
 import { markFlowEnabled, resolveGuardFlow } from './cli/guard-flow.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -122,6 +122,13 @@ ${BOLD}Options:${RESET}
   --decision-log <file>
                    Where flow ask/deny decisions are logged, one JSON line each.
                    Default <session-dir>/decisions.jsonl. Overrides ATR_DECISION_LOG.
+  --facts-only     Guard mode: keep session facts and evaluate flow rules for the
+                   event, and emit no pattern-rule verdict and no block from it.
+                   "atr init" writes it on the UserPromptSubmit, PostToolUse and
+                   PostToolUseFailure entries.
+  --scan-all-events
+                   With init: write those three entries without --facts-only, so
+                   the pattern rules also judge prompts and tool results.
   --session-facts  Keep session facts in this process whatever rules it loads. Without
                    it, a process keeps them when it has a flow rule loaded, or when
                    another guard process on this machine has had one (a marker in
@@ -714,6 +721,7 @@ async function cmdGuard(options: Record<string, string>): Promise<void> {
     timeoutMs,
     failOpen,
     blocking: policy.blocking,
+    factsOnly: options['facts-only'] === 'true',
   });
 
   // State the enforcement posture out loud. "Installed" must never be mistaken
@@ -1073,10 +1081,27 @@ function cmdInit(options: Record<string, string>): void {
     }
   }
 
-  // Register the guard for the three events the action layer needs, leaving
-  // every other hook, and any guard entry already there, as it is.
-  const merge = mergeGuardHooks(settings);
-  if (merge.added.length === 0) {
+  // The guard is registered by the absolute path of this installed CLI, so
+  // that a hook cannot be made to run a different program of the same name
+  // (see src/cli/init-hooks.ts). A copy in npm's download cache is not an
+  // install: it is removed when the cache is cleaned, and every hook would
+  // then fail.
+  if (/[\\/]_npx[\\/]/.test(__filename)) {
+    console.error(
+      `${RED}Error: atr init was run from npm's temporary cache (npx), so there is no stable path to register.${RESET}\n` +
+      `Install the package, then run init from the install:\n` +
+      `  npm install -g agent-threat-rules && atr init${isGlobal ? ' --global' : ''}\n` +
+      `or, inside the project:\n` +
+      `  npm install --save-dev agent-threat-rules && ./node_modules/.bin/atr init`
+    );
+    process.exit(1);
+  }
+  const command = guardCommand(process.execPath, __filename);
+
+  // Register the guard for the events the action layer needs, leaving every
+  // other hook, and any guard entry the user customised, as it is.
+  const merge = mergeGuardHooks(settings, { command, scanAllEvents: options['scan-all-events'] === 'true' });
+  if (!merge.changed) {
     console.log(`${GREEN}ATR guard hook already configured${RESET} in ${settingsPath}`);
     return;
   }
@@ -1089,17 +1114,24 @@ function cmdInit(options: Record<string, string>): void {
 
   console.log(`\n${GREEN}ATR guard hook configured successfully.${RESET}\n`);
   console.log(`  File: ${relPath}`);
+  console.log(`  Runs: ${command}`);
   for (const event of merge.added) {
-    console.log(`  Hook: ${event} -> ${GUARD_COMMAND}`);
+    console.log(`  Hook added: ${event}${event === 'PreToolUse' || options['scan-all-events'] === 'true' ? '' : ' (facts only)'}`);
   }
-  if (merge.present.length > 0) {
-    console.log(`  ${DIM}Already present, left as it was: ${merge.present.join(', ')}${RESET}`);
+  for (const event of merge.upgraded) {
+    console.log(`  Hook rewritten from "npx agent-threat-rules guard" to the absolute path: ${event}`);
+  }
+  const untouched = merge.present.filter((event) => !merge.upgraded.includes(event));
+  if (untouched.length > 0) {
+    console.log(`  ${DIM}Already present, left as it was: ${untouched.join(', ')}${RESET}`);
   }
   console.log('');
   console.log(`${DIM}Every tool call Claude Code makes will now be scanned against ATR`);
   console.log(`threat detection rules before execution. Suspicious actions will be`);
-  console.log(`flagged with severity and recommendation. Prompts and tool results are`);
-  console.log(`scanned too.${RESET}\n`);
+  console.log(`flagged with severity and recommendation. The prompt and tool-result`);
+  console.log(`hooks run with --facts-only: they keep session facts for flow rules and`);
+  console.log(`judge nothing. Run "atr init --scan-all-events" to have the pattern rules`);
+  console.log(`scan prompts and tool results as well.${RESET}\n`);
   console.log(`${BOLD}Mode: advisory.${RESET} ${DIM}The guard reports detections and does NOT block:`);
   console.log(`it emits no permissionDecision, so Claude Code's own permission flow is`);
   console.log(`untouched. Turn blocking on when you have chosen a lane you trust:`);
