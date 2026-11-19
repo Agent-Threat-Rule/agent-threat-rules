@@ -178,9 +178,9 @@ describe('C5: a document from an older schema version is migrated, under the loc
     expect(JSON.parse(readFileSync(file, 'utf8')).schemaVersion).toBe(1);
 
     const next = await store.update('k', (current) => applyEvent(current as SessionFacts, fetched(), deriveEventFacts(fetched())));
-    expect(next.schemaVersion).toBe(4);
+    expect(next.schemaVersion).toBe(5);
     expect(next.taints).toHaveLength(2);
-    expect(JSON.parse(readFileSync(file, 'utf8')).schemaVersion).toBe(4);
+    expect(JSON.parse(readFileSync(file, 'utf8')).schemaVersion).toBe(5);
     expect(notes.every((n) => n.includes('migrated'))).toBe(true);
   });
 

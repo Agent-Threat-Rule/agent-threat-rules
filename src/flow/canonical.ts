@@ -39,6 +39,8 @@ export interface ParsedUrl {
   readonly queryLength: number;
   /** The URL publishes what it receives to whoever has the link (sharesPublicly()). */
   readonly shares: boolean;
+  /** The URL's path, for a forge to read a repository from (src/flow/forge.ts). */
+  readonly path?: string;
 }
 
 /**
@@ -95,7 +97,7 @@ export function parseUrl(raw: string): ParsedUrl | null {
   // Non-special schemes keep the host as written; canonicalHost folds it.
   const host = canonicalHost(url.hostname);
   if (host === null) return null;
-  return { host, queryLength: Math.max(0, url.search.length - 1), shares: sharesPublicly(host, url.pathname) };
+  return { host, queryLength: Math.max(0, url.search.length - 1), shares: sharesPublicly(host, url.pathname), path: url.pathname };
 }
 
 /** `user@host:path`, the scp and git shorthand. The path may be empty. */
@@ -106,6 +108,15 @@ const SCP_LIKE = /^(?:[A-Za-z0-9._~-]+@)?(\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9.-]+):(?!
  * `backup:/srv`), or null. A Windows drive (`C:\x`) and a local path with a
  * colon after a slash are not remotes.
  */
+/** The host and path of an scp-style remote, or null. */
+export function parseScpParts(raw: string): { host: string; path: string } | null {
+  const text = raw.trim();
+  if (text.startsWith('/') || text.startsWith('.') || /^[A-Za-z]:[\\/]/.test(text)) return null;
+  const match = SCP_LIKE.exec(text);
+  const host = match?.[1] === undefined ? null : canonicalHost(match[1]);
+  return host === null ? null : { host, path: `/${match?.[2] ?? ''}` };
+}
+
 export function parseScpLike(raw: string): string | null {
   const text = raw.trim();
   if (text.startsWith('/') || text.startsWith('.') || /^[A-Za-z]:[\\/]/.test(text)) return null;

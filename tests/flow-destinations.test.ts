@@ -226,6 +226,6 @@ describe('destinations a user names', () => {
   });
 
   it('returns nothing for a prompt that names no destination', () => {
-    expect(extractUserDestinations('fix the failing test')).toEqual({ hosts: [], emails: [] });
+    expect(extractUserDestinations('fix the failing test')).toEqual({ hosts: [], emails: [], repos: [] });
   });
 });

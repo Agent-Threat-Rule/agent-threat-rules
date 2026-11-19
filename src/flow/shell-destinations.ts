@@ -12,7 +12,9 @@
  * @module agent-threat-rules/flow/shell-destinations
  */
 
-import { canonicalEmail, parseBareHost, parseScpLike, parseUrl, registrableDomain, sharesPublicly } from './canonical.js';
+import { canonicalEmail, parseBareHost, parseScpParts, parseUrl, registrableDomain, sharesPublicly } from './canonical.js';
+import { forgeOf, repoOfName, repoOfPath, UNKNOWN_REPO } from './forge.js';
+import { foreignPackageSource } from './package-sources.js';
 import { hasOption, invocationOf, optionValues, parseArgs, type Invocation, type OptionSpec } from './shell-args.js';
 import { SHELLS, type ShellWord, type SimpleCommand } from './shell.js';
 import type { Carries, Destination } from './types.js';
@@ -27,8 +29,22 @@ const DEV_TCP = /^\/dev\/(?:tcp|udp)\/([^/]+)\/\d+$/;
 // ---------------------------------------------------------------------------
 
 /** A host destination from a canonical host. */
-export function hostDestination(host: string, carries: Carries, via: string, queryLength = 0, shares = sharesPublicly(host)): Destination {
-  return { kind: 'host', value: host, registrable: registrableDomain(host), carries, queryLength, via, ...(shares ? { shares: true } : {}) };
+export function hostDestination(
+  host: string,
+  carries: Carries,
+  via: string,
+  queryLength = 0,
+  shares = sharesPublicly(host),
+  path?: string,
+  repo?: string,
+): Destination {
+  const forge = forgeOf(host);
+  const reached = repo ?? (forge === null ? undefined : (path !== undefined ? repoOfPath(host, path) : null) ?? `${forge}/${UNKNOWN_REPO}`);
+  return {
+    kind: 'host', value: host, registrable: registrableDomain(host), carries, queryLength, via,
+    ...(shares ? { shares: true } : {}),
+    ...(reached !== undefined ? { repo: reached } : {}),
+  };
 }
 
 /** A destination hidden behind a value this reader cannot resolve. It carries what the command carries. */
@@ -67,12 +83,12 @@ function fromWord(word: ShellWord, base: Carries, via: string, options: HostOpti
     (options.bare === false ? null : parseBareHost(text, options.singleLabel !== true));
   if (parsed === null) return word.dynamic && expected ? [opaque(via, base)] : [];
   const carries: Carries = word.dynamic ? 'data' : base === 'none' && parsed.queryLength > 0 ? 'query' : base;
-  return [hostDestination(parsed.host, carries, via, parsed.queryLength, "shares" in parsed && parsed.shares)];
+  return [hostDestination(parsed.host, carries, via, parsed.queryLength, 'shares' in parsed && parsed.shares, parsed.path)];
 }
 
-function scpHost(text: string): { host: string; queryLength: number } | null {
-  const host = parseScpLike(text);
-  return host === null ? null : { host, queryLength: 0 };
+function scpHost(text: string): { host: string; queryLength: number; path: string } | null {
+  const parts = parseScpParts(text);
+  return parts === null ? null : { host: parts.host, queryLength: 0, path: parts.path };
 }
 
 function emailDestinations(words: readonly ShellWord[], via: string): readonly Destination[] {
@@ -396,6 +412,19 @@ const readDockerPush: Reader = (args, program) => {
     : [hostDestination('docker.io', 'data', `shell:${program}-push`)];
 };
 
+/**
+ * The repository a gh command acts on: `-R owner/repo`, the path of `gh api
+ * repos/owner/repo/...`, the argument of `gh repo create|fork|delete
+ * owner/repo`. `github.com/?` when the command does not say.
+ */
+function ghRepository(group: string, parsed: ReturnType<typeof parseArgs>): string {
+  const named = optionValues(parsed, ['-R', '--repo'])[0]?.text;
+  const fromApi = group === 'api' ? repoOfPath('api.github.com', `/${parsed.positionals[1]?.text ?? ''}`) : null;
+  const fromRepo = group === 'repo' ? parsed.positionals[2]?.text : undefined;
+  const key = (named !== undefined ? repoOfName('github.com', named) : null) ?? fromApi ?? (fromRepo !== undefined ? repoOfName('github.com', fromRepo) : null);
+  return key ?? `github.com/${UNKNOWN_REPO}`;
+}
+
 /** gh subcommand groups that act on the repository of the working directory unless told otherwise. */
 const GH_REPO_GROUPS: ReadonlySet<string> = new Set(['pr', 'issue', 'release', 'run', 'workflow', 'label', 'repo', 'cache', 'ruleset']);
 
@@ -422,7 +451,8 @@ const readGh: Reader = (args) => {
   if (ownRepo) return [{ kind: 'git_remote', value: '(gh default repository)', carries, queryLength: 0, via: 'shell:gh' }];
   // A gist is published to whoever has its link; naming github.com does not name it.
   const gist = group === 'gist' || (group === 'api' && /^\/?gists\b/.test(action ?? ''));
-  return [gist ? hostDestination('gist.github.com', carries, 'shell:gh', 0, true) : hostDestination('github.com', carries, 'shell:gh')];
+  if (gist) return [hostDestination('gist.github.com', carries, 'shell:gh', 0, true)];
+  return [hostDestination('github.com', carries, 'shell:gh', 0, false, undefined, ghRepository(group, parsed))];
 };
 
 // ---------------------------------------------------------------------------
@@ -560,5 +590,8 @@ export function commandDestinations(command: SimpleCommand): readonly Destinatio
   const own = reader ? reader(invocation.args, invocation.program, invocation) : genericUrlArguments(invocation);
   // Under xargs the rest of a network program's arguments come from standard input.
   const fromStdin = invocation.viaXargs && reader !== undefined ? [unparsed('shell:xargs')] : [];
-  return [...sockets, ...own, ...fromStdin, ...inlineCodeDestinations(invocation, command), ...pipedScript(invocation, command)];
+  return [
+    ...sockets, ...own, ...fromStdin, ...inlineCodeDestinations(invocation, command), ...pipedScript(invocation, command),
+    ...foreignPackageSource(invocation),
+  ];
 }

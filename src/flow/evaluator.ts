@@ -16,6 +16,7 @@ import { canonicalEmail, isLoopback, parseUrl, registrableDomain } from './canon
 import { namedOrUnknown } from './named.js';
 import { toolDescriptionKey } from './tool-class.js';
 import { ANY_WRITTEN_FILE } from './exec.js';
+import { repoNamed } from './forge.js';
 import type {
   ATRFlowPredicate,
   Carries,
@@ -307,6 +308,8 @@ function destinationNamed(facts: SessionFacts, match: 'registrable_domain' | 'ho
     // A principal that is not a network location is named when its words are.
     if (destination.kind === 'account' || destination.kind === 'handle') return namedOrUnknown(facts, destination.value);
     if (destination.kind !== 'host') return false;
+    // A write to a code forge reaches a repository; naming the forge names none (src/flow/forge.ts).
+    if (destination.repo !== undefined && destination.carries === 'data') return repoNamed(destination.repo, facts.userDestinations.repos);
     // Compared host for host, a service that publishes what it receives is
     // named only by the URL of that service, never by its platform.
     if (match === 'host' && destination.shares === true) return false;

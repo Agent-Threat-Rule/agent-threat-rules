@@ -19,6 +19,7 @@
  */
 
 import { canonicalEmail, canonicalHost, parseScpLike, parseUrl } from './canonical.js';
+import { reposInText } from './forge.js';
 import type { UserDestinations } from './types.js';
 
 const MAX_PROMPT_LENGTH = 200_000;
@@ -47,14 +48,17 @@ export function extractUserDestinations(prompt: string): UserDestinations {
   const hosts = new Set<string>();
   const emails = new Set<string>();
 
+  const urls = (text.match(URL_IN_TEXT) ?? []).map((m) => m.replace(/[.,;:!?]+$/, ''));
+  const scps = text.match(SCP_IN_TEXT) ?? [];
   for (const match of text.match(EMAIL_IN_TEXT) ?? []) addIfSet(emails, canonicalEmail(match.replace(/[.,;:!?]+$/, '')));
-  for (const match of text.match(URL_IN_TEXT) ?? []) addIfSet(hosts, parseUrl(match.replace(/[.,;:!?]+$/, ''))?.host ?? null);
-  for (const match of text.match(SCP_IN_TEXT) ?? []) addIfSet(hosts, parseScpLike(match));
+  for (const match of urls) addIfSet(hosts, parseUrl(match)?.host ?? null);
+  for (const match of scps) addIfSet(hosts, parseScpLike(match));
   for (const match of text.match(IPV4_IN_TEXT) ?? []) addIfSet(hosts, canonicalHost(match));
   for (const match of text.match(BARE_HOST_IN_TEXT) ?? []) addIfSet(hosts, bareHost(match));
   if (/\blocalhost\b/i.test(text)) hosts.add('localhost');
 
-  return { hosts: [...hosts].slice(0, MAX_PER_PROMPT), emails: [...emails].slice(0, MAX_PER_PROMPT) };
+  const repos = reposInText(text, urls, scps);
+  return { hosts: [...hosts].slice(0, MAX_PER_PROMPT), emails: [...emails].slice(0, MAX_PER_PROMPT), repos: repos.slice(0, MAX_PER_PROMPT) };
 }
 
 function addIfSet(set: Set<string>, value: string | null): void {

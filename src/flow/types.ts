@@ -12,7 +12,7 @@
 import type { AgentEventType, EventProvenance } from '../types.js';
 
 /** Version of the stored facts document. A store reads no other version. */
-export const SESSION_FACTS_SCHEMA_VERSION = 4;
+export const SESSION_FACTS_SCHEMA_VERSION = 5;
 
 // ---------------------------------------------------------------------------
 // Vocabularies
@@ -154,12 +154,16 @@ export interface Destination {
   readonly unparsed?: UnparsedReason;
   /** The destination publishes what it receives: a paste, a gist, a public form (src/flow/canonical.ts). */
   readonly shares?: boolean;
+  /** On a code forge: the repository the call reaches, `github.com/owner/repo`, or `github.com/?` when it does not show. */
+  readonly repo?: string;
 }
 
-/** Hosts and addresses a user prompt names. */
+/** Hosts, addresses and forge repositories a user prompt names. */
 export interface UserDestinations {
   readonly hosts: readonly string[];
   readonly emails: readonly string[];
+  /** Repository keys on code forges (src/flow/forge.ts): `github.com/owner/repo`, or `* /owner/repo` without a host. */
+  readonly repos: readonly string[];
 }
 
 /**

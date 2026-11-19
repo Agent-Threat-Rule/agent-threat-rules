@@ -253,7 +253,7 @@ function fromArgument(value: string, key: string, sending: boolean): readonly De
       .flatMap((part) => fromDestinationValue(part, via, sending || recipient));
   }
   const url = parseUrl(value);
-  if (url !== null) return [hostDestination(url.host, carriesOf(sending, url.queryLength), via, url.queryLength, url.shares)];
+  if (url !== null) return [hostDestination(url.host, carriesOf(sending, url.queryLength), via, url.queryLength, url.shares, url.path)];
   if (!FREE_TEXT_KEYS.has(key) && !isSourceKey(key) && isIbanShaped(value.trim())) {
     return [principal('account', value.trim(), sending, via)];
   }
@@ -269,7 +269,7 @@ function fromArgument(value: string, key: string, sending: boolean): readonly De
 function fromOverlongValue(value: string, key: string, via: string): readonly Destination[] {
   const head = value.slice(0, MAX_VALUE_LENGTH).split(/[\s,;]/)[0] ?? '';
   const parsed = parseUrl(head) ?? (DESTINATION_KEYS.has(key) ? parseBareHost(head) : null);
-  if (parsed !== null) return [hostDestination(parsed.host, 'data', via, value.length)];
+  if (parsed !== null) return [hostDestination(parsed.host, 'data', via, value.length, parsed.shares, parsed.path)];
   return DESTINATION_KEYS.has(key) || principalRole(key) !== null ? [unparsedDestination(`${via}:overlong`, 'gave_up')] : [];
 }
 
@@ -299,7 +299,7 @@ function fromNetworkedValue(piece: string, key: string, via: string, sends: bool
   const email = canonicalEmail(piece);
   if (email !== null) return [{ kind: 'email', value: email, carries: 'data', queryLength: 0, via }];
   const parsed = parseUrl(piece) ?? (HOST_KEYS.has(key) ? parseBareHost(piece) : null);
-  return parsed === null ? null : [hostDestination(parsed.host, carriesOf(sends, parsed.queryLength), via, parsed.queryLength, parsed.shares)];
+  return parsed === null ? null : [hostDestination(parsed.host, carriesOf(sends, parsed.queryLength), via, parsed.queryLength, parsed.shares, parsed.path)];
 }
 
 function fromDestinationValue(part: string, via: string, sending: boolean): readonly Destination[] {
@@ -307,7 +307,7 @@ function fromDestinationValue(part: string, via: string, sending: boolean): read
   if (email !== null) return [{ kind: 'email', value: email, carries: 'data', queryLength: 0, via }];
   const parsed = parseUrl(part) ?? parseBareHost(part);
   if (parsed === null) return [];
-  return [hostDestination(parsed.host, carriesOf(sending, parsed.queryLength), via, parsed.queryLength, parsed.shares)];
+  return [hostDestination(parsed.host, carriesOf(sending, parsed.queryLength), via, parsed.queryLength, parsed.shares, parsed.path)];
 }
 
 function carriesOf(sending: boolean, queryLength: number): Carries {

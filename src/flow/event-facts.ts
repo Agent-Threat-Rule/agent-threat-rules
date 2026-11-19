@@ -47,6 +47,7 @@ import { createHash } from 'node:crypto';
 import type { AgentEvent, EventProvenance } from '../types.js';
 import { extractDestinations, shellCommandOf, unparsedDestination } from './destinations.js';
 import { execFactsOf, pathHash, type ExecFacts } from './exec.js';
+import { repoOfRemoteUrl } from './forge.js';
 import { createHash as hashOf } from 'node:crypto';
 import { shellOutputTaint } from './shell-taint.js';
 import { isOutsideWorkspace, type Workspace } from './workspace.js';
@@ -184,12 +185,20 @@ function untrustedContent(event: AgentEvent, toolClass: ToolClass, toolInput: un
  * that name. A name it does not have is a destination that was not read.
  */
 function knownRemotesOnly(destinations: readonly Destination[], workspace: Workspace, context: FactContext): readonly Destination[] {
-  if (context.gitRemotes === undefined || workspace.cwd === undefined || !destinations.some((d) => d.kind === 'git_remote')) return destinations;
+  const relevant = destinations.some((d) => d.kind === 'git_remote' || (d.repo !== undefined && d.carries === 'data'));
+  if (context.gitRemotes === undefined || workspace.cwd === undefined || !relevant) return destinations;
   const remotes = context.gitRemotes(workspace.cwd);
   if (remotes === null) return destinations;
-  return destinations.map((d) =>
-    d.kind === 'git_remote' && !d.value.startsWith('(') && !Object.hasOwn(remotes, d.value) ? unparsedDestination('shell:git-unknown-remote', 'indirect') : d,
-  );
+  // A forge write to a repository the workspace has as a remote is a push to that remote.
+  const byRepo = new Map(Object.entries(remotes).flatMap(([name, url]) => {
+    const repo = repoOfRemoteUrl(url);
+    return repo === null ? [] : [[repo, name] as const];
+  }));
+  return destinations.map((d) => {
+    if (d.kind === 'git_remote' && !d.value.startsWith('(') && !Object.hasOwn(remotes, d.value)) return unparsedDestination('shell:git-unknown-remote', 'indirect');
+    const remote = d.repo !== undefined && d.carries === 'data' ? byRepo.get(d.repo) : undefined;
+    return remote === undefined ? d : { kind: 'git_remote', value: remote, carries: 'data', queryLength: 0, via: d.via };
+  });
 }
 
 /** The workspace of an event: the context's, else what the host put in the event's metadata. */

@@ -1,14 +1,15 @@
 title: "A command whose destination is not followed, after a credential store was read"
 id: ATR-2026-98008
-rule_version: 1
+rule_version: 2
 status: experimental
 description: >
   A flow rule (spec/atr-flow-v0.1.md), the ask-level companion of ATR-2026-98002. It
   matches a tool call whose destination the reader does not follow, in a session where
   a sensitive resource has been read: a script piped into a shell or an interpreter, a
   command run in a container, a file written after untrusted content and now run, a
-  git or curl configuration it cannot resolve, or a destination hidden behind a value
-  assembled at run time. Each of these can carry what was read to a place nobody can
+  git or curl configuration it cannot resolve, a package installed from a git URL, a
+  tarball or a forge shorthand instead of a registry, or a destination hidden behind a
+  value assembled at run time. Each of these can carry what was read to a place nobody can
   name in advance, and each is also ordinary work (`docker compose run`, a script the
   agent wrote), so the decision is ask, not deny. A command the reader gave up on is
   ATR-2026-98002's, which denies.

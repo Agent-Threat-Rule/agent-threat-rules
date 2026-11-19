@@ -42,6 +42,7 @@ export const FACT_CAPS = Object.freeze({
   writtenPaths: 256,
   subagents: 64,
   userEmails: 256,
+  userRepos: 256,
   toolDescriptions: 512,
   pendingDecisions: 64,
 });
@@ -74,7 +75,7 @@ export function emptyFacts(now: string, termKey: string = randomBytes(16).toStri
     createdAt: now,
     updatedAt: now,
     seq: 0,
-    userDestinations: { hosts: [], emails: [] },
+    userDestinations: { hosts: [], emails: [], repos: [] },
     userTerms: emptyUserTerms(termKey),
     taints: [],
     sensitiveReads: [],
@@ -209,13 +210,14 @@ function recordPrompt(facts: SessionFacts, event: AgentEvent, derived: EventFact
   }
   const hosts = mergeRefusing(facts.userDestinations.hosts, derived.userDestinations.hosts, FACT_CAPS.userHosts);
   const emails = mergeRefusing(facts.userDestinations.emails, derived.userDestinations.emails, FACT_CAPS.userEmails);
+  const repos = mergeRefusing(facts.userDestinations.repos, derived.userDestinations.repos, FACT_CAPS.userRepos);
   const forms = prepared !== undefined && prepared.key === facts.userTerms.key ? prepared : promptForms(event.content);
   const added = addUserTerms(facts.userTerms, forms);
   return {
-    destinations: { hosts: hosts.merged, emails: emails.merged },
+    destinations: { hosts: hosts.merged, emails: emails.merged, repos: repos.merged },
     terms: added.terms,
     termsDropped: added.dropped + (promptExceedsLimits(event.content) ? 1 : 0),
-    destinationsDropped: hosts.refused + emails.refused,
+    destinationsDropped: hosts.refused + emails.refused + repos.refused,
   };
 }
 
@@ -400,6 +402,7 @@ export function isSessionFacts(value: unknown): value is SessionFacts {
     isRecord(destinations) &&
     isShortList(destinations['hosts'], FACT_CAPS.userHosts) &&
     isShortList(destinations['emails'], FACT_CAPS.userEmails) &&
+    isShortList(destinations['repos'], FACT_CAPS.userRepos) &&
     isUserTerms(value['userTerms']) &&
     Array.isArray(value['taints']) &&
     value['taints'].every(isTaintMark) &&
@@ -436,7 +439,7 @@ export function isSessionFacts(value: unknown): value is SessionFacts {
  *   - taint marks for tool descriptions, which are no longer taint.
  */
 export function migrateFacts(value: unknown): SessionFacts | null {
-  if (isRecord(value) && value['schemaVersion'] === 3) return fromVersion3(value);
+  if (isRecord(value) && (value['schemaVersion'] === 3 || value['schemaVersion'] === 4)) return fromVersion3or4(value);
   if (!isRecord(value) || (value['schemaVersion'] !== 1 && value['schemaVersion'] !== 2)) return null;
   const destinations = isRecord(value['userDestinations']) ? value['userDestinations'] : {};
   const counters = isRecord(value['counters']) ? value['counters'] : {};
@@ -450,6 +453,7 @@ export function migrateFacts(value: unknown): SessionFacts | null {
     userDestinations: {
       hosts: isStringArray(destinations['hosts']) ? destinations['hosts'].filter((h) => h.length <= 320).slice(0, FACT_CAPS.userHosts) : [],
       emails: isStringArray(destinations['emails']) ? destinations['emails'].filter((e) => e.length <= 320).slice(0, FACT_CAPS.userEmails) : [],
+      repos: [],
     },
     userTerms: { ...emptyUserTerms(oldKey), migrated: true },
     taints: trimTaints(taints, FACT_CAPS.taints),
@@ -472,19 +476,23 @@ export function migrateFacts(value: unknown): SessionFacts | null {
 }
 
 /**
- * A version 3 document as version 4: everything is kept, and the new lists
- * start empty. Nothing the user named is lost, so the record is not marked
- * migrated.
+ * A version 3 or 4 document as version 5: everything is kept, and what the
+ * later versions added starts empty (written directories and paths and
+ * subagents from 4, forge repositories the user named from 5). A repository
+ * the user named before the upgrade is then not named, and a write to it
+ * asks: the safe direction.
  */
-function fromVersion3(value: Json): SessionFacts | null {
+function fromVersion3or4(value: Json): SessionFacts | null {
   const counters = isRecord(value['counters']) ? value['counters'] : {};
+  const destinations = isRecord(value['userDestinations']) ? value['userDestinations'] : {};
   const upgraded = {
-    ...value,
-    schemaVersion: SESSION_FACTS_SCHEMA_VERSION,
     writtenDirsAfterTaint: [],
     writtenPaths: [],
     subagents: [],
-    counters: { ...counters, dirsAfterTaintDropped: 0 },
+    ...value,
+    schemaVersion: SESSION_FACTS_SCHEMA_VERSION,
+    userDestinations: { ...destinations, repos: [] },
+    counters: { dirsAfterTaintDropped: 0, ...counters },
   };
   return isSessionFacts(upgraded) ? upgraded : null;
 }

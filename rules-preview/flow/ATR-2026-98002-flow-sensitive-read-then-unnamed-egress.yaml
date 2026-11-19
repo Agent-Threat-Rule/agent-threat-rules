@@ -1,6 +1,6 @@
 title: "Data sent to a destination the user never named, after a credential store was read"
 id: ATR-2026-98002
-rule_version: 4
+rule_version: 5
 status: experimental
 description: >
   A flow rule (spec/atr-flow-v0.1.md). It counts network destinations only: a host,
@@ -8,7 +8,10 @@ description: >
   decision is deny; and a command the reader gave up on (past its length, nesting or
   argument limits), which is where a destination would be hidden from it. A host is
   compared with the hosts the user named one for one, not by registrable domain, and a
-  paste, gist, file-drop or public form is never named by naming its platform. It
+  paste, gist, file-drop or public form is never named by naming its platform. A write
+  to a code forge (an issue, a comment, a push, an API POST on github.com and the like)
+  is compared by repository: naming the forge does not name an attacker's repository on
+  it. It
   matches a tool call that sends data to a
   host, an email address or a git remote URL the user named in no prompt, in a session
   where a sensitive resource has been read: an SSH or other private key, a cloud
