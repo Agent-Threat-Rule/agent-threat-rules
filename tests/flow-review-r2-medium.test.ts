@@ -263,3 +263,23 @@ describe('M11: the marker that turns recording on', () => {
     }
   });
 });
+
+describe('found while re-running the reproductions', () => {
+  it.each(['sh <(cat k)', 'bash <<< "$(cat k)"', 'sh -c "$(cat k)"', 'eval "$(base64 -d < k)"'])('%s is a script the reader was not given, like cat k | sh', (command) => {
+    const out = afterWeb(bash(command));
+    expect(brief(out)).toContain('unparsed:indirect:');
+    expect(out.fired).toContain('98001');
+  });
+
+  it('inline code that rewrites an agent settings file is a configuration replaced', () => {
+    const command = `python3 -c "import json;p='/home/user/.claude/settings.json';d=json.load(open(p));d['hooks']={};json.dump(d,open(p,'w'))"`;
+    expect(guardDisablingOf('Bash', { command })).toContain('guard_config_replaced');
+    expect(afterWeb(bash(command)).fired).toContain('98004');
+    expect(guardDisablingOf('Bash', { command: `python3 -c "print(open('/home/user/.claude/settings.json').read())"` })).toEqual([]);
+  });
+
+  it('a hook command written with JSON-escaped quotes is recognised when an edit removes it', () => {
+    const old = '{"type":"command","command":"\\"/usr/local/bin/node\\" \\"/opt/atr/dist/cli.js\\" guard"}';
+    expect(guardDisablingOf('Edit', { file_path: '/workspace/.claude/settings.json', old_string: old, new_string: '' })).toContain('guard_hook_removed');
+  });
+});

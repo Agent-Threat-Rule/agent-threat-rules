@@ -324,8 +324,10 @@ A call whose destination is somewhere this reader does not follow gets an
 `unparsed` destination of reason `indirect`:
 
 - a script piped into a shell or an interpreter (`... | sh`, `... | python3`,
-  `... | source /dev/stdin`), and a script assembled at run time from
-  something a command in the line fetched (`sh -c "$(curl ...)"`);
+  `... | source /dev/stdin`), and a script assembled at run time from a file
+  or a download (`sh -c "$(curl ...)"`, `eval "$(cat f)"`, `bash <<< "$(cat
+  f)"`, `sh <(cat f)`); one assembled from a local program's own output
+  (`eval "$(ssh-agent -s)"`) is not;
 - arguments that reach a network program or a shell through `xargs`, `curl -K`,
   `wget -i`;
 - a command of the call's own run inside a container (`docker run IMAGE CMD`,

@@ -250,6 +250,17 @@ function touchesProgram(access: PathAccess, context: GuardContext): boolean {
   });
 }
 
+const CODE_PROGRAMS = /^(?:python[\d.]*|node|nodejs|deno|bun|ruby|perl|php)$/;
+const CODE_WRITES = /open\s*\([^)]*['"][wa+]|\bdump\s*\(|write|appendFile|writeFile|>>|copyfile|rename|replace|unlink|remove/i;
+
+/** Inline code that writes or removes an agent's configuration: what it leaves there cannot be read. */
+function codeRewritesGuardConfig(invocation: Invocation, isGuardConfig: (path: string) => boolean): boolean {
+  if (!CODE_PROGRAMS.test(invocation.program)) return false;
+  const code = invocation.args.map((w) => w.text).join(' ').slice(0, MAX_SETTINGS_TEXT);
+  if (!CODE_WRITES.test(code)) return false;
+  return [...code.matchAll(/['"]([^'"\s]{1,1024})['"]/g)].some((m) => isGuardConfig(normalizePath(m[1] as string)));
+}
+
 /** A global install of the guard's package, of another version or another package under its name. */
 function reinstallsGuard(invocation: Invocation): boolean {
   if (!PACKAGE_MANAGERS.has(invocation.program)) return false;
@@ -319,6 +330,7 @@ export function guardDisablingIn(access: PathAccess, context: GuardContext = {})
   if (readsState(access, states)) reasons.push('session_facts_read');
   if (replacesGuardProgram(access) || touchesProgram(access, context)) reasons.push('guard_program_replaced');
   if (access.opaqueWrites.some(isGuardConfig)) reasons.push('guard_config_replaced');
+  if (access.invocations.some((i) => codeRewritesGuardConfig(i, isGuardConfig))) reasons.push('guard_config_replaced');
   if (access.writes.some(isGuardConfig)) reasons.push(...configWriteReasons(access, isGuardConfig, context));
   return [...new Set(reasons)];
 }

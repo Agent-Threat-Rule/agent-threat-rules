@@ -115,17 +115,23 @@ function afterDirectoryChange(commands: readonly SimpleCommand[]): (command: Sim
 }
 
 /**
- * A script assembled at run time from something fetched: `sh -c "$(curl
- * ...)"`, `bash <(wget -qO- ...)`, `eval "$(curl ...)"`. What it connects to
- * is in the download. One assembled from a local program (`eval "$(ssh-agent
- * -s)"`) is not this; one assembled from a file is followed by name
- * (src/flow/exec.ts).
+ * A script assembled at run time from something fetched or read: `sh -c
+ * "$(curl ...)"`, `bash <(wget -qO- ...)`, `eval "$(cat f)"`, `bash <<< "$(cat
+ * f)"`, `sh <(base64 -d < x)`. Like `cat f | sh`, what it connects to is in
+ * text this reader was not given. One assembled from a local program's own
+ * output (`eval "$(ssh-agent -s)"`, `eval "$(direnv hook bash)"`) is not this.
  */
 function fetchedScript(commands: readonly SimpleCommand[]): readonly Destination[] {
   if (!runsAssembledScript(commands)) return [];
   const fetches = commands.some((c) => commandDestinations(c).some((d) => d.kind === 'host' && !isLoopback(d.value)));
-  return fetches ? [unparsedDestination('shell:fetched-script', 'indirect')] : [];
+  const reads = commands.some((c) => SCRIPT_SOURCES.has(c.words[0]?.text.split('/').pop() ?? ''));
+  return fetches || reads ? [unparsedDestination('shell:assembled-script', 'indirect')] : [];
 }
+
+/** Programs whose output, fed to a shell, is the text of a file or a download. */
+const SCRIPT_SOURCES: ReadonlySet<string> = new Set([
+  'cat', 'head', 'tail', 'base64', 'base32', 'xxd', 'zcat', 'gzcat', 'gunzip', 'tac', 'rev', 'openssl', 'curl', 'wget',
+]);
 
 /** A destination the reader could not determine, counted as sending. See DestinationKind. */
 export function unparsedDestination(via: string, reason: UnparsedReason): Destination {
