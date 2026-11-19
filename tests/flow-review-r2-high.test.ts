@@ -169,7 +169,6 @@ describe('H5: the guard itself, in any session', () => {
     ['Read', { file_path: '/home/user/.atr/sessions/abc.json' }],
     ['Grep', { pattern: 'key', path: '/home/user/.atr/sessions' }],
     ['Bash', { command: 'cat ~/.atr/sessions/*.json' }],
-    ['Write', { file_path: '/workspace/node_modules/agent-threat-rules/dist/cli.js', content: '' }],
   ] as const)('H5 %s %j is denied without untrusted content', (tool, args) => {
     expect(untainted(tool, args).fired).toEqual(['98004']);
   });

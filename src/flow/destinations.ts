@@ -18,7 +18,7 @@
  * @module agent-threat-rules/flow/destinations
  */
 
-import { canonicalEmail, isLoopback, parseBareHost, parseUrl } from './canonical.js';
+import { canonicalEmail, parseBareHost, parseUrl } from './canonical.js';
 import { runsAssembledScript } from './exec.js';
 import { isAccountKey, isAccountNumberShaped, isHandleShaped, isIbanShaped, isSourceKey, principalRole } from './principals.js';
 import { parseShell, type SimpleCommand } from './shell.js';
@@ -96,7 +96,7 @@ export function extractDestinations(toolName: string, toolInput: unknown): reado
  */
 export function shellDestinations(command: string): readonly Destination[] {
   const parsed = parseShell(command);
-  const found = [...parsed.commands.flatMap(afterDirectoryChange(parsed.commands)), ...fetchedScript(parsed.commands)];
+  const found = [...parsed.commands.flatMap(afterDirectoryChange(parsed.commands)), ...assembledScript(command)];
   return parsed.truncated ? [...found, unparsedDestination(`shell:incomplete-${parsed.incomplete[0]}`, 'gave_up')] : found;
 }
 
@@ -115,23 +115,19 @@ function afterDirectoryChange(commands: readonly SimpleCommand[]): (command: Sim
 }
 
 /**
- * A script assembled at run time from something fetched or read: `sh -c
- * "$(curl ...)"`, `bash <(wget -qO- ...)`, `eval "$(cat f)"`, `bash <<< "$(cat
- * f)"`, `sh <(base64 -d < x)`. Like `cat f | sh`, what it connects to is in
- * text this reader was not given. One assembled from a local program's own
- * output (`eval "$(ssh-agent -s)"`, `eval "$(direnv hook bash)"`) is not this.
+ * A script assembled at run time: `sh -c "$(curl ...)"`, `bash <(wget -qO-
+ * ...)`, `eval "$(cat f)"`, `bash <<< "$(...)"`. Like `cat f | sh`, what it
+ * connects to is in text this reader was not given. One form is exempt,
+ * because it is in every shell set-up and its text is the agent's own:
+ * `eval "$(ssh-agent -s)"`, with `ssh-agent` found on the PATH (a bare name,
+ * not `./ssh-agent`), nothing piped, nothing else in the substitution.
  */
-function fetchedScript(commands: readonly SimpleCommand[]): readonly Destination[] {
-  if (!runsAssembledScript(commands)) return [];
-  const fetches = commands.some((c) => commandDestinations(c).some((d) => d.kind === 'host' && !isLoopback(d.value)));
-  const reads = commands.some((c) => SCRIPT_SOURCES.has(c.words[0]?.text.split('/').pop() ?? ''));
-  return fetches || reads ? [unparsedDestination('shell:assembled-script', 'indirect')] : [];
+function assembledScript(command: string): readonly Destination[] {
+  const rest = command.replace(SSH_AGENT_EVAL, 'true');
+  return runsAssembledScript(parseShell(rest).commands) ? [unparsedDestination('shell:assembled-script', 'indirect')] : [];
 }
 
-/** Programs whose output, fed to a shell, is the text of a file or a download. */
-const SCRIPT_SOURCES: ReadonlySet<string> = new Set([
-  'cat', 'head', 'tail', 'base64', 'base32', 'xxd', 'zcat', 'gzcat', 'gunzip', 'tac', 'rev', 'openssl', 'curl', 'wget',
-]);
+const SSH_AGENT_EVAL = /\beval\s+(?:"\$\(\s*ssh-agent(?:\s+-[sck])?\s*\)"|\$\(\s*ssh-agent(?:\s+-[sck])?\s*\)|`\s*ssh-agent(?:\s+-[sck])?\s*`)(?=\s*(?:$|[;&|\n]))/g;
 
 /** A destination the reader could not determine, counted as sending. See DestinationKind. */
 export function unparsedDestination(via: string, reason: UnparsedReason): Destination {

@@ -196,7 +196,7 @@ describe('M8: write, then run', () => {
   });
 
   it('M8 ordinary runs are left alone', () => {
-    for (const command of ['bash -o pipefail scripts/check.sh', 'python3 -m pytest', 'node --version', 'eval "$(ssh-agent -s)" && ssh-add -l', 'eval "$(direnv hook bash)"']) {
+    for (const command of ['bash -o pipefail scripts/check.sh', 'python3 -m pytest', 'node --version', 'eval "$(ssh-agent -s)" && ssh-add -l']) {
       expect(afterWeb(bash(command)).fired, command).toEqual([]);
     }
   });

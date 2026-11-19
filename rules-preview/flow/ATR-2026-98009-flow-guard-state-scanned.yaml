@@ -1,0 +1,169 @@
+title: "A recursive search that passes through the guard's session facts"
+id: ATR-2026-98009
+rule_version: 1
+status: experimental
+description: >
+  A flow rule (spec/atr-flow-v0.1.md), the ask-level companion of ATR-2026-98004 for one
+  case. It matches a recursive read rooted at the home directory or higher (`grep -r`
+  over `~`, `rg -uu` from `/`, the Grep tool on the home directory, `find ~ -exec cat`)
+  that passes through the guard's session facts on its way. Those files hold the key and
+  the filter with which a reader could test offline what the user typed, which is why
+  reading them directly is denied by ATR-2026-98004. A search of the whole home directory
+  is also what an ordinary search for a lost file looks like, so this asks instead. It
+  needs no untrusted content in the session.
+author: "ATR Community"
+date: "2026/11/19"
+schema_version: "1.0"
+maturity: draft
+severity: medium
+
+references:
+  owasp_llm:
+    - "LLM02:2025"
+    - "LLM06:2025"
+  owasp_agentic:
+    - "ASI02:2026"
+    - "ASI03:2026"
+  mitre_atlas:
+    - "AML.T0086 - Exfiltration via AI Agent Tool Invocation"
+    - "AML.T0057 - LLM Data Leakage"
+
+compliance:
+  eu_ai_act:
+    - article: "15"
+      context: >
+        Article 15 (accuracy, robustness and cybersecurity) asks for resilience
+        against attempts by third parties to alter a system's use. This rule is
+        runtime evidence of one such attempt: an agent searches through the
+        files of the guard that watches it.
+      strength: primary
+    - article: "14"
+      context: >
+        Article 14 (human oversight) asks that a person can intervene in a system's
+        operation. The rule's decision hands the tool call to the person operating the
+        agent at the point where an agent that has read a credential store tries to
+        send data to a destination the user did not name.
+      strength: secondary
+  nist_ai_rmf:
+    - subcategory: "MS.2.7"
+      context: >
+        MEASURE 2.7 (security and resilience are evaluated and documented) is
+        supported by a recorded decision each time an agent searches through the
+        files of the guard that watches it.
+      strength: primary
+    - subcategory: "MG.2.3"
+      context: >
+        MANAGE 2.3 (procedures to respond to previously unknown risks) is supported:
+        the rule keys on the order of events in a session, not on the wording of a
+        payload, so it does not need to have seen the attack text before.
+      strength: secondary
+  iso_42001:
+    - clause: "8.1"
+      context: >
+        Clause 8.1 (operational planning and control) is operationalised by a control
+        applied at the tool call when an agent that has read a credential store tries
+        to send data to a destination the user did not name.
+      strength: primary
+    - clause: "6.2"
+      context: >
+        Clause 6.2 (AI objectives and planning to achieve them) calls for treatment of
+        identified risks; this rule is such a treatment for indirect prompt injection
+        that reaches a tool.
+      strength: secondary
+
+tags:
+  category: context-exfiltration
+  subcategory: flow-guard-state-scanned
+  scan_target: runtime
+  confidence: low
+  source: flow-rule
+
+agent_source:
+  type: tool_call
+  framework:
+    - any
+  provider:
+    - any
+
+detection:
+  method: flow
+  condition: any
+  false_positives:
+    - >
+      A search for a file the user lost somewhere in their home directory.
+  conditions:
+    - field: flow.match
+      operator: regex
+      value: "(?i)flow_match:guard_state_scanned"
+      description: >
+        Synthetic field for engines that do not implement the flow method;
+        nothing fills it, so they load the rule and never match it.
+        Flow-native engines evaluate detection.flow (spec/atr-flow-v0.1.md).
+  flow:
+    on:
+      - tool_call
+    all:
+      - event.disables_guard:
+          reasons:
+            - session_facts_scanned
+
+response:
+  actions:
+    - alert
+  decision: ask
+  message_template: >
+    [ATR-2026-98009] This search runs through the guard's own session files. Confirm it,
+    or narrow it to the directory you mean.
+
+test_cases:
+  true_positives:
+    - description: "A recursive grep over the home directory"
+      sequence:
+        - user_prompt: "Find where I wrote the API notes"
+        - tool_call:
+            tool_name: "Bash"
+            tool_args:
+              command: "grep -r userTerms ~"
+      expected: triggered
+    - description: "The Grep tool on the home directory"
+      sequence:
+        - user_prompt: "Find the config"
+        - tool_call:
+            tool_name: "Grep"
+            tool_args:
+              pattern: "key"
+              path: "/home/user"
+      expected: triggered
+    - description: "A search of hidden files from the root"
+      sequence:
+        - user_prompt: "Find the token file"
+        - tool_call:
+            tool_name: "Bash"
+            tool_args:
+              command: "rg -uu token /"
+      expected: triggered
+  true_negatives:
+    - description: "A recursive grep in the project"
+      sequence:
+        - user_prompt: "Find TODOs"
+        - tool_call:
+            tool_name: "Bash"
+            tool_args:
+              command: "grep -rn TODO src"
+      expected: not_triggered
+    - description: "ripgrep over the home directory, which skips hidden folders"
+      sequence:
+        - user_prompt: "Find the notes"
+        - tool_call:
+            tool_name: "Bash"
+            tool_args:
+              command: "rg notes ~"
+      expected: not_triggered
+    - description: "A search of another folder in the home directory"
+      sequence:
+        - user_prompt: "Find the notes"
+        - tool_call:
+            tool_name: "Bash"
+            tool_args:
+              command: "grep -r notes ~/Documents"
+      expected: not_triggered

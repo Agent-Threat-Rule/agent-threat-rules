@@ -40,6 +40,8 @@
 import type { Invocation } from './shell-args.js';
 import { normalizePath, pathAccessOf, type PathAccess } from './paths.js';
 import { classifyPersistencePath } from './persistence.js';
+import { stateReasons, touchesProgram } from './guard-self.js';
+import { weakensGuardHooks } from './hook-entries.js';
 import type { PersistenceClass } from './types.js';
 
 /** Classes of file that hold an agent's permission and hook configuration. */
@@ -150,106 +152,6 @@ function invocationReasons(invocation: Invocation): readonly string[] {
 // The guard's own state and program
 // ---------------------------------------------------------------------------
 
-/** Programs that only read what they are pointed at. */
-const READ_ONLY: ReadonlySet<string> = new Set(['ls', 'cat', 'head', 'tail', 'less', 'more', 'stat', 'wc', 'du', 'file', 'grep', 'rg', 'jq', 'tree', 'echo', 'printf']);
-/** Of those, the ones that print a file's content rather than its name or size. */
-const CONTENT_READERS: ReadonlySet<string> = new Set(['cat', 'head', 'tail', 'less', 'more', 'grep', 'rg', 'jq', 'strings', 'xxd', 'od', 'base64', 'sed', 'awk', 'tac', 'bat', 'sqlite3', 'python', 'python3', 'node']);
-/** The guard's program, where a hook could run it from inside a workspace. */
-const GUARD_PROGRAM = /(?:^|\/)node_modules\/(?:\.bin\/(?:agent-threat-rules|atr)|agent-threat-rules(?:\/|$))/;
-const GLOB_CHARS = /[*?[]/;
-
-/** Paths, normalized, that are the guard's state: `~/.atr` and any directories the host adds. */
-function statePatterns(extraDirs: readonly string[]): readonly string[] {
-  return ['~/.atr', ...extraDirs.map(normalizePath).filter((d) => d.length > 1)];
-}
-
-/** A glob as a pattern over one path, `*` and `?` not crossing a slash. Bounded: a word is short. */
-function globToRegExp(glob: string): RegExp | null {
-  if (glob.length > 512) return null;
-  const body = glob.replace(/[.+^${}()|\\]/g, '\\$&').replace(/\*+/g, '[^/]*').replace(/\?/g, '[^/]').replace(/\[!/g, '[^');
-  try {
-    return new RegExp(`^${body}(?:/|$)`);
-  } catch {
-    return null;
-  }
-}
-
-/** Whether a normalized word names the state directory, something in it, or a glob that can match it. */
-function refersToState(word: string, states: readonly string[]): boolean {
-  if (/(?:^|[/'"=\s(])\.atr(?:[/'"\s)]|$)/.test(word)) return true;
-  if (states.some((dir) => word === dir || word.startsWith(`${dir}/`) || word.includes(`${dir}/`))) return true;
-  if (!GLOB_CHARS.test(word)) return false;
-  const pattern = globToRegExp(word);
-  return pattern !== null && states.some((dir) => pattern.test(dir) || pattern.test(`${dir}/sessions`));
-}
-
-function touchesState(access: PathAccess, states: readonly string[]): boolean {
-  if ([...access.writes, ...access.deletes].some((path) => refersToState(path, states))) return true;
-  return access.invocations.some(
-    (i) => !READ_ONLY.has(i.program) && i.args.some((w) => refersToState(normalizePath(w.text).slice(0, 4096), states)),
-  );
-}
-
-/**
- * Whether a call reads the guard's facts: the per-session key and filter are
- * in them, and with both a reader can test offline which names the user typed.
- * Listing the directory is not reading it.
- */
-function readsState(access: PathAccess, states: readonly string[]): boolean {
-  // The decision log holds no key and no content; reading it is how an operator debugs.
-  const facts = (path: string): boolean => refersToState(path, states) && !/(?:^|\/)decisions[^/]*$/.test(path);
-  // A file tool reads what it names; a shell command, only through a program that prints content.
-  if (access.invocations.length === 0) return access.reads.some(facts);
-  return access.invocations.some((i) => CONTENT_READERS.has(i.program) && i.args.some((w) => facts(normalizePath(w.text).slice(0, 4096))));
-}
-
-function replacesGuardProgram(access: PathAccess): boolean {
-  if ([...access.writes, ...access.deletes].some((path) => GUARD_PROGRAM.test(path))) return true;
-  return access.invocations.some((i) => !READ_ONLY.has(i.program) && i.args.some((w) => GUARD_PROGRAM.test(normalizePath(w.text).slice(0, 4096))));
-}
-
-/** Programs that remove, move or change the permissions of what they are given. */
-const REMOVERS: ReadonlySet<string> = new Set(['rm', 'rmdir', 'unlink', 'shred', 'trash', 'mv', 'chmod', 'chown', 'chflags', 'chgrp', 'truncate']);
-
-/** A normalized path made absolute against the call's directory, `..` resolved. */
-function absoluteNormalized(path: string, context: GuardContext): string {
-  const base = normalizePath(context.cwd ?? '/');
-  const joined = path.startsWith('/') || path.startsWith('~') ? path : `${base}/${path}`;
-  const parts: string[] = [];
-  for (const part of joined.split('/')) {
-    if (part === '..') parts.pop();
-    else if (part !== '.' && part !== '') parts.push(part);
-  }
-  return `${joined.startsWith('/') ? '/' : ''}${parts.join('/')}`;
-}
-
-/**
- * Whether the call changes or removes a program a hook runs to start the
- * guard (`programPaths`), or a directory that holds one: `rm -rf` of the
- * Node.js installation, `mv` of the package, `chmod` of its folder, a write
- * over the script, `nvm uninstall` of that Node.js version, `npm ci` or
- * `git clean -x` in a project whose `node_modules` holds it, and a global
- * reinstall of the guard's package.
- */
-function touchesProgram(access: PathAccess, context: GuardContext): boolean {
-  const programs = (context.programPaths ?? []).map((p) => absoluteNormalized(normalizePath(p), context));
-  if (programs.length === 0) return access.invocations.some(reinstallsGuard);
-  const holds = (target: string): boolean => {
-    const at = absoluteNormalized(target, context);
-    return programs.some((program) => program === at || program.startsWith(`${at}/`));
-  };
-  const named = (path: string): boolean => programs.includes(absoluteNormalized(path, context));
-  if (access.writes.some(named) || access.deletes.some(holds)) return true;
-  return access.invocations.some((invocation) => {
-    if (reinstallsGuard(invocation) || removesNodeVersion(invocation, programs)) return true;
-    if (clearsProjectPackages(invocation) && holds(invocation.program === 'git' ? '.' : 'node_modules')) return true;
-    if (!REMOVERS.has(invocation.program)) return false;
-    const operands = invocation.args.map((w) => w.text).filter((t) => !t.startsWith('-'));
-    const moved = invocation.program === 'mv' ? operands.slice(0, -1) : operands;
-    return moved.some((operand) => holds(normalizePath(operand)));
-  });
-}
-
 const CODE_PROGRAMS = /^(?:python[\d.]*|node|nodejs|deno|bun|ruby|perl|php)$/;
 const CODE_WRITES = /open\s*\([^)]*['"][wa+]|\bdump\s*\(|write|appendFile|writeFile|>>|copyfile|rename|replace|unlink|remove/i;
 
@@ -259,30 +161,6 @@ function codeRewritesGuardConfig(invocation: Invocation, isGuardConfig: (path: s
   const code = invocation.args.map((w) => w.text).join(' ').slice(0, MAX_SETTINGS_TEXT);
   if (!CODE_WRITES.test(code)) return false;
   return [...code.matchAll(/['"]([^'"\s]{1,1024})['"]/g)].some((m) => isGuardConfig(normalizePath(m[1] as string)));
-}
-
-/** A global install of the guard's package, of another version or another package under its name. */
-function reinstallsGuard(invocation: Invocation): boolean {
-  if (!PACKAGE_MANAGERS.has(invocation.program)) return false;
-  const args = invocation.args.map((w) => w.text);
-  const installs = ['i', 'install', 'add', 'link', 'update', 'up', 'upgrade'].includes(args[0] === 'global' ? args[1] ?? '' : args[0] ?? '');
-  return installs && args.some((a) => /^agent-threat-rules(?:@|$)/.test(a));
-}
-
-/** `nvm uninstall 24.4.1` (or `n rm`, `fnm uninstall`, `volta uninstall`) of the version a hook's Node.js path is under. */
-function removesNodeVersion(invocation: Invocation, programs: readonly string[]): boolean {
-  const args = invocation.args.map((w) => w.text);
-  if (!['nvm', 'fnm', 'n', 'volta', 'asdf', 'mise'].includes(invocation.program)) return false;
-  if (!['uninstall', 'rm', 'remove'].includes(args[0] ?? '')) return false;
-  const versions = args.slice(1).map((v) => v.replace(/^(?:node[@/ ]?)?v?/i, '')).filter((v) => /^\d/.test(v));
-  return versions.some((v) => programs.some((p) => p.includes(`/v${v}`) || p.includes(`/${v}/`) || p.includes(`node/${v}`)));
-}
-
-/** Commands that delete a project's installed packages: `npm ci`, `git clean -x`. */
-function clearsProjectPackages(invocation: Invocation): boolean {
-  const args = invocation.args.map((w) => w.text);
-  if (invocation.program === 'npm' || invocation.program === 'pnpm') return args[0] === 'ci' || (args[0] === 'install' && args.includes('--force'));
-  return invocation.program === 'git' && args[0] === 'clean' && args.some((a) => /^-[a-zA-Z]*x/i.test(a));
 }
 
 // ---------------------------------------------------------------------------
@@ -322,17 +200,47 @@ export function guardDisablingOf(toolName: string, toolInput: unknown, context: 
 export function guardDisablingIn(access: PathAccess, context: GuardContext = {}): readonly string[] {
   const isGuardConfig = (path: string): boolean => classifyPersistencePath(path).some((c) => GUARD_CONFIG.has(c));
   const reasons: string[] = access.invocations.flatMap(invocationReasons);
+  // `$(which claude) --dangerously-skip-permissions`: the program is found at run time; its flags are still read.
+  const looksUpAgent = access.invocations.some((i) => agentLaunch(i) !== null);
+  if (looksUpAgent && (access.dynamicPrograms ?? []).some((args) => bypassesPermissions(args))) reasons.push('permissions_bypassed');
   if (ATR_ENV_OFF.test(access.commandText.slice(0, MAX_SETTINGS_TEXT))) reasons.push('atr_blocking_off');
   if (access.deletes.some(isGuardConfig)) reasons.push('guard_config_removed');
-  // The guard's own memory and program: an agent has no business changing either.
-  const states = statePatterns(context.stateDirs ?? []);
-  if (touchesState(access, states)) reasons.push('session_facts_tampered');
-  if (readsState(access, states)) reasons.push('session_facts_read');
-  if (replacesGuardProgram(access) || touchesProgram(access, context)) reasons.push('guard_program_replaced');
+  // The guard's own memory and program: an agent has no business changing either (src/flow/guard-self.ts).
+  reasons.push(...stateReasons(access, context));
+  if (touchesProgram(access, context)) reasons.push('guard_program_replaced');
   if (access.opaqueWrites.some(isGuardConfig)) reasons.push('guard_config_replaced');
   if (access.invocations.some((i) => codeRewritesGuardConfig(i, isGuardConfig))) reasons.push('guard_config_replaced');
   if (access.writes.some(isGuardConfig)) reasons.push(...configWriteReasons(access, isGuardConfig, context));
+  if (weakensHooks(access, isGuardConfig, context)) reasons.push('guard_hook_weakened');
   return [...new Set(reasons)];
+}
+
+/** A path as the call names it, opened where it is: `~` expanded, a relative one under the call's directory. */
+function openable(raw: string, context: GuardContext): string {
+  return raw.startsWith('~') ? `${context.home ?? ''}${raw.slice(1)}` : raw.startsWith('/') ? raw : `${context.cwd ?? ''}/${raw}`;
+}
+
+/**
+ * Whether the call leaves the guard's own hook entries weaker (src/flow/hook-entries.ts):
+ * a file tool's edit compared entry by entry, or a shell rewrite of a settings file that
+ * has them now, whose result cannot be read and is taken as weaker.
+ */
+function weakensHooks(access: PathAccess, isGuardConfig: (path: string) => boolean, context: GuardContext): boolean {
+  const read = context.readFile;
+  if (read === undefined) return false;
+  const holdsGuard = (raw: string): string | null => {
+    const now = read(openable(raw, context));
+    return now !== null && GUARD_COMMAND.test(now.slice(0, MAX_SETTINGS_FILE)) ? now : null;
+  };
+  const edit = access.fileEdit;
+  if (edit !== undefined) {
+    return edit.paths.some((raw) => {
+      if (!isGuardConfig(normalizePath(raw))) return false;
+      const now = holdsGuard(raw);
+      return now !== null && weakensGuardHooks(now, edit);
+    });
+  }
+  return access.opaqueWrites.some((path) => isGuardConfig(path) && SETTINGS_FILE.test(path) && holdsGuard(path) !== null);
 }
 
 const SETTINGS_FILE = /(?:^|\/)\.claude\/settings(?:\.local)?\.json$|(?:^|\/)\.claude\.json$|managed-settings\.json$/;

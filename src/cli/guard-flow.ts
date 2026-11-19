@@ -197,7 +197,7 @@ export function resolveGuardFlow(
       recordWithoutRules: always,
       // The guard's own memory: a call that touches these is a call against the guard.
       // The guard's own memory and program: a call that touches these is a call against the guard.
-      context: { guard: { stateDirs: [store.dir, dirname(decisionLog.path)], programPaths, readFile: readSmallFile }, gitRemotes: readGitRemotes },
+      context: { guard: { stateDirs: [store.dir, dirname(decisionLog.path), store.fallbackJournalDir], programPaths, readFile: readSmallFile }, gitRemotes: readGitRemotes },
     },
     banner: `session-facts=${store.dir} decision-log=${decisionLog.path}`,
     sessionDir: store.dir,

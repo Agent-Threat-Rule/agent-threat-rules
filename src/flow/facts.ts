@@ -496,3 +496,31 @@ function fromVersion3or4(value: Json): SessionFacts | null {
   };
   return isSessionFacts(upgraded) ? upgraded : null;
 }
+
+const KNOWN_PROVENANCES: ReadonlySet<string> = new Set(PROVENANCES);
+
+/**
+ * Fold in the facts a blocked store could not take (src/flow/journal.ts).
+ * Each kind is folded the way that errs toward asking: a taint mark, a
+ * sensitive read, a record of user words marked as missing forms, a written
+ * file list marked as overflowed, a remote change.
+ */
+export function foldUnrecorded(facts: SessionFacts, entries: readonly { readonly at: string; readonly kinds: readonly string[] }[]): SessionFacts {
+  return entries.reduce((held, entry) => entry.kinds.reduce((current, kind) => foldKind(current, kind, entry.at), held), facts);
+}
+
+function foldKind(facts: SessionFacts, kind: string, at: string): SessionFacts {
+  const [what, detail] = kind.split(':');
+  const counters = facts.counters;
+  if (what === 'taint' && detail !== undefined && KNOWN_PROVENANCES.has(detail)) {
+    const mark: TaintMark = { eventId: eventIdHash(`unrecorded-${at}-${detail}`), provenance: detail as EventProvenance, toolClass: 'other', at, seq: facts.seq };
+    return { ...facts, taints: trimTaints([...facts.taints, mark], FACT_CAPS.taints) };
+  }
+  if (what === 'sensitive_read' && detail !== undefined && (SENSITIVE_CLASSES as readonly string[]).includes(detail)) {
+    return { ...facts, sensitiveReads: markRead(facts.sensitiveReads, detail as SensitiveClass, at, facts.seq) };
+  }
+  if (what === 'user_prompt') return { ...facts, counters: { ...counters, userTermsDropped: counters.userTermsDropped + 1 } };
+  if (what === 'file_written') return { ...facts, counters: { ...counters, writesAfterTaintDropped: counters.writesAfterTaintDropped + 1 } };
+  if (what === 'git_remote_change') return { ...facts, counters: { ...counters, gitRemoteChanges: counters.gitRemoteChanges + 1 } };
+  return facts;
+}

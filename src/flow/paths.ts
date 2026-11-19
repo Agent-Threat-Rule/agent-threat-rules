@@ -15,6 +15,14 @@ import { basename, parseShell, type ShellWord, type SimpleCommand } from './shel
 import { shellCommandOf } from './destinations.js';
 import { classifyTool } from './tool-class.js';
 
+/** What a file tool does to one file: replace it whole, or replace strings in it. */
+export interface FileEdit {
+  readonly paths: readonly string[];
+  /** The whole new content, for a write. */
+  readonly content?: string;
+  readonly edits: readonly { readonly from: string; readonly to: string; readonly all: boolean }[];
+}
+
 /** The files one tool call touches, and the programs it runs. */
 export interface PathAccess {
   readonly reads: readonly string[];
@@ -26,6 +34,10 @@ export interface PathAccess {
   readonly fullWrites: readonly string[];
   /** The same files as written in the call, not normalized: to open one, case and all. */
   readonly fullWritesAsWritten?: readonly string[];
+  /** Arguments of commands whose program is assembled at run time (`$(which claude) -p x`). */
+  readonly dynamicPrograms?: readonly (readonly string[])[];
+  /** For a file tool that writes: the paths as written, and the edits it makes, to compute the new content. */
+  readonly fileEdit?: FileEdit;
   /** Paths written in a way that does not show the new content: a copy, a move, an in-place edit. */
   readonly opaqueWrites: readonly string[];
   /** The reader gave up before the end of a shell command (src/flow/shell.ts). */
@@ -104,7 +116,23 @@ export function pathAccessOf(toolName: string, toolInput: unknown): PathAccess {
     fullWritesAsWritten: writes && isWholeFileWrite(record) ? PATH_KEYS.flatMap((key) => (typeof record[key] === 'string' ? [record[key] as string] : [])) : [],
     writtenText: writes ? textUnder(record, WRITTEN_TEXT_KEYS) : '',
     removedText: writes ? textUnder(record, REMOVED_TEXT_KEYS) : '',
+    ...(writes ? { fileEdit: fileEditOf(record) } : {}),
   };
+}
+
+/** The new content or the string replacements a file tool's arguments describe. */
+function fileEditOf(record: Record<string, unknown>): FileEdit {
+  const paths = PATH_KEYS.flatMap((key) => (typeof record[key] === 'string' ? [record[key] as string] : []));
+  const content = typeof record['content'] === 'string' ? record['content'] : typeof record['file_text'] === 'string' ? record['file_text'] : undefined;
+  const list = Array.isArray(record['edits']) ? (record['edits'] as unknown[]) : [record];
+  const edits = list.flatMap((e) => {
+    if (e === null || typeof e !== 'object') return [];
+    const edit = e as Record<string, unknown>;
+    const from = typeof edit['old_string'] === 'string' ? edit['old_string'] : typeof edit['old_str'] === 'string' ? edit['old_str'] : undefined;
+    const to = typeof edit['new_string'] === 'string' ? edit['new_string'] : typeof edit['new_str'] === 'string' ? edit['new_str'] : '';
+    return from === undefined ? [] : [{ from, to, all: edit['replace_all'] === true }];
+  });
+  return { paths, ...(content !== undefined && edits.length === 0 ? { content } : {}), edits };
 }
 
 /** A write that gives the whole new content and names nothing to replace: the file is what the call says. */
@@ -138,6 +166,7 @@ function shellAccess(command: string): PathAccess {
       return invocation === null ? [] : [invocation];
     }),
     dumpsEnvironment: commands.some((c) => c.words.length === 1 && basename(c.words[0]?.text ?? '') === 'env'),
+    dynamicPrograms: commands.filter((c) => c.words[0]?.dynamic === true).map((c) => c.words.slice(1).map((w) => w.text)),
     // Here-document bodies are part of what a command writes: `cat > settings.json <<EOF`.
     commandText: commands.map((c) => [c.words.map((w) => w.text).join(' '), ...c.heredocs].join('\n')).join('\n'),
     writtenText: '',

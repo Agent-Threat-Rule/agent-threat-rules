@@ -144,10 +144,10 @@ describe('the preview flow rules (rules-preview/flow)', () => {
     flowRules = loadRulesFromDirectory(PREVIEW_DIR);
   });
 
-  it('are eight, valid, experimental, maturity draft, and declare a decision', () => {
+  it('are nine, valid, experimental, maturity draft, and declare a decision', () => {
     expect(flowRules.map((r) => r.id).sort()).toEqual([
       'ATR-2026-98001', 'ATR-2026-98002', 'ATR-2026-98003', 'ATR-2026-98004', 'ATR-2026-98005',
-      'ATR-2026-98006', 'ATR-2026-98007', 'ATR-2026-98008',
+      'ATR-2026-98006', 'ATR-2026-98007', 'ATR-2026-98008', 'ATR-2026-98009',
     ]);
     for (const rule of flowRules) {
       expect(validateRule(rule), rule.id).toEqual({ valid: true, errors: [] });
@@ -178,7 +178,7 @@ describe('the preview flow rules (rules-preview/flow)', () => {
     }
     const hunt = new ATREngine({ rules: flowRules, rulesDir: '/nonexistent' });
     await hunt.loadRules();
-    expect(hunt.getFlowRules()).toHaveLength(8);
+    expect(hunt.getFlowRules()).toHaveLength(9);
   });
 
   it('pass every declared sequence case, and each case is a sequence', async () => {
@@ -197,7 +197,7 @@ describe('the preview flow rules (rules-preview/flow)', () => {
         cases += 1;
       }
     }
-    expect(cases).toBe(79);
+    expect(cases).toBe(85);
   });
 
   it('the strict rule says so in its metadata', () => {

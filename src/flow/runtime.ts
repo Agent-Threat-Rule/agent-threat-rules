@@ -20,7 +20,8 @@ import type { AgentEvent, ATRMatch, ATRRule } from '../types.js';
 import type { DecisionLog, DecisionLogRecord } from './decision-log.js';
 import { deriveEventFacts, type FactContext } from './event-facts.js';
 import { evaluateFlowRule } from './evaluator.js';
-import { addPendingDecisions, applyEvent, countFlowEvaluation, emptyFacts, takePendingDecisions } from './facts.js';
+import { addPendingDecisions, applyEvent, countFlowEvaluation, emptyFacts, foldUnrecorded, takePendingDecisions } from './facts.js';
+import type { UnrecordedEntry, UnrecordedJournal } from './journal.js';
 import { falseNamedBound, prepareTerms, promptForms, userTermsDegraded, type PreparedTerms } from './named.js';
 import { randomBytes } from 'node:crypto';
 import { FactStoreError, correlationKeyHash, eventIdHash, safeIdentifier, type SessionFactStore } from './store.js';
@@ -84,6 +85,8 @@ export interface FlowRuntimeConfig {
    * it false: with no flow rule loaded it writes nothing to disk.
    */
   readonly recordWithoutRules?: boolean;
+  /** Where facts a blocked store could not take are kept until it can (src/flow/journal.ts). */
+  readonly journal?: UnrecordedJournal;
 }
 
 /** The key an event's facts are kept under: its correlation key, else its session id. */
@@ -138,8 +141,9 @@ function step(
   derived: EventFacts,
   current: SessionFacts | null,
   prepared?: PreparedTerms,
+  lost: readonly UnrecordedEntry[] = [],
 ): { readonly next: SessionFacts; readonly result: Step } {
-  const before = current ?? emptyFacts(event.timestamp, prepared?.key);
+  const before = foldUnrecorded(current ?? emptyFacts(event.timestamp, prepared?.key), lost);
   const matches = rules.length > 0 ? evaluateFlowRules(rules, event, before, derived) : [];
   const recorded = applyEvent(before, event, derived, prepared);
   const counted = rules.length > 0 ? countFlowEvaluation(recorded, matches.length) : recorded;
@@ -210,15 +214,19 @@ export async function runFlow(rules: readonly ATRRule[], event: AgentEvent, conf
   let after: SessionFacts;
   const derived = deriveEventFacts(event, config.context);
   const prepared = await preparePrompt(event, key, config.store);
+  let drained: readonly UnrecordedEntry[] = [];
   try {
     after = await config.store.update(key, (current) => {
-      const stepped = step(rules, event, derived, current, prepared);
+      drained = journalOf(config)?.drain(key) ?? [];
+      const stepped = step(rules, event, derived, current, prepared, drained);
       result = stepped.result;
       return stepped.next;
     });
   } catch (error) {
     const code = error instanceof FactStoreError ? error.code : 'unexpected';
     const status: FlowStatus = code === 'blocked' ? 'store_blocked' : 'store_error';
+    // Entries taken from the journal for an update that then failed go back.
+    for (const entry of drained) journalOf(config)?.append(key, entry);
     return unrecordedEvaluation(event, key, derived, status, `${code}: ${error instanceof Error ? error.message : String(error)}`, config);
   }
   const done = result ?? { matches: [], ran: [] };
@@ -242,14 +250,18 @@ export async function runFlow(rules: readonly ATRRule[], event: AgentEvent, conf
  */
 async function preparePrompt(event: AgentEvent, key: string, store: SessionFactStore): Promise<PreparedTerms | undefined> {
   if (event.type !== 'llm_input' || event.provenance !== 'user') return undefined;
-  let termKey: string;
+  let held: SessionFacts | null;
   try {
-    termKey = (await store.load(key))?.userTerms.key ?? randomBytes(16).toString('hex');
+    held = await store.load(key);
   } catch {
     return undefined; // the update reports the store's failure
   }
-  return prepareTerms(termKey, promptForms(event.content));
+  const termKey = held?.userTerms.key ?? randomBytes(16).toString('hex');
+  return prepareTerms(termKey, promptForms(event.content), held?.userTerms);
 }
+
+/** The journal of the configuration, else the store's own. */
+const journalOf = (config: FlowRuntimeConfig): UnrecordedJournal | undefined => config.journal ?? config.store?.journal;
 
 /** The kinds of fact an event carries that a store would have recorded. */
 export function recordableKinds(event: AgentEvent, derived: EventFacts): readonly string[] {
@@ -277,7 +289,10 @@ async function unrecordedEvaluation(
   reason: string,
   config: FlowRuntimeConfig,
 ): Promise<FlowEvaluation> {
-  const unrecorded = recordableKinds(event, derived);
+  const lost = recordableKinds(event, derived);
+  const journal = journalOf(config);
+  const kept = lost.length === 0 || journal === undefined || journal.append(key, { at: event.timestamp, kinds: lost });
+  const unrecorded = kept ? lost : [...lost, 'journal_failed'];
   const record: DecisionLogRecord = {
     v: 1, type: 'unrecorded', ts: event.timestamp, event_id_hash: idOf(event.eventId) ?? 'none',
     key_hash: correlationKeyHash(key), fact_kinds: unrecorded, status, host: safeIdentifier(config.hostName ?? 'unknown'),

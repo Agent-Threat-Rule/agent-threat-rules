@@ -5,6 +5,9 @@
  * changes nothing; other hooks and customised guard entries are left alone;
  * an entry in the old `npx` form is rewritten in place (review T1, D1, C4).
  */
+import { realpathSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { stableNodePath } from '../src/cli/init-hooks.js';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -13,6 +16,13 @@ import { join } from 'node:path';
 import { GUARD_HOOK_EVENTS, LEGACY_GUARD_COMMAND, guardCommand, hasGuardCommand, mergeGuardHooks, runsGuard } from '../src/cli/init-hooks.js';
 
 const CLI = join(__dirname, '..', 'src', 'cli.ts');
+const NODE = stableNodePath(process.execPath, homedir(), (p) => {
+  try {
+    return realpathSync(p);
+  } catch {
+    return null;
+  }
+});
 const BASE = guardCommand('/usr/local/bin/node', '/opt/tools/agent-threat-rules/dist/cli.js');
 const OPTIONS = { command: BASE };
 const hook = (command: string) => ({ type: 'command', command });
@@ -142,7 +152,7 @@ describe('atr init', () => {
     const hooks = written().hooks;
     expect(Object.keys(hooks).sort()).toEqual(['PostToolUse', 'PostToolUseFailure', 'PreToolUse', 'UserPromptSubmit']);
     const pre = hooks['PreToolUse']?.[0]?.hooks[0]?.command ?? '';
-    expect(pre).toBe(`"${process.execPath}" "${CLI}" guard`);
+    expect(pre).toBe(`"${NODE}" "${CLI}" guard`);
     expect(pre).not.toContain('npx');
     expect(hooks['UserPromptSubmit']?.[0]?.hooks[0]?.command).toBe(`${pre} --facts-only`);
     const before = readFileSync(settingsFile(), 'utf8');
@@ -165,7 +175,7 @@ describe('atr init', () => {
     const out = written();
     expect(out['env']).toEqual({ FOO: '1' });
     expect(out.hooks['PreToolUse']?.[1]).toEqual(legacy.hooks.PreToolUse[1]);
-    expect(out.hooks['PreToolUse']?.[0]?.hooks[0]?.command).toBe(`"${process.execPath}" "${CLI}" guard`);
+    expect(out.hooks['PreToolUse']?.[0]?.hooks[0]?.command).toBe(`"${NODE}" "${CLI}" guard`);
     expect(JSON.stringify(out)).not.toContain('npx');
   });
 

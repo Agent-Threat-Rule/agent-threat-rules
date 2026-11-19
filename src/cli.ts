@@ -9,7 +9,7 @@
  *   npx agent-threat-rules stats                   Show rule collection stats
  */
 
-import { readFileSync, writeFileSync, readdirSync, existsSync, statSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, statSync, mkdirSync, realpathSync } from 'node:fs';
 import { resolve, dirname, join, sep } from 'node:path';
 import { homedir, tmpdir as osTmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -29,7 +29,16 @@ import {
 } from './enforcement.js';
 import type { ModelDecisions } from './verdict.js';
 import { LANES, type Lane } from './quality/rule-contract.js';
-import { guardCommand, mergeGuardHooks, unstableGuardPath } from './cli/init-hooks.js';
+import { guardCommand, mergeGuardHooks, stableNodePath, unstableGuardPath } from './cli/init-hooks.js';
+
+/** A path's real path, or null when it does not exist. */
+function realPathOrNull(path: string): string | null {
+  try {
+    return realpathSync(path);
+  } catch {
+    return null;
+  }
+}
 import { flowRulesHash, markFlowEnabled, resolveGuardFlow } from './cli/guard-flow.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -704,7 +713,7 @@ async function cmdGuard(options: Record<string, string>): Promise<void> {
   // The action layer's session facts and decision log. The environment is read
   // here, in the CLI, and the result handed to the engine explicitly.
   // What a hook runs to start this guard: this Node.js and this script (see src/cli/init-hooks.ts).
-  const guardFlow = resolveGuardFlow(options, process.env, policy.blocking, [process.execPath, __filename]);
+  const guardFlow = resolveGuardFlow(options, process.env, policy.blocking, [stableNodePath(process.execPath, homedir(), realPathOrNull), __filename]);
   // --extra-rules: a second directory loaded beside the main one, for rules that
   // are not part of the bundled set (rules-preview/ in the source repository).
   const extraRules = loadExtraRules(options['extra-rules']);
@@ -1104,7 +1113,7 @@ function cmdInit(options: Record<string, string>): void {
     );
     process.exit(1);
   }
-  const command = guardCommand(process.execPath, __filename);
+  const command = guardCommand(stableNodePath(process.execPath, homedir(), realPathOrNull), __filename);
 
   // Register the guard for the events the action layer needs, leaving every
   // other hook, and any guard entry the user customised, as it is.

@@ -61,6 +61,7 @@ import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { isSessionFacts, migrateFacts, trimTaints } from './facts.js';
+import { FileUnrecordedJournal } from './journal.js';
 import { FactStoreError, correlationKeyHash, type FactReducer, type SessionFactStore } from './store.js';
 import type { SessionFacts } from './types.js';
 
@@ -92,6 +93,8 @@ export interface FileSessionFactStoreOptions {
   readonly lockCeilingMs?: number;
   /** Called with the file name each time a file is set aside or migrated. */
   readonly onRecover?: (file: string, reason: string) => void;
+  /** Where the journal goes when the session directory cannot take it. Default: a sibling directory, `<dir>-journal`. */
+  readonly fallbackJournalDir?: string;
   /** Clock, for tests. */
   readonly now?: () => number;
 }
@@ -154,6 +157,10 @@ function isAlive(pid: number): boolean {
 
 export class FileSessionFactStore implements SessionFactStore {
   readonly dir: string;
+  /** The journal for facts this store could not take: in its directory, else in a sibling directory. */
+  readonly journal: FileUnrecordedJournal;
+  /** The directory that journal falls back to; part of the guard's state. */
+  readonly fallbackJournalDir: string;
   private readonly ttlMs: number;
   private readonly maxFileBytes: number;
   private readonly maxSessions: number;
@@ -165,6 +172,8 @@ export class FileSessionFactStore implements SessionFactStore {
 
   constructor(options: FileSessionFactStoreOptions = {}) {
     this.dir = resolveSessionDir(options.dir, options.env);
+    this.fallbackJournalDir = options.fallbackJournalDir ?? `${this.dir}-journal`;
+    this.journal = new FileUnrecordedJournal([this.dir, this.fallbackJournalDir]);
     this.ttlMs = options.ttlMs ?? 7 * 24 * HOUR_MS;
     this.maxFileBytes = options.maxFileBytes ?? 4 * 1024 * 1024;
     this.maxSessions = options.maxSessions ?? 2000;

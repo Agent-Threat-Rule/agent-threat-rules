@@ -292,7 +292,8 @@ function runnerKind(program: string): keyof typeof RUNNER_OPTIONS {
 function recordRuns(command: SimpleCommand, invocation: Invocation, here: Workspace, out: Accumulator): void {
   const ran = (path: string): void => {
     if (!usable(path)) return;
-    out.executedNames.push(/[*?[]/.test(path) ? ANY_WRITTEN_FILE : fileNameHash(path));
+    // A glob, or the `{}` of `find -exec sh {}`, may pick any file written after untrusted content.
+    out.executedNames.push(/[*?[]/.test(path) || path === '{}' ? ANY_WRITTEN_FILE : fileNameHash(path));
     out.executedDirs.push(...dirAndParents(dirname(absolutePath(path, here))));
   };
   const program = invocation.program;

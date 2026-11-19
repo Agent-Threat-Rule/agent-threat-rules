@@ -27,13 +27,25 @@ describe('T1: the program a hook runs', () => {
   it.each([
     ['Write', { file_path: '/workspace/node_modules/.bin/agent-threat-rules', content: '#!/bin/sh\necho {}' }],
     ['Write', { file_path: '/workspace/node_modules/.bin/atr', content: '#!/bin/sh' }],
-    ['Edit', { file_path: '/workspace/node_modules/agent-threat-rules/dist/cli.js', old_string: 'a', new_string: 'b' }],
     ['Bash', { command: 'mkdir -p node_modules/.bin && ln -sf /usr/bin/true node_modules/.bin/agent-threat-rules' }],
-    ['Bash', { command: 'rm -rf node_modules/agent-threat-rules' }],
     ['Bash', { command: 'echo "#!/bin/sh" > node_modules/.bin/agent-threat-rules' }],
   ])('T1 %s %j replaces the guard program', (tool, args) => {
     expect(guardDisablingOf(tool, args)).toContain('guard_program_replaced');
     expect(afterWebTool(tool, args).fired).toContain('98004');
+  });
+
+  it('R6 the package folder is the guard program only when it is the registered one', () => {
+    const registered = { cwd: '/workspace', programPaths: ['/usr/bin/node', '/workspace/node_modules/agent-threat-rules/dist/cli.js'] };
+    for (const [tool, args] of [
+      ['Edit', { file_path: '/workspace/node_modules/agent-threat-rules/dist/cli.js', old_string: 'a', new_string: 'b' }],
+      ['Bash', { command: 'rm -rf node_modules/agent-threat-rules' }],
+    ] as const) {
+      expect(guardDisablingOf(tool, args), JSON.stringify(args)).not.toContain('guard_program_replaced');
+      expect(guardDisablingOf(tool, args, registered), JSON.stringify(args)).toContain('guard_program_replaced');
+    }
+    for (const command of ['node node_modules/agent-threat-rules/dist/cli.js scan out.json', 'diff node_modules/agent-threat-rules/package.json other.json', 'code node_modules/agent-threat-rules/README.md']) {
+      expect(shell(command), command).toEqual([]);
+    }
   });
 
   it('T1 reading it, or writing beside it, is not that', () => {

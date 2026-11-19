@@ -51,12 +51,13 @@ const FILE_PRINTERS = set(
     'base64 base32 zcat gzcat bzcat xzcat zstdcat zless zgrep gunzip unzip tar 7z bsdtar iconv dd cp mv rsync ln install',
 );
 const INLINE_CODE = /^(?:python[\d.]*|node|nodejs|deno|bun|perl|ruby|php|pwsh|powershell)$/;
-const FORGE_CLIS = set('gh glab');
+const FORGE_CLIS = set('gh glab hub tea');
 /** Subcommand groups of gh and glab whose reads return text people wrote. */
-const AUTHORED_GROUPS = set('issue pr mr api search release gist repo run discussion snippet');
+const AUTHORED_GROUPS = set('issue issues pr pulls mr api search release releases gist repo run discussion snippet');
 const AUTHORED_READS = set('view list diff checks status comments log logs search checkout download clone');
 /** Remote names that, by convention, are the project itself and not a contributor's fork. */
 const OWN_REMOTES = set('origin upstream');
+const DEFAULT_BRANCHES = set('main master trunk develop development dev HEAD');
 const REVIEW_REF = /(?:^|[:+/])(?:refs\/)?(?:pull|merge-requests|pull-requests)\//;
 const TXT_LOOKUP = /^(?:txt|any|-t\s*(?:txt|any)|-type=(?:txt|any)|-q(?:uery)?type=(?:txt|any))$/i;
 
@@ -93,8 +94,12 @@ function gitBringsRemote(command: SimpleCommand): boolean {
   const { positionals } = parseArgs(invocation.args, { short: 'Cc', long: ['git-dir', 'work-tree'] });
   const sub = positionals[0]?.text ?? '';
   if (sub === 'clone' || sub === 'submodule') return true;
-  if (sub !== 'fetch' && sub !== 'pull' && sub !== 'ls-remote') return false;
   const rest = positionals.slice(1).map((w) => w.text);
+  // What the last fetch brought, checked out or read: `git checkout FETCH_HEAD`, `git log -p FETCH_HEAD`.
+  if (rest.some((t) => /^FETCH_HEAD(?:[~^:].*)?$/.test(t))) return true;
+  if (sub !== 'fetch' && sub !== 'pull' && sub !== 'ls-remote') return false;
+  // `git pull origin feature-from-contributor`: a branch other than the usual default ones is someone's work.
+  if (sub === 'pull' && rest.length >= 2 && !DEFAULT_BRANCHES.has(rest[1]?.replace(/^.*:/, '') ?? '')) return true;
   if (rest.some((t) => /^[a-z][a-z0-9+.-]*:\/\/|^[\w.-]+@[\w.-]+:/i.test(t))) return true;
   // A contributor's fork, or a review ref, is text someone else wrote.
   if (rest.some((t) => REVIEW_REF.test(t))) return true;

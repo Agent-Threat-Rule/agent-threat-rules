@@ -250,13 +250,26 @@ export interface PreparedTerms {
   readonly key: string;
   /** BLOOM_PROBES positions per form, form after form. */
   readonly probes: Uint32Array;
+  /**
+   * The slice counts of the record the forms were checked against, when they
+   * were: forms it already held are left out. If the record under the lock
+   * still has these counts, the rest are known to be new and are added without
+   * checking again.
+   */
+  readonly baseCounts?: readonly number[];
 }
 
-export function prepareTerms(key: string, forms: Iterable<string>): PreparedTerms {
+export function prepareTerms(key: string, forms: Iterable<string>, base?: UserTerms): PreparedTerms {
   const buffer = Buffer.from(key, 'hex');
+  const known = base !== undefined && base.key === key ? buffersOf(base) : null;
   const positions: number[] = [];
-  for (const form of forms) if (form !== '') positions.push(...probes(buffer, form));
-  return { key, probes: Uint32Array.from(positions) };
+  for (const form of forms) {
+    if (form === '') continue;
+    const at = probes(buffer, form);
+    if (known !== null && known.some((slice) => holds(slice, at))) continue;
+    positions.push(...at);
+  }
+  return { key, probes: Uint32Array.from(positions), ...(known !== null && base !== undefined ? { baseCounts: [...base.counts] } : {}) };
 }
 
 /** Probe sets of forms, from prepared positions when they were made under this record's key. */
@@ -272,28 +285,43 @@ function* probeSets(terms: UserTerms, forms: Iterable<string> | PreparedTerms): 
 
 const isPrepared = (v: Iterable<string> | PreparedTerms): v is PreparedTerms => (v as PreparedTerms).probes instanceof Uint32Array;
 
+const sameCounts = (a: readonly number[] | undefined, b: readonly number[]): boolean =>
+  a !== undefined && a.length === b.length && a.every((n, i) => n === b[i]);
+
 export function addUserTerms(terms: UserTerms, forms: Iterable<string> | PreparedTerms): { terms: UserTerms; dropped: number } {
-  const slices = buffersOf(terms).map((b) => Buffer.from(b));
+  // Checked against this very record before the lock: only new forms are left, and nothing needs checking again.
+  const prechecked = isPrepared(forms) && forms.key === terms.key && sameCounts(forms.baseCounts, terms.counts);
+  const original = buffersOf(terms);
+  const slices: Buffer[] = [...original];
+  const copied = new Set<number>();
   const counts = [...terms.counts];
   let dropped = 0;
   let changed = false;
   for (const at of probeSets(terms, forms)) {
-    if (slices.some((slice) => holds(slice, at))) continue;
+    if (!prechecked && slices.some((slice) => holds(slice, at))) continue;
     if (slices.length === 0 || (counts[counts.length - 1] ?? 0) >= BLOOM_SLICE_CAPACITY) {
       if (slices.length >= MAX_BLOOM_SLICES) {
         dropped += 1;
         continue;
       }
       slices.push(Buffer.alloc(SLICE_BYTES));
+      copied.add(slices.length - 1);
       counts.push(0);
     }
-    const last = slices[slices.length - 1] as Buffer;
+    const index = slices.length - 1;
+    if (!copied.has(index)) {
+      slices[index] = Buffer.from(slices[index] as Buffer);
+      copied.add(index);
+    }
+    const last = slices[index] as Buffer;
     for (const bit of at) last[bit >> 3] = (last[bit >> 3] as number) | (1 << (bit & 7));
-    counts[counts.length - 1] = (counts[counts.length - 1] ?? 0) + 1;
+    counts[index] = (counts[index] ?? 0) + 1;
     changed = true;
   }
   if (!changed) return { terms, dropped };
-  const next: UserTerms = { ...terms, slices: slices.map((b) => b.toString('base64')), counts };
+  // Only the slices that changed are encoded again.
+  const encoded = slices.map((b, i) => (copied.has(i) ? b.toString('base64') : (terms.slices[i] as string)));
+  const next: UserTerms = { ...terms, slices: encoded, counts };
   decoded.set(next, slices);
   return { terms: next, dropped };
 }

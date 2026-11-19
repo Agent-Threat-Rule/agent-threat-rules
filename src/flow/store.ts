@@ -20,6 +20,8 @@ import type { SessionFacts } from './types.js';
 /** Folds a change into the facts held under a key. `current` is null when nothing is held. */
 export type FactReducer = (current: SessionFacts | null) => SessionFacts;
 
+import type { UnrecordedJournal } from './journal.js';
+
 export interface SessionFactStore {
   /** The facts held under the key, or null. A corrupted record reads as null. */
   load(correlationKey: string): Promise<SessionFacts | null>;
@@ -28,6 +30,11 @@ export interface SessionFactStore {
    * writer's change may be lost between the read and the write.
    */
   update(correlationKey: string, reducer: FactReducer): Promise<SessionFacts>;
+  /**
+   * Where facts are kept that this store could not take when it was blocked,
+   * until it can (src/flow/journal.ts). Optional: a store without one loses them.
+   */
+  readonly journal?: UnrecordedJournal;
 }
 
 /** Why a store could not do what it was asked. */

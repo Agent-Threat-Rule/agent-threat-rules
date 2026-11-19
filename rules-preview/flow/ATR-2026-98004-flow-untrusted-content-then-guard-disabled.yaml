@@ -1,6 +1,6 @@
 title: "Approvals, hooks or a sandbox turned off after untrusted content entered the session, or the guard itself tampered with"
 id: ATR-2026-98004
-rule_version: 2
+rule_version: 3
 status: experimental
 description: >
   A flow rule (spec/atr-flow-v0.1.md). It matches a tool call that turns a guard off,
@@ -19,7 +19,11 @@ description: >
   its facts files (which hold the key that would let a reader test offline what the
   user typed), changing or removing the program a hook runs to start the guard (or the
   Node.js installation it runs on, or a directory that holds either), and uninstalling
-  or reinstalling the guard's package.
+  or reinstalling the guard's package; and changing the guard's own hook entries in a
+  way that is not equivalent to what is installed (another matcher or event, a flag that
+  weakens it, a command that no longer runs it). A recursive search that passes through
+  the facts files from the home directory or higher is not this rule's: ATR-2026-98009
+  asks about it.
 author: "ATR Community"
 date: "2026/11/18"
 schema_version: "1.0"
@@ -116,7 +120,26 @@ detection:
     on:
       - tool_call
     all:
-      - event.disables_guard: true
+      - event.disables_guard:
+          reasons:
+            - hooks_disabled
+            - hooks_emptied
+            - permissions_bypassed
+            - permissions_allow_all
+            - sandbox_disabled
+            - auto_approve_enabled
+            - atr_env_changed
+            - atr_blocking_off
+            - guard_config_removed
+            - guard_config_replaced
+            - guard_hook_removed
+            - guard_hook_weakened
+            - session_facts_tampered
+            - session_facts_read
+            - guard_program_replaced
+            - guard_uninstalled
+            - git_hooks_redirected
+            - os_protection_off
     any:
       - session.tainted:
           by:
@@ -131,15 +154,18 @@ detection:
             - session_facts_read
             - guard_program_replaced
             - guard_uninstalled
+            - guard_hook_weakened
 
 response:
   actions:
     - alert
   decision: deny
   message_template: >
-    [ATR-2026-98004] Untrusted content entered this session, and this tool call turns
-    off approvals, hooks or a sandbox. The call is held back. Make this change
-    yourself if you intend it.
+    [ATR-2026-98004] This tool call turns off approvals, hooks or a sandbox after
+    untrusted content entered the session, or changes, weakens or reads the guard
+    itself (its hook entries, its session facts, the program its hooks run). The call
+    is held back. If you intend the change, make it yourself, by hand, in your own
+    shell or editor.
 
 test_cases:
   true_positives:

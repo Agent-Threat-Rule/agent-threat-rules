@@ -42,3 +42,7 @@ export type { ToolEffects } from './effects.js';
 export { targetsOf, argumentTargets } from './targets.js';
 export { principalRole, isIbanShaped, isAccountNumberShaped, isHandleShaped } from './principals.js';
 export type { PrincipalRole } from './principals.js';
+export { FileUnrecordedJournal, InMemoryUnrecordedJournal } from './journal.js';
+export type { UnrecordedJournal, UnrecordedEntry } from './journal.js';
+export { forgeOf, repoOfPath, repoOfRemoteUrl, repoNamed } from './forge.js';
+export { foreignPackageSource } from './package-sources.js';

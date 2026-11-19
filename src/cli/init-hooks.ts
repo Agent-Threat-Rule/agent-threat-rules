@@ -55,6 +55,36 @@ export function unstableGuardPath(cliPath: string, workspace: string, temporaryD
   return null;
 }
 
+/**
+ * A path to the Node.js running this process that survives an upgrade of it.
+ * `process.execPath` is the resolved binary, which for Homebrew is inside a
+ * versioned `Cellar` folder that `brew upgrade` or `brew cleanup` removes; a
+ * hook registered with it stops working after either. When there is a path
+ * that keeps pointing at the current version (Homebrew's `opt/node/bin/node`
+ * or `bin/node` link, the shims of asdf, mise and Volta), that is registered
+ * instead. nvm and fnm have none, and their versioned path is kept; removing
+ * that version is caught as switching the guard off (src/flow/guard-self.ts).
+ *
+ * `resolve` returns a path's real path, or null when it does not exist.
+ */
+export function stableNodePath(execPath: string, home: string, resolve: (path: string) => string | null): string {
+  const real = resolve(execPath) ?? execPath;
+  const brew = /^(.*)\/Cellar\/(node(?:@[\w.]+)?)\/[^/]+\/bin\/node$/.exec(real);
+  if (brew !== null) {
+    const [, prefix, formula] = brew as unknown as [string, string, string];
+    for (const candidate of [`${prefix}/opt/${formula}/bin/node`, `${prefix}/bin/node`]) {
+      if (resolve(candidate) === real) return candidate;
+    }
+  }
+  const shims: readonly (readonly [RegExp, string])[] = [
+    [/\/\.asdf\/installs\/nodejs\//, `${home}/.asdf/shims/node`],
+    [/\/mise\/installs\/node\//, `${home}/.local/share/mise/shims/node`],
+    [/\/\.volta\/tools\/image\/node\//, `${home}/.volta/bin/node`],
+  ];
+  for (const [installs, shim] of shims) if (installs.test(real) && resolve(shim) !== null) return shim;
+  return execPath;
+}
+
 /** The command earlier versions wrote. */
 export const LEGACY_GUARD_COMMAND = 'npx agent-threat-rules guard';
 
