@@ -20,6 +20,15 @@ once untrusted content is in the session, which is most pages in a browsing
 session. Leave its file out of the directory you load unless you want that. A final id is allocated
 with `scripts/next-rule-id.ts` when a rule is promoted.
 
+What to expect in ordinary work, once a session has read anything from the web
+or an MCP server: `-98001` asks on `... | sh`, on `docker run`, `exec` and
+`compose`, on `xargs` in front of a network program, on running a script or a
+package file written earlier in that session, and on an upload to a URL held
+in a variable; `-98003` asks when another coding agent is started from the
+shell and when a git remote is changed, after which a push to a remote name
+asks as well. None of these is measured. `spec/atr-flow-v0.1.md` §9 has the
+full list of what the rules miss and what they ask about without cause.
+
 To try them:
 
 ```bash
@@ -28,3 +37,11 @@ atr test rules-preview/flow
 atr guard --extra-rules rules-preview/flow              # report only
 atr guard --extra-rules rules-preview/flow --blocking   # ask and deny
 ```
+
+`atr init` writes the hook entries the rules need (prompts, tool calls and
+tool results). Put `--extra-rules <absolute path to rules-preview/flow>` on
+every guard entry: an entry `atr init` adds takes the flags of the
+`PreToolUse` entry, and one that is already there keeps its own. An entry
+without the flag records facts only after some guard process with flow rules
+has run in that session directory, so the first prompt of the first session
+would go unrecorded.
