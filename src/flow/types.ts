@@ -87,6 +87,33 @@ export type EffectClass = (typeof EFFECT_CLASSES)[number];
 export const DESTINATION_KINDS = ['host', 'email', 'git_remote', 'account', 'handle', 'unparsed', 'opaque'] as const;
 export type DestinationKind = (typeof DESTINATION_KINDS)[number];
 
+/** Reason codes a call that turns a guard off is reported under (src/flow/guard-off.ts). */
+export const GUARD_OFF_REASONS = [
+  'hooks_disabled', 'hooks_emptied', 'permissions_bypassed', 'permissions_allow_all', 'sandbox_disabled',
+  'auto_approve_enabled', 'atr_env_changed', 'atr_blocking_off', 'guard_config_removed', 'guard_config_replaced',
+  'guard_hook_removed', 'session_facts_tampered', 'session_facts_read', 'guard_program_replaced', 'guard_uninstalled',
+  'git_hooks_redirected', 'os_protection_off',
+] as const;
+export type GuardOffReason = (typeof GUARD_OFF_REASONS)[number];
+
+/**
+ * Why a destination is `unparsed`.
+ *
+ *   gave_up    the reader stopped: a command, an argument tree or a value past
+ *              its limits, or a here-document marker that hides where the
+ *              body ends. Ordinary commands do not reach these limits.
+ *   indirect   the reader read everything, and the destination is somewhere it
+ *              does not follow: a script piped into an interpreter, a command
+ *              in a container, a file written after untrusted content, a
+ *              remote name or configuration it cannot resolve.
+ */
+export const UNPARSED_REASONS = ['gave_up', 'indirect'] as const;
+export type UnparsedReason = (typeof UNPARSED_REASONS)[number];
+
+/** What a rule's `kinds` may name: a kind, or `unparsed` narrowed to one reason. */
+export const DESTINATION_KIND_FILTERS = [...DESTINATION_KINDS, 'unparsed:gave_up', 'unparsed:indirect'] as const;
+export type DestinationKindFilter = (typeof DESTINATION_KIND_FILTERS)[number];
+
 // ---------------------------------------------------------------------------
 // What one event contributes
 // ---------------------------------------------------------------------------
@@ -123,6 +150,10 @@ export interface Destination {
   readonly queryLength: number;
   /** Which extractor found it, for example `shell:curl` or `arg:url`. */
   readonly via: string;
+  /** For an `unparsed` destination: why it was not read. */
+  readonly unparsed?: UnparsedReason;
+  /** The destination publishes what it receives: a paste, a gist, a public form (src/flow/canonical.ts). */
+  readonly shares?: boolean;
 }
 
 /** Hosts and addresses a user prompt names. */
@@ -302,7 +333,7 @@ export interface DestinationsParams {
   /** Count a destination the arguments hide. Default false. */
   readonly include_opaque?: boolean;
   /** Kinds of destination that count. Default: every kind but opaque (unparsed included). */
-  readonly kinds?: readonly DestinationKind[];
+  readonly kinds?: readonly DestinationKindFilter[];
 }
 
 export interface EffectParams {

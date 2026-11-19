@@ -646,6 +646,11 @@ export interface HookOutput {
    * as it did before the flow method existed.
    */
   readonly flow_status?: string;
+  /**
+   * When the session fact store could not be used: the kinds of fact this
+   * event carried that were not recorded (`taint:web`, `user_prompt`, ...).
+   */
+  readonly flow_unrecorded?: readonly string[];
 }
 
 /** Scan type: MCP runtime event scan vs SKILL.md static file scan */

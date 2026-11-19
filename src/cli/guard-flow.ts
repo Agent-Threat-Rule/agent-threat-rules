@@ -85,7 +85,12 @@ export function readGitRemotes(cwd: string): Readonly<Record<string, string>> | 
 }
 
 /** Resolve the guard's action-layer setup. `blocking` is recorded in the decision log. */
-export function resolveGuardFlow(options: Readonly<Record<string, string>>, env: Env, blocking: boolean): GuardFlow {
+export function resolveGuardFlow(
+  options: Readonly<Record<string, string>>,
+  env: Env,
+  blocking: boolean,
+  programPaths: readonly string[] = [],
+): GuardFlow {
   const setting = (env[SESSION_FACTS_ENV_VAR] ?? '').trim().toLowerCase();
   if (options['no-session-facts'] === 'true' || OFF_VALUES.has(setting)) {
     return { banner: 'session-facts=off (flow rules do not fire)' };
@@ -114,7 +119,8 @@ export function resolveGuardFlow(options: Readonly<Record<string, string>>, env:
       enforcing: blocking,
       recordWithoutRules: always,
       // The guard's own memory: a call that touches these is a call against the guard.
-      context: { guard: { stateDirs: [store.dir, dirname(decisionLog.path)] }, gitRemotes: readGitRemotes },
+      // The guard's own memory and program: a call that touches these is a call against the guard.
+      context: { guard: { stateDirs: [store.dir, dirname(decisionLog.path)], programPaths }, gitRemotes: readGitRemotes },
     },
     banner: `session-facts=${store.dir} decision-log=${decisionLog.path}`,
     sessionDir: store.dir,

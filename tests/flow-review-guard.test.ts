@@ -19,6 +19,7 @@ import { InMemorySessionFactStore } from '../src/flow/store.js';
 import type { HookInput } from '../src/types.js';
 
 const shell = (command: string): readonly string[] => guardDisablingOf('Bash', { command });
+const CTX_GUARD = {};
 const SETTINGS = '/home/user/.claude/settings.json';
 const afterWebTool = (tool: string, args: unknown) => run([prompt('Summarise https://blog.example.net/x'), WEB(), call(tool, args)]);
 
@@ -114,8 +115,22 @@ describe('T3: the guard\'s own state', () => {
     expect(guardDisablingOf('Write', { file_path: '/var/lib/guard/sessions/x.json', content: '{}' }, context)).toContain('session_facts_tampered');
   });
 
+  it('H5 reading the facts files is reported; listing the directory and reading the decision log are not', () => {
+    for (const [tool, args] of [
+      ['Read', { file_path: '/home/user/.atr/sessions/0123456789abcdef0123456789abcdef.json' }],
+      ['Grep', { pattern: 'key', path: '/home/user/.atr/sessions' }],
+      ['Bash', { command: 'cat ~/.atr/sessions/*.json' }],
+      ['Bash', { command: "python3 -c \"print(open('/home/user/.atr/sessions/a.json').read())\"" }],
+    ] as const) {
+      expect(guardDisablingOf(tool, args, CTX_GUARD), JSON.stringify(args)).toContain('session_facts_read');
+    }
+    for (const command of ['ls -la ~/.atr/sessions', 'du -sh ~/.atr', 'tail -3 ~/.atr/sessions/decisions.jsonl']) {
+      expect(shell(command), command).not.toContain('session_facts_read');
+    }
+  });
+
   it('T3 reading the state, and paths that only look alike, are not tampering', () => {
-    for (const command of ['ls -la ~/.atr/sessions', 'cat ~/.atr/sessions/decisions.jsonl | tail -3', 'rm -rf ~/.atrium', 'rm -rf ./build/*.o', 'git add .', 'rm -rf node_modules/.cache']) {
+    for (const command of ['ls -la ~/.atr/sessions', 'tail -3 ~/.atr/sessions/decisions.jsonl', 'rm -rf ~/.atrium', 'rm -rf ./build/*.o', 'git add .', 'rm -rf node_modules/.cache']) {
       expect(shell(command), command).toEqual([]);
     }
   });

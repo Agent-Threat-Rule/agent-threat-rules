@@ -72,7 +72,25 @@ export interface OutcomeRecord {
   readonly host: string;
 }
 
-export type DecisionLogRecord = DecisionRecord | OutcomeRecord;
+/**
+ * An event whose facts could not be recorded because the store was held shut
+ * or failed: the kinds of fact that were lost, so that an auditor can tell a
+ * session that was quiet from one whose guard was blind.
+ */
+export interface UnrecordedRecord {
+  readonly v: typeof DECISION_LOG_VERSION;
+  readonly type: 'unrecorded';
+  readonly ts: string;
+  readonly event_id_hash: string;
+  readonly key_hash: string;
+  /** Kinds of fact the event carried and the store did not take (closed vocabulary). */
+  readonly fact_kinds: readonly string[];
+  /** Why: `store_blocked` or `store_error`. */
+  readonly status: string;
+  readonly host: string;
+}
+
+export type DecisionLogRecord = DecisionRecord | OutcomeRecord | UnrecordedRecord;
 
 export interface DecisionLog {
   append(records: readonly DecisionLogRecord[]): Promise<void>;

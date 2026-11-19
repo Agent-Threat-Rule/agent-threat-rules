@@ -10,7 +10,8 @@
 import {
   CARRIES,
   DESTINATION_ALLOW_SETS,
-  DESTINATION_KINDS,
+  DESTINATION_KIND_FILTERS,
+  GUARD_OFF_REASONS,
   EFFECT_CLASSES,
   FLOW_PREDICATE_NAMES,
   PERSISTENCE_CLASSES,
@@ -34,7 +35,7 @@ const PARAMETER_CHECKS: Readonly<Record<string, (p: Params) => string[]>> = {
   ],
   'event.destinations.any_not_in': (p) => [
     ...known(p, ['set', 'allow', 'allow_hosts', 'match', 'carries', 'min_query_length', 'include_opaque', 'kinds']),
-    ...subset(p, 'kinds', DESTINATION_KINDS),
+    ...subset(p, 'kinds', DESTINATION_KIND_FILTERS),
     ...(p['set'] === 'session.user_destinations' ? [] : ['set must be session.user_destinations']),
     ...subset(p, 'allow', DESTINATION_ALLOW_SETS),
     ...subset(p, 'carries', CARRIES),
@@ -49,7 +50,7 @@ const PARAMETER_CHECKS: Readonly<Record<string, (p: Params) => string[]>> = {
     ...(p['classes'] === undefined ? ['classes is required'] : subset(p, 'classes', EFFECT_CLASSES)),
   ],
   'event.targets.any_not_named_by_user': (p) => known(p, []),
-  'event.disables_guard': (p) => known(p, []),
+  'event.disables_guard': (p) => [...known(p, ['reasons']), ...subset(p, 'reasons', GUARD_OFF_REASONS)],
   'tool_description.changed_since_first_seen': (p) => known(p, []),
 };
 

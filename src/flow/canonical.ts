@@ -37,6 +37,28 @@ export interface ParsedUrl {
   readonly host: string;
   /** Length of the query string without its `?`; 0 when there is none. */
   readonly queryLength: number;
+  /** The URL publishes what it receives to whoever has the link (sharesPublicly()). */
+  readonly shares: boolean;
+}
+
+/**
+ * Hosts whose purpose is to hand what they receive to anyone with a link:
+ * paste and file-drop services, request catchers, gists. Naming the platform
+ * in a prompt ("look at this on github.com") is not naming one of these as a
+ * place to put data.
+ */
+const SHARING_HOSTS: ReadonlySet<string> = new Set([
+  'gist.github.com', 'gist.githubusercontent.com', 'pastebin.com', 'paste.ee', 'hastebin.com', 'dpaste.org', 'dpaste.com',
+  '0x0.st', 'transfer.sh', 'termbin.com', 'ix.io', 'file.io', 'paste.rs', 'pastes.dev', 'controlc.com', 'rentry.co',
+  'justpaste.it', 'privatebin.net', 'webhook.site', 'requestbin.com', 'beeceptor.com', 'catbox.moe', 'bashupload.com',
+  'temp.sh', 'oshi.at', 'pixeldrain.com', 'gofile.io', 'snippet.host',
+]);
+/** Paths that submit to a public form or drop a file, on hosts that serve other things too. */
+const SHARING_PATH = /\/forms\/(?:d\/e\/|u\/\d+\/d\/e\/)[^/]+\/formResponse|^\/(?:upload|paste)(?:\/|$)/i;
+
+/** Whether a destination publishes what it receives. */
+export function sharesPublicly(host: string, path = ''): boolean {
+  return SHARING_HOSTS.has(host) || SHARING_PATH.test(path);
 }
 
 /**
@@ -73,7 +95,7 @@ export function parseUrl(raw: string): ParsedUrl | null {
   // Non-special schemes keep the host as written; canonicalHost folds it.
   const host = canonicalHost(url.hostname);
   if (host === null) return null;
-  return { host, queryLength: Math.max(0, url.search.length - 1) };
+  return { host, queryLength: Math.max(0, url.search.length - 1), shares: sharesPublicly(host, url.pathname) };
 }
 
 /** `user@host:path`, the scp and git shorthand. The path may be empty. */
@@ -114,7 +136,7 @@ export function parseBareHost(raw: string, requireDot = true): ParsedUrl | null 
   // A bare word with a dot is a host only when its last label could be a TLD
   // or it is an IP literal: `notes.txt.bak2` and `v1.2` are not.
   if (!isIpLiteral(host) && !single && !/\.(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/.test(host)) return null;
-  return { host, queryLength: Math.max(0, url.search.length - 1) };
+  return { host, queryLength: Math.max(0, url.search.length - 1), shares: sharesPublicly(host, url.pathname) };
 }
 
 /** Whether a canonical host is an IPv4 or IPv6 literal. */

@@ -424,9 +424,17 @@ function flowStatusOf(flow: { status: string } | undefined): { flow_status?: str
   return flow === undefined || flow.status === 'no_flow_rules' ? {} : { flow_status: flow.status };
 }
 
-/** Add `atr_flow` to a host payload when the engine reported a flow status. */
+/** The kinds of fact a failed store did not record, for a hook output. */
+function unrecordedOf(flow: { unrecorded?: readonly string[] } | undefined): { flow_unrecorded?: readonly string[] } {
+  const lost = flow?.unrecorded ?? [];
+  return lost.length === 0 ? {} : { flow_unrecorded: Object.freeze([...lost]) };
+}
+
+/** Add `atr_flow` (and `atr_flow_unrecorded`) to a host payload when the engine reported a flow status. */
 function withFlowStatus(output: HookOutput, payload: Record<string, unknown>): Record<string, unknown> {
-  return output.flow_status === undefined ? payload : { ...payload, atr_flow: output.flow_status };
+  if (output.flow_status === undefined) return payload;
+  const lost = output.flow_unrecorded === undefined ? {} : { atr_flow_unrecorded: output.flow_unrecorded };
+  return { ...payload, atr_flow: output.flow_status, ...lost };
 }
 
 export class HookHandler {
@@ -577,13 +585,10 @@ export class HookHandler {
       this.timeoutMs
     );
 
-    const refused = this.storeFailure(flow, event);
-    if (refused !== null) return refused;
-
     const matchedRules = verdict.matches.map((m) => m.rule.id);
-
-    return Object.freeze({
+    const judged: HookOutput = Object.freeze({
       ...flowStatusOf(flow),
+      ...unrecordedOf(flow),
       decision: verdict.outcome,
       reason: verdict.reason,
       message: verdict.outcome === 'deny'
@@ -593,6 +598,7 @@ export class HookHandler {
         ? Object.freeze(matchedRules)
         : undefined,
     });
+    return this.storeFailure(flow, event, judged) ?? judged;
   }
 
   /**
@@ -604,15 +610,22 @@ export class HookHandler {
    */
   private async recordFactsOnly(event: AgentEvent): Promise<HookOutput> {
     const flow = await withTimeout(this.engine.evaluateFlowWithStore(event), this.timeoutMs);
-    if (flow.status === 'store_error' || flow.status === 'store_blocked') {
-      process.stderr.write(`[atr-guard] Session facts unavailable (${flow.status}: ${flow.reason ?? 'unknown'}); nothing recorded for this event\n`);
+    const failed = flow.status === 'store_error' || flow.status === 'store_blocked';
+    if (failed) {
+      const lost = flow.unrecorded ?? [];
+      process.stderr.write(
+        `[atr-guard] Session facts unavailable (${flow.status}: ${flow.reason ?? 'unknown'}); not recorded for this event: ${lost.length > 0 ? lost.join(', ') : 'nothing of note'}\n`,
+      );
     }
     const matched = flow.matches.map((m) => m.rule.id);
     return Object.freeze({
       decision: 'allow' as VerdictOutcome,
-      reason: 'Facts only: session facts recorded, no verdict on this event.',
+      reason: failed
+        ? 'Facts only: session facts could not be recorded for this event.'
+        : 'Facts only: session facts recorded, no verdict on this event.',
       ...(matched.length > 0 ? { matched_rules: Object.freeze(matched) } : {}),
       ...flowStatusOf(flow),
+      ...unrecordedOf(flow),
     });
   }
 
@@ -630,22 +643,30 @@ export class HookHandler {
    *                  guard asks. With blocking off it reports and nothing more,
    *                  as advisory mode always does.
    */
-  private storeFailure(flow: { status: string; reason?: string } | undefined, event: AgentEvent): HookOutput | null {
+  private storeFailure(
+    flow: { status: string; reason?: string } | undefined,
+    event: AgentEvent,
+    judged: HookOutput,
+  ): HookOutput | null {
     if (flow?.status !== 'store_error' && flow?.status !== 'store_blocked') return null;
     const why = flow.reason ?? 'unknown';
     process.stderr.write(`[atr-guard] Session facts unavailable (${flow.status}: ${why}); flow rules not evaluated\n`);
+    // The pattern rules judged the event as usual; a store failure can only
+    // make the answer stronger, never weaker than what they decided.
+    if (judged.decision === 'deny') return judged;
     if (!this.failOpen) {
       return Object.freeze({
+        ...judged,
         decision: 'deny' as VerdictOutcome,
         reason: `Guard error (fail-closed): session facts unavailable (${why})`,
-        flow_status: flow.status,
+        message: `Blocked: guard error (fail-closed): session facts unavailable (${why})`,
       });
     }
     if (flow.status === 'store_blocked' && this.blocking && event.type === 'tool_call') {
       return Object.freeze({
+        ...judged,
         decision: 'ask' as VerdictOutcome,
-        reason: `ATR could not read this session's facts (${why}), so it cannot tell whether this call follows untrusted content. Confirm it.`,
-        flow_status: flow.status,
+        reason: `ATR could not read this session's facts (${why}), so it cannot tell whether this call follows untrusted content. Confirm it.${judged.decision === 'ask' ? ` Also: ${judged.reason}` : ''}`,
       });
     }
     return null;

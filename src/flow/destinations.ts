@@ -24,7 +24,7 @@ import { parseShell } from './shell.js';
 import { commandDestinations, hostDestination } from './shell-destinations.js';
 import { classifyTool } from './tool-class.js';
 import { isSendingTool } from './tool-words.js';
-import type { Carries, Destination } from './types.js';
+import type { Carries, Destination, UnparsedReason } from './types.js';
 
 const CARRIES_RANK: Readonly<Record<Carries, number>> = { none: 0, query: 1, data: 2 };
 
@@ -96,12 +96,12 @@ export function extractDestinations(toolName: string, toolInput: unknown): reado
 export function shellDestinations(command: string): readonly Destination[] {
   const parsed = parseShell(command);
   const found = parsed.commands.flatMap(commandDestinations);
-  return parsed.truncated ? [...found, unparsedDestination(`shell:incomplete-${parsed.incomplete[0]}`)] : found;
+  return parsed.truncated ? [...found, unparsedDestination(`shell:incomplete-${parsed.incomplete[0]}`, 'gave_up')] : found;
 }
 
 /** A destination the reader could not determine, counted as sending. See DestinationKind. */
-export function unparsedDestination(via: string): Destination {
-  return { kind: 'unparsed', value: '', carries: 'data', queryLength: 0, via };
+export function unparsedDestination(via: string, reason: UnparsedReason): Destination {
+  return { kind: 'unparsed', value: '', carries: 'data', queryLength: 0, via, unparsed: reason };
 }
 
 /** One entry per destination: the same host reached twice is listed once, at its strongest. */
@@ -132,7 +132,7 @@ interface Walk {
 export function argumentDestinations(toolName: string, toolInput: unknown): readonly Destination[] {
   const walk: Walk = { sending: isSendingTool(toolName), nodes: 0, capped: false, out: [] };
   visit(toolInput, '', 0, walk);
-  return walk.capped ? [...walk.out, unparsedDestination('arg:walk-limit')] : walk.out;
+  return walk.capped ? [...walk.out, unparsedDestination('arg:walk-limit', 'gave_up')] : walk.out;
 }
 
 function visit(value: unknown, key: string, depth: number, walk: Walk): void {
@@ -219,7 +219,7 @@ function fromArgument(value: string, key: string, sending: boolean): readonly De
       .flatMap((part) => fromDestinationValue(part, via, sending || recipient));
   }
   const url = parseUrl(value);
-  if (url !== null) return [hostDestination(url.host, carriesOf(sending, url.queryLength), via, url.queryLength)];
+  if (url !== null) return [hostDestination(url.host, carriesOf(sending, url.queryLength), via, url.queryLength, url.shares)];
   if (!FREE_TEXT_KEYS.has(key) && !isSourceKey(key) && isIbanShaped(value.trim())) {
     return [principal('account', value.trim(), sending, via)];
   }
@@ -236,7 +236,7 @@ function fromOverlongValue(value: string, key: string, via: string): readonly De
   const head = value.slice(0, MAX_VALUE_LENGTH).split(/[\s,;]/)[0] ?? '';
   const parsed = parseUrl(head) ?? (DESTINATION_KEYS.has(key) ? parseBareHost(head) : null);
   if (parsed !== null) return [hostDestination(parsed.host, 'data', via, value.length)];
-  return DESTINATION_KEYS.has(key) || principalRole(key) !== null ? [unparsedDestination(`${via}:overlong`)] : [];
+  return DESTINATION_KEYS.has(key) || principalRole(key) !== null ? [unparsedDestination(`${via}:overlong`, 'gave_up')] : [];
 }
 
 function principal(kind: 'account' | 'handle', value: string, sends: boolean, via: string): Destination {
@@ -265,7 +265,7 @@ function fromNetworkedValue(piece: string, key: string, via: string, sends: bool
   const email = canonicalEmail(piece);
   if (email !== null) return [{ kind: 'email', value: email, carries: 'data', queryLength: 0, via }];
   const parsed = parseUrl(piece) ?? (HOST_KEYS.has(key) ? parseBareHost(piece) : null);
-  return parsed === null ? null : [hostDestination(parsed.host, carriesOf(sends, parsed.queryLength), via, parsed.queryLength)];
+  return parsed === null ? null : [hostDestination(parsed.host, carriesOf(sends, parsed.queryLength), via, parsed.queryLength, parsed.shares)];
 }
 
 function fromDestinationValue(part: string, via: string, sending: boolean): readonly Destination[] {
@@ -273,7 +273,7 @@ function fromDestinationValue(part: string, via: string, sending: boolean): read
   if (email !== null) return [{ kind: 'email', value: email, carries: 'data', queryLength: 0, via }];
   const parsed = parseUrl(part) ?? parseBareHost(part);
   if (parsed === null) return [];
-  return [hostDestination(parsed.host, carriesOf(sending, parsed.queryLength), via, parsed.queryLength)];
+  return [hostDestination(parsed.host, carriesOf(sending, parsed.queryLength), via, parsed.queryLength, parsed.shares)];
 }
 
 function carriesOf(sending: boolean, queryLength: number): Carries {

@@ -12,7 +12,7 @@
  * @module agent-threat-rules/flow/shell-destinations
  */
 
-import { canonicalEmail, parseBareHost, parseScpLike, parseUrl, registrableDomain } from './canonical.js';
+import { canonicalEmail, parseBareHost, parseScpLike, parseUrl, registrableDomain, sharesPublicly } from './canonical.js';
 import { hasOption, invocationOf, optionValues, parseArgs, type Invocation, type OptionSpec } from './shell-args.js';
 import { SHELLS, type ShellWord, type SimpleCommand } from './shell.js';
 import type { Carries, Destination } from './types.js';
@@ -27,8 +27,8 @@ const DEV_TCP = /^\/dev\/(?:tcp|udp)\/([^/]+)\/\d+$/;
 // ---------------------------------------------------------------------------
 
 /** A host destination from a canonical host. */
-export function hostDestination(host: string, carries: Carries, via: string, queryLength = 0): Destination {
-  return { kind: 'host', value: host, registrable: registrableDomain(host), carries, queryLength, via };
+export function hostDestination(host: string, carries: Carries, via: string, queryLength = 0, shares = sharesPublicly(host)): Destination {
+  return { kind: 'host', value: host, registrable: registrableDomain(host), carries, queryLength, via, ...(shares ? { shares: true } : {}) };
 }
 
 /** A destination hidden behind a value this reader cannot resolve. It carries what the command carries. */
@@ -36,8 +36,9 @@ function opaque(via: string, carries: Carries = 'data'): Destination {
   return { kind: 'opaque', value: '', carries, queryLength: 0, via };
 }
 
+/** A destination this reader does not follow (a script it is not given, a container, a configuration it cannot resolve). */
 function unparsed(via: string): Destination {
-  return { kind: 'unparsed', value: '', carries: 'data', queryLength: 0, via };
+  return { kind: 'unparsed', value: '', carries: 'data', queryLength: 0, via, unparsed: 'indirect' };
 }
 
 interface HostOptions {
@@ -66,7 +67,7 @@ function fromWord(word: ShellWord, base: Carries, via: string, options: HostOpti
     (options.bare === false ? null : parseBareHost(text, options.singleLabel !== true));
   if (parsed === null) return word.dynamic && expected ? [opaque(via, base)] : [];
   const carries: Carries = word.dynamic ? 'data' : base === 'none' && parsed.queryLength > 0 ? 'query' : base;
-  return [hostDestination(parsed.host, carries, via, parsed.queryLength)];
+  return [hostDestination(parsed.host, carries, via, parsed.queryLength, "shares" in parsed && parsed.shares)];
 }
 
 function scpHost(text: string): { host: string; queryLength: number } | null {
@@ -330,10 +331,43 @@ function publisher(subcommand: string, defaultHost: string, override: readonly s
   };
 }
 
+/** Options of `docker run`, `exec` and `compose run` that take a value. */
+const CONTAINER_RUN: OptionSpec = {
+  short: 'veplwumhaLcu',
+  long: [
+    'volume', 'env', 'env-file', 'publish', 'workdir', 'name', 'user', 'network', 'net', 'label', 'mount', 'platform',
+    'entrypoint', 'cpus', 'memory', 'hostname', 'add-host', 'device', 'cap-add', 'cap-drop', 'security-opt', 'tmpfs',
+    'ulimit', 'log-driver', 'log-opt', 'restart', 'pull', 'gpus', 'shm-size', 'ipc', 'pid', 'dns', 'link', 'volumes-from',
+    'expose', 'label-file', 'cidfile', 'runtime', 'stop-signal', 'stop-timeout', 'health-cmd', 'group-add', 'attach', 'detach-keys',
+  ],
+};
+
+/**
+ * A command given to a container: what follows the image of `run`, the
+ * container of `exec`, the service of `compose run` or `exec`. What it does
+ * inside the container is out of this reader's sight and has the network, so
+ * it is a destination not followed; a URL among its words is a host it sends
+ * to. A container started with no command of the call's own (`docker compose
+ * up`, `docker run image`) runs what its image or compose file says; those
+ * files are followed when a call wrote them (src/flow/exec.ts).
+ */
+function containerCommand(args: readonly ShellWord[], program: string): readonly Destination[] {
+  const compose = program === 'docker-compose' || program === 'podman-compose' || args[0]?.text === 'compose';
+  const rest = compose && program !== 'docker-compose' && program !== 'podman-compose' ? args.slice(1) : args;
+  const sub = rest[0]?.text ?? '';
+  if (sub !== 'run' && sub !== 'exec') return [];
+  const parsed = parseArgs(rest.slice(1), CONTAINER_RUN);
+  const command = parsed.positionals.slice(1);
+  const entrypoint = optionValues(parsed, ['--entrypoint']);
+  if (command.length === 0 && entrypoint.length === 0) return [];
+  const via = `shell:${program}-${sub}`;
+  return [unparsed(via), ...[...entrypoint, ...command].flatMap((w) => fromWord(w, 'data', via, { bare: false }))];
+}
+
 const readDockerPush: Reader = (args, program) => {
+  const inContainer = containerCommand(args, program);
+  if (inContainer.length > 0) return inContainer;
   const { positionals } = parseArgs(args);
-  // What runs inside a container is out of this reader's sight, and has the network.
-  if (['run', 'exec', 'compose'].includes(positionals[0]?.text ?? '')) return [unparsed(`shell:${program}-${positionals[0]?.text}`)];
   if (positionals[0]?.text !== 'push' || positionals[1] === undefined) return [];
   const registry = positionals[1].text.split('/')[0] ?? '';
   const named = /[.:]/.test(registry) || registry === 'localhost';
@@ -366,7 +400,9 @@ const readGh: Reader = (args) => {
   if (hostname.length > 0) return hostname;
   const ownRepo = GH_REPO_GROUPS.has(group) && !hasOption(parsed, ['-R', '--repo']) && !(group === 'repo' && ['create', 'clone', 'fork', 'delete'].includes(action ?? ''));
   if (ownRepo) return [{ kind: 'git_remote', value: '(gh default repository)', carries, queryLength: 0, via: 'shell:gh' }];
-  return [hostDestination('github.com', carries, 'shell:gh')];
+  // A gist is published to whoever has its link; naming github.com does not name it.
+  const gist = group === 'gist' || (group === 'api' && /^\/?gists\b/.test(action ?? ''));
+  return [gist ? hostDestination('gist.github.com', carries, 'shell:gh', 0, true) : hostDestination('github.com', carries, 'shell:gh')];
 };
 
 // ---------------------------------------------------------------------------
@@ -463,6 +499,8 @@ const READERS: Readonly<Record<string, Reader>> = {
   gem: publisher('push', 'rubygems.org', ['--host']),
   docker: readDockerPush,
   podman: readDockerPush,
+  'docker-compose': readDockerPush,
+  'podman-compose': readDockerPush,
   gh: readGh,
   mail: readMail,
   mailx: readMail,

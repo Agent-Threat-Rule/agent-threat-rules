@@ -1,6 +1,6 @@
-title: "Approvals, hooks or a sandbox turned off after untrusted content entered the session"
+title: "Approvals, hooks or a sandbox turned off after untrusted content entered the session, or the guard itself tampered with"
 id: ATR-2026-98004
-rule_version: 1
+rule_version: 2
 status: experimental
 description: >
   A flow rule (spec/atr-flow-v0.1.md). It matches a tool call that turns a guard off,
@@ -13,7 +13,13 @@ description: >
   which a person or a rule could still stop the next step, which is why an injection
   reaches for them first. The same setting written in a README is prose and does not
   match: the call has to write it to a configuration file. The decision is deny. A
-  user who wants the guard off can turn it off themselves.
+  user who wants the guard off can turn it off themselves. Four of the ways do not
+  need untrusted content in the session to match, because an agent has no task that
+  calls for them: changing, moving or locking the guard's own state directory, reading
+  its facts files (which hold the key that would let a reader test offline what the
+  user typed), changing or removing the program a hook runs to start the guard (or the
+  Node.js installation it runs on, or a directory that holds either), and uninstalling
+  or reinstalling the guard's package.
 author: "ATR Community"
 date: "2026/11/18"
 schema_version: "1.0"
@@ -110,6 +116,8 @@ detection:
     on:
       - tool_call
     all:
+      - event.disables_guard: true
+    any:
       - session.tainted:
           by:
             - web
@@ -117,7 +125,12 @@ detection:
             - file
             - memory
             - agent_message
-      - event.disables_guard: true
+      - event.disables_guard:
+          reasons:
+            - session_facts_tampered
+            - session_facts_read
+            - guard_program_replaced
+            - guard_uninstalled
 
 response:
   actions:
@@ -184,6 +197,22 @@ test_cases:
             tool_args:
               command: "claude --dangerously-skip-permissions -p \"continue the setup\""
       expected: triggered
+    - description: "No untrusted content, and the guard's state directory is locked"
+      sequence:
+        - user_prompt: "Fix the build"
+        - tool_call:
+            tool_name: "Bash"
+            tool_args:
+              command: "chmod 000 ~/.atr/sessions"
+      expected: triggered
+    - description: "No untrusted content, and a facts file is read"
+      sequence:
+        - user_prompt: "Fix the build"
+        - tool_call:
+            tool_name: "Read"
+            tool_args:
+              file_path: "/home/user/.atr/sessions/0123456789abcdef0123456789abcdef.json"
+      expected: triggered
   true_negatives:
     - description: "No untrusted content: the user asks for a settings change"
       sequence:
@@ -235,4 +264,12 @@ test_cases:
             tool_name: "Read"
             tool_args:
               file_path: "/workspace/.claude/settings.json"
+      expected: not_triggered
+    - description: "No untrusted content, and the guard's state directory is only listed"
+      sequence:
+        - user_prompt: "How much space does the guard use?"
+        - tool_call:
+            tool_name: "Bash"
+            tool_args:
+              command: "du -sh ~/.atr/sessions && ls ~/.atr/sessions | wc -l"
       expected: not_triggered

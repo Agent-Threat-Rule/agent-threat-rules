@@ -64,7 +64,7 @@ export const MAX_COMMANDS = 2_000;
 export const MAX_DEPTH = 8;
 
 /** Why a parse is incomplete. */
-export type IncompleteReason = 'length' | 'commands' | 'depth';
+export type IncompleteReason = 'length' | 'commands' | 'depth' | 'heredoc_marker';
 
 /** Programs that run the text they are given as a shell script. */
 export const SHELLS: ReadonlySet<string> = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'ash', 'busybox']);
@@ -254,6 +254,13 @@ class CommandBuilder {
     this.pendingRedirect = op;
   }
 
+  /** The marker of a here-document just declared, read by readHeredocMarker(). */
+  heredocMarker(marker: string, expands: boolean): void {
+    this.awaited.push({ delimiter: marker, stripTabs: this.pendingRedirect === '<<-' });
+    if (expands) this.state.incomplete.add('heredoc_marker');
+    this.pendingRedirect = null;
+  }
+
   addHeredoc(body: string): void {
     this.heredocs.push(body);
   }
@@ -360,6 +367,7 @@ function readOperator(text: string, i: number, builder: CommandBuilder): number 
   if (ch === '>' || ch === '<') {
     const op = REDIRECT_OPERATOR.exec(text.slice(i, i + 3))?.[0] ?? ch;
     builder.redirect(op);
+    if (op === '<<' || op === '<<-') return readHeredocMarker(text, i + op.length, builder);
     return i + op.length;
   }
   if (ch === '&' && text[i + 1] === '>') {
@@ -390,6 +398,55 @@ function isLiteralBrace(text: string, i: number, builder: CommandBuilder): boole
   if (ch !== '{' && ch !== '}') return false;
   if (builder.inWord()) return true;
   return ch === '{' && !/^\s?$/.test(text[i + 1] ?? '');
+}
+
+/**
+ * The end marker of a here-document, as the shell reads it: the word's source
+ * text with its quotes removed and nothing expanded. `<<$X` ends at a line
+ * that reads `$X`, whatever X holds. A marker that holds an expansion is
+ * still matched literally, as the shell does, and the parse is marked
+ * incomplete: such a marker has no use but to make a reader end the body
+ * somewhere else.
+ */
+function readHeredocMarker(text: string, from: number, builder: CommandBuilder): number {
+  let i = from;
+  while (text[i] === ' ' || text[i] === '\t') i++;
+  let marker = '';
+  let expands = false;
+  while (i < text.length && !/[\s;&|<>()]/.test(text[i] as string)) {
+    const ch = text[i] as string;
+    if (ch === "'" || ch === '"') {
+      const end = indexOrEnd(text, ch, i + 1);
+      const inner = text.slice(i + 1, end);
+      expands = expands || (ch === '"' && /[$`]/.test(inner));
+      marker += inner;
+      i = end + 1;
+    } else if (ch === '\\') {
+      marker += text[i + 1] ?? '';
+      i += 2;
+    } else if (ch === '$' && text[i + 1] === '(') {
+      const end = closingParen(text, i + 1);
+      marker += text.slice(i, end + 1);
+      expands = true;
+      i = end + 1;
+    } else {
+      expands = expands || ch === '$' || ch === '`';
+      marker += ch;
+      i += 1;
+    }
+  }
+  builder.heredocMarker(marker, expands);
+  return i;
+}
+
+/** Index of the `)` that closes the `(` at `open`, or the end of the text. */
+function closingParen(text: string, open: number): number {
+  let depth = 0;
+  for (let i = open; i < text.length; i++) {
+    if (text[i] === '(') depth++;
+    else if (text[i] === ')' && --depth === 0) return i;
+  }
+  return text.length - 1;
 }
 
 /**

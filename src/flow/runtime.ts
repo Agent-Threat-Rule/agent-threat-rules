@@ -44,6 +44,12 @@ export interface FlowEvaluation {
   readonly namedRecord?: NamedRecordState;
   /** Set when the decision log could not be written. */
   readonly logError?: string;
+  /**
+   * When the store could not be used: the kinds of fact this event carried
+   * that were therefore not recorded (`taint:web`, `sensitive_read:env_file`,
+   * `user_prompt`, ...). Empty when the event carried none.
+   */
+  readonly unrecorded?: readonly string[];
 }
 
 export interface NamedRecordState {
@@ -194,8 +200,8 @@ export async function runFlow(rules: readonly ATRRule[], event: AgentEvent, conf
 
   let result: Step | undefined;
   let after: SessionFacts;
+  const derived = deriveEventFacts(event, config.context);
   try {
-    const derived = deriveEventFacts(event, config.context);
     after = await config.store.update(key, (current) => {
       const stepped = step(rules, event, derived, current);
       result = stepped.result;
@@ -203,7 +209,8 @@ export async function runFlow(rules: readonly ATRRule[], event: AgentEvent, conf
     });
   } catch (error) {
     const code = error instanceof FactStoreError ? error.code : 'unexpected';
-    return notEvaluated(code === 'blocked' ? 'store_blocked' : 'store_error', `${code}: ${error instanceof Error ? error.message : String(error)}`);
+    const status: FlowStatus = code === 'blocked' ? 'store_blocked' : 'store_error';
+    return unrecordedEvaluation(event, key, derived, status, `${code}: ${error instanceof Error ? error.message : String(error)}`, config);
   }
   const done = result ?? { matches: [], ran: [] };
   const logError = await writeLog(config.decisionLog, logRecords(event, key, done, config));
@@ -215,6 +222,41 @@ export async function runFlow(rules: readonly ATRRule[], event: AgentEvent, conf
     namedRecord: namedRecordOf(after),
     ...(logError ? { logError } : {}),
   };
+}
+
+/** The kinds of fact an event carries that a store would have recorded. */
+export function recordableKinds(event: AgentEvent, derived: EventFacts): readonly string[] {
+  return [
+    ...(event.provenance === 'user' && event.type === 'llm_input' ? ['user_prompt'] : []),
+    ...(derived.taint ? [`taint:${derived.taint.provenance}`] : []),
+    ...(event.type === 'tool_response' ? derived.sensitiveReads.map((cls) => `sensitive_read:${cls}`) : []),
+    ...(event.type === 'tool_call' && derived.writtenNames.length > 0 ? ['file_written'] : []),
+    ...(event.type === 'tool_call' && derived.persistenceWrites.includes('git_remote_config') ? ['git_remote_change'] : []),
+    ...(derived.toolDescription ? ['tool_description'] : []),
+  ];
+}
+
+/**
+ * The evaluation of an event the store could not take: no rule evaluated, and
+ * what was lost written to the decision log, so that it is counted somewhere
+ * the store's failure does not reach (when the log lives elsewhere, or the
+ * failure is the lock and not the directory).
+ */
+async function unrecordedEvaluation(
+  event: AgentEvent,
+  key: string,
+  derived: EventFacts,
+  status: FlowStatus,
+  reason: string,
+  config: FlowRuntimeConfig,
+): Promise<FlowEvaluation> {
+  const unrecorded = recordableKinds(event, derived);
+  const record: DecisionLogRecord = {
+    v: 1, type: 'unrecorded', ts: event.timestamp, event_id_hash: idOf(event.eventId) ?? 'none',
+    key_hash: correlationKeyHash(key), fact_kinds: unrecorded, status, host: safeIdentifier(config.hostName ?? 'unknown'),
+  };
+  const logError = unrecorded.length > 0 ? await writeLog(config.decisionLog, [record]) : undefined;
+  return { ...notEvaluated(status, reason), unrecorded, ...(logError ? { logError } : {}) };
 }
 
 /** The state of a session's record of what the user named, for a flow evaluation. */

@@ -132,7 +132,9 @@ function kindsOf(name: string, params: Record<string, unknown>, input: FlowInput
     case 'event.targets.any_not_named_by_user':
       return unnamedTargets(input);
     case 'event.disables_guard':
-      return input.derived.guardDisabling.map((code) => `guard_off:${code}`);
+      return input.derived.guardDisabling
+        .filter((code) => !Array.isArray(params['reasons']) || (params['reasons'] as unknown[]).includes(code))
+        .map((code) => `guard_off:${code}`);
     case 'tool_description.changed_since_first_seen':
       return descriptionChanged(input);
     default:
@@ -183,7 +185,17 @@ function unnamedDestinations(params: DestinationsParams, input: FlowInput): Pred
   const offending = sessionDestinations(input).filter(
     (d) => counts(d, params) && !isAllowed(d, params, input.facts) && !named(d),
   );
-  return [...new Set(offending.map((d) => `destination:not_user_named:${d.kind}:${d.carries}`))];
+  return [...new Set(offending.map((d) => `destination:not_user_named:${kindLabel(d)}:${d.carries}`))];
+}
+
+/** A destination's kind as a fact kind: `unparsed` carries its reason (`unparsed:gave_up`). */
+function kindLabel(destination: Destination): string {
+  return destination.kind === 'unparsed' ? `unparsed:${destination.unparsed ?? 'indirect'}` : destination.kind;
+}
+
+/** Whether a destination is of a kind the rule's `kinds` lists. */
+function kindListed(destination: Destination, kinds: readonly string[]): boolean {
+  return kinds.includes(destination.kind) || (destination.kind === 'unparsed' && kinds.includes(kindLabel(destination)));
 }
 
 /**
@@ -199,7 +211,7 @@ function sessionDestinations(input: FlowInput): readonly Destination[] {
     derived.executedNames.some((name) => written.has(name)) ||
     (facts.counters.writesAfterTaintDropped > 0 && derived.executedNames.length > 0);
   if (!runsTaintedWrite) return derived.destinations;
-  return [...derived.destinations, { kind: 'unparsed', value: '', carries: 'data', queryLength: 0, via: 'session:runs-written-file' }];
+  return [...derived.destinations, { kind: 'unparsed', value: '', carries: 'data', queryLength: 0, via: 'session:runs-written-file', unparsed: 'indirect' }];
 }
 
 function effectIn(params: EffectParams, input: FlowInput): PredicateKinds {
@@ -231,7 +243,7 @@ const hostDestination = (host: string): Destination => ({ kind: 'host', value: h
 
 /** Whether a destination carries enough to count under the predicate's parameters. */
 function counts(destination: Destination, params: DestinationsParams): boolean {
-  if (params.kinds !== undefined && !params.kinds.includes(destination.kind)) return false;
+  if (params.kinds !== undefined && !kindListed(destination, params.kinds)) return false;
   if (destination.kind === 'opaque' && params.include_opaque !== true) return false;
   const levels: readonly Carries[] = params.carries ?? ['data'];
   if (levels.includes(destination.carries)) return true;
@@ -277,6 +289,9 @@ function destinationNamed(facts: SessionFacts, match: 'registrable_domain' | 'ho
     // A principal that is not a network location is named when its words are.
     if (destination.kind === 'account' || destination.kind === 'handle') return namedOrUnknown(facts, destination.value);
     if (destination.kind !== 'host') return false;
+    // Compared host for host, a service that publishes what it receives is
+    // named only by the URL of that service, never by its platform.
+    if (match === 'host' && destination.shares === true) return false;
     if (hosts.has(destination.value)) return true;
     return match === 'registrable_domain' && domains.has(destination.registrable ?? registrableDomain(destination.value));
   };

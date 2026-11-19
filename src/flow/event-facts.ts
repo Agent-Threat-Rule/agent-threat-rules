@@ -121,7 +121,7 @@ export function deriveEventFacts(event: AgentEvent, context: FactContext = {}): 
     destinations: event.type === 'tool_call' ? knownRemotesOnly(destinations, workspaceOf(event, context), context) : [],
     sensitiveReads: access && !describesTool ? sensitiveReadsIn(access) : [],
     persistenceWrites: access && event.type === 'tool_call' ? persistenceWritesIn(access) : [],
-    guardDisabling: access && event.type === 'tool_call' ? guardDisablingIn(access, context.guard) : [],
+    guardDisabling: access && event.type === 'tool_call' ? guardDisablingIn(access, { ...context.guard, ...workspaceOf(event, context) }) : [],
     effects: event.type === 'tool_call' ? effectsOf(event, toolInput, context.toolEffects) : [],
     targets: event.type === 'tool_call' ? targetsOf(toolName, toolInput) : [],
     writtenNames: access && event.type === 'tool_call' ? writtenNamesIn(access) : [],
@@ -172,7 +172,7 @@ function knownRemotesOnly(destinations: readonly Destination[], workspace: Works
   const remotes = context.gitRemotes(workspace.cwd);
   if (remotes === null) return destinations;
   return destinations.map((d) =>
-    d.kind === 'git_remote' && !d.value.startsWith('(') && !Object.hasOwn(remotes, d.value) ? unparsedDestination('shell:git-unknown-remote') : d,
+    d.kind === 'git_remote' && !d.value.startsWith('(') && !Object.hasOwn(remotes, d.value) ? unparsedDestination('shell:git-unknown-remote', 'indirect') : d,
   );
 }
 

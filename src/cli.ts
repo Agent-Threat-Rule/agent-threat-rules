@@ -703,7 +703,8 @@ async function cmdGuard(options: Record<string, string>): Promise<void> {
   // constructors reads the environment.
   // The action layer's session facts and decision log. The environment is read
   // here, in the CLI, and the result handed to the engine explicitly.
-  const guardFlow = resolveGuardFlow(options, process.env, policy.blocking);
+  // What a hook runs to start this guard: this Node.js and this script (see src/cli/init-hooks.ts).
+  const guardFlow = resolveGuardFlow(options, process.env, policy.blocking, [process.execPath, __filename]);
   // --extra-rules: a second directory loaded beside the main one, for rules that
   // are not part of the bundled set (rules-preview/ in the source repository).
   const extraRules = loadExtraRules(options['extra-rules']);

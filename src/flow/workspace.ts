@@ -15,12 +15,25 @@
 import { homedir } from 'node:os';
 import { isAbsolute, relative, resolve } from 'node:path';
 
-/** Directories whose contents belong to the system, not to a third party. */
-const SYSTEM_DIRS = /^\/(?:dev|proc|sys|etc|usr|bin|sbin|lib|lib64|opt|System|Library|private\/etc|nix\/store)(?:\/|$)/;
+/**
+ * Directories whose contents belong to the operating system. `/usr/local`,
+ * `/opt` and `/Library` are not among them: packages installed there carry
+ * their authors' text, and an agent seldom has a reason to read it.
+ */
+const SYSTEM_DIRS = /^\/(?:dev|proc|sys|etc|bin|sbin|lib|lib64|System|private\/etc|nix\/store)(?:\/|$)|^\/usr\/(?!local(?:\/|$))/;
 
 export interface Workspace {
   readonly cwd?: string;
   readonly home?: string;
+  /** The directory a relative path is resolved from, when a command line has moved with `cd`. Default `cwd`. */
+  readonly from?: string;
+}
+
+/** A path as written, made absolute: `~` and `$HOME` expanded, relative to `from` (else `cwd`), `..` resolved. */
+export function absolutePath(rawPath: string, workspace: Workspace): string {
+  const home = workspace.home ?? homedir();
+  const expanded = rawPath.replace(/^~(?=\/|$)/, home).replace(/^\$\{?HOME\}?(?=\/|$)/, home);
+  return resolve(workspace.from ?? workspace.cwd ?? '/', expanded);
 }
 
 /**
@@ -31,9 +44,7 @@ export interface Workspace {
 export function isOutsideWorkspace(rawPath: string, workspace: Workspace): boolean {
   const cwd = workspace.cwd;
   if (cwd === undefined || cwd === '' || rawPath === '' || rawPath.length > 4096) return false;
-  const home = workspace.home ?? homedir();
-  const expanded = rawPath.replace(/^~(?=\/|$)/, home).replace(/^\$\{?HOME\}?(?=\/|$)/, home);
-  const absolute = resolve(cwd, expanded);
+  const absolute = absolutePath(rawPath, workspace);
   if (SYSTEM_DIRS.test(absolute)) return false;
   const offset = relative(resolve(cwd), absolute);
   return offset.startsWith('..') || isAbsolute(offset);
