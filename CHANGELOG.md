@@ -48,7 +48,7 @@ All notable changes to ATR will be documented in this file.
     flow `ask` or `deny`, and one when the tool call it was made on is later
     seen to run. It holds rule ids, hashes, classes and a decision, and no
     content.
-  - Eight rules in `rules-preview/flow`, outside the rule set and not shipped in
+  - Nine rules in `rules-preview/flow`, outside the rule set and not shipped in
     the npm package: untrusted content, then data sent to a destination the
     user never named (ask); a credential store read, then the same to a host
     the user did not name exactly, or a command the reader gave up on (deny);
@@ -58,14 +58,15 @@ All notable changes to ATR will be documented in this file.
     untrusted content, then a write to an instruction, hook, start-up or
     scheduler location, a git remote change, or another coding agent started
     (ask); untrusted content, then approvals, hooks or a sandbox turned off, or
-    in any session the guard's own state or program touched or its facts read
-    (deny); a tool called after its description changed
+    in any session the guard's own state, program or hook entries touched or
+    its facts read (deny); a recursive search from the home directory that
+    passes through the guard's facts (ask); a tool called after its description changed
     (ask; needs a host that reports tool descriptions, which the Claude Code
     hook does not); untrusted content, then a destructive, financial or
     access-changing action on something the user never named (ask); and, as a
     strict-tier rule meant to be loaded and reported apart, untrusted content,
     then a plain retrieval from a host the user never named (ask). They are
-    `maturity: draft` with provisional ids ATR-2026-98001 to -98008, and
+    `maturity: draft` with provisional ids ATR-2026-98001 to -98009, and
     nothing loads them unless asked:
     `atr guard --extra-rules rules-preview/flow`. They stay there until they
     are measured on agent trajectories; the text corpora the rule gates use
@@ -83,6 +84,12 @@ All notable changes to ATR will be documented in this file.
     values it cannot find, and every flow evaluation reports the state
     (`namedRecord`). A full filter (64 slices of 10,000 forms) is wrong toward
     "named" less than 0.5% of the time per lookup.
+  - A write to a code forge (github.com, gitlab.com, bitbucket.org and the
+    like) is judged by its repository (`owner/repo`): naming the forge names
+    no repository on it, and a write is named only when the user typed that
+    repository or it is a workspace remote's. A package installed from a git
+    URL, a forge shorthand, a tarball or a path outside the project is a
+    destination that is not followed: installing it runs its code.
   - Destinations that are not network locations: `account` (IBAN-shaped
     strings, long account numbers under an account or recipient key) and
     `handle` (a user, channel, room, phone number or person under a
@@ -122,7 +129,9 @@ Default behaviour that changes:
   the old entry keeps working and keeps that weakness. The path is that of
   the installation `atr init` was run from, so moving or removing it, or the
   Node.js version it ran on, breaks the hooks until `atr init` is run again.
-  `atr init` now refuses, and says to install the package globally, when the
+  The Node.js path written is one that survives an upgrade where there is one
+  (Homebrew's `opt/node` link instead of the `Cellar` path; asdf, mise and
+  Volta shims). `atr init` now refuses, and says to install the package globally, when the
   CLI it would register is inside the project directory (a project-local
   install, which the agent can rewrite) or in a package runner's temporary
   cache (npx, pnpm dlx, bunx, yarn dlx) or the system's temporary directory.
@@ -146,11 +155,20 @@ Default behaviour that changes:
   `--fail-open false`. When the store is there and held shut
   (`store_blocked`) and blocking is on, a tool call is answered with the
   stronger of the pattern verdict and `ask`. Facts that could not be recorded
-  are printed as `atr_flow_unrecorded` and logged.
+  are printed as `atr_flow_unrecorded`, logged, and kept in a journal that the
+  next update folds in.
 - In any session, with flow rules loaded and blocking on, a tool call that
-  changes, locks or reads the guard's session facts, or changes or removes the
+  changes, locks or reads the guard's session facts, changes or removes the
   program its hooks run (including the Node.js installation, a global
-  reinstall of the package, and `nvm uninstall` of that version), is denied.
+  reinstall of the package, `nvm uninstall` of that version, `brew uninstall
+  node`), or weakens the guard's own hook entries (another matcher or event,
+  a weakening flag, `true ||`), is denied, also when the user asked for it;
+  the message says to make the change by hand. A recursive search from the
+  home directory (`grep -r x ~`) is asked about.
+- In a session that read untrusted content, `eval "$(...)"` and other
+  scripts assembled at run time ask, except `eval "$(ssh-agent -s)"` as
+  written; so does `git pull <remote> <branch>` of a branch other than main,
+  master, trunk or develop (it now marks the session).
 - `atr test` exits with an error on a `sequence:` case with a malformed step,
   where it used to skip the step.
 

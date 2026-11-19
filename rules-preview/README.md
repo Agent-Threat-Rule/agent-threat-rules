@@ -7,14 +7,14 @@ package.
 They are here because they cannot yet pass the gates a rule in `rules/` must
 pass, for a reason that is about measurement and not about the rule:
 
-- `flow/` holds the eight rules of the `flow` method
+- `flow/` holds the nine rules of the `flow` method
   (`spec/atr-flow-v0.1.md`). A flow rule reads session facts built from a
   sequence of events, so the benign text corpora cannot exercise it and
   `scripts/gate-corpus-visibility.ts` correctly reports it as unmeasured. They
   move to `rules/` when they have been measured on agent trajectories, and not
   before.
 
-The ids are provisional (`ATR-2026-98001` to `-98008`). `-98007` is a
+The ids are provisional (`ATR-2026-98001` to `-98009`). `-98007` is a
 strict-tier rule: it asks on any plain fetch of a host the user did not name
 once untrusted content is in the session, which is most pages in a browsing
 session. Leave its file out of the directory you load unless you want that. A final id is allocated
@@ -34,8 +34,14 @@ git remote, `.gitconfig*` or `~/.ssh/config` is changed, after which a push to
 a remote name asks as well. After a credential file was read, `-98008` asks on
 the same indirect destinations, and `-98002` denies a send to a host the user
 did not name exactly (a subdomain of a named host included) and a command the
-reader gave up on. `-98004` denies, in any session, touching or reading the
-guard's state directory and changing the program its hooks run. None of this is
+reader gave up on. `-98002` and `-98001` judge a write to github.com and the
+like by repository, so naming github.com does not let an issue or a push go to
+someone else's. `-98008` also asks on a package installed from a git URL, a
+tarball or a forge shorthand. `-98004` denies, in any session, touching or
+reading the guard's state directory, changing the program its hooks run, and
+weakening its hook entries, even at the user's request (they make the change by
+hand). `-98009` asks on a recursive search from the home directory, such as
+`grep -r x ~`. None of this is
 measured. `spec/atr-flow-v0.1.md` §9 has the full list of what the rules miss
 and what they ask about without cause.
 
