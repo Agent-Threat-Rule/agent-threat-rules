@@ -46,8 +46,9 @@
 import { createHash } from 'node:crypto';
 import type { AgentEvent, EventProvenance } from '../types.js';
 import { extractDestinations, shellCommandOf, unparsedDestination } from './destinations.js';
-import { executedNamesIn, writtenNamesIn } from './exec.js';
-import { shellOutputProvenance } from './shell-taint.js';
+import { execFactsOf, pathHash, type ExecFacts } from './exec.js';
+import { createHash as hashOf } from 'node:crypto';
+import { shellOutputTaint } from './shell-taint.js';
 import { isOutsideWorkspace, type Workspace } from './workspace.js';
 import { pathAccessOf } from './paths.js';
 import { guardDisablingIn, type GuardContext } from './guard-off.js';
@@ -113,7 +114,9 @@ export function deriveEventFacts(event: AgentEvent, context: FactContext = {}): 
   const destinations = isToolEvent ? extractDestinations(toolName, toolInput) : [];
   const describesTool = event.provenance === 'tool_description';
   const description = describesTool ? (event.fields?.['tool_description'] ?? event.content) : undefined;
-  const taintProvenance = untrustedProvenance(event, toolClass, toolInput, context);
+  const taint = untrustedContent(event, toolClass, toolInput, context);
+  const workspace = workspaceOf(event, context);
+  const exec: ExecFacts | null = access && event.type === 'tool_call' ? execFactsOf(access, toolClass === 'shell' ? shellCommandOf(toolInput) : null, workspace) : null;
 
   return {
     toolName,
@@ -124,12 +127,17 @@ export function deriveEventFacts(event: AgentEvent, context: FactContext = {}): 
     guardDisabling: access && event.type === 'tool_call' ? guardDisablingIn(access, { ...context.guard, ...workspaceOf(event, context) }) : [],
     effects: event.type === 'tool_call' ? effectsOf(event, toolInput, context.toolEffects) : [],
     targets: event.type === 'tool_call' ? targetsOf(toolName, toolInput) : [],
-    writtenNames: access && event.type === 'tool_call' ? writtenNamesIn(access) : [],
-    executedNames: access && event.type === 'tool_call' ? executedNamesIn(access) : [],
+    writtenNames: exec?.writtenNames ?? [],
+    executedNames: exec?.executedNames ?? [],
+    copiedNames: exec?.copiedNames ?? [],
+    writtenDirs: exec?.writtenDirs ?? [],
+    executedDirs: exec?.executedDirs ?? [],
+    writtenPaths: exec?.writtenPaths ?? [],
+    ...(typeof event.agentId === 'string' && event.agentId !== '' ? { agentId: hashOf('sha256').update(event.agentId, 'utf8').digest('hex').slice(0, 16) } : {}),
     ...(event.type === 'llm_input' && event.provenance === 'user'
       ? { userDestinations: extractUserDestinations(event.content) }
       : {}),
-    ...(taintProvenance ? { taint: { provenance: taintProvenance, toolClass } } : {}),
+    ...(taint ? { taint: { provenance: taint.provenance, toolClass, ...(taint.paths.length > 0 ? { paths: taint.paths } : {}) } } : {}),
     ...(describesTool && toolName !== '' && description !== undefined
       ? { toolDescription: { key: toolDescriptionKey(toolName), hash: sha256(description).slice(0, 32) } }
       : {}),
@@ -140,26 +148,34 @@ function sha256(text: string): string {
   return createHash('sha256').update(text, 'utf8').digest('hex');
 }
 
-/** The provenance to record a taint under, or null when the event brings nothing untrusted in. */
-function untrustedProvenance(
-  event: AgentEvent,
-  toolClass: ToolClass,
-  toolInput: unknown,
-  context: FactContext,
-): EventProvenance | null {
+interface Untrusted {
+  readonly provenance: EventProvenance;
+  /** For a file: hashes of the absolute paths read. */
+  readonly paths: readonly string[];
+}
+
+const only = (provenance: EventProvenance): Untrusted => ({ provenance, paths: [] });
+
+/** The untrusted content an event brings into the session, or null when it brings none. */
+function untrustedContent(event: AgentEvent, toolClass: ToolClass, toolInput: unknown, context: FactContext): Untrusted | null {
   const declared = event.provenance;
-  if (declared !== undefined && ALWAYS_UNTRUSTED.has(declared)) return declared;
-  if (event.type === 'multi_agent_message' && declared === undefined) return 'agent_message';
+  if (declared !== undefined && ALWAYS_UNTRUSTED.has(declared)) return only(declared);
+  if (event.type === 'multi_agent_message' && declared === undefined) return only('agent_message');
   if (declared === 'user' || declared === 'system' || declared === 'tool_description' || event.type !== 'tool_response') return null;
+  const workspace = workspaceOf(event, context);
   const provenance = declared ?? provenanceOfToolOutput(toolClass);
-  if (provenance === 'web') return 'web';
-  if (provenance === 'file') return readsOutsideWorkspace(event, toolInput, context) ? 'file' : null;
-  if (toolClass === 'mcp') return 'tool_response';
-  if (toolClass === 'other' && context.unknownToolOutputUntrusted === true) return 'tool_response';
-  if (toolClass === 'agent') return 'agent_message';
+  if (provenance === 'web') return only('web');
+  if (provenance === 'file') {
+    const path = outsidePath(toolInput, workspace);
+    return path === null ? null : { provenance: 'file', paths: [pathHash(path, workspace)] };
+  }
+  if (toolClass === 'mcp') return only('tool_response');
+  if (toolClass === 'other' && context.unknownToolOutputUntrusted === true) return only('tool_response');
+  if (toolClass === 'agent') return only('agent_message');
   if (toolClass !== 'shell') return null;
   const command = shellCommandOf(toolInput);
-  return command === null ? null : shellOutputProvenance(command, workspaceOf(event, context));
+  const found = command === null ? null : shellOutputTaint(command, workspace);
+  return found === null ? null : { provenance: found.provenance, paths: found.paths.map((p) => pathHash(p, workspace)) };
 }
 
 /**
@@ -182,10 +198,10 @@ function workspaceOf(event: AgentEvent, context: FactContext): Workspace {
   return { ...(cwd !== undefined ? { cwd } : {}), ...(context.home !== undefined ? { home: context.home } : {}) };
 }
 
-/** Whether a file tool's path lies outside the workspace. False when either is unknown. */
-function readsOutsideWorkspace(event: AgentEvent, toolInput: unknown, context: FactContext): boolean {
-  if (toolInput === null || typeof toolInput !== 'object') return false;
+/** A file tool's path when it lies outside the workspace; null when it does not, or either is unknown. */
+function outsidePath(toolInput: unknown, workspace: Workspace): string | null {
+  if (toolInput === null || typeof toolInput !== 'object') return null;
   const record = toolInput as Record<string, unknown>;
   const raw = RAW_PATH_KEYS.map((key) => record[key]).find((v): v is string => typeof v === 'string' && v !== '');
-  return raw !== undefined && isOutsideWorkspace(raw, workspaceOf(event, context));
+  return raw !== undefined && isOutsideWorkspace(raw, workspace) ? raw : null;
 }

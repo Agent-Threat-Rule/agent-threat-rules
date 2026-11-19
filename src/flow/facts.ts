@@ -16,7 +16,7 @@
 
 import { randomBytes } from 'node:crypto';
 import type { AgentEvent, EventProvenance } from '../types.js';
-import { BLOOM_SLICE_CHARS, MAX_BLOOM_SLICES, addUserTerms, emptyUserTerms, promptExceedsLimits, promptForms } from './named.js';
+import { BLOOM_SLICE_CHARS, MAX_BLOOM_SLICES, addUserTerms, emptyUserTerms, promptExceedsLimits, promptForms, type PreparedTerms } from './named.js';
 import { eventIdHash } from './store.js';
 import {
   SENSITIVE_CLASSES,
@@ -38,6 +38,9 @@ export const FACT_CAPS = Object.freeze({
   taints: 256,
   userHosts: 512,
   writtenAfterTaint: 256,
+  writtenDirsAfterTaint: 64,
+  writtenPaths: 256,
+  subagents: 64,
   userEmails: 256,
   toolDescriptions: 512,
   pendingDecisions: 64,
@@ -57,6 +60,7 @@ const ZERO_COUNTERS: SessionCounters = Object.freeze({
   toolDescriptionsDropped: 0,
   gitRemoteChanges: 0,
   writesAfterTaintDropped: 0,
+  dirsAfterTaintDropped: 0,
 });
 
 /**
@@ -76,34 +80,46 @@ export function emptyFacts(now: string, termKey: string = randomBytes(16).toStri
     sensitiveReads: [],
     toolDescriptions: {},
     writtenAfterTaint: [],
+    writtenDirsAfterTaint: [],
+    writtenPaths: [],
+    subagents: [],
     pendingDecisions: [],
     counters: ZERO_COUNTERS,
   };
 }
 
 /** Fold one event's facts into the session's. Returns a new document. */
-export function applyEvent(facts: SessionFacts, event: AgentEvent, derived: EventFacts): SessionFacts {
+export function applyEvent(facts: SessionFacts, event: AgentEvent, derived: EventFacts, prepared?: PreparedTerms): SessionFacts {
   const seq = facts.seq + 1;
   const at = event.timestamp;
   const eventId = eventIdHash(event.eventId ?? `seq-${seq}`);
-  const marked = derived.taint
-    ? [...facts.taints, { eventId, provenance: derived.taint.provenance, toolClass: derived.taint.toolClass, at, seq }]
+  const taint = derived.taint && countsAsTaint(facts, derived) ? derived.taint : undefined;
+  const marked = taint
+    ? [...facts.taints, { eventId, provenance: taint.provenance, toolClass: taint.toolClass, at, seq }]
     : facts.taints;
   const taints = trimTaints(marked, FACT_CAPS.taints);
-  const named = recordPrompt(facts, event, derived);
+  const named = recordPrompt(facts, event, derived, prepared);
   const described = derived.toolDescription
     ? withDescription(facts.toolDescriptions, derived.toolDescription.key, derived.toolDescription.hash, at)
     : { table: facts.toolDescriptions, dropped: 0 };
   // A file written once untrusted content is in the session may be run later (src/flow/exec.ts).
-  const wrote = facts.taints.length > 0 && event.type === 'tool_call'
-    ? mergeRefusing(facts.writtenAfterTaint, derived.writtenNames, FACT_CAPS.writtenAfterTaint)
+  const isCall = event.type === 'tool_call';
+  const afterTaint = facts.taints.length > 0 && isCall;
+  const wrote = afterTaint
+    ? mergeRefusing(facts.writtenAfterTaint, [...derived.writtenNames, ...inheritedNames(facts, derived)], FACT_CAPS.writtenAfterTaint)
     : { merged: facts.writtenAfterTaint, refused: 0 };
+  const filled = afterTaint
+    ? mergeRefusing(facts.writtenDirsAfterTaint, derived.writtenDirs, FACT_CAPS.writtenDirsAfterTaint)
+    : { merged: facts.writtenDirsAfterTaint, refused: 0 };
   const remoteChanged = event.type === 'tool_call' && derived.persistenceWrites.includes('git_remote_config') ? 1 : 0;
   return {
     ...facts,
     updatedAt: at,
     seq,
     writtenAfterTaint: wrote.merged,
+    writtenDirsAfterTaint: filled.merged,
+    writtenPaths: isCall ? keepNewest(facts.writtenPaths, derived.writtenPaths, FACT_CAPS.writtenPaths) : facts.writtenPaths,
+    subagents: derived.agentId === undefined ? facts.subagents : mergeRefusing(facts.subagents, [derived.agentId], FACT_CAPS.subagents).merged,
     userDestinations: named.destinations,
     userTerms: named.terms,
     taints,
@@ -120,8 +136,44 @@ export function applyEvent(facts: SessionFacts, event: AgentEvent, derived: Even
       toolDescriptionsDropped: facts.counters.toolDescriptionsDropped + described.dropped,
       gitRemoteChanges: facts.counters.gitRemoteChanges + remoteChanged,
       writesAfterTaintDropped: facts.counters.writesAfterTaintDropped + wrote.refused,
+      dirsAfterTaintDropped: facts.counters.dirsAfterTaintDropped + filled.refused,
     },
   };
+}
+
+/**
+ * Whether a derived taint marks the session.
+ *
+ *   - A file the session wrote itself, read back (a log the agent's own
+ *     command wrote to /tmp), is not untrusted content.
+ *   - A subagent's result marks the session only when no event of a subagent
+ *     has reached these facts: a host that reports a subagent's own tool calls
+ *     under this session has already marked whatever the subagent read. This
+ *     rests on how the host reports subagents (spec/atr-flow-v0.1.md §3.1).
+ */
+function countsAsTaint(facts: SessionFacts, derived: EventFacts): boolean {
+  const taint = derived.taint;
+  if (taint === undefined) return false;
+  if (taint.provenance === 'file' && taint.paths !== undefined && taint.paths.length > 0) {
+    const own = new Set(facts.writtenPaths);
+    if (taint.paths.every((p) => own.has(p))) return false;
+  }
+  if (taint.provenance === 'agent_message' && taint.toolClass === 'agent' && facts.subagents.length > 0) return false;
+  return true;
+}
+
+/** Names that a copy or a move gives a file written after untrusted content came in. */
+function inheritedNames(facts: SessionFacts, derived: EventFacts): readonly string[] {
+  if (derived.copiedNames.length === 0) return [];
+  const written = new Set([...facts.writtenAfterTaint, ...derived.writtenNames]);
+  return derived.copiedNames.filter(([from]) => written.has(from)).map(([, to]) => to);
+}
+
+/** Add to a list that may forget its oldest entries: forgetting one only makes a read of it count as untrusted. */
+function keepNewest(held: readonly string[], added: readonly string[], cap: number): readonly string[] {
+  if (added.length === 0) return held;
+  const fresh = [...new Set(added)].filter((v) => !held.includes(v));
+  return fresh.length === 0 ? held : [...held, ...fresh].slice(-cap);
 }
 
 /**
@@ -148,13 +200,14 @@ interface Named {
  * the words it names here, where the session's key is; the text goes no
  * further than this call. An event that is not a user prompt adds nothing.
  */
-function recordPrompt(facts: SessionFacts, event: AgentEvent, derived: EventFacts): Named {
+function recordPrompt(facts: SessionFacts, event: AgentEvent, derived: EventFacts, prepared?: PreparedTerms): Named {
   if (!derived.userDestinations) {
     return { destinations: facts.userDestinations, terms: facts.userTerms, termsDropped: 0, destinationsDropped: 0 };
   }
   const hosts = mergeRefusing(facts.userDestinations.hosts, derived.userDestinations.hosts, FACT_CAPS.userHosts);
   const emails = mergeRefusing(facts.userDestinations.emails, derived.userDestinations.emails, FACT_CAPS.userEmails);
-  const added = addUserTerms(facts.userTerms, promptForms(event.content));
+  const forms = prepared !== undefined && prepared.key === facts.userTerms.key ? prepared : promptForms(event.content);
+  const added = addUserTerms(facts.userTerms, forms);
   return {
     destinations: { hosts: hosts.merged, emails: emails.merged },
     terms: added.terms,
@@ -312,7 +365,7 @@ function isPending(value: unknown): value is PendingDecision {
 
 const COUNTER_KEYS = [
   'events', 'userPrompts', 'flowEvaluations', 'flowMatches', 'taintsDropped', 'userTermsDropped', 'userDestinationsDropped',
-  'toolDescriptionsDropped', 'gitRemoteChanges', 'writesAfterTaintDropped',
+  'toolDescriptionsDropped', 'gitRemoteChanges', 'writesAfterTaintDropped', 'dirsAfterTaintDropped',
 ] as const;
 
 function isCounters(value: unknown): value is SessionCounters {
@@ -324,6 +377,7 @@ function isCounters(value: unknown): value is SessionCounters {
   );
 }
 
+const isHashList = (v: unknown, cap: number): v is string[] => isStringArray(v) && v.length <= cap && v.every((h) => isHex(h, 16));
 const isShortList = (v: unknown, cap: number): v is string[] => isStringArray(v) && v.length <= cap && v.every((x) => x.length <= 320);
 
 /**
@@ -351,9 +405,10 @@ export function isSessionFacts(value: unknown): value is SessionFacts {
     isRecord(descriptions) &&
     Object.keys(descriptions).length <= FACT_CAPS.toolDescriptions &&
     Object.entries(descriptions).every(([key, d]) => isHex(key, 16) && isDescription(d)) &&
-    isStringArray(value['writtenAfterTaint']) &&
-    value['writtenAfterTaint'].length <= FACT_CAPS.writtenAfterTaint &&
-    value['writtenAfterTaint'].every((h) => isHex(h, 16)) &&
+    isHashList(value['writtenAfterTaint'], FACT_CAPS.writtenAfterTaint) &&
+    isHashList(value['writtenDirsAfterTaint'], FACT_CAPS.writtenDirsAfterTaint) &&
+    isHashList(value['writtenPaths'], FACT_CAPS.writtenPaths) &&
+    isHashList(value['subagents'], FACT_CAPS.subagents) &&
     Array.isArray(value['pendingDecisions']) &&
     value['pendingDecisions'].every(isPending) &&
     isCounters(value['counters'])
@@ -378,6 +433,7 @@ export function isSessionFacts(value: unknown): value is SessionFacts {
  *   - taint marks for tool descriptions, which are no longer taint.
  */
 export function migrateFacts(value: unknown): SessionFacts | null {
+  if (isRecord(value) && value['schemaVersion'] === 3) return fromVersion3(value);
   if (!isRecord(value) || (value['schemaVersion'] !== 1 && value['schemaVersion'] !== 2)) return null;
   const destinations = isRecord(value['userDestinations']) ? value['userDestinations'] : {};
   const counters = isRecord(value['counters']) ? value['counters'] : {};
@@ -397,6 +453,9 @@ export function migrateFacts(value: unknown): SessionFacts | null {
     sensitiveReads: Array.isArray(value['sensitiveReads']) ? value['sensitiveReads'].filter(isReadMark) : [],
     toolDescriptions: {},
     writtenAfterTaint: [],
+    writtenDirsAfterTaint: [],
+    writtenPaths: [],
+    subagents: [],
     pendingDecisions: Array.isArray(value['pendingDecisions']) ? value['pendingDecisions'].filter(isPending).slice(-FACT_CAPS.pendingDecisions) : [],
     counters: {
       ...ZERO_COUNTERS,
@@ -407,4 +466,22 @@ export function migrateFacts(value: unknown): SessionFacts | null {
     },
   };
   return isSessionFacts(migrated) ? migrated : null;
+}
+
+/**
+ * A version 3 document as version 4: everything is kept, and the new lists
+ * start empty. Nothing the user named is lost, so the record is not marked
+ * migrated.
+ */
+function fromVersion3(value: Json): SessionFacts | null {
+  const counters = isRecord(value['counters']) ? value['counters'] : {};
+  const upgraded = {
+    ...value,
+    schemaVersion: SESSION_FACTS_SCHEMA_VERSION,
+    writtenDirsAfterTaint: [],
+    writtenPaths: [],
+    subagents: [],
+    counters: { ...counters, dirsAfterTaintDropped: 0 },
+  };
+  return isSessionFacts(upgraded) ? upgraded : null;
 }

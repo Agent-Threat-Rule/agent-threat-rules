@@ -15,6 +15,7 @@ import type { AgentEvent, AgentEventType, ATRRule } from '../types.js';
 import { canonicalEmail, isLoopback, parseUrl, registrableDomain } from './canonical.js';
 import { namedOrUnknown } from './named.js';
 import { toolDescriptionKey } from './tool-class.js';
+import { ANY_WRITTEN_FILE } from './exec.js';
 import type {
   ATRFlowPredicate,
   Carries,
@@ -205,13 +206,30 @@ function kindListed(destination: Destination, kinds: readonly string[]): boolean
  * files overflowed, any file the call runs counts.
  */
 function sessionDestinations(input: FlowInput): readonly Destination[] {
-  const { derived, facts } = input;
-  const written = new Set(facts.writtenAfterTaint);
-  const runsTaintedWrite =
-    derived.executedNames.some((name) => written.has(name)) ||
-    (facts.counters.writesAfterTaintDropped > 0 && derived.executedNames.length > 0);
-  if (!runsTaintedWrite) return derived.destinations;
-  return [...derived.destinations, { kind: 'unparsed', value: '', carries: 'data', queryLength: 0, via: 'session:runs-written-file', unparsed: 'indirect' }];
+  return runsWhatWasWritten(input)
+    ? [...input.derived.destinations, { kind: 'unparsed', value: '', carries: 'data', queryLength: 0, via: 'session:runs-written-file', unparsed: 'indirect' }]
+    : input.derived.destinations;
+}
+
+/**
+ * Whether the call runs something written after untrusted content came in: a
+ * file of a name written then (or any such file, through a glob), something
+ * inside a directory filled then, or, in a marked session, a file or a
+ * directory the call itself writes. When a list overflowed, any run counts.
+ */
+function runsWhatWasWritten({ derived, facts }: FlowInput): boolean {
+  const names = new Set(facts.writtenAfterTaint);
+  const dirs = new Set(facts.writtenDirsAfterTaint);
+  const ranNames = derived.executedNames;
+  const ranDirs = derived.executedDirs;
+  if (ranNames.some((n) => names.has(n)) || ranDirs.some((d) => dirs.has(d))) return true;
+  if (ranNames.includes(ANY_WRITTEN_FILE) && names.size > 0) return true;
+  if (facts.counters.writesAfterTaintDropped > 0 && ranNames.length > 0) return true;
+  if (facts.counters.dirsAfterTaintDropped > 0 && ranDirs.length > 0) return true;
+  if (facts.taints.length === 0) return false;
+  const ownNames = new Set(derived.writtenNames);
+  const ownDirs = new Set(derived.writtenDirs);
+  return ranNames.some((n) => ownNames.has(n)) || ranDirs.some((d) => ownDirs.has(d));
 }
 
 function effectIn(params: EffectParams, input: FlowInput): PredicateKinds {

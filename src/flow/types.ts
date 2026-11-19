@@ -12,7 +12,7 @@
 import type { AgentEventType, EventProvenance } from '../types.js';
 
 /** Version of the stored facts document. A store reads no other version. */
-export const SESSION_FACTS_SCHEMA_VERSION = 3;
+export const SESSION_FACTS_SCHEMA_VERSION = 4;
 
 // ---------------------------------------------------------------------------
 // Vocabularies
@@ -184,10 +184,24 @@ export interface EventFacts {
   readonly writtenNames: readonly string[];
   /** Hashes of the names of the files the call runs, directly or through a build or package tool. */
   readonly executedNames: readonly string[];
+  /** Pairs of name hashes a call copies or moves a file between: the copy inherits what is known of the original. */
+  readonly copiedNames: readonly (readonly [string, string])[];
+  /** Hashes of directories the call fills with files it does not name (src/flow/exec.ts). */
+  readonly writtenDirs: readonly string[];
+  /** Hashes of the directories the call runs things in, and of each of their parents. */
+  readonly executedDirs: readonly string[];
+  /** Hashes of the absolute paths the call writes. */
+  readonly writtenPaths: readonly string[];
+  /** Hash of the id of the subagent the event came from, when the host says. */
+  readonly agentId?: string;
   /** Set when the event is a user prompt. */
   readonly userDestinations?: UserDestinations;
-  /** Set when the event brings untrusted content into the session. */
-  readonly taint?: { readonly provenance: EventProvenance; readonly toolClass: ToolClass };
+  /**
+   * Set when the event brings untrusted content into the session. For a file,
+   * `paths` holds hashes of the absolute paths read: a file this session wrote
+   * itself is not untrusted when it is read back.
+   */
+  readonly taint?: { readonly provenance: EventProvenance; readonly toolClass: ToolClass; readonly paths?: readonly string[] };
   /** Set when the event carries a tool's description. */
   readonly toolDescription?: { readonly key: string; readonly hash: string };
 }
@@ -246,6 +260,8 @@ export interface SessionCounters {
   readonly gitRemoteChanges: number;
   /** Files written after untrusted content came in that were not recorded because the list was full. */
   readonly writesAfterTaintDropped: number;
+  /** Directories filled after untrusted content came in that were not recorded because the list was full. */
+  readonly dirsAfterTaintDropped: number;
 }
 
 /**
@@ -280,6 +296,16 @@ export interface SessionFacts {
   readonly toolDescriptions: Readonly<Record<string, ToolDescriptionFact>>;
   /** Hashes of the names of files a tool call wrote after untrusted content came in (src/flow/exec.ts). */
   readonly writtenAfterTaint: readonly string[];
+  /**
+   * Hashes of directories a call filled with files it does not name (an
+   * archive extracted, a patch applied, a repository cloned) after untrusted
+   * content came in. Anything run from inside one is run from what was written.
+   */
+  readonly writtenDirsAfterTaint: readonly string[];
+  /** Hashes of the absolute paths of files this session wrote, at any time: reading them back is not untrusted content. */
+  readonly writtenPaths: readonly string[];
+  /** Hashes of the ids of subagents whose own events reached this session's facts. */
+  readonly subagents: readonly string[];
   /** Ask and deny decisions whose tool call has not been seen to run or not run yet. */
   readonly pendingDecisions: readonly PendingDecision[];
   readonly counters: SessionCounters;

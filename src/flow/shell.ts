@@ -54,6 +54,8 @@ export interface SimpleCommand {
   readonly heredocs: readonly string[];
   /** The command reads the output of the one before it through a pipe. */
   readonly pipedFrom: boolean;
+  /** A here-string the command reads was assembled at run time (`bash <<< "$(cat f)"`). */
+  readonly dynamicInput?: boolean;
 }
 
 /** Longest command string read. */
@@ -213,6 +215,7 @@ class CommandBuilder {
   private dynamic = false;
   private started = false;
   private piped = false;
+  private dynamicInput = false;
   /** Here-documents declared on the current line, whose bodies start after its newline. */
   readonly awaited: PendingHeredoc[] = [];
 
@@ -235,7 +238,10 @@ class CommandBuilder {
     if (op === '<<' || op === '<<-') this.awaited.push({ delimiter: word.text, stripTabs: op === '<<-' });
     // Appended in place: a command of 100,000 words must not copy its word list 100,000 times.
     // The arrays are handed over, and replaced by new ones, in endCommand().
-    else if (op === '<<<') this.heredocs.push(word.text);
+    else if (op === '<<<') {
+      this.heredocs.push(word.text);
+      this.dynamicInput = this.dynamicInput || word.dynamic;
+    }
     else if (op !== null) this.redirects.push({ op, target: word });
     else this.words.push(word);
     this.pendingRedirect = null;
@@ -272,7 +278,10 @@ class CommandBuilder {
     if (this.words.length > 0 || this.redirects.length > 0 || this.heredocs.length > 0) {
       recordAssignments(this.words, this.state.env);
       if (this.state.out.length < MAX_COMMANDS) {
-        this.state.out.push({ words: this.words, redirects: this.redirects, heredocs: this.heredocs, pipedFrom: this.piped });
+        this.state.out.push({
+          words: this.words, redirects: this.redirects, heredocs: this.heredocs, pipedFrom: this.piped,
+          ...(this.dynamicInput ? { dynamicInput: true } : {}),
+        });
       } else {
         this.state.incomplete.add('commands');
       }
@@ -280,6 +289,7 @@ class CommandBuilder {
     this.words = [];
     this.redirects = [];
     this.heredocs = [];
+    this.dynamicInput = false;
     this.piped = pipes;
   }
 }
@@ -320,6 +330,13 @@ function readQuoting(text: string, i: number, state: LexState, builder: CommandB
     const result = readDollar(text, i, state);
     builder.append(result.text, result.dynamic);
     return result.next;
+  }
+  if ((ch === '<' || ch === '>') && text[i + 1] === '(') {
+    // Process substitution: `<(cmd)` is a file name standing for cmd's output.
+    const end = closingParen(text, i + 1);
+    state.nested.push(text.slice(i + 2, end));
+    builder.append('', true);
+    return end + 1;
   }
   if (ch === '`') {
     const end = indexOrEnd(text, '`', i + 1);

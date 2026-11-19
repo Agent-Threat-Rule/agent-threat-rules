@@ -215,15 +215,44 @@ const holds = (slice: Buffer, at: readonly number[]): boolean => at.every((bit) 
  * Add forms to a record. Returns a new record and how many forms were not
  * recorded because the last slice allowed was full.
  */
-export function addUserTerms(terms: UserTerms, forms: Iterable<string>): { terms: UserTerms; dropped: number } {
+/**
+ * The probe positions of a prompt's forms under a session's key, computed
+ * ahead of time. The HMACs are the costly part of recording a long prompt; a
+ * store computes them before it takes its lock (src/flow/runtime.ts), so that
+ * other hook processes are not kept waiting for them.
+ */
+export interface PreparedTerms {
+  readonly key: string;
+  /** BLOOM_PROBES positions per form, form after form. */
+  readonly probes: Uint32Array;
+}
+
+export function prepareTerms(key: string, forms: Iterable<string>): PreparedTerms {
+  const buffer = Buffer.from(key, 'hex');
+  const positions: number[] = [];
+  for (const form of forms) if (form !== '') positions.push(...probes(buffer, form));
+  return { key, probes: Uint32Array.from(positions) };
+}
+
+/** Probe sets of forms, from prepared positions when they were made under this record's key. */
+function* probeSets(terms: UserTerms, forms: Iterable<string> | PreparedTerms): Generator<readonly number[]> {
+  if (isPrepared(forms) && forms.key === terms.key) {
+    for (let i = 0; i + BLOOM_PROBES <= forms.probes.length; i += BLOOM_PROBES) yield Array.from(forms.probes.subarray(i, i + BLOOM_PROBES));
+    return;
+  }
+  if (isPrepared(forms)) return;
   const key = Buffer.from(terms.key, 'hex');
+  for (const form of forms) if (form !== '') yield probes(key, form);
+}
+
+const isPrepared = (v: Iterable<string> | PreparedTerms): v is PreparedTerms => (v as PreparedTerms).probes instanceof Uint32Array;
+
+export function addUserTerms(terms: UserTerms, forms: Iterable<string> | PreparedTerms): { terms: UserTerms; dropped: number } {
   const slices = buffersOf(terms).map((b) => Buffer.from(b));
   const counts = [...terms.counts];
   let dropped = 0;
   let changed = false;
-  for (const form of forms) {
-    if (form === '') continue;
-    const at = probes(key, form);
+  for (const at of probeSets(terms, forms)) {
     if (slices.some((slice) => holds(slice, at))) continue;
     if (slices.length === 0 || (counts[counts.length - 1] ?? 0) >= BLOOM_SLICE_CAPACITY) {
       if (slices.length >= MAX_BLOOM_SLICES) {

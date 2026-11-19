@@ -21,7 +21,8 @@ import type { DecisionLog, DecisionLogRecord } from './decision-log.js';
 import { deriveEventFacts, type FactContext } from './event-facts.js';
 import { evaluateFlowRule } from './evaluator.js';
 import { addPendingDecisions, applyEvent, countFlowEvaluation, emptyFacts, takePendingDecisions } from './facts.js';
-import { falseNamedBound, userTermsDegraded } from './named.js';
+import { falseNamedBound, prepareTerms, promptForms, userTermsDegraded, type PreparedTerms } from './named.js';
+import { randomBytes } from 'node:crypto';
 import { FactStoreError, correlationKeyHash, eventIdHash, safeIdentifier, type SessionFactStore } from './store.js';
 import type { ATRFlowDecision, EventFacts, FlowStatus, PendingDecision, SessionFacts } from './types.js';
 
@@ -130,10 +131,11 @@ function step(
   event: AgentEvent,
   derived: EventFacts,
   current: SessionFacts | null,
+  prepared?: PreparedTerms,
 ): { readonly next: SessionFacts; readonly result: Step } {
-  const before = current ?? emptyFacts(event.timestamp);
+  const before = current ?? emptyFacts(event.timestamp, prepared?.key);
   const matches = rules.length > 0 ? evaluateFlowRules(rules, event, before, derived) : [];
-  const recorded = applyEvent(before, event, derived);
+  const recorded = applyEvent(before, event, derived, prepared);
   const counted = rules.length > 0 ? countFlowEvaluation(recorded, matches.length) : recorded;
   const answered = event.type === 'tool_response' ? takePendingDecisions(counted, idOf(event.parentEventId)) : { facts: counted, taken: [] };
   const eventId = idOf(event.eventId);
@@ -201,9 +203,10 @@ export async function runFlow(rules: readonly ATRRule[], event: AgentEvent, conf
   let result: Step | undefined;
   let after: SessionFacts;
   const derived = deriveEventFacts(event, config.context);
+  const prepared = await preparePrompt(event, key, config.store);
   try {
     after = await config.store.update(key, (current) => {
-      const stepped = step(rules, event, derived, current);
+      const stepped = step(rules, event, derived, current, prepared);
       result = stepped.result;
       return stepped.next;
     });
@@ -222,6 +225,24 @@ export async function runFlow(rules: readonly ATRRule[], event: AgentEvent, conf
     namedRecord: namedRecordOf(after),
     ...(logError ? { logError } : {}),
   };
+}
+
+/**
+ * For a user prompt: its forms, hashed under the session's key, before the
+ * store's lock is taken. A long prompt costs seconds to hash, and other hook
+ * processes of the session wait on the lock meanwhile. Read without the lock:
+ * if the key turns out to differ (a new session raced this one), the reducer
+ * hashes again under the lock.
+ */
+async function preparePrompt(event: AgentEvent, key: string, store: SessionFactStore): Promise<PreparedTerms | undefined> {
+  if (event.type !== 'llm_input' || event.provenance !== 'user') return undefined;
+  let termKey: string;
+  try {
+    termKey = (await store.load(key))?.userTerms.key ?? randomBytes(16).toString('hex');
+  } catch {
+    return undefined; // the update reports the store's failure
+  }
+  return prepareTerms(termKey, promptForms(event.content));
 }
 
 /** The kinds of fact an event carries that a store would have recorded. */

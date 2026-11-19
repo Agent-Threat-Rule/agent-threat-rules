@@ -148,7 +148,7 @@ describe('FileSessionFactStore', () => {
     await new FileSessionFactStore({ dir }).update('k', record(webResponse('e1')));
     const facts = await new FileSessionFactStore({ dir }).load('k');
     expect(facts?.taints.map((t) => t.eventId)).toEqual([eventIdHash('e1')]);
-    expect(facts?.schemaVersion).toBe(3);
+    expect(facts?.schemaVersion).toBe(4);
   });
 
   it('leaves no temporary or lock file behind', async () => {
