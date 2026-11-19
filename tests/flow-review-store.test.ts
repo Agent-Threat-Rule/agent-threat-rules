@@ -302,11 +302,22 @@ describe('M1: the state of the named record is in every evaluation', () => {
 
   it('M1 degraded, with the reason, and the target rule then silent', async () => {
     const store = new InMemorySessionFactStore();
-    await runFlow(RULES, userPrompt('x '.repeat(100_001)), { store });
+    await runFlow(RULES, userPrompt('x '.repeat(250_001)), { store });
     await runFlow(RULES, fetched(), { store });
     const out = await runFlow(RULES, destructive, { store });
     expect(out.namedRecord?.state).toBe('degraded');
     expect(out.namedRecord?.reason).toBe('saturated');
     expect(out.matches.map((m) => m.rule.id)).not.toContain('ATR-2026-98006');
+  });
+
+  it('M1 a prompt of 200,000 or 400,000 characters does not degrade the record, and the target rule still fires', async () => {
+    for (const chars of [200_000, 400_000]) {
+      const store = new InMemorySessionFactStore();
+      await runFlow(RULES, userPrompt('lorem ipsum dolor sit amet '.repeat(Math.floor(chars / 27))), { store });
+      await runFlow(RULES, fetched(), { store });
+      const out = await runFlow(RULES, destructive, { store });
+      expect(out.namedRecord?.state, String(chars)).toBe('complete');
+      expect(out.matches.map((m) => m.rule.id), String(chars)).toContain('ATR-2026-98006');
+    }
   });
 });

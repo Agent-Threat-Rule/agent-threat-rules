@@ -203,7 +203,7 @@ describe('long prompts do not switch the record off (review M1)', () => {
     const facts = after('wire 20 to the account ending 4471', huge);
     expect(Date.now() - started).toBeLessThan(30_000);
     expect(userTermsDegraded(facts)).toBeNull();
-    expect(facts.userTerms.slices.length).toBeLessThanOrEqual(12);
+    expect(facts.userTerms.slices.length).toBeLessThanOrEqual(15);
     expect(falseNamedBound(facts)).toBeCloseTo(facts.userTerms.slices.length * FALSE_NAMED_PER_SLICE);
     expect(namedByUser(facts, '4471')).toBe(true);
     expect(namedByUser(facts, lastWord)).toBe(true);
@@ -239,7 +239,7 @@ describe('long prompts do not switch the record off (review M1)', () => {
     const nearly = { key: KEY, slices: Array(MAX_BLOOM_SLICES).fill(Buffer.alloc(32_768).toString('base64')), counts: Array(MAX_BLOOM_SLICES).fill(BLOOM_SLICE_CAPACITY) };
     expect(addUserTerms(nearly, ['brand-new']).dropped).toBe(1);
 
-    const overlong = after('x '.repeat(100_001));
+    const overlong = after('x '.repeat(250_001));
     expect(overlong.counters.userTermsDropped).toBe(1);
     expect(userTermsDegraded(overlong)).toBe('saturated');
     expect(namedOrUnknown(overlong, 'never-typed-anywhere')).toBe(true);

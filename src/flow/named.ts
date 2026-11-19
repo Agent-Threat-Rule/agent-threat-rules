@@ -35,14 +35,18 @@
  *
  *   False "named" probability, per form asked: at most 0.53% for each slice
  *   in use. A session whose prompts add up to about 20,000 characters uses
- *   one slice (under 0.53%); a 200,000-character prompt uses about ten (about
- *   5%). A lookup asks one or two forms (the words, and the compact form of a
- *   value that holds a digit). There are no false "not named" answers.
+ *   one slice (under 0.53%). A 200,000-character prompt uses up to about
+ *   fifteen when every word in it is different (8%), and fewer when words
+ *   repeat, as they do in prose and in logs. A lookup asks one or two forms
+ *   (the words, and the compact form of a value that holds a digit). There
+ *   are no false "not named" answers.
  *
- *   64 slices hold about 1.5 million forms, well over a million characters of
- *   prompts. Past that the record is saturated: new forms are not recorded,
- *   counted in counters.userTermsDropped, and the record is reported as
- *   degraded.
+ *   The record becomes incomplete, and is reported as degraded, in three
+ *   cases: the 64 slices are full (about 1.5 million forms, around a million
+ *   characters of prompts in which no word repeats); one prompt is longer than
+ *   what is read of it (500,000 characters, or 250,000 characters of unspaced
+ *   script); or the facts were written by an older version. The first two are
+ *   counted in counters.userTermsDropped.
  *
  * WHO CAN FILL IT. Only events whose provenance is `user`. Nothing a tool
  * returns, no tool description and no size limit of a store adds to, removes
@@ -77,14 +81,14 @@ const SLICE_BYTES = BLOOM_SLICE_BITS / 8;
 /** Length of a slice as stored: base64 of SLICE_BYTES bytes. */
 export const BLOOM_SLICE_CHARS = Math.ceil(SLICE_BYTES / 3) * 4;
 
-const MAX_PROMPT_CHARS = 200_000;
+const MAX_PROMPT_CHARS = 500_000;
 const MAX_WORD_CHARS = 256;
 const MAX_CODE_RUN_WORDS = 8;
 const MAX_CODE_WORD_CHARS = 8;
 const MIN_UNSPACED_GRAM = 2;
 const MAX_UNSPACED_GRAM = 6;
 /** Characters of unspaced script read per prompt. Past it the prompt is only partly recorded, and that is counted. */
-const MAX_UNSPACED_CHARS = 100_000;
+const MAX_UNSPACED_CHARS = 250_000;
 
 const WORD_CHAR = /[\p{L}\p{N}]/u;
 const HAS_DIGIT = /\p{N}/u;
@@ -161,8 +165,8 @@ export function promptForms(prompt: string): Set<string> {
 }
 
 /**
- * Whether a prompt is longer than what is read of it: more than 200,000
- * characters, or more than 100,000 characters of unspaced script. Such a
+ * Whether a prompt is longer than what is read of it: more than 500,000
+ * characters, or more than 250,000 characters of unspaced script. Such a
  * prompt is only partly recorded, and the record must say so.
  */
 export function promptExceedsLimits(prompt: string): boolean {
@@ -307,11 +311,11 @@ export function falseNamedBound(facts: SessionFacts): number {
  * WHY IT FAILS TOWARD "NAMED". A form that could not be recorded is something
  * the user did type. Answering "not named" for it would hold the user's own
  * request against them for the rest of the session. The record becomes
- * incomplete in two ways only: more than about 1.5 million forms of user
- * prompts, or a facts file written by an older version, whose prompts were
- * never recorded this way. Neither can be caused by a tool, a tool
- * description or a web page; the first needs over a million characters typed
- * or pasted by the user. The state is reported in every flow evaluation
+ * incomplete in three ways only: more than about 1.5 million forms of user
+ * prompts, one user prompt of more than 500,000 characters, or a facts file
+ * written by an older version, whose prompts were never recorded this way.
+ * None can be caused by a tool, a tool description or a web page; the first
+ * two need the user to type or paste that much. The state is reported in every flow evaluation
  * (`namedRecord`), so a measurement can set such sessions apart.
  */
 export function namedOrUnknown(facts: SessionFacts, value: string): boolean {
