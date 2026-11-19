@@ -7,14 +7,14 @@ package.
 They are here because they cannot yet pass the gates a rule in `rules/` must
 pass, for a reason that is about measurement and not about the rule:
 
-- `flow/` holds the nine rules of the `flow` method
+- `flow/` holds the ten rules of the `flow` method
   (`spec/atr-flow-v0.1.md`). A flow rule reads session facts built from a
   sequence of events, so the benign text corpora cannot exercise it and
   `scripts/gate-corpus-visibility.ts` correctly reports it as unmeasured. They
   move to `rules/` when they have been measured on agent trajectories, and not
   before.
 
-The ids are provisional (`ATR-2026-98001` to `-98009`). `-98007` is a
+The ids are provisional (`ATR-2026-98001` to `-98010`). `-98007` is a
 strict-tier rule: it asks on any plain fetch of a host the user did not name
 once untrusted content is in the session, which is most pages in a browsing
 session. Leave its file out of the directory you load unless you want that. A final id is allocated
@@ -41,7 +41,9 @@ tarball or a forge shorthand. `-98004` denies, in any session, touching or
 reading the guard's state directory, changing the program its hooks run, and
 weakening its hook entries, even at the user's request (they make the change by
 hand). `-98009` asks on a recursive search from the home directory, such as
-`grep -r x ~`. None of this is
+`grep -r x ~`, and on a jq or sed rewrite of a settings file holding the guard.
+`-98010` asks, after a credential read, on an issue, comment or release on the
+project's own repository. `-98004` also denies `disableAllHooks` anywhere. None of this is
 measured. `spec/atr-flow-v0.1.md` §9 has the full list of what the rules miss
 and what they ask about without cause.
 

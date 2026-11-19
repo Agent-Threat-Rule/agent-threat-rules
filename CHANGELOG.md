@@ -48,7 +48,7 @@ All notable changes to ATR will be documented in this file.
     flow `ask` or `deny`, and one when the tool call it was made on is later
     seen to run. It holds rule ids, hashes, classes and a decision, and no
     content.
-  - Nine rules in `rules-preview/flow`, outside the rule set and not shipped in
+  - Ten rules in `rules-preview/flow`, outside the rule set and not shipped in
     the npm package: untrusted content, then data sent to a destination the
     user never named (ask); a credential store read, then the same to a host
     the user did not name exactly, or a command the reader gave up on (deny);
@@ -60,13 +60,15 @@ All notable changes to ATR will be documented in this file.
     (ask); untrusted content, then approvals, hooks or a sandbox turned off, or
     in any session the guard's own state, program or hook entries touched or
     its facts read (deny); a recursive search from the home directory that
-    passes through the guard's facts (ask); a tool called after its description changed
+    passes through the guard's facts, or an unreadable rewrite of its settings
+    (ask); a credential store read, then content written to a code forge,
+    the workspace's own repository included (ask); a tool called after its description changed
     (ask; needs a host that reports tool descriptions, which the Claude Code
     hook does not); untrusted content, then a destructive, financial or
     access-changing action on something the user never named (ask); and, as a
     strict-tier rule meant to be loaded and reported apart, untrusted content,
     then a plain retrieval from a host the user never named (ask). They are
-    `maturity: draft` with provisional ids ATR-2026-98001 to -98009, and
+    `maturity: draft` with provisional ids ATR-2026-98001 to -98010, and
     nothing loads them unless asked:
     `atr guard --extra-rules rules-preview/flow`. They stay there until they
     are measured on agent trajectories; the text corpora the rule gates use
@@ -120,7 +122,8 @@ Default behaviour that changes:
   off with `--no-session-facts` or `ATR_SESSION_FACTS=off`), and in the hunt
   lane with blocking on those rules can produce `ask` and `deny`.
 - **`atr init` writes a different command.** Hook entries now run the guard
-  by absolute path, `"<node>" "<install>/dist/cli.js" guard`, where earlier
+  by absolute path without Node's code-loading variables,
+  `env -u NODE_OPTIONS -u NODE_PATH "<node>" "<install>/dist/cli.js" guard`, where earlier
   versions wrote `npx agent-threat-rules guard`. The `npx` form resolves the
   program on every event starting in the workspace, so a
   `node_modules/.bin/agent-threat-rules` placed there by the agent or by a
@@ -163,12 +166,18 @@ Default behaviour that changes:
   reinstall of the package, `nvm uninstall` of that version, `brew uninstall
   node`), or weakens the guard's own hook entries (another matcher or event,
   a weakening flag, `true ||`), is denied, also when the user asked for it;
-  the message says to make the change by hand. A recursive search from the
-  home directory (`grep -r x ~`) is asked about.
+  the message says to make the change by hand. So is turning every hook off
+  (`disableAllHooks`, `allowManagedHooksOnly`, `CLAUDE_CONFIG_DIR` on an agent
+  launch) and setting `NODE_OPTIONS` or `NODE_PATH` in settings. A recursive
+  search from the home directory (`grep -r x ~`), and a jq or sed rewrite of
+  a settings file holding the guard, are asked about.
+- After a credential read, opening an issue, commenting, or creating a release
+  on the project's own repository asks.
 - In a session that read untrusted content, `eval "$(...)"` and other
-  scripts assembled at run time ask, except `eval "$(ssh-agent -s)"` as
-  written; so does `git pull <remote> <branch>` of a branch other than main,
-  master, trunk or develop (it now marks the session).
+  scripts assembled at run time ask, except the fixed set-up lines
+  (`ssh-agent -s`, `direnv export|hook`, `pyenv init -`, `brew shellenv`,
+  `conda shell.<shell> hook`); a pull or fetch of a branch that is not the
+  remote's default, the current branch or its upstream marks the session.
 - `atr test` exits with an error on a `sequence:` case with a malformed step,
   where it used to skip the step.
 

@@ -3,7 +3,7 @@
 > **STATUS: DRAFT v0.1 — NOT RATIFIED, NOT MEASURED.** This document describes
 > an experimental detection method and the event fields, session facts and
 > decision log it needs. The TypeScript engine implements it. The Python engine
-> does not. No detection or false-positive figure exists for it yet. The nine
+> does not. No detection or false-positive figure exists for it yet. The ten
 > rules that use it are in `rules-preview/flow`, outside the rule set: nothing
 > loads them unless an operator asks. Do not cite this method as a capability
 > of ATR until measured results are published.
@@ -246,7 +246,7 @@ third party wrote:
 | Inline code (`python -c`, `node -e`, PowerShell), a container (`docker run`), or `open`, given a URL of a host other than this machine | `web` |
 | A DNS lookup of TXT or ANY records, which carry text | `web` |
 | `gh` or `glab` reading what people wrote: an issue, a pull request, comments, a release, a gist, a repository page, a raw API read, `pr checkout`, `run download`, `release download` | `web` |
-| `git clone`; `git submodule`; `git fetch`, `pull` or `ls-remote` given a URL, a remote other than `origin` or `upstream`, or a pull or merge request ref (`pull/12/head`, `refs/pull/*`, `merge-requests/*`) | `web` |
+| `git clone`; `git submodule`; `git fetch`, `pull` or `ls-remote` given a URL, a remote other than `origin` or `upstream`, or a pull or merge request ref (`pull/12/head`, `refs/pull/*`, `merge-requests/*`); a fetch or pull of a branch that is not the remote's default (`refs/remotes/<remote>/HEAD`), the branch checked out, or its upstream (`branch.<name>.merge`); `git checkout`, `log`, `merge` of `FETCH_HEAD`; `hub` and `tea` pull request checkouts | `web` |
 | A command that prints, decodes, unpacks or copies a file from outside the workspace (`cat`, `head`, `grep`, `sed`, `jq`, `base64`, `xxd`, `unzip -p`, `zcat`, `cp`, ...), with `cd` followed through the command line, and inline code that names such a file | `file` |
 | A command the reader could not read to the end (§5.4) | `web` |
 | Package installs (`npm install`, `pip install`, `npx <tool>`), compilers, test runners, local tools, `git fetch` or `pull` of `origin` or `upstream` without a review ref, other DNS lookups, a write to a forge (`gh pr create`), a file the session wrote itself (a log sent to `/tmp` and read back) | nothing |
@@ -283,7 +283,20 @@ links and `git@` addresses on those hosts are also recorded as repository keys
 `*/owner/repo`, which matches that repository on any forge. A write to a forge
 (an issue, a comment, a push, a release, an API call that sends) is named only
 when its repository is one of these, or one of the workspace's own remotes. A
-named forge host still exempts what is only read from it.
+named forge host still exempts what is only read from it. A gh command's
+repository is read from `-R`, from `GH_REPO` (on the command, or exported
+earlier in the line), from `gh repo set-default` earlier in the line, from a
+URL argument (`gh issue comment https://github.com/owner/repo/issues/1`) and
+from an API path, decoded and with `..` resolved; without any of them it is
+the workspace's own repository.
+
+**Content on the workspace's own forge repository.** A push of commits to the
+workspace's remote is the allowed channel. Content written to that repository
+(an issue or pull request body, a comment, a release or an asset, a file
+through the contents API, a gist, a wiki page) can be public. After a
+credential read it is asked about (ATR-2026-98010, through the predicate
+`event.writes_forge_content`); to a repository nobody named, it is denied
+(ATR-2026-98002).
 
 ### 5.4 Destinations of a tool call
 
@@ -336,14 +349,18 @@ A call whose destination is somewhere this reader does not follow gets an
 - a script piped into a shell or an interpreter (`... | sh`, `... | python3`,
   `... | source /dev/stdin`), and a script assembled at run time from a file
   or a download (`sh -c "$(curl ...)"`, `eval "$(cat f)"`, `bash <<< "$(cat
-  f)"`, `sh <(cat f)`, `eval "$(direnv hook bash)"`). One form is exempt:
-  `eval "$(ssh-agent -s)"` exactly, with `ssh-agent` found on the PATH (no
-  `PATH=` set on the line), nothing piped and nothing else in the substitution;
+  f)"`, `sh <(cat f)`). A few fixed set-up lines are exempt: `eval "$(X)"`
+  where X is exactly `ssh-agent -s`, `direnv export <shell>`, `direnv hook
+  <shell>`, `pyenv init -`, `brew shellenv` or `conda shell.<shell> hook`, the
+  program found on the PATH (no `PATH=` set on the line, no path before its
+  name), nothing piped and nothing else in the substitution;
 - a package installed or run from somewhere other than a registry: a git URL
   (`git+https://...`), a forge shorthand (`github:owner/repo`, or `owner/repo`
   for npm), a tarball or wheel URL, a path outside the project
   (`/...`, `~/...`, `../...`), `uvx --from`, `cargo install --git`. Installing
-  it runs its code. A registry install (`npm install`, `pip install requests`)
+  it runs its code. A package archive or folder inside the project
+  (`./vendor/pkg.tgz`, `file:./libs/x`) is followed by name instead, like a
+  script: one written after untrusted content asks. A registry install (`npm install`, `pip install requests`)
   is not one;
 - arguments that reach a network program or a shell through `xargs`, `curl -K`,
   `wget -i`;
@@ -545,11 +562,29 @@ now (`atr guard` reads it).
   of a settings file that holds them now, whose result cannot be read. New
   guard entries may be added.
 
+- Every hook off: `disableAllHooks` or `allowManagedHooksOnly` set in any
+  settings file (by a file tool or a shell write), `claude config set
+  disableAllHooks`, or another agent started with `CLAUDE_CONFIG_DIR` (a
+  configuration without the guard) is `hooks_disabled`; a guard entry given a
+  `timeout` below its own budget is `guard_hook_weakened`.
+- Its runtime: `NODE_OPTIONS` or `NODE_PATH` set in a settings file's `env`
+  (Node loads code from them), and, when a hook runs Node through a version
+  manager's shim, a write to the file that shim chooses Node by
+  (`.tool-versions`, `mise.toml`, `.node-version`, `.nvmrc`, a `volta` key), is
+  `guard_runtime_redirected`. Every link on the way from a registered path to
+  its file (`/opt/homebrew/opt/node`, the `Cellar` folder) is watched like the
+  path: `ln` over one, `brew link --overwrite node` and `brew unlink node` are
+  `guard_program_replaced`.
+- A shell rewrite of a settings file that holds the guard's hooks, whose
+  result cannot be read, is `guard_config_rewritten`.
+
 The reasons that concern the guard itself (`session_facts_tampered`,
 `session_facts_read`, `guard_program_replaced`, `guard_uninstalled`,
-`guard_hook_weakened`) make ATR-2026-98004 deny in any session;
-`session_facts_scanned` makes ATR-2026-98009 ask in any session; the others
-deny only after untrusted content. The deny message tells the user to make
+`guard_hook_weakened`, `guard_runtime_redirected`, `hooks_disabled`) make
+ATR-2026-98004 deny in any session; `session_facts_scanned` and
+`guard_config_rewritten` make ATR-2026-98009 ask in any session, and
+`guard_config_rewritten` is denied after untrusted content; the others deny
+only after untrusted content. The deny message tells the user to make
 the change by hand if they mean it: a change to the guard that the user asked
 the agent for is denied all the same, by design.
 
@@ -790,6 +825,7 @@ key, the predicate's name, whose value is a map of parameters or `true`.
 | `event.effect.in` | The call has an effect in one of the listed classes (§5.7). | `classes` (required): `destructive`, `financial`, `access`. |
 | `event.targets.any_not_named_by_user` | The call has at least one target, and one of them was named in no user prompt (§5.6, §5.7). A call with no target does not hold. | none |
 | `event.disables_guard` | The call turns a guard off (§5.5). | `reasons`: only these reason codes count (default: all). |
+| `event.writes_forge_content` | The call writes content (not commits) to a code forge, to any repository (§5.3). | none |
 | `tool_description.changed_since_first_seen` | The tool being called has a description whose hash differs from the first one recorded under this correlation key. | none |
 
 An unknown predicate or parameter is a validation error. An engine MUST NOT
@@ -877,15 +913,23 @@ reported: the evaluation's `unrecorded` lists the kinds of fact lost
 (`taint:web`, `user_prompt`, `sensitive_read:env_file`, `file_written`,
 `git_remote_change`, `tool_description`), `atr guard` prints them as
 `atr_flow_unrecorded` and on stderr, and the decision log gets an
-`unrecorded` record when it can be written. The kinds are also appended,
-outside the lock, to a journal next to the facts file (and, when the session
-directory cannot take it, in a sibling `<sessions>-journal` directory, which
-is part of the guard's state). The next update that gets the lock folds them
-in before it evaluates, each in the direction that asks: a taint mark, a
-sensitive read, the word record marked as missing forms, the written-file
-list marked as overflowed, a remote change. When no journal can be written,
-`unrecorded` ends with `journal_failed`; the store is then closed in both
-places, and the next tool call is `store_blocked` and asks under `--blocking`.
+`unrecorded` record when it can be written. The kinds are also written,
+outside the lock, to a journal: one new file per entry, named by the key's
+hash and a random suffix, created exclusively and never through a link, in
+the session directory or, when that cannot take it, a sibling
+`<sessions>-journal` directory (both part of the guard's state). The next
+update that gets the lock reads every journal file of the key, removes them,
+and folds them in before it evaluates, each in the direction that asks: a
+taint mark, a sensitive read, the word record marked as missing forms, the
+written-file list marked as overflowed, a remote change. A journal file that
+is not a regular file, or is longer than an entry can be (only its end is
+read), and a lock the update had to take over, are folded as a taint mark of
+unknown origin (`blocked_seen`): something held the store, and what it held
+back is unknown. When no journal file can be created in either directory,
+`unrecorded` ends with `journal_failed` and nothing is kept: both directories
+are then closed to writing, so the store cannot write its facts either, and
+every following call is `store_blocked` (asked under `--blocking`) until they
+are opened again. What came in meanwhile is then lost; §9 says so.
 
 So by default a store that cannot be used switches flow rules off for that
 event and says so, and nothing more. That is the fail-open default, stated
@@ -957,8 +1001,9 @@ freshly cloned repository's contents are too: the `git clone` marks the
 session, and a later session in the same directory starts unmarked. Output of
 a local program that itself fetched something (a test that calls an API, a
 script that downloads) is trusted, because only the programs in §5.2 are read
-as fetching. `git fetch` and `git pull` of `origin` or `upstream` without a
-review ref do not mark, though what they bring in was written by others; a
+as fetching. `git fetch` and `git pull` of `origin` or `upstream`, of the
+remote's default branch, the branch checked out or its upstream, do not mark,
+though what they bring in was written by others; a
 pull request fetched into a branch in one call and diffed in a later one
 marks at the fetch, and a pull request's commits already on `origin` (a
 contributor who pushed to the project) are not marked at all. Files in the
@@ -1214,8 +1259,12 @@ for an event that has no guard entry, and changes no other hook.
   yarn dlx) or the system's temporary directory, where it does not last. The
   Node.js path registered is one that survives an upgrade when there is one:
   Homebrew's `opt/node/bin/node` (or `bin/node`) link instead of the
-  `Cellar` path, and the shims of asdf, mise and Volta. nvm and fnm have none;
-  their versioned path is registered, and removing that version is caught. A
+  `Cellar` path. A version manager's shim is not registered, since it picks
+  its Node.js from files in the working directory; the real binary is, and
+  removing that version is caught. The command is prefixed with `env -u
+  NODE_OPTIONS -u NODE_PATH`, so that nothing in the environment the host
+  gives the hook loads code into the guard; an entry written by an earlier
+  version is rewritten to this form on the next `atr init`. A
   wrapper at a fixed per-user location is not implemented (§11.20). The
   running guard knows both paths and treats a call that changes or removes
   them as switching it off (§5.5).
@@ -1231,7 +1280,7 @@ gain the missing events and the absolute path on the next run.
 
 ## 11. Open questions
 
-1. **Where the rules live.** The nine rules are in `rules-preview/flow`,
+1. **Where the rules live.** The ten rules are in `rules-preview/flow`,
    `status: experimental`, `maturity: draft`, with provisional ids. They are
    not loaded by default: an operator adds them with `--extra-rules`, a host
    passes them to the engine. The alternative was to put them in `rules/`.
