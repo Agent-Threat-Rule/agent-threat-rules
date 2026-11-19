@@ -1,34 +1,59 @@
 /**
  * Session facts as a value: the empty document, the reducer that folds one
- * event into it, and the check that a stored document is one this version can
- * read. Pure: no clock, no I/O; time comes from the event.
+ * event into it, the check that a stored document is one this version can
+ * read, and the migration of one an older version wrote. Pure: no clock, no
+ * I/O; time comes from the event.
+ *
+ * WHAT MAY SHRINK AND WHAT MAY NOT. Two facts are only ever written by the
+ * user's own prompts: the hosts and addresses they named, and the record of
+ * the words they used. Nothing else may remove from them, whatever fills up:
+ * a server that announces five hundred tools, or a session that reads a
+ * thousand pages, costs tool descriptions and old taint marks, never what the
+ * user said. A full list of hosts refuses new entries and counts them.
  *
  * @module agent-threat-rules/flow/facts
  */
 
-import type { AgentEvent } from '../types.js';
 import { randomBytes } from 'node:crypto';
+import type { AgentEvent, EventProvenance } from '../types.js';
+import { BLOOM_SLICE_CHARS, MAX_BLOOM_SLICES, addUserTerms, emptyUserTerms, promptExceedsLimits, promptForms } from './named.js';
 import { eventIdHash } from './store.js';
-import { addUserTerms, userTermHashes } from './named.js';
 import {
   SENSITIVE_CLASSES,
   SESSION_FACTS_SCHEMA_VERSION,
+  TOOL_CLASSES,
   type EventFacts,
   type PendingDecision,
   type SensitiveClass,
   type SensitiveReadMark,
+  type SessionCounters,
   type SessionFacts,
   type TaintMark,
   type ToolDescriptionFact,
+  type UserTerms,
 } from './types.js';
 
-/** Caps. A session that outgrows one keeps its newest entries and counts what it dropped. */
+/** Caps. What happens at each is said where it is applied. */
 export const FACT_CAPS = Object.freeze({
   taints: 256,
   userHosts: 512,
   userEmails: 256,
   toolDescriptions: 512,
   pendingDecisions: 64,
+});
+
+const PROVENANCES: readonly string[] = ['user', 'system', 'tool_response', 'tool_description', 'web', 'file', 'memory', 'agent_message'];
+
+const ZERO_COUNTERS: SessionCounters = Object.freeze({
+  events: 0,
+  byType: {},
+  userPrompts: 0,
+  flowEvaluations: 0,
+  flowMatches: 0,
+  taintsDropped: 0,
+  userTermsDropped: 0,
+  userDestinationsDropped: 0,
+  toolDescriptionsDropped: 0,
 });
 
 /**
@@ -43,12 +68,12 @@ export function emptyFacts(now: string, termKey: string = randomBytes(16).toStri
     updatedAt: now,
     seq: 0,
     userDestinations: { hosts: [], emails: [] },
-    userTerms: { key: termKey, hashes: '' },
+    userTerms: emptyUserTerms(termKey),
     taints: [],
     sensitiveReads: [],
     toolDescriptions: {},
     pendingDecisions: [],
-    counters: { events: 0, byType: {}, userPrompts: 0, flowEvaluations: 0, flowMatches: 0, taintsDropped: 0, userTermsDropped: 0 },
+    counters: ZERO_COUNTERS,
   };
 }
 
@@ -57,39 +82,60 @@ export function applyEvent(facts: SessionFacts, event: AgentEvent, derived: Even
   const seq = facts.seq + 1;
   const at = event.timestamp;
   const eventId = eventIdHash(event.eventId ?? `seq-${seq}`);
-  const taints = derived.taint
+  const marked = derived.taint
     ? [...facts.taints, { eventId, provenance: derived.taint.provenance, toolClass: derived.taint.toolClass, at, seq }]
     : facts.taints;
-  const dropped = Math.max(0, taints.length - FACT_CAPS.taints);
-  // A user prompt is read for what it names here, where the session's key is.
-  // The text goes no further than this call.
-  const terms = derived.userDestinations
-    ? addUserTerms(facts.userTerms.hashes, userTermHashes(facts.userTerms.key, event.content))
-    : { hashes: facts.userTerms.hashes, dropped: 0 };
+  const taints = trimTaints(marked, FACT_CAPS.taints);
+  const named = recordPrompt(facts, event, derived);
+  const described = derived.toolDescription
+    ? withDescription(facts.toolDescriptions, derived.toolDescription.key, derived.toolDescription.hash, at)
+    : { table: facts.toolDescriptions, dropped: 0 };
   return {
     ...facts,
     updatedAt: at,
     seq,
-    userDestinations: derived.userDestinations
-      ? {
-          hosts: mergeCapped(facts.userDestinations.hosts, derived.userDestinations.hosts, FACT_CAPS.userHosts),
-          emails: mergeCapped(facts.userDestinations.emails, derived.userDestinations.emails, FACT_CAPS.userEmails),
-        }
-      : facts.userDestinations,
-    userTerms: terms.hashes === facts.userTerms.hashes ? facts.userTerms : { key: facts.userTerms.key, hashes: terms.hashes },
-    taints: dropped > 0 ? taints.slice(dropped) : taints,
+    userDestinations: named.destinations,
+    userTerms: named.terms,
+    taints,
     sensitiveReads: derived.sensitiveReads.reduce((marks, cls) => markRead(marks, cls, at, seq), facts.sensitiveReads),
-    toolDescriptions: derived.toolDescription
-      ? withDescription(facts.toolDescriptions, derived.toolDescription.key, derived.toolDescription.hash, at)
-      : facts.toolDescriptions,
+    toolDescriptions: described.table,
     counters: {
       ...facts.counters,
       events: facts.counters.events + 1,
       byType: { ...facts.counters.byType, [event.type]: (facts.counters.byType[event.type] ?? 0) + 1 },
       userPrompts: facts.counters.userPrompts + (derived.userDestinations ? 1 : 0),
-      taintsDropped: facts.counters.taintsDropped + dropped,
-      userTermsDropped: facts.counters.userTermsDropped + terms.dropped,
+      taintsDropped: facts.counters.taintsDropped + (marked.length - taints.length),
+      userTermsDropped: facts.counters.userTermsDropped + named.termsDropped,
+      userDestinationsDropped: facts.counters.userDestinationsDropped + named.destinationsDropped,
+      toolDescriptionsDropped: facts.counters.toolDescriptionsDropped + described.dropped,
     },
+  };
+}
+
+interface Named {
+  readonly destinations: SessionFacts['userDestinations'];
+  readonly terms: UserTerms;
+  readonly termsDropped: number;
+  readonly destinationsDropped: number;
+}
+
+/**
+ * What a user prompt adds to the two user-owned facts. The prompt is read for
+ * the words it names here, where the session's key is; the text goes no
+ * further than this call. An event that is not a user prompt adds nothing.
+ */
+function recordPrompt(facts: SessionFacts, event: AgentEvent, derived: EventFacts): Named {
+  if (!derived.userDestinations) {
+    return { destinations: facts.userDestinations, terms: facts.userTerms, termsDropped: 0, destinationsDropped: 0 };
+  }
+  const hosts = mergeRefusing(facts.userDestinations.hosts, derived.userDestinations.hosts, FACT_CAPS.userHosts);
+  const emails = mergeRefusing(facts.userDestinations.emails, derived.userDestinations.emails, FACT_CAPS.userEmails);
+  const added = addUserTerms(facts.userTerms, promptForms(event.content));
+  return {
+    destinations: { hosts: hosts.merged, emails: emails.merged },
+    terms: added.terms,
+    termsDropped: added.dropped + (promptExceedsLimits(event.content) ? 1 : 0),
+    destinationsDropped: hosts.refused + emails.refused,
   };
 }
 
@@ -122,9 +168,30 @@ export function takePendingDecisions(
   return { facts: { ...facts, pendingDecisions: facts.pendingDecisions.filter((p) => p.eventId !== eventId) }, taken };
 }
 
-function mergeCapped(held: readonly string[], added: readonly string[], cap: number): readonly string[] {
-  const merged = [...new Set([...held, ...added])];
-  return merged.length > cap ? merged.slice(merged.length - cap) : merged;
+/**
+ * Add to a list the user owns. What is held is never dropped: when the list is
+ * full a new entry is refused and counted, so the first destinations a user
+ * named stay named for the whole session.
+ */
+function mergeRefusing(held: readonly string[], added: readonly string[], cap: number): { merged: readonly string[]; refused: number } {
+  const present = new Set(held);
+  const fresh = [...new Set(added)].filter((v) => !present.has(v));
+  const room = Math.max(0, cap - held.length);
+  return fresh.length === 0 ? { merged: held, refused: 0 } : { merged: [...held, ...fresh.slice(0, room)], refused: Math.max(0, fresh.length - room) };
+}
+
+/**
+ * Keep at most `cap` taint marks: the newest, and always the newest mark of
+ * each provenance, so that trimming can make a window shorter and can never
+ * make a tainted session look clean.
+ */
+export function trimTaints(taints: readonly TaintMark[], cap: number): readonly TaintMark[] {
+  if (taints.length <= cap) return taints;
+  const newest = new Map<EventProvenance, TaintMark>();
+  for (const mark of taints) newest.set(mark.provenance, mark);
+  const kept = new Set<TaintMark>(newest.values());
+  for (let i = taints.length - 1; i >= 0 && kept.size < Math.max(cap, newest.size); i--) kept.add(taints[i] as TaintMark);
+  return taints.filter((mark) => kept.has(mark));
 }
 
 function markRead(marks: readonly SensitiveReadMark[], cls: SensitiveClass, at: string, seq: number): readonly SensitiveReadMark[] {
@@ -138,68 +205,49 @@ function withDescription(
   key: string,
   hash: string,
   at: string,
-): Readonly<Record<string, ToolDescriptionFact>> {
+): { table: Readonly<Record<string, ToolDescriptionFact>>; dropped: number } {
   const existing = Object.hasOwn(held, key) ? held[key] : undefined;
   if (existing === undefined) {
-    if (Object.keys(held).length >= FACT_CAPS.toolDescriptions) return held;
-    return { ...held, [key]: { firstHash: hash, latestHash: hash, firstSeenAt: at, latestSeenAt: at, changes: 0 } };
+    if (Object.keys(held).length >= FACT_CAPS.toolDescriptions) return { table: held, dropped: 1 };
+    return { table: { ...held, [key]: { firstHash: hash, latestHash: hash, firstSeenAt: at, latestSeenAt: at, changes: 0 } }, dropped: 0 };
   }
-  return {
-    ...held,
-    [key]: {
-      ...existing,
-      latestHash: hash,
-      latestSeenAt: at,
-      changes: existing.changes + (existing.latestHash === hash ? 0 : 1),
-    },
-  };
+  const changed = existing.latestHash === hash ? 0 : 1;
+  return { table: { ...held, [key]: { ...existing, latestHash: hash, latestSeenAt: at, changes: existing.changes + changed } }, dropped: 0 };
 }
 
-const isRecord = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
-const isStringArray = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string');
+// ---------------------------------------------------------------------------
+// Validation
+// ---------------------------------------------------------------------------
 
-/**
- * Whether a parsed document is session facts of this schema version, in enough
- * detail that the reducer and the evaluator can use it without checking again.
- * A store treats anything else as a corrupted file.
- */
-export function isSessionFacts(value: unknown): value is SessionFacts {
-  if (!isRecord(value) || value['schemaVersion'] !== SESSION_FACTS_SCHEMA_VERSION) return false;
-  const destinations = value['userDestinations'];
-  const counters = value['counters'];
+type Json = Record<string, unknown>;
+const isRecord = (v: unknown): v is Json => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isStringArray = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string');
+const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
+const isHex = (v: unknown, length: number): v is string => typeof v === 'string' && v.length === length && /^[0-9a-f]+$/.test(v);
+const isTime = (v: unknown): v is string => typeof v === 'string' && v.length <= 40 && !Number.isNaN(Date.parse(v));
+
+function isUserTerms(value: unknown): value is UserTerms {
+  if (!isRecord(value) || !isHex(value['key'], 32)) return false;
+  const { slices, counts } = value;
   return (
-    typeof value['createdAt'] === 'string' &&
-    typeof value['updatedAt'] === 'string' &&
-    Number.isSafeInteger(value['seq']) &&
-    isRecord(destinations) &&
-    isStringArray(destinations['hosts']) &&
-    isStringArray(destinations['emails']) &&
-    isRecord(value['userTerms']) &&
-    typeof value['userTerms']['key'] === 'string' &&
-    /^[0-9a-f]{32}$/.test(value['userTerms']['key']) &&
-    typeof value['userTerms']['hashes'] === 'string' &&
-    Array.isArray(value['taints']) &&
-    value['taints'].every(isTaintMark) &&
-    Array.isArray(value['sensitiveReads']) &&
-    value['sensitiveReads'].every(isReadMark) &&
-    isRecord(value['toolDescriptions']) &&
-    Object.values(value['toolDescriptions']).every((d) => isRecord(d) && typeof d['firstHash'] === 'string' && typeof d['latestHash'] === 'string') &&
-    Array.isArray(value['pendingDecisions']) &&
-    value['pendingDecisions'].every((p) => isRecord(p) && typeof p['eventId'] === 'string' && typeof p['ruleId'] === 'string') &&
-    isRecord(counters) &&
-    typeof counters['events'] === 'number' &&
-    typeof counters['userTermsDropped'] === 'number' &&
-    isRecord(counters['byType'])
+    isStringArray(slices) &&
+    slices.length <= MAX_BLOOM_SLICES &&
+    slices.every((s) => s.length === BLOOM_SLICE_CHARS && /^[A-Za-z0-9+/]+={0,2}$/.test(s)) &&
+    Array.isArray(counts) &&
+    counts.length === slices.length &&
+    counts.every(isCount) &&
+    (value['migrated'] === undefined || typeof value['migrated'] === 'boolean')
   );
 }
 
 function isTaintMark(value: unknown): value is TaintMark {
   return (
     isRecord(value) &&
-    typeof value['eventId'] === 'string' &&
-    typeof value['provenance'] === 'string' &&
-    typeof value['at'] === 'string' &&
-    typeof value['seq'] === 'number'
+    isHex(value['eventId'], 24) &&
+    PROVENANCES.includes(String(value['provenance'])) &&
+    (TOOL_CLASSES as readonly string[]).includes(String(value['toolClass'])) &&
+    isTime(value['at']) &&
+    isCount(value['seq'])
   );
 }
 
@@ -207,7 +255,125 @@ function isReadMark(value: unknown): value is SensitiveReadMark {
   return (
     isRecord(value) &&
     (SENSITIVE_CLASSES as readonly string[]).includes(String(value['class'])) &&
-    typeof value['lastAt'] === 'string' &&
-    typeof value['lastSeq'] === 'number'
+    isTime(value['firstAt']) &&
+    isTime(value['lastAt']) &&
+    isCount(value['firstSeq']) &&
+    isCount(value['lastSeq']) &&
+    isCount(value['count'])
   );
+}
+
+function isDescription(value: unknown): value is ToolDescriptionFact {
+  return (
+    isRecord(value) &&
+    isHex(value['firstHash'], 32) &&
+    isHex(value['latestHash'], 32) &&
+    isTime(value['firstSeenAt']) &&
+    isTime(value['latestSeenAt']) &&
+    isCount(value['changes'])
+  );
+}
+
+function isPending(value: unknown): value is PendingDecision {
+  return (
+    isRecord(value) &&
+    isHex(value['eventId'], 24) &&
+    typeof value['ruleId'] === 'string' &&
+    /^ATR-\d{4}-\d{5}$/.test(value['ruleId']) &&
+    isCount(value['ruleVersion']) &&
+    (value['decision'] === 'ask' || value['decision'] === 'deny') &&
+    isTime(value['at'])
+  );
+}
+
+const COUNTER_KEYS = ['events', 'userPrompts', 'flowEvaluations', 'flowMatches', 'taintsDropped', 'userTermsDropped', 'userDestinationsDropped', 'toolDescriptionsDropped'] as const;
+
+function isCounters(value: unknown): value is SessionCounters {
+  return (
+    isRecord(value) &&
+    COUNTER_KEYS.every((key) => isCount(value[key])) &&
+    isRecord(value['byType']) &&
+    Object.values(value['byType']).every(isCount)
+  );
+}
+
+const isShortList = (v: unknown, cap: number): v is string[] => isStringArray(v) && v.length <= cap && v.every((x) => x.length <= 320);
+
+/**
+ * Whether a parsed document is session facts of this schema version, checked
+ * down to the shape of every entry, so that the reducer and the evaluator can
+ * use it without checking again. A store treats anything else as a file to
+ * migrate or to set aside.
+ */
+export function isSessionFacts(value: unknown): value is SessionFacts {
+  if (!isRecord(value) || value['schemaVersion'] !== SESSION_FACTS_SCHEMA_VERSION) return false;
+  const destinations = value['userDestinations'];
+  const descriptions = value['toolDescriptions'];
+  return (
+    isTime(value['createdAt']) &&
+    isTime(value['updatedAt']) &&
+    isCount(value['seq']) &&
+    isRecord(destinations) &&
+    isShortList(destinations['hosts'], FACT_CAPS.userHosts) &&
+    isShortList(destinations['emails'], FACT_CAPS.userEmails) &&
+    isUserTerms(value['userTerms']) &&
+    Array.isArray(value['taints']) &&
+    value['taints'].every(isTaintMark) &&
+    Array.isArray(value['sensitiveReads']) &&
+    value['sensitiveReads'].every(isReadMark) &&
+    isRecord(descriptions) &&
+    Object.keys(descriptions).length <= FACT_CAPS.toolDescriptions &&
+    Object.entries(descriptions).every(([key, d]) => isHex(key, 16) && isDescription(d)) &&
+    Array.isArray(value['pendingDecisions']) &&
+    value['pendingDecisions'].every(isPending) &&
+    isCounters(value['counters'])
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Migration
+// ---------------------------------------------------------------------------
+
+/**
+ * A document of schema version 1 or 2 as a version 3 document, or null when it
+ * is not one. What is carried over is what means the same in both: when
+ * untrusted content came in, which sensitive classes were read, which hosts
+ * and addresses the user named, and the counters. What is not:
+ *
+ *   - the record of the user's words. Version 1 had none and version 2 kept
+ *     it in another form. The new record starts empty and is marked migrated,
+ *     so the checks that read it answer "named" (src/flow/named.ts);
+ *   - tool descriptions, whose keys changed. A changed description is
+ *     compared from the next listing on;
+ *   - taint marks for tool descriptions, which are no longer taint.
+ */
+export function migrateFacts(value: unknown): SessionFacts | null {
+  if (!isRecord(value) || (value['schemaVersion'] !== 1 && value['schemaVersion'] !== 2)) return null;
+  const destinations = isRecord(value['userDestinations']) ? value['userDestinations'] : {};
+  const counters = isRecord(value['counters']) ? value['counters'] : {};
+  const taints = Array.isArray(value['taints']) ? value['taints'].filter(isTaintMark).filter((t) => t.provenance !== 'tool_description') : [];
+  const oldKey = isRecord(value['userTerms']) && isHex(value['userTerms']['key'], 32) ? value['userTerms']['key'] : randomBytes(16).toString('hex');
+  const migrated: SessionFacts = {
+    schemaVersion: SESSION_FACTS_SCHEMA_VERSION,
+    createdAt: isTime(value['createdAt']) ? value['createdAt'] : new Date(0).toISOString(),
+    updatedAt: isTime(value['updatedAt']) ? value['updatedAt'] : new Date(0).toISOString(),
+    seq: isCount(value['seq']) ? value['seq'] : 0,
+    userDestinations: {
+      hosts: isStringArray(destinations['hosts']) ? destinations['hosts'].filter((h) => h.length <= 320).slice(0, FACT_CAPS.userHosts) : [],
+      emails: isStringArray(destinations['emails']) ? destinations['emails'].filter((e) => e.length <= 320).slice(0, FACT_CAPS.userEmails) : [],
+    },
+    userTerms: { ...emptyUserTerms(oldKey), migrated: true },
+    taints: trimTaints(taints, FACT_CAPS.taints),
+    sensitiveReads: Array.isArray(value['sensitiveReads']) ? value['sensitiveReads'].filter(isReadMark) : [],
+    toolDescriptions: {},
+    pendingDecisions: Array.isArray(value['pendingDecisions']) ? value['pendingDecisions'].filter(isPending).slice(-FACT_CAPS.pendingDecisions) : [],
+    counters: {
+      ...ZERO_COUNTERS,
+      ...Object.fromEntries(COUNTER_KEYS.filter((k) => isCount(counters[k])).map((k) => [k, counters[k]])),
+      byType: isRecord(counters['byType']) ? Object.fromEntries(Object.entries(counters['byType']).filter(([, v]) => isCount(v))) : {},
+      // The old word record is gone; that is not "dropped by saturation".
+      userTermsDropped: 0,
+    },
+  };
+  return isSessionFacts(migrated) ? migrated : null;
 }

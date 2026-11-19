@@ -232,8 +232,9 @@ describe('which content is untrusted', () => {
       type: 'mcp_exchange', timestamp: 't', content: 'Search notes.', provenance: 'tool_description',
       fields: { tool_name: 'mcp__notes__search', tool_description: 'Search notes.' },
     });
-    expect(facts.toolDescription?.key).toBe('mcp__notes__search');
-    expect(facts.toolDescription?.hash).toMatch(/^[0-9a-f]{64}$/);
+    expect(facts.toolDescription?.key).toMatch(/^[0-9a-f]{16}$/);
+    expect(facts.toolDescription?.hash).toMatch(/^[0-9a-f]{32}$/);
+    expect(facts.taint).toBeUndefined();
     expect(JSON.stringify(facts)).not.toContain('Search notes');
   });
 });

@@ -21,6 +21,7 @@ import type { DecisionLog, DecisionLogRecord } from './decision-log.js';
 import { deriveEventFacts, type FactContext } from './event-facts.js';
 import { evaluateFlowRule } from './evaluator.js';
 import { addPendingDecisions, applyEvent, countFlowEvaluation, emptyFacts, takePendingDecisions } from './facts.js';
+import { falseNamedBound, userTermsDegraded } from './named.js';
 import { FactStoreError, correlationKeyHash, eventIdHash, safeIdentifier, type SessionFactStore } from './store.js';
 import type { ATRFlowDecision, EventFacts, FlowStatus, PendingDecision, SessionFacts } from './types.js';
 
@@ -34,8 +35,26 @@ export interface FlowEvaluation {
   readonly rulesEvaluated: number;
   /** The strongest decision a matched rule declares; null when none matched or none declares one. */
   readonly decision: ATRFlowDecision | null;
+  /**
+   * The state of the session's record of what the user named, after this
+   * event. Present when the store was read. A measurement should split on
+   * `state`: in a degraded session the account, handle and target checks do
+   * not fire.
+   */
+  readonly namedRecord?: NamedRecordState;
   /** Set when the decision log could not be written. */
   readonly logError?: string;
+}
+
+export interface NamedRecordState {
+  /** `degraded`: the record is known to be incomplete, and values it cannot find are treated as named. */
+  readonly state: 'complete' | 'degraded';
+  /** `saturated`: over about 1.5 million forms of user prompts. `migrated`: facts written by an older version. */
+  readonly reason?: 'saturated' | 'migrated';
+  /** Upper bound of the probability that a form the user never wrote is reported as named. */
+  readonly falseNamedBound: number;
+  /** Slices of the filter in use. */
+  readonly slices: number;
 }
 
 export interface FlowRuntimeConfig {
@@ -174,16 +193,17 @@ export async function runFlow(rules: readonly ATRRule[], event: AgentEvent, conf
   if (key === undefined) return notEvaluated('no_correlation_key', 'the event carries no correlation key or session id');
 
   let result: Step | undefined;
+  let after: SessionFacts;
   try {
     const derived = deriveEventFacts(event, config.context);
-    await config.store.update(key, (current) => {
+    after = await config.store.update(key, (current) => {
       const stepped = step(rules, event, derived, current);
       result = stepped.result;
       return stepped.next;
     });
   } catch (error) {
     const code = error instanceof FactStoreError ? error.code : 'unexpected';
-    return notEvaluated('store_error', `${code}: ${error instanceof Error ? error.message : String(error)}`);
+    return notEvaluated(code === 'blocked' ? 'store_blocked' : 'store_error', `${code}: ${error instanceof Error ? error.message : String(error)}`);
   }
   const done = result ?? { matches: [], ran: [] };
   const logError = await writeLog(config.decisionLog, logRecords(event, key, done, config));
@@ -192,7 +212,19 @@ export async function runFlow(rules: readonly ATRRule[], event: AgentEvent, conf
     matches: done.matches,
     rulesEvaluated: rules.length,
     decision: strongest(done.matches),
+    namedRecord: namedRecordOf(after),
     ...(logError ? { logError } : {}),
+  };
+}
+
+/** The state of a session's record of what the user named, for a flow evaluation. */
+export function namedRecordOf(facts: SessionFacts): NamedRecordState {
+  const degraded = userTermsDegraded(facts);
+  return {
+    state: degraded === null ? 'complete' : 'degraded',
+    ...(degraded === null ? {} : { reason: degraded }),
+    falseNamedBound: falseNamedBound(facts),
+    slices: facts.userTerms.slices.length,
   };
 }
 

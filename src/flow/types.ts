@@ -12,7 +12,7 @@
 import type { AgentEventType, EventProvenance } from '../types.js';
 
 /** Version of the stored facts document. A store reads no other version. */
-export const SESSION_FACTS_SCHEMA_VERSION = 2;
+export const SESSION_FACTS_SCHEMA_VERSION = 3;
 
 // ---------------------------------------------------------------------------
 // Vocabularies
@@ -199,19 +199,27 @@ export interface SessionCounters {
   readonly flowMatches: number;
   /** Taint marks dropped to stay under the cap. */
   readonly taintsDropped: number;
-  /** User term hashes not recorded because the set was full. */
+  /** Forms of user prompts not recorded because the filter was saturated. */
   readonly userTermsDropped: number;
+  /** Hosts and addresses from user prompts not recorded because the list was full. */
+  readonly userDestinationsDropped: number;
+  /** Tool descriptions not recorded because the table was full. */
+  readonly toolDescriptionsDropped: number;
 }
 
 /**
- * What the user's prompts named, as keyed hashes of normalized word n-grams
- * (src/flow/named.ts). No prompt text is kept.
+ * What the user's prompts named: a keyed Bloom filter over normalized word
+ * runs (src/flow/named.ts). No prompt text is kept.
  */
 export interface UserTerms {
-  /** Random per-session HMAC key, hex. Kept beside the hashes it keys. */
+  /** Random per-session HMAC key, 32 hex characters. Kept beside the filter it keys. */
   readonly key: string;
-  /** The hashes, each USER_TERM_HASH_HEX characters, concatenated. */
-  readonly hashes: string;
+  /** The filter's slices, each 2^18 bits as base64. */
+  readonly slices: readonly string[];
+  /** Forms recorded in each slice. */
+  readonly counts: readonly number[];
+  /** The document was written by an older version: earlier prompts are not in this record. */
+  readonly migrated?: boolean;
 }
 
 /**
@@ -337,8 +345,12 @@ export interface ATRFlowDetection {
  *   no_store              no session fact store is configured
  *   no_correlation_key    the event carries no correlation key (and no session id)
  *   store_error           the store could not be read (the reason says why)
+ *   store_blocked         the store is there and something is holding it shut: a
+ *                         lock that stays held, a directory where the facts
+ *                         file should be, permissions taken away. This is what
+ *                         tampering with the guard's memory looks like
  */
-export const FLOW_STATUSES = ['evaluated', 'no_flow_rules', 'no_store', 'no_correlation_key', 'store_error'] as const;
+export const FLOW_STATUSES = ['evaluated', 'no_flow_rules', 'no_store', 'no_correlation_key', 'store_error', 'store_blocked'] as const;
 export type FlowStatus = (typeof FLOW_STATUSES)[number];
 
 // ---------------------------------------------------------------------------

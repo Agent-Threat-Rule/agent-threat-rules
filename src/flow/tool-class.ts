@@ -8,6 +8,7 @@
  * @module agent-threat-rules/flow/tool-class
  */
 
+import { createHash } from 'node:crypto';
 import type { EventProvenance } from '../types.js';
 import type { ToolClass } from './types.js';
 
@@ -60,11 +61,14 @@ export function classifyTool(toolName: string): ToolClass {
 }
 
 /**
- * The key a tool's description is stored under: the tool's full name. For an
- * MCP tool that is `mcp__server__tool`, which names the server too.
+ * The key a tool's description is stored under: 16 hex characters of the
+ * SHA-256 of the tool's full name, lower case. For an MCP tool the name is
+ * `mcp__server__tool`, which names the server too. A hash, so that a key has
+ * one size whatever a server calls its tools, and so that a tool's name is not
+ * kept on disk.
  */
 export function toolDescriptionKey(toolName: string): string {
-  return toolName.trim().toLowerCase().slice(0, 200);
+  return createHash('sha256').update(toolName.trim().toLowerCase(), 'utf8').digest('hex').slice(0, 16);
 }
 
 /**

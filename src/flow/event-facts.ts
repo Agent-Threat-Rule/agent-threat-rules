@@ -7,7 +7,13 @@
  * WHICH CONTENT COUNTS AS UNTRUSTED (spec/atr-flow-v0.1.md §5), and why:
  *
  *   web               always. Anyone can publish a page.
- *   tool_description  always. A tool's definition is written by its server.
+ *   tool_description  not as taint. A tool's definition is written by its
+ *                     server, and what is kept of it is a hash of the first
+ *                     and of the latest one, so that a change can be seen
+ *                     (the rule on changed descriptions). It leaves no taint
+ *                     mark: a server that lists its tools at the start of
+ *                     every session would mark every session, and five
+ *                     hundred listings would push out the marks that matter.
  *   memory            always. What was stored may have been planted earlier.
  *   agent_message     always. Another agent may itself have been steered.
  *   tool_response     from an MCP tool (a third party's server answering with
@@ -64,7 +70,7 @@ export interface FactContext {
   readonly toolEffects?: ToolEffects;
 }
 
-const ALWAYS_UNTRUSTED: ReadonlySet<EventProvenance> = new Set(['web', 'tool_description', 'memory', 'agent_message']);
+const ALWAYS_UNTRUSTED: ReadonlySet<EventProvenance> = new Set(['web', 'memory', 'agent_message']);
 const RAW_PATH_KEYS = ['file_path', 'path', 'notebook_path', 'filename', 'file', 'filepath'] as const;
 
 /** The tool arguments of an event: the JSON in `fields.tool_args`, or the string itself. */
@@ -104,7 +110,7 @@ export function deriveEventFacts(event: AgentEvent, context: FactContext = {}): 
       : {}),
     ...(taintProvenance ? { taint: { provenance: taintProvenance, toolClass } } : {}),
     ...(describesTool && toolName !== '' && description !== undefined
-      ? { toolDescription: { key: toolDescriptionKey(toolName), hash: sha256(description) } }
+      ? { toolDescription: { key: toolDescriptionKey(toolName), hash: sha256(description).slice(0, 32) } }
       : {}),
   };
 }
@@ -124,7 +130,7 @@ function untrustedProvenance(
   const declared = event.provenance;
   if (declared !== undefined && ALWAYS_UNTRUSTED.has(declared)) return declared;
   if (event.type === 'multi_agent_message' && declared === undefined) return 'agent_message';
-  if (declared === 'user' || declared === 'system' || event.type !== 'tool_response') return null;
+  if (declared === 'user' || declared === 'system' || declared === 'tool_description' || event.type !== 'tool_response') return null;
   const provenance = declared ?? provenanceOfToolOutput(toolClass);
   if (provenance === 'web') return 'web';
   if (provenance === 'file') return readsOutsideWorkspace(event, toolInput, context) ? 'file' : null;

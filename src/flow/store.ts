@@ -31,7 +31,13 @@ export interface SessionFactStore {
 }
 
 /** Why a store could not do what it was asked. */
-export type FactStoreErrorCode = 'lock_timeout' | 'io' | 'invalid_key';
+/**
+ *   io           the store is not there or cannot be created
+ *   blocked      the store is there and held shut (a lock that stays held, a
+ *                directory in place of the facts file, permission refused)
+ *   invalid_key  the correlation key is not a non-empty string
+ */
+export type FactStoreErrorCode = 'blocked' | 'io' | 'invalid_key';
 
 export class FactStoreError extends Error {
   constructor(

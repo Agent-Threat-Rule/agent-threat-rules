@@ -16,7 +16,6 @@ import { evaluateFlowRule } from '../src/flow/evaluator.js';
 import { validateFlowRule } from '../src/flow/validate.js';
 import { deriveEventFacts } from '../src/flow/event-facts.js';
 import { applyEvent, emptyFacts } from '../src/flow/facts.js';
-import { MAX_USER_TERMS } from '../src/flow/named.js';
 import type { ATRFlowDetection, Destination, SessionFacts } from '../src/flow/types.js';
 import type { AgentEvent, ATRRule } from '../src/types.js';
 
@@ -338,7 +337,7 @@ describe('event.effect.in and event.targets.any_not_named_by_user', () => {
   });
 
   it('once the record of what the user named is incomplete, the target predicate stops holding', () => {
-    const flood = prompt(Array.from({ length: MAX_USER_TERMS }, (_, i) => `w${i}`).join(' '));
+    const flood = prompt('x '.repeat(100_001)); // past what is read of one prompt
     const held = facts(prompt('Summarise the tickets'), flood, tainting);
     expect(held.counters.userTermsDropped).toBeGreaterThan(0);
     expect(kinds(rule, del({ file_id: 'f-88213' }), held)).toEqual([]);

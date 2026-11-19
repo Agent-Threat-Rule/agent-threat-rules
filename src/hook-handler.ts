@@ -558,19 +558,8 @@ export class HookHandler {
       this.timeoutMs
     );
 
-    // A store that could not be read means flow rules did not look at this
-    // event. That is a guard error, and it follows the guard's error policy:
-    // allowed through by default, denied under failOpen: false.
-    if (flow?.status === 'store_error') {
-      process.stderr.write(`[atr-guard] Session facts unavailable (${flow.reason ?? 'unknown'}); flow rules not evaluated\n`);
-      if (!this.failOpen) {
-        return Object.freeze({
-          decision: 'deny' as VerdictOutcome,
-          reason: `Guard error (fail-closed): session facts unavailable (${flow.reason ?? 'unknown'})`,
-          flow_status: flow.status,
-        });
-      }
-    }
+    const refused = this.storeFailure(flow, event);
+    if (refused !== null) return refused;
 
     const matchedRules = verdict.matches.map((m) => m.rule.id);
 
@@ -585,6 +574,41 @@ export class HookHandler {
         ? Object.freeze(matchedRules)
         : undefined,
     });
+  }
+
+  /**
+   * What the guard answers when the session facts could not be used, or null
+   * when the event goes on as usual.
+   *
+   *   store_error    flow rules did not look at this event. A guard error, under
+   *                  the guard's error policy: allowed through by default,
+   *                  denied under failOpen: false.
+   *   store_blocked  the store is there and held shut, which is what an agent
+   *                  clearing the guard's memory looks like. Under failOpen:
+   *                  false it is denied like any guard error. Otherwise, with
+   *                  blocking on, a tool call is not let through silently: the
+   *                  guard asks. With blocking off it reports and nothing more,
+   *                  as advisory mode always does.
+   */
+  private storeFailure(flow: { status: string; reason?: string } | undefined, event: AgentEvent): HookOutput | null {
+    if (flow?.status !== 'store_error' && flow?.status !== 'store_blocked') return null;
+    const why = flow.reason ?? 'unknown';
+    process.stderr.write(`[atr-guard] Session facts unavailable (${flow.status}: ${why}); flow rules not evaluated\n`);
+    if (!this.failOpen) {
+      return Object.freeze({
+        decision: 'deny' as VerdictOutcome,
+        reason: `Guard error (fail-closed): session facts unavailable (${why})`,
+        flow_status: flow.status,
+      });
+    }
+    if (flow.status === 'store_blocked' && this.blocking && event.type === 'tool_call') {
+      return Object.freeze({
+        decision: 'ask' as VerdictOutcome,
+        reason: `ATR could not read this session's facts (${why}), so it cannot tell whether this call follows untrusted content. Confirm it.`,
+        flow_status: flow.status,
+      });
+    }
+    return null;
   }
 
   /**

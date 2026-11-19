@@ -201,7 +201,7 @@ describe('the facts file and the decision log hold no content', () => {
     expect(facts.length).toBeGreaterThan(0);
     // ... and the hashes are there: the phrase is answerable without being readable.
     const stored = JSON.parse(facts.split('\n')[0] as string) as SessionFacts;
-    expect(stored.userTerms.hashes.length).toBeGreaterThan(0);
+    expect(stored.userTerms.slices.length).toBeGreaterThan(0);
     expect(namedByUser(stored, 'Heliotrope  MARMALADE')).toBe(true);
     expect(namedByUser(stored, 'heliotrope zeppelin')).toBe(false);
     expect(log.trim().split('\n').length).toBeGreaterThanOrEqual(2);

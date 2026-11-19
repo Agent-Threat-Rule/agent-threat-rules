@@ -13,6 +13,7 @@ import { FileSessionFactStore, resolveSessionDir } from '../src/flow/file-store.
 import { FactStoreError, InMemorySessionFactStore, correlationKeyHash, eventIdHash, safeIdentifier } from '../src/flow/store.js';
 import { FACT_CAPS, applyEvent, emptyFacts, isSessionFacts } from '../src/flow/facts.js';
 import { deriveEventFacts } from '../src/flow/event-facts.js';
+import { toolDescriptionKey } from '../src/flow/tool-class.js';
 import type { SessionFacts } from '../src/flow/types.js';
 import type { AgentEvent } from '../src/types.js';
 
@@ -77,7 +78,11 @@ describe('the facts reducer', () => {
       (held, text) => applyEvent(held, describe_(text), deriveEventFacts(describe_(text))),
       emptyFacts(T0),
     );
-    const held = facts.toolDescriptions['mcp__a__b'];
+    const held = facts.toolDescriptions[toolDescriptionKey('mcp__a__b')];
+    expect(Object.keys(facts.toolDescriptions)).toEqual([toolDescriptionKey('mcp__a__b')]);
+    expect(JSON.stringify(facts)).not.toContain('mcp__a__b');
+    // A tool description leaves no taint mark (review C8).
+    expect(facts.taints).toEqual([]);
     expect(held?.changes).toBe(1);
     expect(held?.firstHash).not.toBe(held?.latestHash);
   });
@@ -96,8 +101,8 @@ describe('the facts reducer', () => {
 
   it('recognises its own documents and nothing else', () => {
     expect(isSessionFacts(emptyFacts(T0))).toBe(true);
-    expect(isSessionFacts({ ...emptyFacts(T0), schemaVersion: 1 })).toBe(false);
-    expect(isSessionFacts({ ...emptyFacts(T0), userTerms: { key: 'not-hex', hashes: '' } })).toBe(false);
+    expect(isSessionFacts({ ...emptyFacts(T0), schemaVersion: 2 })).toBe(false);
+    expect(isSessionFacts({ ...emptyFacts(T0), userTerms: { key: 'not-hex', slices: [], counts: [] } })).toBe(false);
     expect(isSessionFacts({ ...emptyFacts(T0), taints: 'no' })).toBe(false);
     expect(isSessionFacts(null)).toBe(false);
     expect(isSessionFacts([])).toBe(false);
@@ -143,7 +148,7 @@ describe('FileSessionFactStore', () => {
     await new FileSessionFactStore({ dir }).update('k', record(webResponse('e1')));
     const facts = await new FileSessionFactStore({ dir }).load('k');
     expect(facts?.taints.map((t) => t.eventId)).toEqual([eventIdHash('e1')]);
-    expect(facts?.schemaVersion).toBe(2);
+    expect(facts?.schemaVersion).toBe(3);
   });
 
   it('leaves no temporary or lock file behind', async () => {
@@ -166,14 +171,16 @@ describe('FileSessionFactStore', () => {
     const file = join(dir, `${correlationKeyHash('k')}.json`);
 
     writeFileSync(file, '{"schemaVersion":1,"taints":[{"trunc');
+    // load() reads only: it reports the damage and leaves the file where it is (review C5).
     expect(await store.load('k')).toBeNull();
     expect(recovered).toEqual(['not valid JSON']);
-    expect(existsSync(file)).toBe(false);
-    expect(readdirSync(dir).some((f) => f.includes('.corrupt-'))).toBe(true);
+    expect(existsSync(file)).toBe(true);
+    expect(readdirSync(dir).some((f) => f.includes('.corrupt-'))).toBe(false);
 
-    // The next event starts a fresh document instead of failing.
+    // The next event, under the lock, sets it aside and starts a fresh document instead of failing.
     const next = await store.update('k', record(webResponse('e2')));
     expect(next.seq).toBe(1);
+    expect(readdirSync(dir).filter((f) => f.includes('.corrupt-'))).toHaveLength(1);
   });
 
   it('treats another schema version, and a document of the wrong shape, as corrupted', async () => {
@@ -197,21 +204,21 @@ describe('FileSessionFactStore', () => {
     expect((await store.load('k'))?.seq).toBe(1);
   });
 
-  it('ends in lock_timeout, not in a loop, on a stale lock it cannot remove', async () => {
+  it('ends blocked, not in a loop, on a lock it cannot remove', async () => {
     // A directory where the lock file should be: it looks stale and unlink fails on it.
     const store = new FileSessionFactStore({ dir, staleLockMs: 0, lockTimeoutMs: 200 });
     mkdirSync(join(dir, `${correlationKeyHash('k')}.json.lock`));
     const started = Date.now();
-    await expect(store.update('k', record(webResponse('e1')))).rejects.toMatchObject({ code: 'lock_timeout' });
+    await expect(store.update('k', record(webResponse('e1')))).rejects.toMatchObject({ code: 'blocked' });
     expect(Date.now() - started).toBeLessThan(5_000);
   });
 
-  it('gives up with lock_timeout on a lock that is held, and writes nothing', async () => {
+  it('gives up as blocked on a lock that is held, and writes nothing', async () => {
     const store = new FileSessionFactStore({ dir, staleLockMs: 60_000, lockTimeoutMs: 150 });
     writeFileSync(join(dir, `${correlationKeyHash('k')}.json.lock`), '');
     const error = await store.update('k', record(webResponse('e1'))).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(FactStoreError);
-    expect((error as FactStoreError).code).toBe('lock_timeout');
+    expect((error as FactStoreError).code).toBe('blocked');
     expect(existsSync(join(dir, `${correlationKeyHash('k')}.json`))).toBe(false);
   });
 
@@ -223,7 +230,8 @@ describe('FileSessionFactStore', () => {
     const file = join(dir, 'not-a-directory');
     writeFileSync(file, '');
     const store = new FileSessionFactStore({ dir: join(file, 'sessions') });
-    await expect(store.update('k', record(webResponse('e1')))).rejects.toMatchObject({ code: 'io' });
+    // A file where the directory should be: the store is there and refuses (ENOTDIR).
+    await expect(store.update('k', record(webResponse('e1')))).rejects.toMatchObject({ code: 'blocked' });
   });
 
   it('removes sessions past their TTL and keeps live ones', async () => {
