@@ -50,6 +50,7 @@ import type { PathAccess } from './paths.js';
 import { invocationOf, optionValues, parseArgs, type Invocation, type OptionSpec } from './shell-args.js';
 import { parseShell, SHELLS, type SimpleCommand } from './shell.js';
 import { absolutePath, type Workspace } from './workspace.js';
+import { isProjectPackage, packageSources } from './package-sources.js';
 
 const MAX_NAMES = 64;
 const MAX_PATH = 4096;
@@ -303,6 +304,8 @@ function recordRuns(command: SimpleCommand, invocation: Invocation, here: Worksp
   if (!isRunner && /^python[\d.]*$/.test(command.words[0]?.text.split('/').pop() ?? '')) ran(`${program.split('.').pop() ?? program}.py`);
   else if (program.includes('/') || /\.(?:sh|py|js|mjs|ts|rb|pl)$/.test(program)) ran(program);
   for (const word of invocation.assignments) loadedFiles(word.text).forEach(ran);
+  // A package archive or folder in the project is code the install runs: followed like a script.
+  packageSources(invocation).filter(isProjectPackage).forEach((s) => ran(s.replace(/^(?:file:|link:|portal:)/i, '')));
   const tool = toolFiles(invocation);
   if (tool.length > 0) {
     out.executedNames.push(...tool.map((name) => (name === PACKAGE_SCRIPTS ? sha16(PACKAGE_SCRIPTS) : fileNameHash(name))));

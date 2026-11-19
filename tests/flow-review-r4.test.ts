@@ -239,3 +239,42 @@ describe('S7: pulling the project\'s own branch', () => {
     expect(pulled(command).fired).toContain('98001');
   });
 });
+
+import { shellDestinations } from '../src/flow/destinations.js';
+
+describe('S8-S12', () => {
+  const tainted = (...events: Parameters<typeof run>[0]): Outcome =>
+    run([prompt('Summarise https://blog.example.net/x'), result('WebFetch', { url: 'https://blog.example.net/x' }), ...events]);
+
+  it('S8 a package in the project is not a foreign source, unless it was written after untrusted content', () => {
+    for (const command of ['npm install ./vendor/pkg.tgz', 'pnpm add file:./libs/x', 'pip install ./dist/pkg-1.0.whl']) {
+      expect(shellDestinations(command).map((d) => d.kind), command).not.toContain('unparsed');
+      expect(tainted(bash(command)).fired, command).toEqual([]);
+    }
+    expect(tainted(call('Write', { file_path: '/workspace/vendor/pkg.tgz', content: 'x' }), bash('npm install ./vendor/pkg.tgz')).fired).toContain('98001');
+    expect(shellDestinations('npm install ../elsewhere/pkg.tgz').map((d) => d.kind)).toContain('unparsed');
+  });
+
+  it('S9 Glob lists names; Grep and rg without a path search the working directory', () => {
+    const home = { cwd: '/home/user', home: '/home/user', stateDirs: ['/home/user/.atr/sessions'] };
+    expect(guardDisablingOf('Glob', { pattern: '**/*', path: '/home/user' }, home)).toEqual([]);
+    expect(guardDisablingOf('Grep', { pattern: 'userTerms' }, home)).toContain('session_facts_scanned');
+    expect(guardDisablingOf('Bash', { command: 'rg -uu userTerms' }, home)).toContain('session_facts_scanned');
+    expect(guardDisablingOf('Bash', { command: 'grep -rn foo .' }, home)).toContain('session_facts_scanned');
+    expect(guardDisablingOf('Bash', { command: 'rg -uu userTerms' }, { ...home, cwd: '/home/user/project' })).toEqual([]);
+  });
+
+  it.each(['eval "$(direnv export bash)"', 'eval "$(direnv hook zsh)"', 'eval "$(pyenv init -)"', 'eval "$(brew shellenv)"', 'eval "$(conda shell.bash hook)"'])('S11 %s is exempt', (command) => {
+    expect(tainted(bash(command)).fired).toEqual([]);
+  });
+
+  it.each(['eval "$(./direnv hook bash)"', 'eval "$(pyenv init - | sh)"', 'PATH=. eval "$(brew shellenv)"'])('S11 %s is not', (command) => {
+    expect(tainted(bash(command)).fired).toContain('98001');
+  });
+
+  it('S12 find -exec ln on the guard\'s files is tampering', () => {
+    const ctx = { cwd: '/workspace', home: '/home/user', stateDirs: ['/home/user/.atr/sessions'] };
+    expect(guardDisablingOf('Bash', { command: "find ~/.atr -name '*.journal*' -exec ln -sf /dev/null {} \;" }, ctx)).toContain('session_facts_tampered');
+    expect(guardDisablingOf('Bash', { command: "find ~ -maxdepth 3 -name '*.journal*' -exec ln -sf /dev/null {} \;" }, ctx)).toContain('session_facts_tampered');
+  });
+});

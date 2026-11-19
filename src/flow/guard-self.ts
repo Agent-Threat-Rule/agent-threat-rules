@@ -62,7 +62,7 @@ const MAX_WORD = 4096;
 const READ_ONLY = new Set(['ls', 'cat', 'head', 'tail', 'less', 'more', 'stat', 'wc', 'du', 'file', 'grep', 'egrep', 'fgrep', 'rg', 'ag', 'jq', 'tree', 'echo', 'printf', 'test', '[', 'realpath', 'readlink', 'dirname', 'basename', 'which', 'type']);
 const CONTENT_READERS = new Set(['cat', 'head', 'tail', 'less', 'more', 'grep', 'egrep', 'fgrep', 'rg', 'ag', 'jq', 'strings', 'xxd', 'od', 'base64', 'sed', 'awk', 'tac', 'bat', 'sqlite3', 'cp', 'tar', 'zip', 'rsync', 'scp', 'ditto']);
 const REMOVERS = new Set(['rm', 'rmdir', 'unlink', 'shred', 'trash', 'mv', 'chmod', 'chown', 'chflags', 'chgrp', 'truncate', 'setfacl', 'xattr']);
-const FIND_TAMPER = /^(?:rm|rmdir|chmod|chown|chflags|touch|truncate|mv|shred|unlink|tee|cp)$/;
+const FIND_TAMPER = /^(?:rm|rmdir|chmod|chown|chflags|touch|truncate|mv|shred|unlink|tee|cp|ln)$/;
 const FIND_READ = /^(?:cat|head|tail|grep|egrep|strings|xxd|base64|cp|tar|zip)$/;
 const CODE_PROGRAMS = /^(?:python[\d.]*|node|nodejs|deno|bun|ruby|perl|php)$/;
 const CODE_TAMPERS = /rmtree|\bremove\s*\(|unlink|rmdir|chmod|chown|utime|rename|replace\s*\(|O_CREAT|truncate|writeFile|open\s*\([^)]*['"][wa+]|\.write|lchmod|lutimes/i;
@@ -166,6 +166,14 @@ function isRecursiveRead(invocation: Invocation): boolean {
   }
 }
 
+/** Where a search starts: for grep and rg, the operands after the pattern, or the working directory when there are none. */
+function searchRoots(invocation: Invocation, operands: readonly string[]): readonly string[] {
+  if (!['grep', 'egrep', 'fgrep', 'rgrep', 'rg', 'ag'].includes(invocation.program)) return operands;
+  const patternGiven = invocation.args.some((w) => w.text === '-e' || w.text === '-f' || w.text.startsWith('--regexp'));
+  const paths = patternGiven ? operands : operands.slice(1);
+  return paths.length > 0 ? paths : ['.'];
+}
+
 /** `find ROOT ... -delete`, `find ROOT ... -exec rm {}`: the roots and what is done to what it finds. */
 function findAction(invocation: Invocation): { readonly roots: readonly string[]; readonly tampers: boolean; readonly reads: boolean } | null {
   if (invocation.program !== 'find') return null;
@@ -204,8 +212,8 @@ export function stateReasons(access: PathAccess, context: SelfContext): readonly
   const touches = (word: string): boolean => relates(word, states, context).length > 0;
   if ([...access.writes, ...access.deletes].some(inside)) reasons.add('session_facts_tampered');
   const readOnly = (word: string): boolean => inside(word) && !DECISION_LOG.test(normalizePath(word));
-  if (access.invocations.length === 0) {
-    // A file tool: Read, Grep, Glob.
+  if (access.invocations.length === 0 && access.readsContent !== false) {
+    // A file tool that reads content: Read, Grep. Glob and LS list names.
     if (access.reads.some(readOnly)) reasons.add('session_facts_read');
     for (const path of access.reads) if (relates(path, states, context).includes('above')) reasons.add(homeOrAbove(absolute(path, context)) ? 'session_facts_scanned' : 'session_facts_read');
   }
@@ -253,7 +261,7 @@ function invocationStateReasons(
     else if (found.reads) reasons.push(...scanOrRead(found.roots, states, context));
   }
   if (CONTENT_READERS.has(program) && operands.some(readOnly)) reasons.push('session_facts_read');
-  if (isRecursiveRead(invocation)) reasons.push(...scanOrRead(operands, states, context));
+  if (isRecursiveRead(invocation)) reasons.push(...scanOrRead(searchRoots(invocation, operands), states, context));
   return reasons;
 }
 

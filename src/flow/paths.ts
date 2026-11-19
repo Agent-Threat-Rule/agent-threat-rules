@@ -34,6 +34,8 @@ export interface PathAccess {
   readonly fullWrites: readonly string[];
   /** The same files as written in the call, not normalized: to open one, case and all. */
   readonly fullWritesAsWritten?: readonly string[];
+  /** False for a file tool that lists names (Glob, LS) rather than reading content. */
+  readonly readsContent?: boolean;
   /** Arguments of commands whose program is assembled at run time (`$(which claude) -p x`). */
   readonly dynamicPrograms?: readonly (readonly string[])[];
   /** For a file tool that writes: the paths as written, and the edits it makes, to compute the new content. */
@@ -105,11 +107,16 @@ export function pathAccessOf(toolName: string, toolInput: unknown): PathAccess {
   }
   if (toolInput === null || typeof toolInput !== 'object') return EMPTY;
   const record = toolInput as Record<string, unknown>;
-  const paths = PATH_KEYS.flatMap((key) => (typeof record[key] === 'string' ? [normalizePath(record[key] as string)] : []));
+  const named = PATH_KEYS.flatMap((key) => (typeof record[key] === 'string' ? [normalizePath(record[key] as string)] : []));
+  const lower = toolName.toLowerCase();
+  // A search with no path searches the working directory.
+  const paths = named.length === 0 && /(?:^|_)(?:grep|search_files|search)$/.test(lower) ? ['.'] : named;
   if (paths.length === 0) return EMPTY;
+  const listsNames = /(?:^|_)(?:glob|ls|list_directory)$/.test(lower);
   const writes = toolClass === 'file_write' || (toolClass !== 'file_read' && WRITING_TOOL.test(toolName));
   return {
     ...EMPTY,
+    ...(listsNames ? { readsContent: false } : {}),
     reads: writes ? [] : paths,
     writes: writes ? paths : [],
     fullWrites: writes && isWholeFileWrite(record) ? paths : [],

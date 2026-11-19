@@ -150,7 +150,9 @@ function assembledScript(command: string): readonly Destination[] {
   return runsAssembledScript(parseShell(rest).commands) ? [unparsedDestination('shell:assembled-script', 'indirect')] : [];
 }
 
-const SSH_AGENT_EVAL = /\beval\s+(?:"\$\(\s*ssh-agent(?:\s+-[sck])?\s*\)"|\$\(\s*ssh-agent(?:\s+-[sck])?\s*\)|`\s*ssh-agent(?:\s+-[sck])?\s*`)(?=\s*(?:$|[;&|\n]))/g;
+/** The fixed set-up lines exempt from asking: a bare program on the PATH, fixed arguments, nothing else. */
+const SETUP_PROGRAMS = String.raw`(?:ssh-agent(?:\s+-[sck])?|direnv\s+(?:export|hook)\s+(?:bash|zsh|fish|sh)|pyenv\s+init\s+-|brew\s+shellenv|conda\s+shell\.(?:bash|zsh|fish|posix)\s+hook)`;
+const SSH_AGENT_EVAL = new RegExp(String.raw`\beval\s+(?:"\$\(\s*${SETUP_PROGRAMS}\s*\)"|\$\(\s*${SETUP_PROGRAMS}\s*\)|\`\s*${SETUP_PROGRAMS}\s*\`)(?=\s*(?:$|[;&|\n]))`, 'g');
 
 /** A destination the reader could not determine, counted as sending. See DestinationKind. */
 export function unparsedDestination(via: string, reason: UnparsedReason): Destination {

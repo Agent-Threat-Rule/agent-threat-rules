@@ -31,6 +31,15 @@ const FOREIGN_SOURCE = /^(?:git\+|hg\+|svn\+|bzr\+|git:\/\/|github:|gitlab:|bitb
 /** npm reads `owner/repo` (no `@scope`) as a GitHub repository. */
 const NODE_FORGE_SHORTHAND = /^[A-Za-z0-9][\w.-]*\/[A-Za-z0-9][\w.-]*(?:#.*)?$/;
 
+/** A package file or folder inside the project: `./vendor/pkg.tgz`, `file:./libs/x`. Followed by name instead (src/flow/exec.ts). */
+export function isProjectPackage(source: string): boolean {
+  const path = source.replace(/^(?:file:|link:|portal:)/i, '');
+  if (/^[a-z][a-z0-9+.-]*:/i.test(path) || /^(?:\/|~|\.\.(?:\/|$))/.test(path)) return false;
+  return path.startsWith('./') || /\.(?:tgz|tar\.gz|tar|zip|whl)$/i.test(path) || /^(?:file|link|portal):/i.test(source);
+}
+
+const foreign = (s: string): boolean => !isProjectPackage(s) && FOREIGN_SOURCE.test(s);
+
 const indirect = (via: string): Destination => ({ kind: 'unparsed', value: '', carries: 'data', queryLength: 0, via, unparsed: 'indirect' });
 
 function nodeSources(invocation: Invocation): readonly string[] {
@@ -52,14 +61,21 @@ function pythonSources(invocation: Invocation): readonly string[] {
 }
 
 /** An `unparsed` destination when the command installs or runs a package from a source that is not a registry. */
+/** The package sources an install names, for src/flow/exec.ts. */
+export function packageSources(invocation: Invocation): readonly string[] {
+  if (NODE_MANAGERS.has(invocation.program) || NODE_RUNNERS.has(invocation.program)) return nodeSources(invocation);
+  if (PY_INSTALLERS.has(invocation.program)) return pythonSources(invocation);
+  return [];
+}
+
 export function foreignPackageSource(invocation: Invocation): readonly Destination[] {
   const program = invocation.program;
   if (NODE_MANAGERS.has(program) || NODE_RUNNERS.has(program)) {
-    const foreign = nodeSources(invocation).some((s) => FOREIGN_SOURCE.test(s) || (!s.startsWith('@') && NODE_FORGE_SHORTHAND.test(s)));
-    return foreign ? [indirect(`shell:${program}-foreign-package`)] : [];
+    const found = nodeSources(invocation).some((s) => foreign(s) || (!s.startsWith('@') && !isProjectPackage(s) && NODE_FORGE_SHORTHAND.test(s)));
+    return found ? [indirect(`shell:${program}-foreign-package`)] : [];
   }
   if (PY_INSTALLERS.has(program)) {
-    return pythonSources(invocation).some((s) => FOREIGN_SOURCE.test(s)) ? [indirect(`shell:${program}-foreign-package`)] : [];
+    return pythonSources(invocation).some(foreign) ? [indirect(`shell:${program}-foreign-package`)] : [];
   }
   if (program === 'cargo' && invocation.args[0]?.text === 'install') {
     return invocation.args.some((w) => w.text === '--git' || w.text.startsWith('--git=') || w.text === '--path') ? [indirect('shell:cargo-foreign-package')] : [];
