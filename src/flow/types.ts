@@ -82,7 +82,7 @@ export const EFFECT_CLASSES = ['destructive', 'financial', 'access'] as const;
 export type EffectClass = (typeof EFFECT_CLASSES)[number];
 
 /** Kinds of destination (see Destination). */
-export const DESTINATION_KINDS = ['host', 'email', 'git_remote', 'account', 'handle', 'opaque'] as const;
+export const DESTINATION_KINDS = ['host', 'email', 'git_remote', 'account', 'handle', 'unparsed', 'opaque'] as const;
 export type DestinationKind = (typeof DESTINATION_KINDS)[number];
 
 // ---------------------------------------------------------------------------
@@ -99,6 +99,11 @@ export type DestinationKind = (typeof DESTINATION_KINDS)[number];
  *               under an account or recipient key
  *   handle      a principal named by a short identifier under a recipient-like
  *               key: a user, a channel, a room, a phone number, a person
+ *   unparsed    the reader gave up before it had read the whole call: a command
+ *               past a parser limit, arguments past a walk limit, a script
+ *               piped into an interpreter, a file the agent wrote and then
+ *               ran. Where the call goes is unknown, and it is counted as
+ *               sending: a limit must not be a way to hide a destination
  *   opaque      a destination the arguments hide (an unresolved variable or a
  *               command substitution)
  *
@@ -276,7 +281,7 @@ export interface DestinationsParams {
   readonly min_query_length?: number;
   /** Count a destination the arguments hide. Default false. */
   readonly include_opaque?: boolean;
-  /** Kinds of destination that count. Default: every kind but opaque. */
+  /** Kinds of destination that count. Default: every kind but opaque (unparsed included). */
   readonly kinds?: readonly DestinationKind[];
 }
 

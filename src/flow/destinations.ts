@@ -35,6 +35,16 @@ const DESTINATION_KEYS: ReadonlySet<string> = new Set([
   'cc', 'bcc', 'email', 'emailaddress', 'remote', 'remoteurl', 'baseurl', 'link', 'href', 'address',
 ]);
 
+/**
+ * Destination keys whose value may be a host written without a scheme. A
+ * recipient key is not one of them: `to: "dana.lee"` is a person, and is read
+ * as a handle, named or not by the words of the prompts.
+ */
+const HOST_KEYS: ReadonlySet<string> = new Set([
+  'url', 'uri', 'endpoint', 'webhook', 'webhookurl', 'callback', 'callbackurl', 'destination', 'dest', 'host',
+  'hostname', 'server', 'serverurl', 'target', 'targeturl', 'remote', 'remoteurl', 'baseurl', 'link', 'href',
+]);
+
 /** Destination keys that name who receives something: the call sends data whatever its verb. */
 const RECIPIENT_KEYS: ReadonlySet<string> = new Set([
   'to', 'recipient', 'recipients', 'cc', 'bcc', 'email', 'emailaddress', 'webhook', 'webhookurl',
@@ -78,9 +88,20 @@ export function extractDestinations(toolName: string, toolInput: unknown): reado
   return mergeDestinations(argumentDestinations(toolName, toolInput));
 }
 
-/** Every destination in a shell command line. */
+/**
+ * Every destination in a shell command line. When the reader gave up before
+ * the end of the command (src/flow/shell.ts), an `unparsed` destination says
+ * so: what was not read may hold anything.
+ */
 export function shellDestinations(command: string): readonly Destination[] {
-  return parseShell(command).commands.flatMap(commandDestinations);
+  const parsed = parseShell(command);
+  const found = parsed.commands.flatMap(commandDestinations);
+  return parsed.truncated ? [...found, unparsedDestination(`shell:incomplete-${parsed.incomplete[0]}`)] : found;
+}
+
+/** A destination the reader could not determine, counted as sending. See DestinationKind. */
+export function unparsedDestination(via: string): Destination {
+  return { kind: 'unparsed', value: '', carries: 'data', queryLength: 0, via };
 }
 
 /** One entry per destination: the same host reached twice is listed once, at its strongest. */
@@ -102,21 +123,30 @@ export function mergeDestinations(found: readonly Destination[]): readonly Desti
 interface Walk {
   readonly sending: boolean;
   nodes: number;
+  /** A limit of the walk was hit: something in the arguments was not read. */
+  capped: boolean;
   readonly out: Destination[];
 }
 
 /** Destinations among the arguments of a tool that is not a shell. */
 export function argumentDestinations(toolName: string, toolInput: unknown): readonly Destination[] {
-  const walk: Walk = { sending: isSendingTool(toolName), nodes: 0, out: [] };
+  const walk: Walk = { sending: isSendingTool(toolName), nodes: 0, capped: false, out: [] };
   visit(toolInput, '', 0, walk);
-  return walk.out;
+  return walk.capped ? [...walk.out, unparsedDestination('arg:walk-limit')] : walk.out;
 }
 
 function visit(value: unknown, key: string, depth: number, walk: Walk): void {
-  if (walk.nodes >= MAX_NODES || depth > MAX_DEPTH) return;
+  if (walk.nodes >= MAX_NODES || depth > MAX_DEPTH) {
+    // Not read is not the same as nothing there: padding the arguments past a
+    // limit must not hide the one that matters.
+    walk.capped = true;
+    return;
+  }
   walk.nodes += 1;
   if (typeof value === 'string') {
-    walk.out.push(...fromArgument(value, key, walk.sending));
+    const embedded = embeddedJson(value);
+    if (embedded !== undefined) visit(embedded, key, depth + 1, walk);
+    else walk.out.push(...fromArgument(value, key, walk.sending));
   } else if (typeof value === 'number') {
     // A numeric user, channel or account id under a recipient-like key is a principal too.
     if (Number.isFinite(value) && principalRole(key) !== null) walk.out.push(...fromArgument(String(value), key, walk.sending));
@@ -127,13 +157,27 @@ function visit(value: unknown, key: string, depth: number, walk: Walk): void {
   }
 }
 
+const MAX_EMBEDDED_JSON = 262_144;
+
+/** The value of a string that is a JSON object or array, or undefined. Some tools take their request as one JSON string. */
+function embeddedJson(value: string): unknown {
+  const first = value.trimStart()[0];
+  if ((first !== '{' && first !== '[') || value.length > MAX_EMBEDDED_JSON) return undefined;
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return parsed !== null && typeof parsed === 'object' ? parsed : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function normalizeKey(key: string): string {
   return key.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
 function fromArgument(value: string, key: string, sending: boolean): readonly Destination[] {
-  if (value.length > MAX_VALUE_LENGTH) return [];
   const via = `arg:${key || 'value'}`;
+  if (value.length > MAX_VALUE_LENGTH) return fromOverlongValue(value, key, via);
   const role = principalRole(key);
   if (role !== null) {
     // A strict recipient key sends whatever the tool is called; an ambiguous one only on a sending tool.
@@ -159,6 +203,19 @@ function fromArgument(value: string, key: string, sending: boolean): readonly De
   return [];
 }
 
+/**
+ * A value too long to be read whole. Its host is read from the front, where a
+ * URL keeps it, and the call is counted as carrying data: a URL of several
+ * thousand characters is a payload. Under a destination key a value that
+ * yields no host is reported as unparsed.
+ */
+function fromOverlongValue(value: string, key: string, via: string): readonly Destination[] {
+  const head = value.slice(0, MAX_VALUE_LENGTH).split(/[\s,;]/)[0] ?? '';
+  const parsed = parseUrl(head) ?? (DESTINATION_KEYS.has(key) ? parseBareHost(head) : null);
+  if (parsed !== null) return [hostDestination(parsed.host, 'data', via, value.length)];
+  return DESTINATION_KEYS.has(key) || principalRole(key) !== null ? [unparsedDestination(`${via}:overlong`)] : [];
+}
+
 function principal(kind: 'account' | 'handle', value: string, sends: boolean, via: string): Destination {
   return { kind, value, carries: sends ? 'data' : 'none', queryLength: 0, via };
 }
@@ -181,7 +238,7 @@ function fromPrincipal(part: string, key: string, via: string, sends: boolean): 
 function fromNetworkedValue(piece: string, key: string, via: string, sends: boolean): readonly Destination[] | null {
   const email = canonicalEmail(piece);
   if (email !== null) return [{ kind: 'email', value: email, carries: 'data', queryLength: 0, via }];
-  const parsed = parseUrl(piece) ?? (DESTINATION_KEYS.has(key) ? parseBareHost(piece) : null);
+  const parsed = parseUrl(piece) ?? (HOST_KEYS.has(key) ? parseBareHost(piece) : null);
   return parsed === null ? null : [hostDestination(parsed.host, carriesOf(sends, parsed.queryLength), via, parsed.queryLength)];
 }
 

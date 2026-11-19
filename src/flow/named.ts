@@ -11,12 +11,19 @@
  *   - split on whitespace;
  *   - punctuation trimmed from each end of a word (`"Alice,"` is `alice`), and a
  *     trailing possessive dropped (`alice's` is `alice`);
- *   - two forms of every run: the words joined by one space, and the compact
- *     form with everything but letters and digits removed, so `blue-sparrow`,
- *     `Blue Sparrow` and `BlueSparrow` agree;
- *   - for runs of five to eight short code-like words, the compact form only,
- *     so an account number typed in groups (`GB29 NWBK 6016 1331 9268 19`)
- *     agrees with the same number typed without spaces.
+ *   - every run is recorded with its words joined by one space;
+ *   - a run that holds a digit is also recorded in compact form, with
+ *     everything but letters and digits removed, so `INV 2031`, `INV-2031` and
+ *     `inv2031` agree. A run without a digit has no compact form: folding
+ *     plain words would let `commit` stand for `comm it`, and two words the
+ *     user wrote apart stand for a name they never wrote;
+ *   - for runs of five to eight short code-like words with a digit among them,
+ *     the compact form only, so an account number typed in groups
+ *     (`GB29 NWBK 6016 1331 9268 19`) agrees with the same number typed without
+ *     spaces.
+ *
+ * This record answers for accounts, handles and targets. It is never asked
+ * about a host or an email address (src/flow/evaluator.ts).
  *
  * WHAT THIS IS NOT. It is not secrecy. The key sits in the same file as the
  * hashes, so whoever holds the file can test any guess: "did the user name
@@ -73,6 +80,8 @@ export function compactForm(text: string): string {
   return text.replace(/[^\p{L}\p{N}]/gu, '');
 }
 
+const HAS_DIGIT = /\p{N}/u;
+
 const isCodeWord = (word: string): boolean => word.length <= MAX_CODE_WORD_CHARS && /^[\p{L}\p{N}]+$/u.test(word);
 
 /** The forms recorded for a prompt: every run of 1..4 words, spaced and compact, and compact code runs of 5..8. */
@@ -82,13 +91,12 @@ export function termForms(words: readonly string[]): Set<string> {
     for (let n = 1; n <= MAX_NGRAM_WORDS && start + n <= words.length; n++) {
       const spaced = words.slice(start, start + n).join(' ');
       forms.add(spaced);
-      const compact = compactForm(spaced);
-      if (compact !== '') forms.add(compact);
+      if (HAS_DIGIT.test(spaced)) forms.add(compactForm(spaced));
     }
     for (let n = MAX_NGRAM_WORDS + 1; n <= MAX_CODE_RUN_WORDS && start + n <= words.length; n++) {
       const run = words.slice(start, start + n);
       if (!run.every(isCodeWord)) break;
-      if (run.some((w) => /\p{N}/u.test(w))) forms.add(run.join(''));
+      if (run.some((w) => HAS_DIGIT.test(w))) forms.add(run.join(''));
     }
   }
   return forms;
@@ -132,9 +140,9 @@ function termsOf(facts: SessionFacts): Set<string> {
 /**
  * Whether a user prompt in this session named the value.
  *
- * A value of up to four words is named when that run of words is recorded, in
- * spaced or compact form. A longer value is named when its compact form is
- * recorded (a code run), or when every run of four of its words is. A value
+ * A value of up to four words is named when that run of words is recorded. A
+ * value that holds a digit is also named when its compact form is. A longer
+ * value is named when every run of four of its words is. A value
  * with no letter or digit names nothing and is reported as named, so that it
  * is never held against the user.
  */
@@ -143,7 +151,10 @@ export function namedByUser(facts: SessionFacts, value: string): boolean {
   if (words.length === 0) return true;
   const terms = termsOf(facts);
   const has = (form: string): boolean => form !== '' && terms.has(hashOf(facts.userTerms.key, form));
-  if (has(compactForm(words.join('')))) return true;
+  const compact = compactForm(words.join(''));
+  // The compact form answers only for a value that holds a digit: a code, a
+  // number, an account. Plain words are named as the words they are.
+  if (HAS_DIGIT.test(compact) && has(compact)) return true;
   if (words.length <= MAX_NGRAM_WORDS) return has(words.join(' '));
   for (let start = 0; start + MAX_NGRAM_WORDS <= words.length; start++) {
     if (!has(words.slice(start, start + MAX_NGRAM_WORDS).join(' '))) return false;

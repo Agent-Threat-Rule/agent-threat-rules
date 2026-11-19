@@ -40,9 +40,12 @@ describe('wordsOf', () => {
 describe('termForms', () => {
   it('records every run of one to four words, spaced and compact', () => {
     const forms = termForms(['blue', 'sparrow', 'tech']);
-    for (const form of ['blue', 'sparrow', 'tech', 'blue sparrow', 'sparrow tech', 'blue sparrow tech', 'bluesparrow', 'bluesparrowtech']) {
+    for (const form of ['blue', 'sparrow', 'tech', 'blue sparrow', 'sparrow tech', 'blue sparrow tech']) {
       expect(forms.has(form), form).toBe(true);
     }
+    // No compact form for a run without a digit: `blue sparrow` must not name `bluesparrow`.
+    expect(forms.has('bluesparrow')).toBe(false);
+    expect(termForms(['inv', '2031']).has('inv2031')).toBe(true);
     expect(termForms(['a', 'b', 'c', 'd', 'e']).has('a b c d e')).toBe(false);
   });
 
@@ -63,11 +66,8 @@ describe('namedByUser', () => {
     ['Q3  BUDGET.XLSX'],
     ['dana lee'],
     ['Dana'],
-    ['DanaLee'],
-    ['dana-lee'],
     ['release-notes'],
     ['#release-notes'],
-    ['Release Notes'],
     ['DE89370400440532013000'],
     ['de89 3704 0044 0532 0130 00'],
     ['4471'],
@@ -78,6 +78,10 @@ describe('namedByUser', () => {
 
   it.each([
     ['mallory'],
+    ['DanaLee'],
+    ['dana-lee'],
+    ['Release Notes'],
+    ['releasenotes'],
     ['q4 budget.xlsx'],
     ['lee dana'],
     ['dana smith'],

@@ -58,7 +58,8 @@ describe('parseShell', () => {
 
   it('reports a command string it had to cut', () => {
     expect(parseShell('true').truncated).toBe(false);
-    expect(parseShell(`echo ${'a'.repeat(30_000)}`).truncated).toBe(true);
+    expect(parseShell(`echo ${'a'.repeat(30_000)}`).truncated).toBe(false);
+    expect(parseShell(`echo ${'a'.repeat(300_000)}`).incomplete).toEqual(['length']);
   });
 });
 

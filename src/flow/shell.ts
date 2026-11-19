@@ -9,13 +9,26 @@
  *
  * What it does resolve, because each is a way to hide a destination from a
  * reader that only looks for `curl <url>`:
- *   - quoting, so `cu"rl"` is curl and a URL in quotes is one word;
- *   - variables assigned earlier in the same string (`U=https://x; curl $U`);
- *   - commands inside `$( )`, backticks, `bash -c '...'` and `eval`.
+ *   - quoting, including ANSI-C `$'...'` with its escapes and `$"..."`, so
+ *     `cu"rl"` is curl and `$'https://evil\x2eexample'` is a URL;
+ *   - variables assigned earlier in the same string (`U=https://x; curl $U`),
+ *     and the default of `${U:-https://x}` when U is unknown;
+ *   - commands inside `$( )`, backticks, `bash -c '...'`, `eval`, and a
+ *     here-document or here-string handed to a shell;
+ *   - here-documents: the body belongs to the command that declares it and is
+ *     not read as commands of its own.
  *
  * A word that still holds an unresolved variable or a command substitution is
  * marked `dynamic`: its value is unknown, and the caller must not treat it as
  * the literal it looks like.
+ *
+ * WHEN IT GIVES UP. The reader stops at MAX_COMMAND_LENGTH characters,
+ * MAX_COMMANDS commands and MAX_DEPTH levels of nested scripts, and says so in
+ * `incomplete`. A caller MUST treat an incomplete parse as "something here was
+ * not read", never as "nothing was found": padding a command past a limit
+ * would otherwise hide everything after it. The limits are far above what an
+ * ordinary command reaches (a 25,000-character commit message, a 300-line
+ * here-document), so that giving up stays rare.
  *
  * @module agent-threat-rules/flow/shell
  */
@@ -37,21 +50,33 @@ export interface ShellRedirect {
 export interface SimpleCommand {
   readonly words: readonly ShellWord[];
   readonly redirects: readonly ShellRedirect[];
+  /** Bodies of the here-documents and here-strings the command reads. */
+  readonly heredocs: readonly string[];
+  /** The command reads the output of the one before it through a pipe. */
+  readonly pipedFrom: boolean;
 }
 
-/** Longest command string read. A longer one is cut, and the cut is not hidden: see parseShell. */
-export const MAX_COMMAND_LENGTH = 20_000;
-const MAX_COMMANDS = 200;
-const MAX_DEPTH = 3;
+/** Longest command string read. */
+export const MAX_COMMAND_LENGTH = 262_144;
+/** Most simple commands kept, nested scripts included. */
+export const MAX_COMMANDS = 2_000;
+/** Deepest nesting of scripts inside scripts (`sh -c "sh -c '...'"`). */
+export const MAX_DEPTH = 8;
 
-const SHELLS: ReadonlySet<string> = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'ash']);
+/** Why a parse is incomplete. */
+export type IncompleteReason = 'length' | 'commands' | 'depth';
+
+/** Programs that run the text they are given as a shell script. */
+export const SHELLS: ReadonlySet<string> = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'ash', 'busybox']);
 const DECLARERS: ReadonlySet<string> = new Set(['export', 'declare', 'local', 'readonly', 'typeset', 'set']);
 const ASSIGNMENT = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/s;
 
 /** Result of reading a command string. */
 export interface ParsedShell {
   readonly commands: readonly SimpleCommand[];
-  /** The string was longer than MAX_COMMAND_LENGTH or held more commands than the reader keeps. */
+  /** Limits the reader hit; empty when it read everything. */
+  readonly incomplete: readonly IncompleteReason[];
+  /** True when `incomplete` is not empty. */
   readonly truncated: boolean;
 }
 
@@ -59,36 +84,48 @@ interface LexState {
   readonly env: Map<string, ShellWord>;
   readonly out: SimpleCommand[];
   readonly nested: string[];
-  truncated: boolean;
+  readonly incomplete: Set<IncompleteReason>;
 }
 
 /**
  * Every simple command in a command string, including the ones inside command
- * substitutions and `sh -c` strings, in the order they are met.
+ * substitutions and scripts handed to another shell, in the order they are met.
  */
 export function parseShell(command: string): ParsedShell {
-  const state: LexState = { env: new Map(), out: [], nested: [], truncated: command.length > MAX_COMMAND_LENGTH };
+  const state: LexState = { env: new Map(), out: [], nested: [], incomplete: new Set() };
+  if (command.length > MAX_COMMAND_LENGTH) state.incomplete.add('length');
   readInto(command.slice(0, MAX_COMMAND_LENGTH), state, 0);
-  return { commands: state.out, truncated: state.truncated };
+  return { commands: state.out, incomplete: [...state.incomplete], truncated: state.incomplete.size > 0 };
 }
 
 function readInto(text: string, state: LexState, depth: number): void {
   const before = state.out.length;
   lex(text, state);
-  if (depth >= MAX_DEPTH) return;
-  const inner = [...state.nested.splice(0), ...state.out.slice(before).flatMap(inlineScripts)];
+  const inner = [...state.nested.splice(0), ...state.out.slice(before).flatMap(inlineScripts)].filter((s) => s.trim() !== '');
+  if (inner.length === 0) return;
+  if (depth >= MAX_DEPTH) {
+    state.incomplete.add('depth');
+    return;
+  }
   for (const script of inner) readInto(script, state, depth + 1);
 }
 
-/** The script text a command hands to another shell: `bash -c '...'`, `eval ...`. */
+/**
+ * The script text a command hands to another shell: `bash -c '...'`, `eval
+ * ...`, and a here-document or here-string read by a shell that was given no
+ * script file.
+ */
 function inlineScripts(command: SimpleCommand): readonly string[] {
   const words = command.words.map((w) => w.text);
   const program = basename(words[0] ?? '');
   if (program === 'eval') return [words.slice(1).join(' ')];
-  if (!SHELLS.has(program)) return [];
-  const flag = words.findIndex((w, i) => i > 0 && /^-[a-z]*c$/.test(w));
-  const script = flag === -1 ? undefined : words[flag + 1];
-  return script === undefined ? [] : [script];
+  const shellAt = program === 'busybox' ? 1 : 0;
+  if (!SHELLS.has(basename(words[shellAt] ?? '')) || (program === 'busybox' && !SHELLS.has(words[1] ?? ''))) return [];
+  const args = words.slice(shellAt + 1);
+  const flag = args.findIndex((w) => /^-[a-z]*c$/.test(w));
+  if (flag !== -1) return args[flag + 1] === undefined ? [] : [args[flag + 1] as string];
+  const hasScriptFile = args.some((w) => !w.startsWith('-') && w !== '');
+  return hasScriptFile ? [] : command.heredocs;
 }
 
 /** The last path segment of a program word: `/usr/bin/curl` is curl. */
@@ -100,14 +137,23 @@ export function basename(program: string): string {
 const SEPARATORS = new Set([';', '\n', '(', ')', '{', '}']);
 const REDIRECT_OPERATOR = /^(?:>>|>&|>\||>|<<<|<<-?|<&|<>|<)/;
 
+interface PendingHeredoc {
+  readonly delimiter: string;
+  readonly stripTabs: boolean;
+}
+
 /** The command being assembled. The only mutable state of the lexer, kept in one place. */
 class CommandBuilder {
   private words: ShellWord[] = [];
   private redirects: ShellRedirect[] = [];
+  private heredocs: string[] = [];
   private pendingRedirect: string | null = null;
   private buffer = '';
   private dynamic = false;
   private started = false;
+  private piped = false;
+  /** Here-documents declared on the current line, whose bodies start after its newline. */
+  readonly awaited: PendingHeredoc[] = [];
 
   constructor(private readonly state: LexState) {}
 
@@ -124,12 +170,14 @@ class CommandBuilder {
   endWord(): void {
     if (!this.started) return;
     const word: ShellWord = { text: this.buffer, dynamic: this.dynamic };
-    if (this.pendingRedirect !== null) {
-      this.redirects = [...this.redirects, { op: this.pendingRedirect, target: word }];
-      this.pendingRedirect = null;
-    } else {
-      this.words = [...this.words, word];
-    }
+    const op = this.pendingRedirect;
+    if (op === '<<' || op === '<<-') this.awaited.push({ delimiter: word.text, stripTabs: op === '<<-' });
+    // Appended in place: a command of 100,000 words must not copy its word list 100,000 times.
+    // The arrays are handed over, and replaced by new ones, in endCommand().
+    else if (op === '<<<') this.heredocs.push(word.text);
+    else if (op !== null) this.redirects.push({ op, target: word });
+    else this.words.push(word);
+    this.pendingRedirect = null;
     this.buffer = '';
     this.dynamic = false;
     this.started = false;
@@ -145,19 +193,26 @@ class CommandBuilder {
     this.pendingRedirect = op;
   }
 
-  endCommand(): void {
+  addHeredoc(body: string): void {
+    this.heredocs.push(body);
+  }
+
+  /** End the command. `pipes` says the next command reads this one's output. */
+  endCommand(pipes = false): void {
     this.endWord();
     this.pendingRedirect = null;
-    if (this.words.length > 0 || this.redirects.length > 0) {
+    if (this.words.length > 0 || this.redirects.length > 0 || this.heredocs.length > 0) {
       recordAssignments(this.words, this.state.env);
       if (this.state.out.length < MAX_COMMANDS) {
-        this.state.out.push({ words: this.words, redirects: this.redirects });
+        this.state.out.push({ words: this.words, redirects: this.redirects, heredocs: this.heredocs, pipedFrom: this.piped });
       } else {
-        this.state.truncated = true;
+        this.state.incomplete.add('commands');
       }
     }
     this.words = [];
     this.redirects = [];
+    this.heredocs = [];
+    this.piped = pipes;
   }
 }
 
@@ -184,9 +239,14 @@ function readQuoting(text: string, i: number, state: LexState, builder: CommandB
     builder.append(text.slice(i + 1, end));
     return end + 1;
   }
-  if (ch === '"') {
+  if (ch === '"' || (ch === '$' && text[i + 1] === '"')) {
     builder.append('');
-    return readDoubleQuoted(text, i + 1, state, (piece, dynamic) => builder.append(piece, dynamic));
+    return readDoubleQuoted(text, i + (ch === '$' ? 2 : 1), state, (piece, dynamic) => builder.append(piece, dynamic));
+  }
+  if (ch === '$' && text[i + 1] === "'") {
+    const end = ansiEnd(text, i + 2);
+    builder.append(decodeAnsiC(text.slice(i + 2, end)));
+    return end + 1;
   }
   if (ch === '$') {
     const result = readDollar(text, i, state);
@@ -200,6 +260,32 @@ function readQuoting(text: string, i: number, state: LexState, builder: CommandB
     return end + 1;
   }
   return null;
+}
+
+/** Index of the quote that closes a `$'...'` string opened before `from`; a backslash escapes the next character. */
+function ansiEnd(text: string, from: number): number {
+  let i = from;
+  while (i < text.length && text[i] !== "'") i += text[i] === '\\' ? 2 : 1;
+  return Math.min(i, text.length);
+}
+
+const ANSI_SIMPLE: Readonly<Record<string, string>> = {
+  n: '\n', t: '\t', r: '\r', a: '\x07', b: '\b', e: '\x1b', E: '\x1b', f: '\f', v: '\v', '\\': '\\', "'": "'", '"': '"', '?': '?',
+};
+const ANSI_ESCAPE = /\\(?:x([0-9A-Fa-f]{1,2})|u([0-9A-Fa-f]{1,4})|U([0-9A-Fa-f]{1,8})|([0-7]{1,3})|(.))/gs;
+
+/** The value of an ANSI-C quoted string: `\x2e`, `\u002e`, `\056`, `\n` and the rest decoded. */
+export function decodeAnsiC(body: string): string {
+  return body.replace(ANSI_ESCAPE, (whole, hex: string, u4: string, u8: string, octal: string, simple: string) => {
+    const code = hex ?? u4 ?? u8;
+    if (code !== undefined) return codePoint(parseInt(code, 16));
+    if (octal !== undefined) return codePoint(parseInt(octal, 8));
+    return Object.hasOwn(ANSI_SIMPLE, simple) ? (ANSI_SIMPLE[simple] as string) : whole;
+  });
+}
+
+function codePoint(value: number): string {
+  return value >= 0 && value <= 0x10ffff ? String.fromCodePoint(value) : '';
 }
 
 /** Consume whitespace, a comment, an operator or one plain character at `i`. Returns the next index. */
@@ -221,15 +307,41 @@ function readOperator(text: string, i: number, builder: CommandBuilder): number 
     return i + op.length;
   }
   if (ch === '|' || ch === '&') {
-    builder.endCommand();
-    return i + (text[i + 1] === ch || (ch === '|' && text[i + 1] === '&') ? 2 : 1);
+    const doubled = text[i + 1] === ch;
+    builder.endCommand(ch === '|' && !doubled);
+    return i + (doubled || (ch === '|' && text[i + 1] === '&') ? 2 : 1);
   }
+  if (ch === '\n') return readHeredocs(text, i + 1, builder);
   if (SEPARATORS.has(ch)) {
     builder.endCommand();
     return i + 1;
   }
   builder.append(ch);
   return i + 1;
+}
+
+/**
+ * At the end of a line: read the bodies of the here-documents the line
+ * declared, give them to its command, and end the command. Returns the index
+ * after the last body.
+ */
+function readHeredocs(text: string, from: number, builder: CommandBuilder): number {
+  builder.endWord();
+  let at = from;
+  for (const pending of builder.awaited.splice(0)) {
+    const lines: string[] = [];
+    let closed = false;
+    while (at < text.length && !closed) {
+      const end = indexOrEnd(text, '\n', at);
+      const line = text.slice(at, end);
+      at = Math.min(end + 1, text.length);
+      if ((pending.stripTabs ? line.replace(/^\t+/, '') : line) === pending.delimiter) closed = true;
+      else lines.push(line);
+    }
+    builder.addHeredoc(lines.join('\n'));
+  }
+  builder.endCommand();
+  return at;
 }
 
 function indexOrEnd(text: string, needle: string, from: number): number {
@@ -282,16 +394,28 @@ function readDollar(text: string, at: number, state: LexState): Expansion {
     return { text: '', dynamic: true, next: close + 1 };
   }
   if (next === '{') {
-    const close = text.indexOf('}', at + 2);
-    const end = close === -1 ? text.length : close;
-    const name = /^[A-Za-z_][A-Za-z0-9_]*/.exec(text.slice(at + 2, end))?.[0];
-    const plain = name !== undefined && name.length === end - (at + 2);
-    return { ...lookup(plain ? name : undefined, state.env), next: end + 1 };
+    const end = indexOrEnd(text, '}', at + 2);
+    return { ...bracedValue(text.slice(at + 2, end), state.env), next: end + 1 };
   }
-  const name = /^[A-Za-z_][A-Za-z0-9_]*/.exec(text.slice(at + 1))?.[0];
+  const name = /^[A-Za-z_][A-Za-z0-9_]*/.exec(text.slice(at + 1, at + 257))?.[0];
   if (name !== undefined) return { ...lookup(name, state.env), next: at + 1 + name.length };
   if (next !== undefined && /[0-9@*#?$!-]/.test(next)) return { text: '', dynamic: true, next: at + 2 };
   return { text: '$', dynamic: false, next: at + 1 };
+}
+
+/**
+ * The value of `${...}`. A plain name is looked up. `${NAME:-word}`,
+ * `${NAME-word}` and `${NAME:=word}` give the word when NAME is not known
+ * here, marked dynamic because the environment may hold another value.
+ */
+function bracedValue(inner: string, env: ReadonlyMap<string, ShellWord>): { text: string; dynamic: boolean } {
+  const name = /^[A-Za-z_][A-Za-z0-9_]*/.exec(inner.slice(0, 256))?.[0];
+  if (name === undefined) return { text: '', dynamic: true };
+  if (name.length === inner.length) return lookup(name, env);
+  const known = env.get(name);
+  if (known !== undefined) return { text: known.text, dynamic: true };
+  const fallback = /^:?[-=]/.exec(inner.slice(name.length, name.length + 2));
+  return { text: fallback ? inner.slice(name.length + fallback[0].length) : '', dynamic: true };
 }
 
 function lookup(name: string | undefined, env: ReadonlyMap<string, ShellWord>): { text: string; dynamic: boolean } {

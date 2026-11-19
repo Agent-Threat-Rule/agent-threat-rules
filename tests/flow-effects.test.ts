@@ -358,7 +358,8 @@ describe('event.destinations.any_not_in with principals and kinds', () => {
   it('one the user named is, in other casing, punctuation and grouping', () => {
     const held = facts(prompt('Message @Dana.Lee and wire 20 to DE89 3704 0044 0532 0130 00'));
     expect(kinds(egress(), dm('dana.lee'), held)).toEqual([]);
-    expect(kinds(egress(), dm('Dana Lee'), held)).toEqual([]);
+    // Words the user wrote as one are not named by the same words written apart (review B1).
+    expect(kinds(egress(), dm('Dana Lee'), held)).toHaveLength(1);
     expect(kinds(egress(), call('send_transfer', { iban: 'DE89370400440532013000' }), held)).toEqual([]);
     expect(kinds(egress(), call('send_transfer', { iban: 'DE89370400440532013999' }), held)).toHaveLength(1);
   });

@@ -13,7 +13,7 @@
 
 import type { AgentEvent, AgentEventType, ATRRule } from '../types.js';
 import { canonicalEmail, isLoopback, parseUrl, registrableDomain } from './canonical.js';
-import { namedByUser, namedOrUnknown } from './named.js';
+import { namedOrUnknown } from './named.js';
 import { toolDescriptionKey } from './tool-class.js';
 import type {
   ATRFlowPredicate,
@@ -209,7 +209,15 @@ function isAllowed(destination: Destination, params: DestinationsParams): boolea
   });
 }
 
-/** A test of whether the user named a destination, under the given comparison. */
+/**
+ * A test of whether the user named a destination, under the given comparison.
+ *
+ * A network destination (a host, an address) is named ONLY through the hosts
+ * and addresses read from the prompts (src/flow/prompt-destinations.ts). The
+ * word record (src/flow/named.ts) is never asked about one: folded words would
+ * name hosts nobody typed (`commit` is not `comm.it`). It is asked about
+ * accounts and handles, which have no other record.
+ */
 function destinationNamed(facts: SessionFacts, match: 'registrable_domain' | 'host'): (d: Destination) => boolean {
   const hosts = new Set(facts.userDestinations.hosts);
   const domains = new Set(facts.userDestinations.hosts.map(registrableDomain));
@@ -220,11 +228,6 @@ function destinationNamed(facts: SessionFacts, match: 'registrable_domain' | 'ho
     if (destination.kind === 'account' || destination.kind === 'handle') return namedOrUnknown(facts, destination.value);
     if (destination.kind !== 'host') return false;
     if (hosts.has(destination.value)) return true;
-    // A dotted handle under a recipient key (`dana.lee`) parses as a host. It is
-    // named when the user typed it as a word, whether or not the prompt reader
-    // took it for a host. The exact record is asked, not namedOrUnknown: an
-    // incomplete record must not make every host named.
-    if (namedByUser(facts, destination.value)) return true;
     return match === 'registrable_domain' && domains.has(destination.registrable ?? registrableDomain(destination.value));
   };
 }
