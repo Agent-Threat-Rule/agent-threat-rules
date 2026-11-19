@@ -256,7 +256,7 @@ such a host is read.
 |------------|----------------------------|
 | shell | The command line is parsed into simple commands. Each network program has a reader: curl, wget, HTTPie, ssh, scp, rsync, sftp, ftp, nc, socat, openssl s_client, git (push, remote, config, clone, fetch, pull), npm/pnpm/yarn/bun, pip/uv, twine, cargo, gem, docker/podman push, gh, mail programs, dig/nslookup/host/ping. `/dev/tcp/host/port` is read anywhere. Code passed inline to an interpreter (`python -c`, `node -e`) is scanned for URLs. Any other program is read only for arguments that are a URL from end to end. |
 | file tools, search tools | None. A path is not a destination, and a search query goes to the host's own provider. |
-| any other tool | Arguments under the keys tools use for a destination (`url`, `uri`, `endpoint`, `webhook`, `to`, `recipient`, `recipients`, `cc`, `bcc`, `host`, `server`, `target`, `destination`, ...), and any string argument that is a URL from end to end. Free text is not scanned for links. |
+| any other tool | Arguments under the keys tools use for a destination (`url`, `uri`, `endpoint`, `webhook`, `to`, `recipient`, `recipients`, `cc`, `bcc`, `host`, `server`, `target`, `destination`, ...), and any string argument that is a URL from end to end. Free text is not scanned for links. A host carries `data` when the tool's name says it sends, or when the object that holds the URL also holds a non-empty request body (`body`, `data`, `payload`, `json`, `form`, `attachment`, `upload`). |
 
 The shell reader resolves, before it looks for a destination: quoting
 (`cu"rl"`, and ANSI-C `$'\x68ttps://...'`), variables assigned earlier in the
@@ -947,6 +947,12 @@ A host that wants flow rules to fire:
    with `parentEventId` and `outcome`).
 2. Gives the engine a `SessionFactStore`.
 3. Reads the decision back and acts on it.
+
+Tool results are not optional. A sensitive read is recorded from the result
+of the call that made it (§5.5), and untrusted content from the result that
+brought it in. A host that reports tool calls alone gets the destination
+checks against an unmarked session: ATR-2026-98002 then fires only when one
+call both reads a credential and sends it.
 
 ```ts
 import { ATREngine, InMemorySessionFactStore, loadRulesFromDirectory } from 'agent-threat-rules';

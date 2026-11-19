@@ -103,7 +103,9 @@ const readCurl: Reader = (args) => {
   const method = optionValues(parsed, ['-X', '--request']).some((v) => UPLOAD_METHODS.test(v.text));
   // Any option value assembled at run time can carry data out: a header, a user agent, credentials, a referer.
   const dynamicOption = parsed.options.some((o) => o.value?.dynamic === true);
-  const base: Carries = method || dynamicOption || hasOption(parsed, CURL_UPLOAD) ? 'data' : 'none';
+  // curl has accepted a long option cut short (`--data-b`); a prefix of an upload option is read as one.
+  const abbreviated = parsed.options.some((o) => o.name.length > 3 && CURL_UPLOAD.some((u) => u.startsWith('--') && u !== o.name && u.startsWith(o.name)));
+  const base: Carries = method || dynamicOption || abbreviated || hasOption(parsed, CURL_UPLOAD) ? 'data' : 'none';
   const targets = [...parsed.positionals, ...optionValues(parsed, ['--url', '-x', '--proxy'])];
   return [
     ...targets.flatMap((w) => fromWord(w, base, 'shell:curl', {}, true)),

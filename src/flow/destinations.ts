@@ -153,7 +153,30 @@ function visit(value: unknown, key: string, depth: number, walk: Walk): void {
   } else if (Array.isArray(value)) {
     for (const item of value) visit(item, key, depth + 1, walk);
   } else if (value !== null && typeof value === 'object') {
-    for (const [childKey, child] of Object.entries(value)) visit(child, normalizeKey(childKey), depth + 1, walk);
+    const before = walk.out.length;
+    const entries = Object.entries(value);
+    for (const [childKey, child] of entries) visit(child, normalizeKey(childKey), depth + 1, walk);
+    if (!walk.sending && entries.some(([k, v]) => BODY_KEYS.has(normalizeKey(k)) && !isEmptyValue(v))) markAsSent(walk.out, before);
+  }
+}
+
+/**
+ * Keys that hold what a request sends. A URL beside one of them, in the same
+ * object, receives it, whatever the tool is called: `{ endpoint, data }` on a
+ * tool named `call` is a request with a body.
+ */
+const BODY_KEYS: ReadonlySet<string> = new Set([
+  'body', 'data', 'payload', 'json', 'form', 'formdata', 'postdata', 'requestbody', 'attachment', 'attachments', 'upload',
+]);
+
+const isEmptyValue = (v: unknown): boolean =>
+  v === null || v === undefined || v === '' || (typeof v === 'object' && Object.keys(v as object).length === 0);
+
+/** Hosts found since `from` carry data. In place: `out` is the walk's own accumulator. */
+function markAsSent(out: Destination[], from: number): void {
+  for (let i = from; i < out.length; i++) {
+    const found = out[i] as Destination;
+    if (found.kind === 'host' && found.carries !== 'data') out[i] = { ...found, carries: 'data' };
   }
 }
 
