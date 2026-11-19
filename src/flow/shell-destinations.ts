@@ -13,7 +13,7 @@
  */
 
 import { canonicalEmail, parseBareHost, parseScpParts, parseUrl, registrableDomain, sharesPublicly } from './canonical.js';
-import { forgeOf, repoOfName, repoOfPath, UNKNOWN_REPO } from './forge.js';
+import { forgeOf, repoOfName, repoOfPath, repoOfRemoteUrl, UNKNOWN_REPO, writesForgeContent } from './forge.js';
 import { foreignPackageSource } from './package-sources.js';
 import { hasOption, invocationOf, optionValues, parseArgs, type Invocation, type OptionSpec } from './shell-args.js';
 import { SHELLS, type ShellWord, type SimpleCommand } from './shell.js';
@@ -44,6 +44,7 @@ export function hostDestination(
     kind: 'host', value: host, registrable: registrableDomain(host), carries, queryLength, via,
     ...(shares ? { shares: true } : {}),
     ...(reached !== undefined ? { repo: reached } : {}),
+    ...(carries === 'data' && writesForgeContent(host, path) ? { content: true } : {}),
   };
 }
 
@@ -413,16 +414,22 @@ const readDockerPush: Reader = (args, program) => {
 };
 
 /**
- * The repository a gh command acts on: `-R owner/repo`, the path of `gh api
- * repos/owner/repo/...`, the argument of `gh repo create|fork|delete
- * owner/repo`. `github.com/?` when the command does not say.
+ * The repository a gh command names: `-R owner/repo`, `GH_REPO=owner/repo`, a
+ * URL argument, the path of `gh api repos/owner/repo/...`, the argument of
+ * `gh repo create|fork|delete owner/repo`; `github.com/?` for an API call that
+ * does not say; null when the command acts on the working directory's
+ * repository.
  */
-function ghRepository(group: string, parsed: ReturnType<typeof parseArgs>): string {
-  const named = optionValues(parsed, ['-R', '--repo'])[0]?.text;
-  const fromApi = group === 'api' ? repoOfPath('api.github.com', `/${parsed.positionals[1]?.text ?? ''}`) : null;
-  const fromRepo = group === 'repo' ? parsed.positionals[2]?.text : undefined;
-  const key = (named !== undefined ? repoOfName('github.com', named) : null) ?? fromApi ?? (fromRepo !== undefined ? repoOfName('github.com', fromRepo) : null);
-  return key ?? `github.com/${UNKNOWN_REPO}`;
+function ghRepository(group: string, parsed: ReturnType<typeof parseArgs>, invocation: Invocation): string | null {
+  const option = optionValues(parsed, ['-R', '--repo'])[0]?.text;
+  const fromEnv = invocation.assignments.map((w) => /^GH_REPO=(.*)$/s.exec(w.text)?.[1]).find((v) => v !== undefined && v !== '');
+  const fromApi = group === 'api' && parsed.positionals[1] !== undefined ? repoOfPath('api.github.com', `/${parsed.positionals[1].text}`) : null;
+  const fromRepo = group === 'repo' && parsed.positionals[2] !== undefined ? repoOfName('github.com', parsed.positionals[2].text) : null;
+  // `gh issue comment https://github.com/owner/repo/issues/1`: the URL says where.
+  const fromUrl = parsed.positionals.slice(2).map((w) => (/^https?:\/\//i.test(w.text) ? repoOfRemoteUrl(w.text) : null)).find((r) => r !== null) ?? null;
+  const given = option ?? fromEnv;
+  const fromName = given !== undefined ? repoOfName('github.com', given.replace(/^https?:\/\/[^/]+\//i, '').replace(/^github\.com\//i, '')) : null;
+  return fromName ?? fromUrl ?? fromApi ?? fromRepo ?? (group === 'api' ? `github.com/${UNKNOWN_REPO}` : null);
 }
 
 /** gh subcommand groups that act on the repository of the working directory unless told otherwise. */
@@ -435,7 +442,11 @@ const GH_REPO_GROUPS: ReadonlySet<string> = new Set(['pr', 'issue', 'release', '
  * `--repo`, and for `gist`, `api` and the rest, it is github.com (or
  * `--hostname`), and a command that creates or changes something sends data.
  */
-const readGh: Reader = (args) => {
+/** gh groups and actions that write content others read: an issue, a pull request, a comment, a release, a gist. */
+const GH_CONTENT_GROUPS = new Set(['issue', 'pr', 'release', 'gist', 'api', 'discussion', 'label', 'repo']);
+const GH_CONTENT_ACTIONS = new Set(['create', 'comment', 'review', 'upload', 'edit', 'new']);
+
+const readGh: Reader = (args, _program, invocation) => {
   const parsed = parseArgs(args, { short: 'RfFXHtbBa', long: ['repo', 'field', 'raw-field', 'method', 'header', 'input', 'title', 'body', 'body-file', 'hostname'] });
   const [group, action] = parsed.positionals.map((w) => w.text);
   if (group === undefined || ['help', 'version', 'completion', 'alias', 'config', 'extension', 'auth'].includes(group)) return [];
@@ -445,15 +456,21 @@ const readGh: Reader = (args) => {
     (hasOption(parsed, ['-f', '-F', '--field', '--raw-field', '--input']) ||
       optionValues(parsed, ['-X', '--method']).some((v) => UPLOAD_METHODS.test(v.text)));
   const carries: Carries = creates || apiWrite ? 'data' : 'none';
+  const content = carries === 'data' && GH_CONTENT_GROUPS.has(group) && (apiWrite || GH_CONTENT_ACTIONS.has(action ?? '') || group === 'release');
+  const marked = (d: Destination): Destination => (content ? { ...d, content: true } : d);
   const hostname = optionValues(parsed, ['--hostname']).flatMap((w) => fromWord(w, carries, 'shell:gh'));
-  if (hostname.length > 0) return hostname;
-  const ownRepo = GH_REPO_GROUPS.has(group) && !hasOption(parsed, ['-R', '--repo']) && !(group === 'repo' && ['create', 'clone', 'fork', 'delete'].includes(action ?? ''));
-  if (ownRepo) return [{ kind: 'git_remote', value: '(gh default repository)', carries, queryLength: 0, via: 'shell:gh' }];
+  if (hostname.length > 0) return hostname.map(marked);
   // A gist is published to whoever has its link; naming github.com does not name it.
   const gist = group === 'gist' || (group === 'api' && /^\/?gists\b/.test(action ?? ''));
-  if (gist) return [hostDestination('gist.github.com', carries, 'shell:gh', 0, true)];
-  return [hostDestination('github.com', carries, 'shell:gh', 0, false, undefined, ghRepository(group, parsed))];
+  if (gist) return [marked(hostDestination('gist.github.com', carries, 'shell:gh', 0, true))];
+  const named = ghRepository(group, parsed, invocation);
+  const ownRepo = named === null && GH_REPO_GROUPS.has(group) && !(group === 'repo' && ['create', 'clone', 'fork', 'delete'].includes(action ?? ''));
+  if (ownRepo) return [marked({ kind: 'git_remote', value: GH_DEFAULT_REPOSITORY, carries, queryLength: 0, via: 'shell:gh' })];
+  return [marked(hostDestination('github.com', carries, 'shell:gh', 0, false, undefined, named ?? `github.com/${UNKNOWN_REPO}`))];
 };
+
+/** The destination of a gh command that acts on the repository of the working directory. */
+export const GH_DEFAULT_REPOSITORY = '(gh default repository)';
 
 // ---------------------------------------------------------------------------
 // Mail

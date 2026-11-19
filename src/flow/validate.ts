@@ -50,6 +50,7 @@ const PARAMETER_CHECKS: Readonly<Record<string, (p: Params) => string[]>> = {
     ...(p['classes'] === undefined ? ['classes is required'] : subset(p, 'classes', EFFECT_CLASSES)),
   ],
   'event.targets.any_not_named_by_user': (p) => known(p, []),
+  'event.writes_forge_content': (p) => known(p, []),
   'event.disables_guard': (p) => [...known(p, ['reasons']), ...subset(p, 'reasons', GUARD_OFF_REASONS)],
   'tool_description.changed_since_first_seen': (p) => known(p, []),
 };

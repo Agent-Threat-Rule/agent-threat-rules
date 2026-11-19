@@ -133,6 +133,9 @@ function kindsOf(name: string, params: Record<string, unknown>, input: FlowInput
       return effectIn(params as unknown as EffectParams, input);
     case 'event.targets.any_not_named_by_user':
       return unnamedTargets(input);
+    case 'event.writes_forge_content':
+      // Content on a forge (an issue, a comment, a release, a file), to any repository, the workspace's own included.
+      return input.derived.destinations.some((d) => d.content === true && d.carries === 'data') ? ['forge_content:write'] : [];
     case 'event.disables_guard':
       return input.derived.guardDisabling
         .filter((code) => !Array.isArray(params['reasons']) || (params['reasons'] as unknown[]).includes(code))

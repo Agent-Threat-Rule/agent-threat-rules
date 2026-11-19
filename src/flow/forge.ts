@@ -23,6 +23,8 @@
  * @module agent-threat-rules/flow/forge
  */
 
+import { posix } from 'node:path';
+
 /** Forge hosts, and the host whose repositories an API host writes to. */
 const FORGES: Readonly<Record<string, string>> = {
   'github.com': 'github.com',
@@ -59,7 +61,8 @@ function ownerRepo(segments: readonly string[]): string | null {
 export function repoOfPath(host: string, path: string): string | null {
   const forge = forgeOf(host);
   if (forge === null) return null;
-  let segments = path.split('/').filter((s) => s !== '').map((s) => decodeURIComponentSafe(s));
+  // Decoded first and `..` resolved, as the server does: `me/r/../../attacker/x` and `me%2Fr%2F..` reach attacker/x.
+  let segments = posix.normalize(`/${decodeURIComponentSafe(path)}`).split('/').filter((s) => s !== '' && s !== '.');
   if (host === 'api.github.com' || host === 'uploads.github.com') segments = segments[0] === 'repos' ? segments.slice(1) : [];
   else if (host === 'api.bitbucket.org') segments = segments[1] === 'repositories' ? segments.slice(2) : [];
   else if (/^api$/.test(segments[0] ?? '') && /^v\d$/.test(segments[1] ?? '')) {
@@ -124,4 +127,12 @@ export function repoNamed(repo: string, named: readonly string[]): boolean {
   if (repo.endsWith(`/${UNKNOWN_REPO}`)) return false;
   const name = repo.slice(repo.indexOf('/') + 1);
   return named.includes(repo) || named.includes(`*/${name}`);
+}
+
+/** Paths of a forge's API and web where a write puts content others can read: issues, comments, releases, files, wikis. */
+const CONTENT_PATH = /\/(?:issues|comments|pulls|contents|releases|assets|gists|wiki|discussions|notes|merge_requests|snippets|git\/blobs|git\/trees)(?:\/|$|\?)/i;
+
+/** Whether a write to a forge URL path puts content there (as opposed to a push of commits). */
+export function writesForgeContent(host: string, path: string | undefined): boolean {
+  return forgeOf(host) !== null && (host === 'uploads.github.com' || (path !== undefined && CONTENT_PATH.test(path)));
 }

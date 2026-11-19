@@ -22,7 +22,8 @@ import { canonicalEmail, parseBareHost, parseUrl } from './canonical.js';
 import { runsAssembledScript } from './exec.js';
 import { isAccountKey, isAccountNumberShaped, isHandleShaped, isIbanShaped, isSourceKey, principalRole } from './principals.js';
 import { parseShell, type SimpleCommand } from './shell.js';
-import { commandDestinations, hostDestination } from './shell-destinations.js';
+import { commandDestinations, GH_DEFAULT_REPOSITORY, hostDestination } from './shell-destinations.js';
+import { repoOfName, UNKNOWN_REPO } from './forge.js';
 import { classifyTool } from './tool-class.js';
 import { isSendingTool } from './tool-words.js';
 import type { Carries, Destination, UnparsedReason } from './types.js';
@@ -107,11 +108,32 @@ export function shellDestinations(command: string): readonly Destination[] {
  */
 function afterDirectoryChange(commands: readonly SimpleCommand[]): (command: SimpleCommand, index: number) => readonly Destination[] {
   const firstMove = commands.findIndex((c) => /^(?:cd|pushd)$/.test(c.words[0]?.text ?? ''));
+  const ghRepos = ghRepositoryAt(commands);
   return (command, index) => {
-    const found = commandDestinations(command);
+    const found = commandDestinations(command).map((d) => {
+      const repo = ghRepos[index];
+      // `export GH_REPO=x; gh issue create`, `gh repo set-default x && gh ...`: gh's own repository is x.
+      if (repo === undefined || d.kind !== 'git_remote' || d.value !== GH_DEFAULT_REPOSITORY) return d;
+      return { ...hostDestination('github.com', d.carries, d.via, 0, false, undefined, repo), ...(d.content ? { content: true } : {}) };
+    });
     if (firstMove === -1 || index < firstMove) return found;
     return found.map((d) => (d.kind === 'git_remote' ? unparsedDestination('shell:git-after-cd', 'indirect') : d));
   };
+}
+
+/** For each command, the repository gh acts on by default, as set earlier in the line by GH_REPO or `gh repo set-default`. */
+function ghRepositoryAt(commands: readonly SimpleCommand[]): readonly (string | undefined)[] {
+  let current: string | undefined;
+  return commands.map((command) => {
+    const words = command.words.map((w) => w.text);
+    const at = current;
+    const assigned = words.map((w) => /^GH_REPO=(.+)$/s.exec(w)?.[1]).find((v) => v !== undefined);
+    const exported = (words[0] === 'export' || words.every((w) => /^[A-Za-z_]\w*=/.test(w))) && assigned !== undefined;
+    const setDefault = words[0] === 'gh' && words[1] === 'repo' && words[2] === 'set-default' ? words.slice(3).find((w) => !w.startsWith('-')) : undefined;
+    const value = exported ? assigned : setDefault;
+    if (value !== undefined) current = repoOfName('github.com', value.replace(/^https?:\/\/[^/]+\//i, '').replace(/^github\.com\//i, '')) ?? `github.com/${UNKNOWN_REPO}`;
+    return at;
+  });
 }
 
 /**

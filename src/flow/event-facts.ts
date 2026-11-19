@@ -197,7 +197,7 @@ function knownRemotesOnly(destinations: readonly Destination[], workspace: Works
   return destinations.map((d) => {
     if (d.kind === 'git_remote' && !d.value.startsWith('(') && !Object.hasOwn(remotes, d.value)) return unparsedDestination('shell:git-unknown-remote', 'indirect');
     const remote = d.repo !== undefined && d.carries === 'data' ? byRepo.get(d.repo) : undefined;
-    return remote === undefined ? d : { kind: 'git_remote', value: remote, carries: 'data', queryLength: 0, via: d.via };
+    return remote === undefined ? d : { kind: 'git_remote', value: remote, carries: 'data', queryLength: 0, via: d.via, ...(d.content ? { content: true } : {}) };
   });
 }
 

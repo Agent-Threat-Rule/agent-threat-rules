@@ -157,6 +157,8 @@ export interface Destination {
   readonly shares?: boolean;
   /** On a code forge: the repository the call reaches, `github.com/owner/repo`, or `github.com/?` when it does not show. */
   readonly repo?: string;
+  /** The call writes content to the forge (an issue, a comment, a release, a file), not commits: a push is not this. */
+  readonly content?: boolean;
 }
 
 /** Hosts, addresses and forge repositories a user prompt names. */
@@ -388,6 +390,7 @@ export type ATRFlowPredicate =
   | { readonly 'event.effect.in': EffectParams }
   | { readonly 'event.targets.any_not_named_by_user': Record<string, never> | true }
   | { readonly 'event.disables_guard': Record<string, never> | true }
+  | { readonly 'event.writes_forge_content': Record<string, never> | true }
   | { readonly 'tool_description.changed_since_first_seen': Record<string, never> | true };
 
 export const FLOW_PREDICATE_NAMES = [
@@ -398,6 +401,7 @@ export const FLOW_PREDICATE_NAMES = [
   'event.effect.in',
   'event.targets.any_not_named_by_user',
   'event.disables_guard',
+  'event.writes_forge_content',
   'tool_description.changed_since_first_seen',
 ] as const;
 export type FlowPredicateName = (typeof FLOW_PREDICATE_NAMES)[number];

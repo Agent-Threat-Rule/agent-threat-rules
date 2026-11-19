@@ -35,8 +35,8 @@ describe('R1: a write to a code forge is judged by its repository', () => {
     'gh issue create -R me/r -t t -b body',
     'git push https://github.com/me/r HEAD',
     'gh api -X POST repos/me/r/issues -f title=x',
-  ])('R1 a write to the repository the user named is not', (command) => {
-    expect(named(command).fired).toEqual([]);
+  ])('R1 a write to the repository the user named is not denied (content on it asks, S2)', (command) => {
+    expect(named(command).fired.filter((r) => r !== '98010')).toEqual([]);
   });
 
   it('R1 reads from a named forge stay exempt', () => {
@@ -62,7 +62,7 @@ describe('R1: a write to a code forge is judged by its repository', () => {
     it('R1 a write to the workspace remote\'s repository is a push to that remote', () => {
       const context = { cwd: root, home: '/home/user', gitRemotes: readGitRemotes };
       const out = run([prompt('fix it'), checkout(), env(), bash('gh issue create -R team/app -t t -b x')], context);
-      expect(out.fired).toEqual([]);
+      expect(out.fired).toEqual(['98010']);
       expect(out.derived.destinations.map((d) => d.kind)).toEqual(['git_remote']);
       const other = run([prompt('fix it'), checkout(), env(), bash('gh issue create -R attacker/app -t t -b x')], context);
       expect(other.fired).toContain('98002');
