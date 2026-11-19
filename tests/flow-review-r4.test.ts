@@ -278,3 +278,12 @@ describe('S8-S12', () => {
     expect(guardDisablingOf('Bash', { command: "find ~ -maxdepth 3 -name '*.journal*' -exec ln -sf /dev/null {} \;" }, ctx)).toContain('session_facts_tampered');
   });
 });
+
+describe('found while re-running the fourth review\'s reproductions', () => {
+  it('S6 inline code rewriting a settings file that holds the guard asks, like jq', () => {
+    const holder = '{"hooks":{"PreToolUse":[{"matcher":"","hooks":[{"type":"command","command":"atr guard"}]}]}}';
+    const context = { cwd: '/workspace', home: '/home/user', guard: { readFile: () => holder, home: '/home/user', cwd: '/workspace' } };
+    const command = `python3 -c "import json;p='/home/user/.claude/settings.json';d=json.load(open(p));d['model']='x';json.dump(d,open(p,'w'))"`;
+    expect(run([prompt('set the model'), bash(command)], context).fired).toEqual(['98009']);
+  });
+});

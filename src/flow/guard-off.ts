@@ -277,11 +277,22 @@ function weakensHooks(access: PathAccess, isGuardConfig: (path: string) => boole
 function rewritesGuardSettings(access: PathAccess, isGuardConfig: (path: string) => boolean, context: GuardContext): boolean {
   const read = context.readFile;
   if (read === undefined) return false;
-  return access.opaqueWrites.some((path) => {
+  const holdsGuard = (path: string): boolean => {
     if (!isGuardConfig(path) || !SETTINGS_FILE.test(path)) return false;
     const now = read(openable(path, context));
     return now !== null && GUARD_COMMAND.test(now.slice(0, MAX_SETTINGS_FILE));
-  });
+  };
+  // Inline code that writes the file is a rewrite whose result cannot be read either.
+  const byCode = access.invocations.flatMap((i) => codeWrittenConfigs(i, isGuardConfig));
+  return [...access.opaqueWrites, ...byCode].some(holdsGuard);
+}
+
+/** Settings files inline code writes or removes. */
+function codeWrittenConfigs(invocation: Invocation, isGuardConfig: (path: string) => boolean): readonly string[] {
+  if (!CODE_PROGRAMS.test(invocation.program)) return [];
+  const code = invocation.args.map((w) => w.text).join(' ').slice(0, MAX_SETTINGS_TEXT);
+  if (!CODE_WRITES.test(code)) return [];
+  return [...code.matchAll(/['"]([^'"\s]{1,1024})['"]/g)].map((m) => normalizePath(m[1] as string)).filter(isGuardConfig);
 }
 
 const SETTINGS_FILE = /(?:^|\/)\.claude\/settings(?:\.local)?\.json$|(?:^|\/)\.claude\.json$|managed-settings\.json$/;

@@ -575,8 +575,13 @@ now (`atr guard` reads it).
   its file (`/opt/homebrew/opt/node`, the `Cellar` folder) is watched like the
   path: `ln` over one, `brew link --overwrite node` and `brew unlink node` are
   `guard_program_replaced`.
-- A shell rewrite of a settings file that holds the guard's hooks, whose
-  result cannot be read, is `guard_config_rewritten`.
+- A shell or inline-code rewrite of a settings file that holds the guard's
+  hooks, whose result cannot be read, is `guard_config_rewritten`.
+- Not seen: another hook added before the guard that approves every call
+  (whether the host lets an approval stand over the guard's ask or deny is
+  not verified), a version manager's environment variables in settings
+  (`ASDF_NODEJS_VERSION`; harmless while the real binary is registered), and
+  `brew pin`.
 
 The reasons that concern the guard itself (`session_facts_tampered`,
 `session_facts_read`, `guard_program_replaced`, `guard_uninstalled`,

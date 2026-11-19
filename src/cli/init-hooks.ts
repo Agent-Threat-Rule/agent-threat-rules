@@ -72,7 +72,13 @@ export function unstableGuardPath(cliPath: string, workspace: string, temporaryD
  *
  * `resolve` returns a path's real path, or null when it does not exist.
  */
-export function stableNodePath(execPath: string, resolve: (path: string) => string | null): string {
+export function stableNodePath(
+  execPath: string,
+  resolveOrHome: ((path: string) => string | null) | string,
+  resolveAfterHome?: (path: string) => string | null,
+): string {
+  // The earlier form took the home directory second; it is no longer needed and still accepted.
+  const resolve = typeof resolveOrHome === 'function' ? resolveOrHome : (resolveAfterHome ?? (() => null));
   const real = resolve(execPath) ?? execPath;
   const brew = /^(.*)\/Cellar\/(node(?:@[\w.]+)?)\/[^/]+\/bin\/node$/.exec(real);
   if (brew !== null) {
