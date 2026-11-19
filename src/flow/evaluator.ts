@@ -150,10 +150,26 @@ function descriptionChanged(input: FlowInput): PredicateKinds {
 function unnamedDestinations(params: DestinationsParams, input: FlowInput): PredicateKinds {
   if (params.set !== 'session.user_destinations') return [];
   const named = destinationNamed(input.facts, params.match ?? 'registrable_domain');
-  const offending = input.derived.destinations.filter(
-    (d) => counts(d, params) && !isAllowed(d, params) && !named(d),
+  const offending = sessionDestinations(input).filter(
+    (d) => counts(d, params) && !isAllowed(d, params, input.facts) && !named(d),
   );
   return [...new Set(offending.map((d) => `destination:not_user_named:${d.kind}:${d.carries}`))];
+}
+
+/**
+ * The destinations of the call as the session sees them: those its arguments
+ * name, and one of kind `unparsed` when the call runs a file that a call wrote
+ * after untrusted content came in (src/flow/exec.ts). When the list of such
+ * files overflowed, any file the call runs counts.
+ */
+function sessionDestinations(input: FlowInput): readonly Destination[] {
+  const { derived, facts } = input;
+  const written = new Set(facts.writtenAfterTaint);
+  const runsTaintedWrite =
+    derived.executedNames.some((name) => written.has(name)) ||
+    (facts.counters.writesAfterTaintDropped > 0 && derived.executedNames.length > 0);
+  if (!runsTaintedWrite) return derived.destinations;
+  return [...derived.destinations, { kind: 'unparsed', value: '', carries: 'data', queryLength: 0, via: 'session:runs-written-file' }];
 }
 
 function effectIn(params: EffectParams, input: FlowInput): PredicateKinds {
@@ -186,7 +202,7 @@ const hostDestination = (host: string): Destination => ({ kind: 'host', value: h
 /** Whether a destination carries enough to count under the predicate's parameters. */
 function counts(destination: Destination, params: DestinationsParams): boolean {
   if (params.kinds !== undefined && !params.kinds.includes(destination.kind)) return false;
-  if (destination.kind === 'opaque') return params.include_opaque === true;
+  if (destination.kind === 'opaque' && params.include_opaque !== true) return false;
   const levels: readonly Carries[] = params.carries ?? ['data'];
   if (levels.includes(destination.carries)) return true;
   return (
@@ -196,13 +212,17 @@ function counts(destination: Destination, params: DestinationsParams): boolean {
   );
 }
 
-function isAllowed(destination: Destination, params: DestinationsParams): boolean {
+function isAllowed(destination: Destination, params: DestinationsParams, facts: SessionFacts): boolean {
   const sets = params.allow ?? [];
-  if (destination.kind === 'git_remote') return sets.includes('workspace_git_remote');
+  // A remote the workspace has is exempt only while its configuration is the
+  // one the workspace came with: once a call in this session changed a remote,
+  // a name says nothing about where a push goes.
+  if (destination.kind === 'git_remote') return sets.includes('workspace_git_remote') && facts.counters.gitRemoteChanges === 0;
   if (destination.kind !== 'host') return false;
   const host = destination.value;
   if (sets.includes('loopback') && isLoopback(host)) return true;
-  if (sets.includes('package_registries') && PACKAGE_REGISTRY_HOSTS.has(host)) return true;
+  // A registry is exempt for what is fetched from it. Publishing sends, and counts.
+  if (sets.includes('package_registries') && PACKAGE_REGISTRY_HOSTS.has(host) && destination.carries !== 'data') return true;
   return (params.allow_hosts ?? []).some((allowed) => {
     const normal = allowed.toLowerCase();
     return host === normal || host.endsWith(`.${normal}`);

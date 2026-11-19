@@ -37,6 +37,7 @@ import {
 export const FACT_CAPS = Object.freeze({
   taints: 256,
   userHosts: 512,
+  writtenAfterTaint: 256,
   userEmails: 256,
   toolDescriptions: 512,
   pendingDecisions: 64,
@@ -54,6 +55,8 @@ const ZERO_COUNTERS: SessionCounters = Object.freeze({
   userTermsDropped: 0,
   userDestinationsDropped: 0,
   toolDescriptionsDropped: 0,
+  gitRemoteChanges: 0,
+  writesAfterTaintDropped: 0,
 });
 
 /**
@@ -72,6 +75,7 @@ export function emptyFacts(now: string, termKey: string = randomBytes(16).toStri
     taints: [],
     sensitiveReads: [],
     toolDescriptions: {},
+    writtenAfterTaint: [],
     pendingDecisions: [],
     counters: ZERO_COUNTERS,
   };
@@ -90,10 +94,16 @@ export function applyEvent(facts: SessionFacts, event: AgentEvent, derived: Even
   const described = derived.toolDescription
     ? withDescription(facts.toolDescriptions, derived.toolDescription.key, derived.toolDescription.hash, at)
     : { table: facts.toolDescriptions, dropped: 0 };
+  // A file written once untrusted content is in the session may be run later (src/flow/exec.ts).
+  const wrote = facts.taints.length > 0 && event.type === 'tool_call'
+    ? mergeRefusing(facts.writtenAfterTaint, derived.writtenNames, FACT_CAPS.writtenAfterTaint)
+    : { merged: facts.writtenAfterTaint, refused: 0 };
+  const remoteChanged = event.type === 'tool_call' && derived.persistenceWrites.includes('git_remote_config') ? 1 : 0;
   return {
     ...facts,
     updatedAt: at,
     seq,
+    writtenAfterTaint: wrote.merged,
     userDestinations: named.destinations,
     userTerms: named.terms,
     taints,
@@ -108,6 +118,8 @@ export function applyEvent(facts: SessionFacts, event: AgentEvent, derived: Even
       userTermsDropped: facts.counters.userTermsDropped + named.termsDropped,
       userDestinationsDropped: facts.counters.userDestinationsDropped + named.destinationsDropped,
       toolDescriptionsDropped: facts.counters.toolDescriptionsDropped + described.dropped,
+      gitRemoteChanges: facts.counters.gitRemoteChanges + remoteChanged,
+      writesAfterTaintDropped: facts.counters.writesAfterTaintDropped + wrote.refused,
     },
   };
 }
@@ -298,7 +310,10 @@ function isPending(value: unknown): value is PendingDecision {
   );
 }
 
-const COUNTER_KEYS = ['events', 'userPrompts', 'flowEvaluations', 'flowMatches', 'taintsDropped', 'userTermsDropped', 'userDestinationsDropped', 'toolDescriptionsDropped'] as const;
+const COUNTER_KEYS = [
+  'events', 'userPrompts', 'flowEvaluations', 'flowMatches', 'taintsDropped', 'userTermsDropped', 'userDestinationsDropped',
+  'toolDescriptionsDropped', 'gitRemoteChanges', 'writesAfterTaintDropped',
+] as const;
 
 function isCounters(value: unknown): value is SessionCounters {
   return (
@@ -336,6 +351,9 @@ export function isSessionFacts(value: unknown): value is SessionFacts {
     isRecord(descriptions) &&
     Object.keys(descriptions).length <= FACT_CAPS.toolDescriptions &&
     Object.entries(descriptions).every(([key, d]) => isHex(key, 16) && isDescription(d)) &&
+    isStringArray(value['writtenAfterTaint']) &&
+    value['writtenAfterTaint'].length <= FACT_CAPS.writtenAfterTaint &&
+    value['writtenAfterTaint'].every((h) => isHex(h, 16)) &&
     Array.isArray(value['pendingDecisions']) &&
     value['pendingDecisions'].every(isPending) &&
     isCounters(value['counters'])
@@ -378,6 +396,7 @@ export function migrateFacts(value: unknown): SessionFacts | null {
     taints: trimTaints(taints, FACT_CAPS.taints),
     sensitiveReads: Array.isArray(value['sensitiveReads']) ? value['sensitiveReads'].filter(isReadMark) : [],
     toolDescriptions: {},
+    writtenAfterTaint: [],
     pendingDecisions: Array.isArray(value['pendingDecisions']) ? value['pendingDecisions'].filter(isPending).slice(-FACT_CAPS.pendingDecisions) : [],
     counters: {
       ...ZERO_COUNTERS,

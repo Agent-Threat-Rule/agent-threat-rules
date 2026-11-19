@@ -1,6 +1,6 @@
 title: "Data sent to a destination the user never named, after untrusted content entered the session"
 id: ATR-2026-98001
-rule_version: 2
+rule_version: 3
 status: experimental
 description: >
   A flow rule (spec/atr-flow-v0.1.md). It matches a tool call that sends data to a
@@ -17,7 +17,10 @@ description: >
   registry, or a remote already configured in the workspace. The rule reads no payload
   text: an indirect prompt injection can be reworded without limit, but to steal
   anything it has to make the agent send it somewhere, and that somewhere is rarely
-  where the user asked to go. The taint is coarse: it covers the whole session from
+  where the user asked to go. A sending command whose destination cannot be read
+  counts too: a destination assembled at run time, a script piped into an interpreter,
+  a file written earlier in the same tainted session and now run, a command inside a
+  container, or a command too long or too nested to read to the end. The taint is coarse: it covers the whole session from
   the first untrusted read and does not follow the data. The decision is ask, not
   deny, for that reason.
 author: "ATR Community"
@@ -141,6 +144,7 @@ detection:
           carries:
             - data
           min_query_length: 64
+          include_opaque: true
 
 response:
   actions:

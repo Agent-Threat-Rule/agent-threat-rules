@@ -32,13 +32,17 @@ export interface ParsedArgs {
 export interface Invocation {
   readonly program: string;
   readonly args: readonly ShellWord[];
+  /** `NAME=value` words that set the program's environment, before it or after `env`. */
+  readonly assignments: readonly ShellWord[];
+  /** The program is run by `xargs`: more arguments reach it from standard input. */
+  readonly viaXargs: boolean;
 }
 
 /** Programs that run the program named after them. Value: options of theirs that take a value. */
 const WRAPPERS: Readonly<Record<string, string>> = {
   sudo: 'ugCDhpRrTU',
   doas: 'uC',
-  env: 'uSC',
+  env: 'uC',
   nohup: '',
   time: '',
   command: '',
@@ -47,10 +51,11 @@ const WRAPPERS: Readonly<Record<string, string>> = {
   ionice: 'cnp',
   stdbuf: 'ioe',
   timeout: 'ks',
-  xargs: 'IndPLsE',
+  xargs: 'IndPLsEa',
   caffeinate: 'tw',
   setsid: '',
   unbuffer: '',
+  busybox: '',
 };
 
 const MAX_UNWRAP = 6;
@@ -62,19 +67,23 @@ const MAX_UNWRAP = 6;
  */
 export function invocationOf(command: SimpleCommand): Invocation | null {
   let words = dropAssignments(command.words);
+  let viaXargs = false;
   for (let i = 0; i < MAX_UNWRAP; i++) {
     const head = basename(words[0]?.text ?? '');
     if (!Object.hasOwn(WRAPPERS, head)) break;
+    viaXargs = viaXargs || head === 'xargs';
     words = unwrap(words.slice(1), WRAPPERS[head] as string, head);
   }
   const first = words[0];
   if (first === undefined || first.text === '') return null;
   const program = basename(first.text).toLowerCase();
   const args = words.slice(1);
+  // Only what stands before the program sets its environment; `-d a=b` after it is an argument.
+  const assignments = command.words.slice(0, command.words.indexOf(first)).filter((w) => isAssignment(w.text));
   if (/^python[\d.]*$/.test(program) && args[0]?.text === '-m' && args[1] !== undefined) {
-    return { program: args[1].text.toLowerCase(), args: args.slice(2) };
+    return { program: args[1].text.toLowerCase(), args: args.slice(2), assignments, viaXargs };
   }
-  return { program, args };
+  return { program, args, assignments, viaXargs };
 }
 
 function dropAssignments(words: readonly ShellWord[]): readonly ShellWord[] {

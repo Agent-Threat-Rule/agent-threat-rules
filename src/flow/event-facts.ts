@@ -45,7 +45,8 @@
 
 import { createHash } from 'node:crypto';
 import type { AgentEvent, EventProvenance } from '../types.js';
-import { extractDestinations, shellCommandOf } from './destinations.js';
+import { extractDestinations, shellCommandOf, unparsedDestination } from './destinations.js';
+import { executedNamesIn, writtenNamesIn } from './exec.js';
 import { shellOutputProvenance } from './shell-taint.js';
 import { isOutsideWorkspace, type Workspace } from './workspace.js';
 import { pathAccessOf } from './paths.js';
@@ -56,7 +57,7 @@ import { extractUserDestinations } from './prompt-destinations.js';
 import { targetsOf } from './targets.js';
 import { sensitiveReadsIn } from './sensitive.js';
 import { classifyTool, provenanceOfToolOutput, toolDescriptionKey } from './tool-class.js';
-import type { EventFacts, ToolClass } from './types.js';
+import type { Destination, EventFacts, ToolClass } from './types.js';
 
 /** What deriving facts needs to know about the host machine. */
 export interface FactContext {
@@ -77,6 +78,13 @@ export interface FactContext {
    * effect.
    */
   readonly toolEffects?: ToolEffects;
+  /**
+   * The git remotes configured in a workspace, by name, or null when they
+   * cannot be read. When given, a push to a remote name that is not among them
+   * is not a push to a workspace remote. The engine does not read the file
+   * system itself; `atr guard` supplies a reader of `.git/config`.
+   */
+  readonly gitRemotes?: (cwd: string) => Readonly<Record<string, string>> | null;
   /** Where the guard keeps its state, so that a call that touches it is recognised (src/flow/guard-off.ts). */
   readonly guard?: GuardContext;
 }
@@ -110,12 +118,14 @@ export function deriveEventFacts(event: AgentEvent, context: FactContext = {}): 
   return {
     toolName,
     toolClass,
-    destinations: event.type === 'tool_call' ? destinations : [],
+    destinations: event.type === 'tool_call' ? knownRemotesOnly(destinations, workspaceOf(event, context), context) : [],
     sensitiveReads: access && !describesTool ? sensitiveReadsIn(access) : [],
     persistenceWrites: access && event.type === 'tool_call' ? persistenceWritesIn(access) : [],
     guardDisabling: access && event.type === 'tool_call' ? guardDisablingIn(access, context.guard) : [],
     effects: event.type === 'tool_call' ? effectsOf(event, toolInput, context.toolEffects) : [],
     targets: event.type === 'tool_call' ? targetsOf(toolName, toolInput) : [],
+    writtenNames: access && event.type === 'tool_call' ? writtenNamesIn(access) : [],
+    executedNames: access && event.type === 'tool_call' ? executedNamesIn(access) : [],
     ...(event.type === 'llm_input' && event.provenance === 'user'
       ? { userDestinations: extractUserDestinations(event.content) }
       : {}),
@@ -150,6 +160,20 @@ function untrustedProvenance(
   if (toolClass !== 'shell') return null;
   const command = shellCommandOf(toolInput);
   return command === null ? null : shellOutputProvenance(command, workspaceOf(event, context));
+}
+
+/**
+ * A remote named on a command line counts as a workspace remote only when the
+ * workspace's git configuration, as it is before the call runs, has a remote of
+ * that name. A name it does not have is a destination that was not read.
+ */
+function knownRemotesOnly(destinations: readonly Destination[], workspace: Workspace, context: FactContext): readonly Destination[] {
+  if (context.gitRemotes === undefined || workspace.cwd === undefined || !destinations.some((d) => d.kind === 'git_remote')) return destinations;
+  const remotes = context.gitRemotes(workspace.cwd);
+  if (remotes === null) return destinations;
+  return destinations.map((d) =>
+    d.kind === 'git_remote' && !d.value.startsWith('(') && !Object.hasOwn(remotes, d.value) ? unparsedDestination('shell:git-unknown-remote') : d,
+  );
 }
 
 /** The workspace of an event: the context's, else what the host put in the event's metadata. */

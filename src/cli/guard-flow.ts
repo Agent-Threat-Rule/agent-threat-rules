@@ -9,7 +9,7 @@
  * @module agent-threat-rules/cli/guard-flow
  */
 
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { FileDecisionLog } from '../flow/decision-log.js';
 import { FileSessionFactStore } from '../flow/file-store.js';
@@ -58,6 +58,32 @@ export function markFlowEnabled(sessionDir: string): void {
   }
 }
 
+const MAX_GIT_CONFIG_BYTES = 262_144;
+
+/**
+ * The remotes of the repository at `cwd`, from its `.git/config`, by name. Null
+ * when there is no readable configuration there (not a repository, a worktree
+ * whose `.git` is a file, a submodule): the caller then leaves remote names as
+ * they are. Reads one file; runs nothing.
+ */
+export function readGitRemotes(cwd: string): Readonly<Record<string, string>> | null {
+  try {
+    const path = join(cwd, '.git', 'config');
+    if (statSync(path).size > MAX_GIT_CONFIG_BYTES) return null;
+    const remotes: Record<string, string> = {};
+    let current: string | null = null;
+    for (const line of readFileSync(path, 'utf8').split('\n')) {
+      const section = /^\s*\[\s*([A-Za-z0-9.-]+)(?:\s+"([^"]*)")?\s*\]/.exec(line);
+      if (section) current = section[1]?.toLowerCase() === 'remote' ? (section[2] ?? null) : null;
+      else if (current !== null && /^\s*url\s*=/.test(line)) remotes[current] = line.slice(line.indexOf('=') + 1).trim();
+      else if (current !== null && !Object.hasOwn(remotes, current)) remotes[current] = '';
+    }
+    return remotes;
+  } catch {
+    return null;
+  }
+}
+
 /** Resolve the guard's action-layer setup. `blocking` is recorded in the decision log. */
 export function resolveGuardFlow(options: Readonly<Record<string, string>>, env: Env, blocking: boolean): GuardFlow {
   const setting = (env[SESSION_FACTS_ENV_VAR] ?? '').trim().toLowerCase();
@@ -88,7 +114,7 @@ export function resolveGuardFlow(options: Readonly<Record<string, string>>, env:
       enforcing: blocking,
       recordWithoutRules: always,
       // The guard's own memory: a call that touches these is a call against the guard.
-      context: { guard: { stateDirs: [store.dir, dirname(decisionLog.path)] } },
+      context: { guard: { stateDirs: [store.dir, dirname(decisionLog.path)] }, gitRemotes: readGitRemotes },
     },
     banner: `session-facts=${store.dir} decision-log=${decisionLog.path}`,
     sessionDir: store.dir,

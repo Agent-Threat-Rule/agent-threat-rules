@@ -110,22 +110,73 @@ function readInto(text: string, state: LexState, depth: number): void {
   for (const script of inner) readInto(script, state, depth + 1);
 }
 
+/** Programs that run the command named after them; skipped to find the one that does the work. */
+const PREFIX_PROGRAMS: ReadonlySet<string> = new Set(['sudo', 'doas', 'env', 'nohup', 'time', 'command', 'exec', 'nice', 'ionice', 'timeout', 'stdbuf', 'setsid', 'caffeinate', 'unbuffer']);
+
+/** Drop wrappers such as `sudo -u x` and `timeout 5`, with their options, assignments and durations. */
+function withoutPrefixes(words: readonly string[]): readonly string[] {
+  let rest = words;
+  for (let guard = 0; guard < 6 && PREFIX_PROGRAMS.has(basename(rest[0] ?? '')); guard++) {
+    let i = 1;
+    while (i < rest.length && (/^-/.test(rest[i] as string) || ASSIGNMENT.test(rest[i] as string) || /^\d+(?:\.\d+)?[smhd]?$/.test(rest[i] as string))) i += 1;
+    rest = rest.slice(i);
+  }
+  return rest;
+}
+
+/** The words after a program's options. `valueFlags` are the short options that take a value. */
+function afterOptions(args: readonly string[], valueFlags: string): readonly string[] {
+  let i = 0;
+  while (i < args.length && /^-./.test(args[i] as string)) {
+    const flag = args[i] as string;
+    i += !flag.startsWith('--') && flag.length === 2 && valueFlags.includes(flag[1] as string) ? 2 : 1;
+  }
+  return args.slice(i);
+}
+
+const quoted = (word: string): string => `'${word.replace(/'/g, `'\\''`)}'`;
+
+/** The value of the option `flag` (`-c value`), or undefined. */
+function optionValue(args: readonly string[], flag: RegExp): string | undefined {
+  const at = args.findIndex((w) => flag.test(w));
+  return at === -1 ? undefined : args[at + 1];
+}
+
 /**
  * The script text a command hands to another shell: `bash -c '...'`, `eval
- * ...`, and a here-document or here-string read by a shell that was given no
- * script file.
+ * ...`, a here-document or here-string read by a shell that was given no
+ * script file, and the command lines other programs run for their caller:
+ * `watch`, `script -c`, `su -c`, the remote command of `ssh`, and what `find`
+ * runs with `-exec`.
  */
 function inlineScripts(command: SimpleCommand): readonly string[] {
-  const words = command.words.map((w) => w.text);
+  const words = withoutPrefixes(command.words.map((w) => w.text));
   const program = basename(words[0] ?? '');
-  if (program === 'eval') return [words.slice(1).join(' ')];
-  const shellAt = program === 'busybox' ? 1 : 0;
-  if (!SHELLS.has(basename(words[shellAt] ?? '')) || (program === 'busybox' && !SHELLS.has(words[1] ?? ''))) return [];
-  const args = words.slice(shellAt + 1);
-  const flag = args.findIndex((w) => /^-[a-z]*c$/.test(w));
-  if (flag !== -1) return args[flag + 1] === undefined ? [] : [args[flag + 1] as string];
-  const hasScriptFile = args.some((w) => !w.startsWith('-') && w !== '');
+  const args = words.slice(1);
+  if (program === 'eval') return [args.join(' ')];
+  if (program === 'watch') return [afterOptions(args, 'nd').join(' ')];
+  if (program === 'script' || program === 'su') return [optionValue(args, /^(?:-[a-z]*c|--command)$/) ?? ''];
+  if (program === 'ssh') return [afterOptions(args, 'bcDEeFIiJLlmOopQRSWw').slice(1).join(' ')];
+  if (program === 'find') return findExecScripts(args);
+  const shellArgs = program === 'busybox' && SHELLS.has(args[0] ?? '') ? args.slice(1) : SHELLS.has(program) && program !== 'busybox' ? args : null;
+  if (shellArgs === null) return [];
+  const script = optionValue(shellArgs, /^-[a-z]*c$/);
+  if (script !== undefined) return [script];
+  const hasScriptFile = shellArgs.some((w) => !w.startsWith('-') && w !== '');
   return hasScriptFile ? [] : command.heredocs;
+}
+
+/** The commands `find` runs: the words between each `-exec` and its `;` or `+`. */
+function findExecScripts(args: readonly string[]): readonly string[] {
+  const scripts: string[] = [];
+  for (let i = 0; i < args.length; i++) {
+    if (!/^-(?:exec|execdir|ok|okdir)$/.test(args[i] as string)) continue;
+    const end = args.findIndex((w, j) => j > i && (w === ';' || w === '+'));
+    const stop = end === -1 ? args.length : end;
+    scripts.push(args.slice(i + 1, stop).map(quoted).join(' '));
+    i = stop;
+  }
+  return scripts;
 }
 
 /** The last path segment of a program word: `/usr/bin/curl` is curl. */
@@ -312,12 +363,23 @@ function readOperator(text: string, i: number, builder: CommandBuilder): number 
     return i + (doubled || (ch === '|' && text[i + 1] === '&') ? 2 : 1);
   }
   if (ch === '\n') return readHeredocs(text, i + 1, builder);
-  if (SEPARATORS.has(ch)) {
+  if (SEPARATORS.has(ch) && !isLiteralBrace(text, i, builder)) {
     builder.endCommand();
     return i + 1;
   }
   builder.append(ch);
   return i + 1;
+}
+
+/**
+ * A brace groups commands only as a word of its own. Inside a word, or as the
+ * `{}` of `find -exec` and `xargs -I{}`, it is an ordinary character.
+ */
+function isLiteralBrace(text: string, i: number, builder: CommandBuilder): boolean {
+  const ch = text[i];
+  if (ch !== '{' && ch !== '}') return false;
+  if (builder.inWord()) return true;
+  return ch === '{' && !/^\s?$/.test(text[i + 1] ?? '');
 }
 
 /**

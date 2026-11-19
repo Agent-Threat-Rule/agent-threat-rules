@@ -55,6 +55,8 @@ export const PERSISTENCE_CLASSES = [
   'shell_rc',
   'scheduler',
   'ssh_access',
+  'git_remote_config',
+  'agent_launch',
 ] as const;
 export type PersistenceClass = (typeof PERSISTENCE_CLASSES)[number];
 
@@ -147,6 +149,10 @@ export interface EventFacts {
   readonly effects: readonly EffectClass[];
   /** Identifier-like argument values: what the call acts on (src/flow/targets.ts). */
   readonly targets: readonly string[];
+  /** Hashes of the names of the files the call writes (src/flow/exec.ts). */
+  readonly writtenNames: readonly string[];
+  /** Hashes of the names of the files the call runs, directly or through a build or package tool. */
+  readonly executedNames: readonly string[];
   /** Set when the event is a user prompt. */
   readonly userDestinations?: UserDestinations;
   /** Set when the event brings untrusted content into the session. */
@@ -205,6 +211,10 @@ export interface SessionCounters {
   readonly userDestinationsDropped: number;
   /** Tool descriptions not recorded because the table was full. */
   readonly toolDescriptionsDropped: number;
+  /** Calls that changed where a git remote points. Above zero, a remote's name no longer exempts a push. */
+  readonly gitRemoteChanges: number;
+  /** Files written after untrusted content came in that were not recorded because the list was full. */
+  readonly writesAfterTaintDropped: number;
 }
 
 /**
@@ -237,6 +247,8 @@ export interface SessionFacts {
   readonly taints: readonly TaintMark[];
   readonly sensitiveReads: readonly SensitiveReadMark[];
   readonly toolDescriptions: Readonly<Record<string, ToolDescriptionFact>>;
+  /** Hashes of the names of files a tool call wrote after untrusted content came in (src/flow/exec.ts). */
+  readonly writtenAfterTaint: readonly string[];
   /** Ask and deny decisions whose tool call has not been seen to run or not run yet. */
   readonly pendingDecisions: readonly PendingDecision[];
   readonly counters: SessionCounters;

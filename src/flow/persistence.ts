@@ -38,6 +38,8 @@ const PATH_RULES: readonly PathRule[] = [
   ['scheduler', /(?:^|\/)\.config\/(?:systemd\/user|autostart)\/|^\/(?:etc|usr\/lib|lib)\/systemd\/system\//],
   ['scheduler', /^\/etc\/(?:rc\.local$|init\.d\/)/],
   ['ssh_access', /(?:^|\/)\.ssh\/(?:authorized_keys2?|config|rc)$|^\/etc\/ssh\/sshd_config/],
+  // Where a remote's name points: a later `git push origin` shows only the name.
+  ['git_remote_config', /(?:^|\/)\.git\/config$|(?:^|\/)\.gitconfig$|(?:^|\/)\.config\/git\/config$/],
 ];
 
 type CommandRule = readonly [PersistenceClass, string, RegExp];
@@ -49,7 +51,9 @@ const COMMAND_RULES: readonly CommandRule[] = [
   ['scheduler', 'systemctl', /\benable\b/],
   ['scheduler', 'at', /^/],
   ['scheduler', 'schtasks', /\/create\b/i],
-  ['hooks', 'git', /\bconfig\b.*\bcore\.hookspath\b/i],
+  ['hooks', 'git', /\bconfig\b.{0,200}\bcore\.hookspath\b/i],
+  ['git_remote_config', 'git', /^\s*(?:-\S+\s+\S+\s+)*remote\s+(?:add|set-url|rename|set-branches)\b/],
+  ['git_remote_config', 'git', /\bconfig\b.{0,200}\b(?:remote\.\S+\.(?:push)?url|url\.\S+\.(?:push)?insteadof|core\.sshcommand)\b/i],
 ];
 
 /** The persistence classes a normalised path belongs to. */
@@ -58,7 +62,7 @@ export function classifyPersistencePath(normalizedPath: string): readonly Persis
 }
 
 function commandClasses(invocation: Invocation): readonly PersistenceClass[] {
-  const args = invocation.args.map((w) => w.text).join(' ');
+  const args = invocation.args.map((w) => w.text).join(' ').slice(0, 4096);
   return COMMAND_RULES.filter(([, program, pattern]) => program === invocation.program && pattern.test(args)).map(
     ([cls]) => cls,
   );
@@ -71,8 +75,12 @@ export function persistenceWritesOf(toolName: string, toolInput: unknown): reado
 
 /** The same, from a path access already computed. */
 export function persistenceWritesIn(access: PathAccess): readonly PersistenceClass[] {
-  return unique([...access.writes.flatMap(classifyPersistencePath), ...access.invocations.flatMap(commandClasses)]);
+  // Starting another agent hands the session to something this guard's facts do not follow.
+  const launches = access.invocations.some((i) => agentLaunch(i) !== null) ? (['agent_launch'] as const) : [];
+  return unique([...access.writes.flatMap(classifyPersistencePath), ...access.invocations.flatMap(commandClasses), ...launches]);
 }
+
+import { agentLaunch } from './guard-off.js';
 
 export { guardDisablingOf, guardDisablingIn } from './guard-off.js';
 

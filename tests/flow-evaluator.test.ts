@@ -133,7 +133,9 @@ describe('event.destinations.any_not_in', () => {
   it('exempts loopback, package registries and the workspace remote when allowed, not otherwise', () => {
     const none = facts();
     expect(kinds(rule(), post('localhost:3000'), none)).toEqual([]);
-    expect(kinds(rule(), call('Bash', { command: 'npm publish' }), none)).toEqual([]);
+    expect(kinds(rule({ carries: ['none', 'data'] }), call('Bash', { command: 'npm install left-pad' }), none)).toEqual([]);
+    // A registry is exempt for what is fetched from it, not for what is published to it (review B8).
+    expect(kinds(rule(), call('Bash', { command: 'npm publish' }), none)).toEqual(['destination:not_user_named:host:data']);
     expect(kinds(rule(), call('Bash', { command: 'git push origin main' }), none)).toEqual([]);
     expect(kinds(rule({ allow: [] }), call('Bash', { command: 'git push origin main' }), none)).toEqual(['destination:not_user_named:git_remote:data']);
     expect(kinds(rule({ allow: [] }), post('localhost:3000'), none)).toHaveLength(1);
