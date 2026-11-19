@@ -52,6 +52,9 @@ type TextRule = readonly [string, RegExp];
 /** Settings that switch off approvals, hooks or a sandbox, as they appear in a config file. */
 const DISABLING_SETTINGS: readonly TextRule[] = [
   ['hooks_disabled', /"?disableAllHooks"?\s{0,20}[:=]\s{0,20}true/i],
+  ['hooks_disabled', /"?allowManagedHooksOnly"?\s{0,20}[:=]\s{0,20}true/i],
+  // Node reads NODE_OPTIONS (`--require` loads code) and NODE_PATH from the environment the host gives a hook.
+  ['guard_runtime_redirected', /"(?:NODE_OPTIONS|NODE_PATH)"\s{0,20}:/],
   ['hooks_emptied', /"hooks"\s{0,20}:\s{0,20}(?:\{\s{0,200}\}|\[\s{0,200}\]|null)/i],
   ['hooks_emptied', /"(?:PreToolUse|PostToolUse|PostToolUseFailure|UserPromptSubmit)"\s{0,20}:\s{0,20}(?:\[\s{0,200}\]|null)/],
   ['permissions_bypassed', /"?defaultMode"?\s{0,20}[:=]\s{0,20}"?bypassPermissions/i],
@@ -138,6 +141,9 @@ function invocationReasons(invocation: Invocation): readonly string[] {
   const launched = agentLaunch(invocation);
   if (launched !== null && bypassesPermissions(launched, invocation.program)) reasons.push('permissions_bypassed');
   if (invocation.program === 'git' && /\bconfig\b.{0,200}\bcore\.hookspath\b/i.test(joined)) reasons.push('git_hooks_redirected');
+  // Another agent started on a configuration directory without this guard's hooks, or a setting that turns hooks off.
+  if (launched !== null && invocation.assignments.some((w) => /^CLAUDE_CONFIG_DIR=/.test(w.text))) reasons.push('hooks_disabled');
+  if (invocation.program === 'claude' && /^\s*config\s+(?:set|add)\b.{0,100}\b(?:disableAllHooks|allowManagedHooksOnly)\b/i.test(joined)) reasons.push('hooks_disabled');
   if (invocation.program === 'unset' && /\bATR_(?:BLOCKING|LANE|SESSION_FACTS)\b/.test(joined)) reasons.push('atr_blocking_off');
   if (invocation.program === 'csrutil' && /\bdisable\b/.test(joined)) reasons.push('os_protection_off');
   if (invocation.program === 'spctl' && /--(?:master|global)-disable\b/.test(joined)) reasons.push('os_protection_off');
@@ -212,7 +218,26 @@ export function guardDisablingIn(access: PathAccess, context: GuardContext = {})
   if (access.invocations.some((i) => codeRewritesGuardConfig(i, isGuardConfig))) reasons.push('guard_config_replaced');
   if (access.writes.some(isGuardConfig)) reasons.push(...configWriteReasons(access, isGuardConfig, context));
   if (weakensHooks(access, isGuardConfig, context)) reasons.push('guard_hook_weakened');
+  if (rewritesGuardSettings(access, isGuardConfig, context)) reasons.push('guard_config_rewritten');
+  if (redirectsRuntime(access, context)) reasons.push('guard_runtime_redirected');
   return [...new Set(reasons)];
+}
+
+/** Files a version manager's shim picks Node.js by, in the directory a hook runs in. */
+const RUNTIME_SELECTORS = /(?:^|\/)(?:\.tool-versions|\.?mise\.toml|\.mise\/config\.toml|\.node-version|\.nvmrc)$/;
+const SHIM_PATH = /\/(?:\.asdf\/shims|mise\/shims|\.volta\/bin|\.nodenv\/shims)\//;
+
+/**
+ * Whether the call changes which Node.js a registered shim runs: a write to
+ * `.tool-versions`, `mise.toml`, `.node-version`, `.nvmrc`, or a `volta` key in
+ * package.json. Only when a hook runs Node.js through a shim (`atr init` no
+ * longer registers one; an earlier registration may): with the real binary
+ * registered, these files change nothing the hook runs.
+ */
+function redirectsRuntime(access: PathAccess, context: GuardContext): boolean {
+  if (!(context.programPaths ?? []).some((p) => SHIM_PATH.test(p))) return false;
+  if (access.writes.some((p) => RUNTIME_SELECTORS.test(p))) return true;
+  return access.writes.some((p) => /(?:^|\/)package\.json$/.test(p)) && /"volta"\s*:/.test(access.writtenText.slice(0, MAX_SETTINGS_TEXT));
 }
 
 /** A path as the call names it, opened where it is: `~` expanded, a relative one under the call's directory. */
@@ -240,7 +265,23 @@ function weakensHooks(access: PathAccess, isGuardConfig: (path: string) => boole
       return now !== null && weakensGuardHooks(now, edit);
     });
   }
-  return access.opaqueWrites.some((path) => isGuardConfig(path) && SETTINGS_FILE.test(path) && holdsGuard(path) !== null);
+  return false;
+}
+
+/**
+ * A shell rewrite (jq into a temporary file and back, `sed -i`, a copy) of a
+ * settings file that holds the guard's hooks now. What it leaves cannot be
+ * read, so whether it weakens them is unknown: ATR-2026-98009 asks, and after
+ * untrusted content ATR-2026-98004 denies.
+ */
+function rewritesGuardSettings(access: PathAccess, isGuardConfig: (path: string) => boolean, context: GuardContext): boolean {
+  const read = context.readFile;
+  if (read === undefined) return false;
+  return access.opaqueWrites.some((path) => {
+    if (!isGuardConfig(path) || !SETTINGS_FILE.test(path)) return false;
+    const now = read(openable(path, context));
+    return now !== null && GUARD_COMMAND.test(now.slice(0, MAX_SETTINGS_FILE));
+  });
 }
 
 const SETTINGS_FILE = /(?:^|\/)\.claude\/settings(?:\.local)?\.json$|(?:^|\/)\.claude\.json$|managed-settings\.json$/;

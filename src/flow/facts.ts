@@ -519,6 +519,10 @@ function foldKind(facts: SessionFacts, kind: string, at: string): SessionFacts {
   if (what === 'sensitive_read' && detail !== undefined && (SENSITIVE_CLASSES as readonly string[]).includes(detail)) {
     return { ...facts, sensitiveReads: markRead(facts.sensitiveReads, detail as SensitiveClass, at, facts.seq) };
   }
+  if (what === 'blocked_seen') {
+    const mark: TaintMark = { eventId: eventIdHash(`blocked-${at}`), provenance: 'web', toolClass: 'other', at, seq: facts.seq };
+    return { ...facts, taints: trimTaints([...facts.taints, mark], FACT_CAPS.taints) };
+  }
   if (what === 'user_prompt') return { ...facts, counters: { ...counters, userTermsDropped: counters.userTermsDropped + 1 } };
   if (what === 'file_written') return { ...facts, counters: { ...counters, writesAfterTaintDropped: counters.writesAfterTaintDropped + 1 } };
   if (what === 'git_remote_change') return { ...facts, counters: { ...counters, gitRemoteChanges: counters.gitRemoteChanges + 1 } };

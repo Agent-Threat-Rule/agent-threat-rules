@@ -88,23 +88,41 @@ function readsForge(command: SimpleCommand): boolean {
   return action !== undefined && AUTHORED_READS.has(action);
 }
 
-function gitBringsRemote(command: SimpleCommand): boolean {
+function gitBringsRemote(command: SimpleCommand, workspace: Workspace, line: readonly SimpleCommand[]): boolean {
   const invocation = invocationOf(command);
   if (invocation === null || invocation.program !== 'git') return false;
   const { positionals } = parseArgs(invocation.args, { short: 'Cc', long: ['git-dir', 'work-tree'] });
   const sub = positionals[0]?.text ?? '';
   if (sub === 'clone' || sub === 'submodule') return true;
-  const rest = positionals.slice(1).map((w) => w.text);
+  const restWords = positionals.slice(1);
+  const rest = restWords.map((w) => w.text);
   // What the last fetch brought, checked out or read: `git checkout FETCH_HEAD`, `git log -p FETCH_HEAD`.
   if (rest.some((t) => /^FETCH_HEAD(?:[~^:].*)?$/.test(t))) return true;
   if (sub !== 'fetch' && sub !== 'pull' && sub !== 'ls-remote') return false;
-  // `git pull origin feature-from-contributor`: a branch other than the usual default ones is someone's work.
-  if (sub === 'pull' && rest.length >= 2 && !DEFAULT_BRANCHES.has(rest[1]?.replace(/^.*:/, '') ?? '')) return true;
   if (rest.some((t) => /^[a-z][a-z0-9+.-]*:\/\/|^[\w.-]+@[\w.-]+:/i.test(t))) return true;
   // A contributor's fork, or a review ref, is text someone else wrote.
   if (rest.some((t) => REVIEW_REF.test(t))) return true;
   const remote = rest[0];
-  return remote !== undefined && !OWN_REMOTES.has(remote);
+  if (remote !== undefined && !OWN_REMOTES.has(remote)) return true;
+  // A branch named after the remote: someone else's work, unless it is the remote's default,
+  // the branch checked out, or its upstream (pull and fetch-then-merge are judged alike).
+  const branch = restWords[1];
+  if (remote === undefined || branch === undefined || sub === 'ls-remote') return false;
+  return !ownBranch(branch.text.replace(/^.*:/, '').replace(/^refs\/heads\//, ''), branch.dynamic, remote, workspace, line);
+}
+
+/** Whether a branch named in a pull or a fetch is the project's own line of work. */
+function ownBranch(name: string, dynamic: boolean, remote: string, workspace: Workspace, line: readonly SimpleCommand[]): boolean {
+  // `git pull origin $(git branch --show-current)`: the current branch, assembled at run time.
+  if (dynamic) return line.some((c) => /^git (?:branch --show-current|rev-parse --abbrev-ref HEAD|symbolic-ref --short HEAD)$/.test(c.words.map((w) => w.text).join(' ')));
+  const branches = workspace.gitBranches?.() ?? null;
+  if (branches === null) return DEFAULT_BRANCHES.has(name);
+  return (
+    branches.defaults[remote] === name ||
+    branches.current === name ||
+    (branches.upstream !== null && branches.upstream.branch === name && branches.upstream.remote === remote) ||
+    (Object.keys(branches.defaults).length === 0 && DEFAULT_BRANCHES.has(name))
+  );
 }
 
 /** Paths a command reads that lie outside the workspace, absolute; `cd` earlier in the line moves `from`. */
@@ -158,7 +176,7 @@ export function shellOutputTaint(command: string, workspace: Workspace): ShellTa
   let at: string | undefined = workspace.cwd;
   for (const simple of parsed.commands) {
     const program = invocationOf(simple)?.program ?? '';
-    if (fetchesRemote(simple, program) || readsForge(simple) || gitBringsRemote(simple) || looksUpText(simple, program)) {
+    if (fetchesRemote(simple, program) || readsForge(simple) || gitBringsRemote(simple, workspace, parsed.commands) || looksUpText(simple, program)) {
       return { provenance: 'web', paths: [] };
     }
     paths.push(...outsideReads(simple, program, at, workspace));

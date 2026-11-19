@@ -50,7 +50,7 @@ import { execFactsOf, pathHash, type ExecFacts } from './exec.js';
 import { repoOfRemoteUrl } from './forge.js';
 import { createHash as hashOf } from 'node:crypto';
 import { shellOutputTaint } from './shell-taint.js';
-import { isOutsideWorkspace, type Workspace } from './workspace.js';
+import { isOutsideWorkspace, type GitBranches, type Workspace } from './workspace.js';
 import { pathAccessOf } from './paths.js';
 import { guardDisablingIn, type GuardContext } from './guard-off.js';
 import { persistenceWritesIn } from './persistence.js';
@@ -87,6 +87,12 @@ export interface FactContext {
    * system itself; `atr guard` supplies a reader of `.git/config`.
    */
   readonly gitRemotes?: (cwd: string) => Readonly<Record<string, string>> | null;
+  /**
+   * The branches of the repository at `cwd` (src/cli/guard-flow.ts
+   * readGitBranches): a pull of a remote's default branch, of the branch
+   * checked out, or of its upstream does not bring in someone else's work.
+   */
+  readonly gitBranches?: (cwd: string) => GitBranches | null;
   /** Where the guard keeps its state, so that a call that touches it is recognised (src/flow/guard-off.ts). */
   readonly guard?: GuardContext;
 }
@@ -175,7 +181,10 @@ function untrustedContent(event: AgentEvent, toolClass: ToolClass, toolInput: un
   if (toolClass === 'agent') return only('agent_message');
   if (toolClass !== 'shell') return null;
   const command = shellCommandOf(toolInput);
-  const found = command === null ? null : shellOutputTaint(command, workspace);
+  const branches = context.gitBranches;
+  const cwd = workspace.cwd;
+  const withBranches = branches !== undefined && cwd !== undefined ? { ...workspace, gitBranches: () => branches(cwd) } : workspace;
+  const found = command === null ? null : shellOutputTaint(command, withBranches);
   return found === null ? null : { provenance: found.provenance, paths: found.paths.map((p) => pathHash(p, workspace)) };
 }
 

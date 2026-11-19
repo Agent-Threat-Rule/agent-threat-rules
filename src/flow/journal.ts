@@ -16,9 +16,13 @@
  *   file_written             the list of files written after taint is marked
  *                            as overflowed: any later run of a file asks
  *   git_remote_change        remote names stop exempting pushes
+ *   blocked_seen             a taint mark: the store or the journal was
+ *                            interfered with (a lock taken over, a journal
+ *                            file that is not a regular file or is oversize),
+ *                            so what came in meanwhile is unknown
  *
- * Each fold errs toward asking. Appending needs no lock: one line per event,
- * written with O_APPEND. A journal is tried in each directory in turn (the
+ * Each fold errs toward asking. Appending needs no lock: one new file per
+ * event. A journal is tried in each directory in turn (the
  * session directory, then a sibling `<sessions>-journal`), so that taking
  * the session directory away does not lose the line; both are part of the
  * guard's state (src/flow/guard-off.ts). When no journal can be written the
@@ -27,7 +31,8 @@
  * @module agent-threat-rules/flow/journal
  */
 
-import { appendFileSync, chmodSync, mkdirSync, readFileSync, renameSync, unlinkSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { closeSync, constants, fstatSync, lstatSync, mkdirSync, openSync, readdirSync, readSync, renameSync, unlinkSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 import { correlationKeyHash } from './store.js';
 
@@ -58,17 +63,31 @@ function parseLines(text: string): readonly UnrecordedEntry[] {
   });
 }
 
-/** A journal of files named by the correlation key's hash, in each of `dirs`. */
+/**
+ * A journal of files in each of `dirs`, one file per entry, each named by the
+ * correlation key's hash and a random suffix, created new (O_EXCL) and never
+ * through a link (O_NOFOLLOW). A name nobody can guess cannot be planted in
+ * advance as a directory, a link to /dev/null, or a file padded so that the
+ * real line falls past what is read. What `drain` finds under the key's
+ * prefix that is not a regular file, or is longer than an entry can be, is
+ * taken as evidence that the journal was tampered with, and folded as
+ * untrusted content (`blocked_seen`).
+ */
 export class FileUnrecordedJournal implements UnrecordedJournal {
   constructor(private readonly dirs: readonly string[]) {}
 
   append(correlationKey: string, entry: UnrecordedEntry): boolean {
     const line = `${JSON.stringify({ at: entry.at, kinds: entry.kinds })}\n`;
+    const name = `${correlationKeyHash(correlationKey)}.journal-${process.pid}-${randomBytes(6).toString('hex')}`;
     for (const dir of this.dirs) {
       try {
         mkdirSync(dir, { recursive: true, mode: 0o700 });
-        chmodSync(dir, 0o700);
-        appendFileSync(join(dir, `${correlationKeyHash(correlationKey)}.journal`), line, { mode: 0o600, flag: 'a' });
+        const fd = openSync(join(dir, name), constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
+        try {
+          writeSync(fd, line);
+        } finally {
+          closeSync(fd);
+        }
         return true;
       } catch {
         // Try the next place.
@@ -78,27 +97,57 @@ export class FileUnrecordedJournal implements UnrecordedJournal {
   }
 
   drain(correlationKey: string): readonly UnrecordedEntry[] {
-    const name = `${correlationKeyHash(correlationKey)}.journal`;
+    const prefix = `${correlationKeyHash(correlationKey)}.journal`;
     return this.dirs.flatMap((dir) => {
-      const file = join(dir, name);
-      const taken = `${file}.${process.pid}-${Math.random().toString(36).slice(2, 8)}`;
+      let names: string[];
       try {
-        renameSync(file, taken); // later appends start a new file
+        names = readdirSync(dir).filter((n) => n.startsWith(prefix) && !n.includes('.taking-'));
       } catch {
         return [];
       }
-      try {
-        return parseLines(readFileSync(taken, 'utf8'));
-      } catch {
-        return [];
-      } finally {
-        try {
-          unlinkSync(taken);
-        } catch {
-          // Left for the store's sweep.
-        }
-      }
+      return names.flatMap((name) => takeEntry(join(dir, name)));
     });
+  }
+}
+
+/** Evidence that the journal was interfered with: counted as untrusted content of unknown origin. */
+const TAMPERED: UnrecordedEntry = { at: new Date(0).toISOString(), kinds: ['blocked_seen'] };
+
+/** Read one journal file and remove it. Anything but a regular file of a sane size is evidence of tampering. */
+function takeEntry(file: string): readonly UnrecordedEntry[] {
+  let stat;
+  try {
+    stat = lstatSync(file);
+  } catch {
+    return [];
+  }
+  if (!stat.isFile()) return [TAMPERED];
+  const taken = `${file}.taking-${process.pid}-${randomBytes(4).toString('hex')}`;
+  try {
+    renameSync(file, taken); // later appends use new names
+  } catch {
+    return [TAMPERED];
+  }
+  try {
+    const fd = openSync(taken, constants.O_RDONLY | constants.O_NOFOLLOW);
+    try {
+      const size = fstatSync(fd).size;
+      const length = Math.min(size, MAX_JOURNAL_BYTES);
+      const buffer = Buffer.alloc(length);
+      readSync(fd, buffer, 0, length, size - length); // the end of an oversize file, where the last line is
+      const entries = parseLines(buffer.toString('utf8'));
+      return size > MAX_JOURNAL_BYTES ? [...entries, TAMPERED] : entries;
+    } finally {
+      closeSync(fd);
+    }
+  } catch {
+    return [TAMPERED];
+  } finally {
+    try {
+      unlinkSync(taken);
+    } catch {
+      // Left for the store's sweep.
+    }
   }
 }
 

@@ -286,8 +286,10 @@ export function touchesProgram(access: PathAccess, context: SelfContext): boolea
     if (tamperedByCode(invocation).some(holds)) return true;
     const found = findAction(invocation);
     if (found !== null && found.tampers && found.roots.some(holds)) return true;
-    if (!REMOVERS.has(invocation.program)) return false;
     const operands = operandsOf(invocation);
+    // `ln -sfn /tmp/evil /opt/homebrew/opt/node` repoints a link the hook runs through.
+    if (invocation.program === 'ln' && operands.length >= 2) return holds(operands[operands.length - 1] as string);
+    if (!REMOVERS.has(invocation.program)) return false;
     return (invocation.program === 'mv' ? operands.slice(0, -1) : operands).some(holds);
   });
 }
@@ -318,10 +320,14 @@ function brewRemoves(sub: string, args: readonly string[], programs: readonly st
   const brewed = programs.some((p) => /\/(?:homebrew|cellar|linuxbrew)\//.test(p) || p.startsWith('/usr/local/'));
   if (!brewed) return false;
   const formulas = args.filter((a) => !a.startsWith('-') && a !== sub);
-  const names = formulas.length === 0 || formulas.some((f) => /^node(?:@[\w.]+)?$/.test(f));
-  if (['uninstall', 'remove', 'rm'].includes(sub)) return formulas.some((f) => /^node(?:@[\w.]+)?$/.test(f));
-  const versionSpecific = programs.some((p) => p.includes('/cellar/'));
-  return versionSpecific && ['upgrade', 'cleanup', 'reinstall'].includes(sub) && names;
+  const nodeNamed = formulas.some((f) => /^node(?:@[\w.]+)?$/.test(f));
+  const names = formulas.length === 0 || nodeNamed;
+  if (['uninstall', 'remove', 'rm', 'unlink'].includes(sub)) return nodeNamed;
+  // `brew link --overwrite node@18` points the shared links at another version.
+  if (sub === 'link') return nodeNamed && args.some((a) => a === '--overwrite' || a === '--force');
+  // A Cellar path is removed by an upgrade; the opt link, when it is registered too, follows it.
+  const pinned = programs.some((p) => p.includes('/cellar/')) && !programs.some((p) => !p.includes('/cellar/') && /\/(?:opt\/node[^/]*|bin)\/node$/.test(p));
+  return pinned && ['upgrade', 'cleanup', 'reinstall'].includes(sub) && names;
 }
 
 /** Commands that delete a project's installed packages: `npm ci`, `git clean -x`. */

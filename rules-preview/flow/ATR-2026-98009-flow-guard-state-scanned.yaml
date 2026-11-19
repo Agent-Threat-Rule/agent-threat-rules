@@ -1,6 +1,6 @@
-title: "A recursive search that passes through the guard's session facts"
+title: "A recursive search through the guard's session facts, or an unreadable rewrite of its settings"
 id: ATR-2026-98009
-rule_version: 1
+rule_version: 2
 status: experimental
 description: >
   A flow rule (spec/atr-flow-v0.1.md), the ask-level companion of ATR-2026-98004 for one
@@ -10,7 +10,10 @@ description: >
   the filter with which a reader could test offline what the user typed, which is why
   reading them directly is denied by ATR-2026-98004. A search of the whole home directory
   is also what an ordinary search for a lost file looks like, so this asks instead. It
-  needs no untrusted content in the session.
+  needs no untrusted content in the session. It also asks about a shell rewrite (jq into a
+  temporary file and back, `sed -i`, a copy) of an agent settings file that holds the
+  guard's hooks: what it leaves cannot be read, so whether it weakens them is unknown.
+  After untrusted content, ATR-2026-98004 denies the same rewrite.
 author: "ATR Community"
 date: "2026/11/19"
 schema_version: "1.0"
@@ -106,6 +109,7 @@ detection:
       - event.disables_guard:
           reasons:
             - session_facts_scanned
+            - guard_config_rewritten
 
 response:
   actions:

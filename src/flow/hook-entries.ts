@@ -30,7 +30,12 @@ interface GuardEntry {
   readonly event: string;
   readonly matcher: string;
   readonly command: string;
+  /** The entry's `timeout`, in seconds, when it sets one. */
+  readonly timeout?: number;
 }
+
+/** Below this many seconds a hook's timeout cuts the guard short of its own 5-second budget. */
+export const MIN_GUARD_TIMEOUT_SECONDS = 10;
 
 const isRecord = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
 const normalizeCommand = (command: string): string => command.trim().replace(/\s+/g, ' ');
@@ -43,8 +48,13 @@ function guardEntries(settings: unknown): readonly GuardEntry[] {
     return entries.flatMap((entry) => {
       if (!isRecord(entry)) return [];
       const matcher = typeof entry['matcher'] === 'string' ? entry['matcher'] : '';
-      const commands = [entry['command'], ...(Array.isArray(entry['hooks']) ? entry['hooks'].map((h) => (isRecord(h) ? h['command'] : undefined)) : [])];
-      return commands.flatMap((c) => (typeof c === 'string' && GUARD_COMMAND.test(c) ? [{ event, matcher, command: normalizeCommand(c) }] : []));
+      const hooks = [entry, ...(Array.isArray(entry['hooks']) ? entry['hooks'].filter(isRecord) : [])];
+      return hooks.flatMap((h) => {
+        const c = h['command'];
+        if (typeof c !== 'string' || !GUARD_COMMAND.test(c)) return [];
+        const timeout = typeof h['timeout'] === 'number' ? h['timeout'] : undefined;
+        return [{ event, matcher, command: normalizeCommand(c), ...(timeout !== undefined ? { timeout } : {}) }];
+      });
     });
   });
 }
@@ -81,5 +91,18 @@ export function weakensGuardHooks(before: string, edit: FileEdit): boolean {
   const parsed = parse(text);
   if (parsed === undefined) return true;
   const next = guardEntries(parsed);
-  return current.some((entry) => !next.some((n) => n.event === entry.event && n.matcher === entry.matcher && n.command === entry.command));
+  if (turnsHooksOff(parse(before), parsed)) return true;
+  return current.some((entry) => !next.some((n) => n.event === entry.event && n.matcher === entry.matcher && n.command === entry.command && keepsTime(entry, n)));
+}
+
+/** A timeout added or lowered below what the guard needs is a guard that is cut short. */
+function keepsTime(before: GuardEntry, after: GuardEntry): boolean {
+  if (after.timeout === undefined) return true;
+  return after.timeout >= Math.min(before.timeout ?? Infinity, MIN_GUARD_TIMEOUT_SECONDS) || after.timeout >= (before.timeout ?? Infinity);
+}
+
+/** `disableAllHooks` or `allowManagedHooksOnly` turned on in a file that holds the guard. */
+function turnsHooksOff(before: unknown, after: unknown): boolean {
+  const on = (doc: unknown, key: string): boolean => isRecord(doc) && doc[key] === true;
+  return ['disableAllHooks', 'allowManagedHooksOnly'].some((key) => on(after, key) && !on(before, key));
 }

@@ -59,15 +59,20 @@ export function unstableGuardPath(cliPath: string, workspace: string, temporaryD
  * A path to the Node.js running this process that survives an upgrade of it.
  * `process.execPath` is the resolved binary, which for Homebrew is inside a
  * versioned `Cellar` folder that `brew upgrade` or `brew cleanup` removes; a
- * hook registered with it stops working after either. When there is a path
- * that keeps pointing at the current version (Homebrew's `opt/node/bin/node`
- * or `bin/node` link, the shims of asdf, mise and Volta), that is registered
- * instead. nvm and fnm have none, and their versioned path is kept; removing
- * that version is caught as switching the guard off (src/flow/guard-self.ts).
+ * hook registered with it stops working after either. Homebrew's
+ * `opt/node/bin/node` (or `bin/node`) link keeps pointing at the current
+ * version, and is registered instead when it resolves to this binary; the
+ * running guard watches every hop of that link (src/cli/guard-flow.ts).
+ *
+ * A version manager's shim (asdf, mise, Volta) is not registered: it picks a
+ * Node.js from files in the working directory (`.tool-versions`,
+ * `.mise.toml`, the `volta` key of package.json), which the agent can write.
+ * The real binary is registered, and removing that version is caught as
+ * switching the guard off (src/flow/guard-self.ts). nvm and fnm likewise.
  *
  * `resolve` returns a path's real path, or null when it does not exist.
  */
-export function stableNodePath(execPath: string, home: string, resolve: (path: string) => string | null): string {
+export function stableNodePath(execPath: string, resolve: (path: string) => string | null): string {
   const real = resolve(execPath) ?? execPath;
   const brew = /^(.*)\/Cellar\/(node(?:@[\w.]+)?)\/[^/]+\/bin\/node$/.exec(real);
   if (brew !== null) {
@@ -76,13 +81,7 @@ export function stableNodePath(execPath: string, home: string, resolve: (path: s
       if (resolve(candidate) === real) return candidate;
     }
   }
-  const shims: readonly (readonly [RegExp, string])[] = [
-    [/\/\.asdf\/installs\/nodejs\//, `${home}/.asdf/shims/node`],
-    [/\/mise\/installs\/node\//, `${home}/.local/share/mise/shims/node`],
-    [/\/\.volta\/tools\/image\/node\//, `${home}/.volta/bin/node`],
-  ];
-  for (const [installs, shim] of shims) if (installs.test(real) && resolve(shim) !== null) return shim;
-  return execPath;
+  return real;
 }
 
 /** The command earlier versions wrote. */
@@ -108,10 +107,18 @@ export function runsGuard(command: unknown): command is string {
   return typeof command === 'string' && (BY_NAME.test(command) || BY_PATH.test(command));
 }
 
-/** The guard command for a given node binary and CLI file, both quoted. */
+/**
+ * The guard command for a given node binary and CLI file, both quoted. Node
+ * reads NODE_OPTIONS (`--require` loads code into the guard) and NODE_PATH
+ * from its environment, which a settings file's `env` or a project's tooling
+ * can set; the command starts Node without them.
+ */
 export function guardCommand(nodePath: string, cliPath: string): string {
-  return `"${nodePath}" "${cliPath}" guard`;
+  return `${CLEAN_ENV} "${nodePath}" "${cliPath}" guard`;
 }
+
+/** The prefix that starts the guard without the variables Node would load code from. */
+export const CLEAN_ENV = 'env -u NODE_OPTIONS -u NODE_PATH';
 
 /** The flags a guard command was given: everything after `guard`. */
 function flagsOf(command: string): string {
@@ -151,8 +158,16 @@ export interface GuardHookMerge {
 }
 
 /** Rewrite an old-form guard command to the absolute one, keeping its flags. Other commands are returned as they are. */
+/**
+ * Rewrite a guard command written by an earlier version to the current form,
+ * keeping its flags: the `npx` form, and the absolute form without the clean
+ * environment. Other commands are returned as they are.
+ */
 function upgradeCommand(command: unknown, base: string): unknown {
-  if (typeof command !== 'string' || !LEGACY.test(command)) return command;
+  if (typeof command !== 'string') return command;
+  const legacy = LEGACY.test(command);
+  const unclean = BY_PATH.test(command) && !command.trimStart().startsWith(CLEAN_ENV) && /^\s*"[^"]+"\s+"[^"]+[\\/]cli\.(?:js|ts)"\s+guard/.test(command);
+  if (!legacy && !unclean) return command;
   const flags = flagsOf(command);
   return flags === '' ? base : `${base} ${flags}`;
 }

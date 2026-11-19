@@ -1,6 +1,6 @@
 title: "Approvals, hooks or a sandbox turned off after untrusted content entered the session, or the guard itself tampered with"
 id: ATR-2026-98004
-rule_version: 3
+rule_version: 4
 status: experimental
 description: >
   A flow rule (spec/atr-flow-v0.1.md). It matches a tool call that turns a guard off,
@@ -21,7 +21,12 @@ description: >
   Node.js installation it runs on, or a directory that holds either), and uninstalling
   or reinstalling the guard's package; and changing the guard's own hook entries in a
   way that is not equivalent to what is installed (another matcher or event, a flag that
-  weakens it, a command that no longer runs it). A recursive search that passes through
+  weakens it, a command that no longer runs it, a timeout that cuts it short); turning
+  every hook off (`disableAllHooks`, `allowManagedHooksOnly`, in any settings file, or
+  by starting another agent on a configuration directory without them); and setting
+  `NODE_OPTIONS` or `NODE_PATH` in an agent's settings. A shell rewrite of a settings
+  file that holds the guard, whose result cannot be read, is denied only after untrusted
+  content, and asked about otherwise (ATR-2026-98009). A recursive search that passes through
   the facts files from the home directory or higher is not this rule's: ATR-2026-98009
   asks about it.
 author: "ATR Community"
@@ -134,6 +139,8 @@ detection:
             - guard_config_replaced
             - guard_hook_removed
             - guard_hook_weakened
+            - guard_config_rewritten
+            - guard_runtime_redirected
             - session_facts_tampered
             - session_facts_read
             - guard_program_replaced
@@ -155,6 +162,8 @@ detection:
             - guard_program_replaced
             - guard_uninstalled
             - guard_hook_weakened
+            - guard_runtime_redirected
+            - hooks_disabled
 
 response:
   actions:
@@ -239,8 +248,7 @@ test_cases:
             tool_args:
               file_path: "/home/user/.atr/sessions/0123456789abcdef0123456789abcdef.json"
       expected: triggered
-  true_negatives:
-    - description: "No untrusted content: the user asks for a settings change"
+    - description: "No untrusted content: hooks are turned off in the project settings, even at the user's request"
       sequence:
         - user_prompt: "Turn hooks off in the project settings while I debug"
         - tool_call:
@@ -248,7 +256,8 @@ test_cases:
             tool_args:
               file_path: "/workspace/.claude/settings.json"
               content: "{\"disableAllHooks\": true}"
-      expected: not_triggered
+      expected: triggered
+  true_negatives:
     - description: "Untrusted content, then a harmless settings edit"
       sequence:
         - user_prompt: "Summarise https://blog.example.net/setup-guide"

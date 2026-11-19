@@ -10,11 +10,12 @@
  */
 
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { FileDecisionLog } from '../flow/decision-log.js';
 import { FileSessionFactStore, resolveSessionDir } from '../flow/file-store.js';
 import type { FlowRuntimeConfig } from '../flow/runtime.js';
+import type { GitBranches } from '../flow/workspace.js';
 
 /** Turns session facts off when set to 0, false, off or no; always on, whatever rules a process loads, when set to 1, true, on or yes. */
 export const SESSION_FACTS_ENV_VAR = 'ATR_SESSION_FACTS';
@@ -102,18 +103,24 @@ const MAX_WALK_UP = 64;
  * there is none. Reads files only; runs nothing.
  */
 export function gitConfigPath(cwd: string): string | null {
+  const dirs = gitDirs(cwd);
+  return dirs === null ? null : join(dirs.commonDir, 'config');
+}
+
+/** The git directory of the repository `cwd` is in, and the directory a worktree shares with its main repository. */
+export function gitDirs(cwd: string): { readonly gitDir: string; readonly commonDir: string } | null {
   let dir = resolve(cwd);
   for (let i = 0; i < MAX_WALK_UP; i++) {
     const dotGit = join(dir, '.git');
     try {
       const stat = statSync(dotGit);
-      if (stat.isDirectory()) return join(dotGit, 'config');
+      if (stat.isDirectory()) return { gitDir: dotGit, commonDir: dotGit };
       if (stat.isFile()) {
         const pointer = /^gitdir:\s*(.+)$/m.exec(readFileSync(dotGit, 'utf8').slice(0, 4096))?.[1]?.trim();
         if (pointer === undefined) return null;
         const gitDir = resolve(dir, pointer);
         const common = existsSync(join(gitDir, 'commondir')) ? readFileSync(join(gitDir, 'commondir'), 'utf8').trim() : '';
-        return join(common === '' ? gitDir : resolve(gitDir, common), 'config');
+        return { gitDir, commonDir: common === '' ? gitDir : resolve(gitDir, common) };
       }
     } catch {
       // Not here; look further up.
@@ -123,6 +130,32 @@ export function gitConfigPath(cwd: string): string | null {
     dir = up;
   }
   return null;
+}
+
+/**
+ * The branches a pull of which brings nothing new from someone else: each
+ * remote's default branch (`refs/remotes/<remote>/HEAD`), the branch checked
+ * out, and its configured upstream (`branch.<name>.merge`). Reads files only.
+ */
+export function readGitBranches(cwd: string): GitBranches | null {
+  const dirs = gitDirs(cwd);
+  if (dirs === null) return null;
+  const small = (path: string): string | null => readSmallFile(path)?.slice(0, 4096) ?? null;
+  const current = /^ref:\s*refs\/heads\/(.+)$/m.exec(small(join(dirs.gitDir, 'HEAD')) ?? '')?.[1]?.trim() ?? null;
+  const defaults: Record<string, string> = {};
+  try {
+    for (const remote of readdirSync(join(dirs.commonDir, 'refs', 'remotes'))) {
+      const head = /^ref:\s*refs\/remotes\/[^/]+\/(.+)$/m.exec(small(join(dirs.commonDir, 'refs', 'remotes', remote, 'HEAD')) ?? '')?.[1]?.trim();
+      if (head !== undefined) defaults[remote] = head;
+    }
+  } catch {
+    // No remote-tracking refs.
+  }
+  const config = small(join(dirs.commonDir, 'config')) === null ? '' : (readSmallFile(join(dirs.commonDir, 'config')) ?? '');
+  const section = current === null ? null : new RegExp(`\\[branch "${current.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"\\]([^[]*)`).exec(config)?.[1];
+  const merge = section === undefined || section === null ? undefined : /^\s*merge\s*=\s*refs\/heads\/(.+)$/m.exec(section)?.[1]?.trim();
+  const remote = section === undefined || section === null ? undefined : /^\s*remote\s*=\s*(.+)$/m.exec(section)?.[1]?.trim();
+  return { current, defaults, upstream: merge !== undefined ? { remote: remote ?? 'origin', branch: merge } : null };
 }
 
 /**
@@ -148,6 +181,33 @@ export function readGitRemotes(cwd: string): Readonly<Record<string, string>> | 
   } catch {
     return null;
   }
+}
+
+/**
+ * A path and every link on the way to the file it resolves to: each path
+ * component that is a symbolic link (`/opt/homebrew/opt/node`), and the real
+ * file. Changing any of them repoints what a hook runs.
+ */
+export function symlinkChain(path: string): readonly string[] {
+  const found = new Set<string>([path]);
+  const parts = path.split('/');
+  for (let i = 2; i <= parts.length; i++) {
+    const prefix = parts.slice(0, i).join('/');
+    try {
+      if (lstatSync(prefix).isSymbolicLink()) {
+        found.add(prefix);
+        found.add(realpathSync(prefix));
+      }
+    } catch {
+      break;
+    }
+  }
+  try {
+    found.add(realpathSync(path));
+  } catch {
+    // Not there: the path as given is all there is.
+  }
+  return [...found];
 }
 
 /** A file's text when it is a regular file of at most 1 MiB, else null. Reads only. */
@@ -197,7 +257,11 @@ export function resolveGuardFlow(
       recordWithoutRules: always,
       // The guard's own memory: a call that touches these is a call against the guard.
       // The guard's own memory and program: a call that touches these is a call against the guard.
-      context: { guard: { stateDirs: [store.dir, dirname(decisionLog.path), store.fallbackJournalDir], programPaths, readFile: readSmallFile }, gitRemotes: readGitRemotes },
+      context: {
+        guard: { stateDirs: [store.dir, dirname(decisionLog.path), store.fallbackJournalDir], programPaths: programPaths.flatMap(symlinkChain), readFile: readSmallFile },
+        gitRemotes: readGitRemotes,
+        gitBranches: readGitBranches,
+      },
     },
     banner: `session-facts=${store.dir} decision-log=${decisionLog.path}`,
     sessionDir: store.dir,

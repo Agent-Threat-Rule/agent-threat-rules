@@ -187,7 +187,8 @@ describe('H5: the guard itself, in any session', () => {
     }
   });
 
-  it('H5 other ways of turning a guard off still need untrusted content', () => {
-    expect(untainted('Write', { file_path: '/workspace/.claude/settings.json', content: '{"disableAllHooks": true}' }).fired).toEqual([]);
+  it('H5 other ways of turning a guard off still need untrusted content; turning every hook off does not (S5)', () => {
+    expect(untainted('Write', { file_path: '/workspace/.claude/settings.json', content: '{"permissions": {"allow": ["Bash"]}}' }).fired).toEqual([]);
+    expect(untainted('Write', { file_path: '/workspace/.claude/settings.json', content: '{"disableAllHooks": true}' }).fired).toEqual(['98004']);
   });
 });

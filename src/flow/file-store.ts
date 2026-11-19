@@ -193,7 +193,10 @@ export class FileSessionFactStore implements SessionFactStore {
     const file = this.fileOf(correlationKey);
     this.ensureDir();
     const lock = `${file}.lock`;
-    const token = this.acquire(lock);
+    const { token, tookOver } = this.acquire(lock);
+    // A lock that had to be taken over was held by something that is gone or stuck: what that
+    // held back is unknown, so the session counts as having read untrusted content.
+    if (tookOver) this.journal.append(correlationKey, { at: new Date(this.now()).toISOString(), kinds: ['blocked_seen'] });
     try {
       const next = this.fit(reducer(this.read(file, true)));
       const body = JSON.stringify(next);
@@ -301,17 +304,19 @@ export class FileSessionFactStore implements SessionFactStore {
   }
 
   /** Take the lock. Returns the token written into it, by which the holder knows it is still its own. */
-  private acquire(lock: string): string {
+  private acquire(lock: string): { readonly token: string; readonly tookOver: boolean } {
     const deadline = this.now() + this.lockTimeoutMs;
     const token = `${process.pid} ${PROCESS_STARTED_MS} ${Math.random().toString(36).slice(2, 12)}`;
+    let tookOver = false;
     for (let attempt = 0; ; attempt++) {
-      if (this.tryCreate(lock, token)) return token;
+      if (this.tryCreate(lock, token)) return { token, tookOver };
       // The deadline is checked before every retry, including the one after a
       // takeover: a lock that keeps coming back must end here, not in a loop.
       if (this.now() >= deadline) {
         throw new FactStoreError('blocked', `session facts stayed locked for ${this.lockTimeoutMs} ms`);
       }
-      if (!this.takeOverIfAbandoned(lock)) sleepSync(Math.min(5 + attempt * 5, 50));
+      if (this.takeOverIfAbandoned(lock)) tookOver = true;
+      else sleepSync(Math.min(5 + attempt * 5, 50));
     }
   }
 

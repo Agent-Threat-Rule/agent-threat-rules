@@ -94,7 +94,7 @@ describe('R2: a package from somewhere other than a registry is code that runs',
   );
 });
 
-import { mkdtempSync as mkd, readFileSync as readF, existsSync as exists } from 'node:fs';
+import { mkdtempSync as mkd, readFileSync as readF, existsSync as exists, readdirSync } from 'node:fs';
 import { FileSessionFactStore } from '../src/flow/file-store.js';
 import { correlationKeyHash } from '../src/flow/store.js';
 import { runFlow } from '../src/flow/runtime.js';
@@ -138,7 +138,9 @@ describe('R3: taint lost while the store is held is kept and folded in', () => {
       const store = new FileSessionFactStore({ dir });
       const out = await runFlow(RULES, { type: 'tool_response', provenance: 'web', timestamp: '2026-01-01T00:00:01.000Z', content: '', sessionId: 'S', fields: { tool_name: 'WebFetch', tool_args: '{}' } }, { store });
       expect(out.status).toBe('store_blocked');
-      expect(readF(join(dir, `${correlationKeyHash('S')}.journal`), 'utf8')).toContain('taint:web');
+      const journal = readdirSync(dir).find((n) => n.startsWith(`${correlationKeyHash('S')}.journal`));
+      expect(journal).toBeDefined();
+      expect(readF(join(dir, journal as string), 'utf8')).toContain('taint:web');
       const none = await runFlow(RULES, { type: 'tool_response', provenance: 'web', timestamp: '2026-01-01T00:00:02.000Z', content: '', sessionId: 'S', fields: { tool_name: 'WebFetch', tool_args: '{}' } }, {
         store: { load: async () => null, update: async () => { throw new (await import('../src/flow/store.js')).FactStoreError('blocked', 'held'); }, journal: { append: () => false, drain: () => [] } },
       });
@@ -159,10 +161,10 @@ describe('R4: a Node.js path that survives an upgrade', () => {
   };
   const resolve = (p: string): string | null => links[p] ?? null;
 
-  it('R4 registers Homebrew\'s opt link and the asdf shim; keeps an nvm path', () => {
-    expect(stableNodePath('/opt/homebrew/Cellar/node/24.4.1/bin/node', '/home/u', resolve)).toBe('/opt/homebrew/opt/node/bin/node');
-    expect(stableNodePath('/home/u/.asdf/installs/nodejs/20.1.0/bin/node', '/home/u', resolve)).toBe('/home/u/.asdf/shims/node');
-    expect(stableNodePath('/home/u/.nvm/versions/node/v24.4.1/bin/node', '/home/u', () => null)).toBe('/home/u/.nvm/versions/node/v24.4.1/bin/node');
+  it('R4/S4 registers Homebrew\'s opt link; keeps the real binary of asdf and nvm', () => {
+    expect(stableNodePath('/opt/homebrew/Cellar/node/24.4.1/bin/node', resolve)).toBe('/opt/homebrew/opt/node/bin/node');
+    expect(stableNodePath('/home/u/.asdf/installs/nodejs/20.1.0/bin/node', resolve)).toBe('/home/u/.asdf/installs/nodejs/20.1.0/bin/node');
+    expect(stableNodePath('/home/u/.nvm/versions/node/v24.4.1/bin/node', () => null)).toBe('/home/u/.nvm/versions/node/v24.4.1/bin/node');
   });
 
   const brewStable = { cwd: '/workspace', programPaths: ['/opt/homebrew/opt/node/bin/node', '/opt/homebrew/lib/node_modules/agent-threat-rules/dist/cli.js'] };

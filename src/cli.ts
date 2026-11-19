@@ -713,7 +713,7 @@ async function cmdGuard(options: Record<string, string>): Promise<void> {
   // The action layer's session facts and decision log. The environment is read
   // here, in the CLI, and the result handed to the engine explicitly.
   // What a hook runs to start this guard: this Node.js and this script (see src/cli/init-hooks.ts).
-  const guardFlow = resolveGuardFlow(options, process.env, policy.blocking, [stableNodePath(process.execPath, homedir(), realPathOrNull), __filename]);
+  const guardFlow = resolveGuardFlow(options, process.env, policy.blocking, [stableNodePath(process.execPath, realPathOrNull), __filename]);
   // --extra-rules: a second directory loaded beside the main one, for rules that
   // are not part of the bundled set (rules-preview/ in the source repository).
   const extraRules = loadExtraRules(options['extra-rules']);
@@ -1113,7 +1113,7 @@ function cmdInit(options: Record<string, string>): void {
     );
     process.exit(1);
   }
-  const command = guardCommand(stableNodePath(process.execPath, homedir(), realPathOrNull), __filename);
+  const command = guardCommand(stableNodePath(process.execPath, realPathOrNull), __filename);
 
   // Register the guard for the events the action layer needs, leaving every
   // other hook, and any guard entry the user customised, as it is.

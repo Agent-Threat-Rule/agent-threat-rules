@@ -27,6 +27,15 @@ export interface Workspace {
   readonly home?: string;
   /** The directory a relative path is resolved from, when a command line has moved with `cd`. Default `cwd`. */
   readonly from?: string;
+  /** The repository's branches, read when a command needs them (src/cli/guard-flow.ts readGitBranches). */
+  readonly gitBranches?: () => GitBranches | null;
+}
+
+/** Branches whose pull brings nothing from someone else: each remote's default, the current one, its upstream. */
+export interface GitBranches {
+  readonly current: string | null;
+  readonly defaults: Readonly<Record<string, string>>;
+  readonly upstream: { readonly remote: string; readonly branch: string } | null;
 }
 
 /** A path as written, made absolute: `~` and `$HOME` expanded, relative to `from` (else `cwd`), `..` resolved. */

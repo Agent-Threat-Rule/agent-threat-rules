@@ -92,7 +92,7 @@ export const GUARD_OFF_REASONS = [
   'hooks_disabled', 'hooks_emptied', 'permissions_bypassed', 'permissions_allow_all', 'sandbox_disabled',
   'auto_approve_enabled', 'atr_env_changed', 'atr_blocking_off', 'guard_config_removed', 'guard_config_replaced',
   'guard_hook_removed', 'guard_hook_weakened', 'session_facts_tampered', 'session_facts_read', 'session_facts_scanned',
-  'guard_program_replaced', 'guard_uninstalled',
+  'guard_program_replaced', 'guard_uninstalled', 'guard_config_rewritten', 'guard_runtime_redirected',
   'git_hooks_redirected', 'os_protection_off',
 ] as const;
 export type GuardOffReason = (typeof GUARD_OFF_REASONS)[number];
