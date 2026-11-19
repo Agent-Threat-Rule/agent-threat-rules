@@ -48,18 +48,24 @@ All notable changes to ATR will be documented in this file.
     flow `ask` or `deny`, and one when the tool call it was made on is later
     seen to run. It holds rule ids, hashes, classes and a decision, and no
     content.
-  - Seven rules in `rules-preview/flow`, outside the rule set and not shipped in
+  - Eight rules in `rules-preview/flow`, outside the rule set and not shipped in
     the npm package: untrusted content, then data sent to a destination the
-    user never named (ask); a credential store read, then the same (deny);
+    user never named (ask); a credential store read, then the same to a host
+    the user did not name exactly, or a command the reader gave up on (deny);
+    a credential store read, then a destination the reader does not follow
+    (a pipe into a shell, a container, a written file, a value assembled at
+    run time) (ask);
     untrusted content, then a write to an instruction, hook, start-up or
-    scheduler location (ask); untrusted content, then approvals, hooks or a
-    sandbox turned off (deny); a tool called after its description changed
+    scheduler location, a git remote change, or another coding agent started
+    (ask); untrusted content, then approvals, hooks or a sandbox turned off, or
+    in any session the guard's own state or program touched or its facts read
+    (deny); a tool called after its description changed
     (ask; needs a host that reports tool descriptions, which the Claude Code
     hook does not); untrusted content, then a destructive, financial or
     access-changing action on something the user never named (ask); and, as a
     strict-tier rule meant to be loaded and reported apart, untrusted content,
     then a plain retrieval from a host the user never named (ask). They are
-    `maturity: draft` with provisional ids ATR-2026-98001 to -98007, and
+    `maturity: draft` with provisional ids ATR-2026-98001 to -98008, and
     nothing loads them unless asked:
     `atr guard --extra-rules rules-preview/flow`. They stay there until they
     are measured on agent trajectories; the text corpora the rule gates use
@@ -69,13 +75,14 @@ All notable changes to ATR will be documented in this file.
     folding case and punctuation, and spacing for values that hold a digit.
     No prompt text is stored. The key is in the same file as the filter, so
     this keeps text off the disk and does not keep a guess from being tested
-    by someone who holds the file. A value nobody typed reads as named with
-    probability at most 0.53% per filter slice in use. The record answers for
+    by someone who holds the file. The record answers for
     accounts, handles and targets, never for hosts or addresses. It becomes
     incomplete only through the user's own prompts (one over 500,000
-    characters, or about 1.5 million recorded forms) or through migration;
-    the checks that use it then stop firing for that session, and every flow
-    evaluation reports the state (`namedRecord`).
+    characters, or more than 640,000 recorded forms) or through migration;
+    the record is reported as degraded and the checks that use it ask about
+    values it cannot find, and every flow evaluation reports the state
+    (`namedRecord`). A full filter (64 slices of 10,000 forms) is wrong toward
+    "named" less than 0.5% of the time per lookup.
   - Destinations that are not network locations: `account` (IBAN-shaped
     strings, long account numbers under an account or recipient key) and
     `handle` (a user, channel, room, phone number or person under a
@@ -113,10 +120,12 @@ Default behaviour that changes:
   dependency ran in the guard's place. For existing users: the next
   `atr init` rewrites an old entry in place and keeps its flags; until then
   the old entry keeps working and keeps that weakness. The path is that of
-  the installation `atr init` was run from, so moving or removing it breaks
-  the hooks until `atr init` is run again. `atr init` run through `npx`,
-  from npm's temporary cache, now refuses and says to install the package
-  first, because that path does not last.
+  the installation `atr init` was run from, so moving or removing it, or the
+  Node.js version it ran on, breaks the hooks until `atr init` is run again.
+  `atr init` now refuses, and says to install the package globally, when the
+  CLI it would register is inside the project directory (a project-local
+  install, which the agent can rewrite) or in a package runner's temporary
+  cache (npx, pnpm dlx, bunx, yarn dlx) or the system's temporary directory.
 - **`atr init` registers three more hook events, as facts-only.**
   `UserPromptSubmit`, `PostToolUse` and `PostToolUseFailure` are added beside
   `PreToolUse`. They are written with `--facts-only`: they keep session facts
@@ -132,9 +141,16 @@ Default behaviour that changes:
   before. `HookOutput` has an optional `flow_status`.
 - `HookInput.tool_name` and `tool_input` are optional in the type, because a
   `UserPromptSubmit` event has neither.
-- A session fact store that cannot be used is a guard error: allowed through by
-  default, denied under `--fail-open false`. When the store is there and held
-  shut (`store_blocked`) and blocking is on, a tool call is answered `ask`.
+- A session fact store that cannot be used is a guard error: the pattern
+  verdict stands by default, and the answer is at least `deny` under
+  `--fail-open false`. When the store is there and held shut
+  (`store_blocked`) and blocking is on, a tool call is answered with the
+  stronger of the pattern verdict and `ask`. Facts that could not be recorded
+  are printed as `atr_flow_unrecorded` and logged.
+- In any session, with flow rules loaded and blocking on, a tool call that
+  changes, locks or reads the guard's session facts, or changes or removes the
+  program its hooks run (including the Node.js installation, a global
+  reinstall of the package, and `nvm uninstall` of that version), is denied.
 - `atr test` exits with an error on a `sequence:` case with a malformed step,
   where it used to skip the step.
 
