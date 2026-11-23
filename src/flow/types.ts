@@ -189,6 +189,8 @@ export interface EventFacts {
   readonly targets: readonly string[];
   /** Hashes of the names of the files the call writes (src/flow/exec.ts). */
   readonly writtenNames: readonly string[];
+  /** The written names whose files could connect when run: not those whose whole text the call shows with no sign of it (src/flow/code-signs.ts). */
+  readonly liveWrittenNames: readonly string[];
   /** Hashes of the names of the files the call runs, directly or through a build or package tool. */
   readonly executedNames: readonly string[];
   /** Pairs of name hashes a call copies or moves a file between: the copy inherits what is known of the original. */

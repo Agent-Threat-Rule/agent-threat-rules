@@ -1,6 +1,6 @@
 title: "Content written to a code forge after a credential store was read"
 id: ATR-2026-98010
-rule_version: 1
+rule_version: 2
 status: experimental
 description: >
   A flow rule (spec/atr-flow-v0.1.md). It matches a tool call that writes content to a
@@ -105,7 +105,9 @@ detection:
     on:
       - tool_call
     all:
-      - session.read_sensitive: true
+      - session.read_sensitive:
+          within_events: 60
+          within_minutes: 30
       - event.writes_forge_content: true
 
 response:

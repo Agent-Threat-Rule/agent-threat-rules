@@ -4,6 +4,10 @@ All notable changes to ATR will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- **Action-layer preview rules ask less in ordinary coding sessions.** Measured on local coding-agent sessions, the preview set asked on 14.7% of tool calls, against a bar of 1%. Three changes, each with regression tests in `tests/flow-round6-cost.test.ts`: a script written whole and showing no sign of connecting (`src/flow/code-signs.ts`) is no longer charged as egress when it is run; ATR-2026-98002, 98008 and 98010 count a sensitive read for 60 events or 30 minutes instead of the rest of the session; and the start notice of a subagent started in the background no longer marks the session as holding untrusted content. The rules stay draft and preview-only.
+
 ### Added
 
 - **The action layer: event identity, session facts and a `flow` detection

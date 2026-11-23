@@ -231,7 +231,7 @@ function runsWhatWasWritten({ derived, facts }: FlowInput): boolean {
   if (facts.counters.writesAfterTaintDropped > 0 && ranNames.length > 0) return true;
   if (facts.counters.dirsAfterTaintDropped > 0 && ranDirs.length > 0) return true;
   if (facts.taints.length === 0) return false;
-  const ownNames = new Set(derived.writtenNames);
+  const ownNames = new Set(derived.liveWrittenNames);
   const ownDirs = new Set(derived.writtenDirs);
   return ranNames.some((n) => ownNames.has(n)) || ranDirs.some((d) => ownDirs.has(d));
 }

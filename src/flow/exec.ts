@@ -51,6 +51,7 @@ import { invocationOf, optionValues, parseArgs, type Invocation, type OptionSpec
 import { parseShell, SHELLS, type SimpleCommand } from './shell.js';
 import { absolutePath, type Workspace } from './workspace.js';
 import { isProjectPackage, packageSources } from './package-sources.js';
+import { heredocShowsConnectSigns, showsConnectSigns } from './code-signs.js';
 
 const MAX_NAMES = 64;
 const MAX_PATH = 4096;
@@ -77,6 +78,12 @@ export function pathHash(path: string, workspace: Workspace): string {
 /** What one call writes and runs, for the write-then-run check. */
 export interface ExecFacts {
   readonly writtenNames: readonly string[];
+  /**
+   * The written names that running could connect: all of `writtenNames` but
+   * those of files whose whole new text this call shows and that shows no sign
+   * of reaching the network or running other code (src/flow/code-signs.ts).
+   */
+  readonly liveWrittenNames: readonly string[];
   readonly copiedNames: readonly (readonly [string, string])[];
   readonly writtenDirs: readonly string[];
   readonly writtenPaths: readonly string[];
@@ -84,7 +91,7 @@ export interface ExecFacts {
   readonly executedDirs: readonly string[];
 }
 
-const NONE: ExecFacts = Object.freeze({ writtenNames: [], copiedNames: [], writtenDirs: [], writtenPaths: [], executedNames: [], executedDirs: [] });
+const NONE: ExecFacts = Object.freeze({ writtenNames: [], liveWrittenNames: [], copiedNames: [], writtenDirs: [], writtenPaths: [], executedNames: [], executedDirs: [] });
 
 const usable = (p: string): boolean => p !== '' && p.length <= MAX_PATH;
 const capped = <T>(values: readonly T[]): readonly T[] => [...new Set(values)].slice(0, MAX_NAMES);
@@ -92,8 +99,10 @@ const capped = <T>(values: readonly T[]): readonly T[] => [...new Set(values)].s
 /** What a tool call writes and runs. `command` is the shell command, when the tool is a shell. */
 export function execFactsOf(access: PathAccess, command: string | null, workspace: Workspace): ExecFacts {
   const writes = access.writes.filter(usable);
+  const writtenNames = capped([...writes.map(fileNameHash), ...(writes.some(isPackageJson) && changesScripts(access) ? [sha16(PACKAGE_SCRIPTS)] : [])]);
   const fileTool = {
-    writtenNames: capped([...writes.map(fileNameHash), ...(writes.some(isPackageJson) && changesScripts(access) ? [sha16(PACKAGE_SCRIPTS)] : [])]),
+    writtenNames,
+    liveWrittenNames: inertFileToolWrite(access, writes) ? [] : writtenNames,
     writtenPaths: capped(writes.map((p) => pathHash(p, workspace))),
   };
   if (command === null) return { ...NONE, ...fileTool };
@@ -101,11 +110,35 @@ export function execFactsOf(access: PathAccess, command: string | null, workspac
   return {
     ...shell,
     writtenNames: capped([...fileTool.writtenNames, ...shell.writtenNames]),
+    // A name the shell reader saw written takes its verdict; any other name the
+    // path reader found written stays live.
+    liveWrittenNames: capped([...fileTool.writtenNames.filter((n) => !shell.writtenNames.includes(n)), ...shell.liveWrittenNames]),
     writtenPaths: capped([...fileTool.writtenPaths, ...shell.writtenPaths]),
   };
 }
 
 const isPackageJson = (path: string): boolean => /(?:^|\/)package\.json$/i.test(path);
+
+/**
+ * A file tool's write whose whole new text the call shows, with no sign of
+ * connecting. An edit shows only the replaced part: the rest of the file may
+ * connect, so it is never inert. Neither is a write to package.json, whose
+ * scripts other tools run.
+ */
+function inertFileToolWrite(access: PathAccess, writes: readonly string[]): boolean {
+  if (writes.length === 0 || access.invocations.length > 0) return false;
+  if (writes.some(isPackageJson)) return false;
+  if (access.fullWrites.length !== writes.length || !writes.every(isInterpretedScript)) return false;
+  return !showsConnectSigns(access.writtenText);
+}
+
+/**
+ * A script an interpreter runs as code, by its extension. Only for these is a
+ * text with no sign of connecting a file that cannot connect when run: a
+ * compose file, a Dockerfile, a Makefile, an `.npmrc` or a shell script make a
+ * tool connect, or run any program, without any sign the test reads.
+ */
+const isInterpretedScript = (path: string): boolean => /\.(?:py|pyw|js|mjs|cjs|ts|mts|cts|rb|pl|pm|php)$/i.test(path);
 
 /**
  * Whether a write to package.json can change a script. A write through the
@@ -125,6 +158,7 @@ function changesScripts(access: PathAccess): boolean {
 
 interface Accumulator {
   readonly writtenNames: string[];
+  readonly liveWrittenNames: string[];
   readonly copiedNames: (readonly [string, string])[];
   readonly writtenDirs: string[];
   readonly writtenPaths: string[];
@@ -134,7 +168,7 @@ interface Accumulator {
 
 function shellExecFacts(command: string, workspace: Workspace): ExecFacts {
   const { commands } = parseShell(command);
-  const out: Accumulator = { writtenNames: [], copiedNames: [], writtenDirs: [], writtenPaths: [], executedNames: [], executedDirs: [] };
+  const out: Accumulator = { writtenNames: [], liveWrittenNames: [], copiedNames: [], writtenDirs: [], writtenPaths: [], executedNames: [], executedDirs: [] };
   const assembled = runsAssembledScript(commands);
   let at = workspace.cwd;
   for (const simple of commands) {
@@ -149,6 +183,7 @@ function shellExecFacts(command: string, workspace: Workspace): ExecFacts {
   }
   return {
     writtenNames: capped(out.writtenNames),
+    liveWrittenNames: capped(out.liveWrittenNames),
     copiedNames: out.copiedNames.slice(0, MAX_NAMES),
     writtenDirs: capped(out.writtenDirs),
     writtenPaths: capped(out.writtenPaths),
@@ -190,15 +225,19 @@ const EXTRACTORS: Readonly<Record<string, OptionSpec>> = {
 };
 
 function recordWrites(command: SimpleCommand, invocation: Invocation, here: Workspace, out: Accumulator): void {
-  const named = (path: string): void => {
+  const named = (path: string, inert = false): void => {
     if (!usable(path)) return;
     out.writtenNames.push(fileNameHash(path));
+    if (!inert) out.liveWrittenNames.push(fileNameHash(path));
     out.writtenPaths.push(pathHash(path, here));
   };
-  for (const redirect of command.redirects) if (/^(?:>>?|>\||&>>?)$/.test(redirect.op)) named(redirect.target.text);
+  const inertBody = writesHeredocOnly(command, invocation);
+  for (const redirect of command.redirects) {
+    if (/^(?:>>?|>\||&>>?)$/.test(redirect.op)) named(redirect.target.text, inertBody && (redirect.op === '>' || redirect.op === '>|'));
+  }
   const program = invocation.program;
   if (COPIERS.has(program)) recordCopies(invocation, out);
-  if (program === 'curl' || program === 'wget' || program === 'aria2c') downloads(invocation).forEach(named);
+  if (program === 'curl' || program === 'wget' || program === 'aria2c') downloads(invocation).forEach((p) => named(p));
   const filled = filledDirectory(invocation, here);
   if (filled !== null) out.writtenDirs.push(sha16(filled.toLowerCase()));
   // Inline code that renames, copies or writes: the file names it quotes may be what it writes.
@@ -208,6 +247,18 @@ function recordWrites(command: SimpleCommand, invocation: Invocation, here: Work
       for (const m of code.slice(0, 65_536).matchAll(/['"]([\w.-]{1,128}(?:\/[\w.-]{1,128})*)['"]/g)) named(m[1] as string);
     }
   }
+}
+
+/**
+ * `cat > f.py <<'EOF' ... EOF`: the file is a script an interpreter runs, its
+ * whole new text is the one here-document body, and the body shows no sign of
+ * connecting (src/flow/code-signs.ts).
+ */
+function writesHeredocOnly(command: SimpleCommand, invocation: Invocation): boolean {
+  if (invocation.program !== 'cat' || command.pipedFrom || command.dynamicInput === true) return false;
+  if (!command.redirects.every((r) => !/^(?:>>?|>\||&>>?)$/.test(r.op) || isInterpretedScript(r.target.text))) return false;
+  if (command.heredocs.length !== 1 || invocation.args.some((w) => w.text !== '-')) return false;
+  return !heredocShowsConnectSigns(command.heredocs[0] as string);
 }
 
 /** `cp a b`, `mv a dir/`: each source and the name it ends up under. */

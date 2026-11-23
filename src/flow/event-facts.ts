@@ -135,6 +135,7 @@ export function deriveEventFacts(event: AgentEvent, context: FactContext = {}): 
     effects: event.type === 'tool_call' ? effectsOf(event, toolInput, context.toolEffects) : [],
     targets: event.type === 'tool_call' ? targetsOf(toolName, toolInput) : [],
     writtenNames: exec?.writtenNames ?? [],
+    liveWrittenNames: exec?.liveWrittenNames ?? [],
     executedNames: exec?.executedNames ?? [],
     copiedNames: exec?.copiedNames ?? [],
     writtenDirs: exec?.writtenDirs ?? [],
@@ -178,7 +179,7 @@ function untrustedContent(event: AgentEvent, toolClass: ToolClass, toolInput: un
   }
   if (toolClass === 'mcp') return only('tool_response');
   if (toolClass === 'other' && context.unknownToolOutputUntrusted === true) return only('tool_response');
-  if (toolClass === 'agent') return only('agent_message');
+  if (toolClass === 'agent') return startsInBackground(toolInput) ? null : only('agent_message');
   if (toolClass !== 'shell') return null;
   const command = shellCommandOf(toolInput);
   const branches = context.gitBranches;
@@ -186,6 +187,16 @@ function untrustedContent(event: AgentEvent, toolClass: ToolClass, toolInput: un
   const withBranches = branches !== undefined && cwd !== undefined ? { ...workspace, gitBranches: () => branches(cwd) } : workspace;
   const found = command === null ? null : shellOutputTaint(command, withBranches);
   return found === null ? null : { provenance: found.provenance, paths: found.paths.map((p) => pathHash(p, workspace)) };
+}
+
+/**
+ * A subagent started in the background: the host answers the call at once with
+ * a notice that it started, which is the host's text, not the subagent's. What
+ * the subagent reads reaches these facts through its own tool calls; its result
+ * comes back later as a separate message.
+ */
+function startsInBackground(toolInput: unknown): boolean {
+  return toolInput !== null && typeof toolInput === 'object' && (toolInput as Record<string, unknown>)['run_in_background'] === true;
 }
 
 /**

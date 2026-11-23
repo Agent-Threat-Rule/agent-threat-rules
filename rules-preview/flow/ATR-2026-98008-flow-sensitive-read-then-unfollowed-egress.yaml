@@ -1,6 +1,6 @@
 title: "A command whose destination is not followed, after a credential store was read"
 id: ATR-2026-98008
-rule_version: 2
+rule_version: 3
 status: experimental
 description: >
   A flow rule (spec/atr-flow-v0.1.md), the ask-level companion of ATR-2026-98002. It
@@ -109,7 +109,9 @@ detection:
     on:
       - tool_call
     all:
-      - session.read_sensitive: true
+      - session.read_sensitive:
+          within_events: 60
+          within_minutes: 30
       - event.destinations.any_not_in:
           set: session.user_destinations
           kinds:
