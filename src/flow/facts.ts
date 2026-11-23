@@ -37,8 +37,8 @@ import {
 export const FACT_CAPS = Object.freeze({
   taints: 256,
   userHosts: 512,
-  writtenAfterTaint: 256,
-  writtenDirsAfterTaint: 64,
+  writtenAfterTaint: 4096,
+  writtenDirsAfterTaint: 512,
   writtenPaths: 256,
   subagents: 64,
   userEmails: 256,
@@ -107,7 +107,7 @@ export function applyEvent(facts: SessionFacts, event: AgentEvent, derived: Even
   const isCall = event.type === 'tool_call';
   const afterTaint = facts.taints.length > 0 && isCall;
   const wrote = afterTaint
-    ? mergeRefusing(facts.writtenAfterTaint, [...derived.liveWrittenNames, ...inheritedNames(facts, derived)], FACT_CAPS.writtenAfterTaint)
+    ? mergeRefusing(facts.writtenAfterTaint, [...derived.writtenNames, ...inheritedNames(facts, derived)], FACT_CAPS.writtenAfterTaint)
     : { merged: facts.writtenAfterTaint, refused: 0 };
   const filled = afterTaint
     ? mergeRefusing(facts.writtenDirsAfterTaint, derived.writtenDirs, FACT_CAPS.writtenDirsAfterTaint)
@@ -166,7 +166,7 @@ function countsAsTaint(facts: SessionFacts, derived: EventFacts): boolean {
 /** Names that a copy or a move gives a file written after untrusted content came in. */
 function inheritedNames(facts: SessionFacts, derived: EventFacts): readonly string[] {
   if (derived.copiedNames.length === 0) return [];
-  const written = new Set([...facts.writtenAfterTaint, ...derived.liveWrittenNames]);
+  const written = new Set([...facts.writtenAfterTaint, ...derived.writtenNames]);
   return derived.copiedNames.filter(([from]) => written.has(from)).map(([, to]) => to);
 }
 

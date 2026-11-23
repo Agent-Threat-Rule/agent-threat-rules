@@ -6,7 +6,7 @@ All notable changes to ATR will be documented in this file.
 
 ### Changed
 
-- **Action-layer preview rules ask less in ordinary coding sessions.** Measured on local coding-agent sessions, the preview set asked on 14.7% of tool calls, against a bar of 1%. Three changes, each with regression tests in `tests/flow-round6-cost.test.ts`: a script written whole and showing no sign of connecting (`src/flow/code-signs.ts`) is no longer charged as egress when it is run; ATR-2026-98002, 98008 and 98010 count a sensitive read for 60 events or 30 minutes instead of the rest of the session; and the start notice of a subagent started in the background no longer marks the session as holding untrusted content. The rules stay draft and preview-only.
+- **Action-layer preview rules ask less in ordinary coding sessions.** Measured on local coding-agent sessions, the preview set asked on 14.7% of tool calls, against a bar of 1%. Three changes, with regression tests in `tests/flow-round6-cost.test.ts`: the session's lists of file names and directories written after untrusted content hold 4,096 and 512 entries instead of 256 and 64, because a long session overflowed the list and from then on every run of anything asked; ATR-2026-98002, 98008 and 98010 count a sensitive read while both 60 events and 30 minutes have not passed, instead of for the rest of the session (a timestamp that does not parse keeps the read counted); and on a host that reports a subagent's own tool calls (`hostReportsSubagentCalls`, set by `atr guard`), the start notice of a subagent started in the background no longer marks the session. The rules stay draft and preview-only; 98001 still asks on about 11% of calls in the same sessions.
 
 ### Added
 

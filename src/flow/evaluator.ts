@@ -153,7 +153,8 @@ function inWindow(window: FlowWindow, seq: number, at: string, input: FlowInput)
   if (window.within_events !== undefined && currentSeq - seq > window.within_events) return false;
   if (window.within_minutes !== undefined) {
     const elapsed = Date.parse(input.event.timestamp) - Date.parse(at);
-    if (!(elapsed <= window.within_minutes * 60_000)) return false;
+    // A timestamp that does not parse cannot show the mark is old: it stays in the window.
+    if (Number.isFinite(elapsed) && elapsed > window.within_minutes * 60_000) return false;
   }
   return true;
 }
@@ -231,7 +232,7 @@ function runsWhatWasWritten({ derived, facts }: FlowInput): boolean {
   if (facts.counters.writesAfterTaintDropped > 0 && ranNames.length > 0) return true;
   if (facts.counters.dirsAfterTaintDropped > 0 && ranDirs.length > 0) return true;
   if (facts.taints.length === 0) return false;
-  const ownNames = new Set(derived.liveWrittenNames);
+  const ownNames = new Set(derived.writtenNames);
   const ownDirs = new Set(derived.writtenDirs);
   return ranNames.some((n) => ownNames.has(n)) || ranDirs.some((d) => ownDirs.has(d));
 }

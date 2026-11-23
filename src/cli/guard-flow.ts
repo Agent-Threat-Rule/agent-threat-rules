@@ -261,6 +261,7 @@ export function resolveGuardFlow(
         guard: { stateDirs: [store.dir, dirname(decisionLog.path), store.fallbackJournalDir], programPaths: programPaths.flatMap(symlinkChain), readFile: readSmallFile },
         gitRemotes: readGitRemotes,
         gitBranches: readGitBranches,
+        hostReportsSubagentCalls: true,
       },
     },
     banner: `session-facts=${store.dir} decision-log=${decisionLog.path}`,

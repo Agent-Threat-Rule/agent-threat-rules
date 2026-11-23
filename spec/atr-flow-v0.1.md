@@ -151,8 +151,8 @@ version 5:
 | `taints` | One mark per ingestion of untrusted content: hash of the event id, provenance class, tool class, timestamp, position in the session (§5.2). At most 256; the newest mark of each provenance is never dropped. |
 | `sensitiveReads` | Per class of sensitive resource: first and last read (time and position), count (§5.5). |
 | `toolDescriptions` | Per hash of a tool name: hash of the description first seen and last seen, and how many times it changed. At most 512 tools; a tool past the cap is counted and not recorded. |
-| `writtenAfterTaint` | Hashes of the names (last path segment) of files a call wrote, downloaded or copied to after untrusted content entered the session (§5.4). At most 256. |
-| `writtenDirsAfterTaint` | Hashes of directories a call filled with files it does not name (an archive extracted, a patch applied, a repository cloned) after untrusted content entered the session. At most 64. |
+| `writtenAfterTaint` | Hashes of the names (last path segment) of files a call wrote, downloaded or copied to after untrusted content entered the session (§5.4). At most 4,096. |
+| `writtenDirsAfterTaint` | Hashes of directories a call filled with files it does not name (an archive extracted, a patch applied, a repository cloned) after untrusted content entered the session. At most 512. |
 | `writtenPaths` | Hashes of the absolute paths of files the session wrote, at any time, so that reading them back is not untrusted content (§5.2). The newest 256. |
 | `subagents` | Hashes of the agent ids of events from subagents (§3.1). At most 64. |
 | `pendingDecisions` | Decisions whose tool call has not yet been seen to run (§6.2). |
@@ -389,15 +389,7 @@ requires, named in `NODE_OPTIONS`, `BASH_ENV`, `PYTHONSTARTUP` or
 `LD_PRELOAD`, read into a script assembled at run time, or picked by a glob),
 when it runs a build or package tool that reads such a file, or when it runs
 anything inside such a directory. In a marked session the same holds within
-one call (`cat > x.sh <<EOF ... EOF; sh x.sh`). A script an interpreter runs as code (`.py`, `.js`, `.mjs`, `.cjs`,
-`.ts`, `.mts`, `.cts`, `.rb`, `.pl`, `.pm`, `.php`), written whole in one call
-(a file tool's full write, or `cat > f.py <<'EOF'` with one here-document and
-no `$` or back-quote in it), is not kept when its text shows no sign of
-connecting: no URL with a network scheme, no network, process or dynamic-code
-facility, no shell command that connects, no encoded or assembled code, no
-unsafe deserialisation, and no import outside a short list of standard-library
-modules (src/flow/code-signs.ts). An edit, an append, a download, a copy, a
-shell script and any other kind of file are kept whatever their text. Package tools are tied to
+one call (`cat > x.sh <<EOF ... EOF; sh x.sh`). Package tools are tied to
 what they read: `npm install`, `ci`, `add` and `publish` to `package.json`, the
 lockfiles and `.npmrc`; running a package script (`npm test`, `npm run x`,
 `pnpm build`) to `.npmrc` and to a `package.json` edit that can change a script
@@ -1057,10 +1049,6 @@ running a script file the agent edited, an import in a program that was
 already there), a script run by `find -exec`, and a file renamed by a program
 whose code does not name it, are not followed. sed's `s///e` and awk programs
 read from a file are not read. The hosts inside a written file are not read.
-A script judged unable to connect (above) can still read code from
-another file and hand it to a module on the allowed list only if that module
-runs code, and none on the list does; a sign split into string pieces that are
-joined at run time without one of the assembly signs is not seen.
 An archive extracted, a patch applied or a repository cloned in a marked
 session makes every later run in that directory ask, including the project's
 own test command.
