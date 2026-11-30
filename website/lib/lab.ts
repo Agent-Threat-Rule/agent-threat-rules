@@ -5,13 +5,15 @@
  * Nothing here names a member or a partner institution: no name is listed
  * without written consent. */
 
+import { SLACK_INTAKE_FORM } from "./community-links";
+
 export type B = { en: string; zh: string };
 
 export const LAB_CONTACT = "adam@agentthreatrule.org";
 const REPO = "https://github.com/Agent-Threat-Rule/agent-threat-rules";
-/** Permanent invite to the ATR Slack workspace. Empty until the workspace is
- * open; the page then states that instead of showing a link that leads nowhere. */
-export const SLACK_INVITE = "";
+/** Where "Join the Slack" leads: the intake form, whose last page gives the invite.
+ * The invite itself is never put on the website. Empty would mean the workspace is closed. */
+export const SLACK_INVITE: string = SLACK_INTAKE_FORM;
 export const REVIEW_ISSUE_FORM = `${REPO}/issues/new?template=review-request.yml`;
 export const NCSC_SOURCE = "https://www.ncsc.gov.uk/blog-post/prompt-injection-is-not-sql-injection";
 export const GOVERNANCE_DOC = `${REPO}/blob/main/GOVERNANCE.md`;
@@ -500,8 +502,8 @@ export const REVIEW = {
   },
   steps: [
     {
-      head: { zh: "申請", en: "Apply" },
-      body: { zh: "告訴我們你想看哪一份，以及你的專長。", en: "Tell us which draft you want to read and what you work on." },
+      head: { zh: "登記", en: "Register" },
+      body: { zh: "填入群問卷，選「要審查」，寫下你的專長。", en: "In the intake form, choose to review and say what you work on." },
     },
     {
       head: { zh: "收到草稿", en: "Receive the draft" },
@@ -569,7 +571,8 @@ export const REVIEW = {
 /* ── The application to review ──────────────────────────────────────── */
 
 export const FORM = {
-  title: { zh: "申請審查草稿", en: "Apply to review a draft" },
+  title: { zh: "登記審查草稿", en: "Register to review a draft" },
+  register: { zh: "填入群問卷登記", en: "Register through the intake form" },
   drafts: { zh: "想審查哪一份", en: "Which draft" },
   name: { zh: "姓名", en: "Name" },
   email: { zh: "Email", en: "Email" },
@@ -582,8 +585,8 @@ export const FORM = {
   submit: { zh: "寄出申請", en: "Send application" },
   github: { zh: "改用 GitHub 申請（公開）", en: "Apply on GitHub instead (public)" },
   note: {
-    zh: "申請會寄到 ATR 主要維護者的信箱，你填的資料只用來處理這次申請。沒通過的，六個月內刪除。改用 GitHub 申請的話，內容是公開的。",
-    en: "Your application goes by email to ATR's lead maintainer, and your details are used only to handle it. Applications that are not accepted are deleted within six months. If you apply on GitHub instead, the application is a public issue.",
+    zh: "登記用的是入群問卷，選「要審查」的人才會多答利益關係和要不要列名。回覆存在主要維護者的 Google Workspace 表單裡，只用來處理審查；你隨時可以寄信要求刪除。",
+    en: "You register through the intake form. Only people who choose to review are asked about their interests and whether they want to be named. Answers are kept in Google Forms in the lead maintainer's Google Workspace account and are used only to handle the review; you can write at any time to have yours deleted.",
   },
   privacy: { zh: "資料怎麼處理", en: "How data is handled" },
   errors: {
@@ -604,7 +607,24 @@ export const FORM = {
   edit: { zh: "回去修改", en: "Edit the application" },
 } as const;
 
-/* ── § 7: take part ─────────────────────────────────────────────────── */
+/* ── § 7: joining the Lab ───────────────────────────────────────────── */
+
+export const LAB_JOIN = {
+  label: { zh: "加入 Lab", en: "Join the Lab" },
+  title: { zh: "成為 Lab 成員", en: "Becoming a Lab member" },
+  body: {
+    zh: "Lab 成員一起做研究。你可以申請加入，由研究負責人和主要維護者決定。加入的條件研究負責人還在訂，訂好會寫在這裡。",
+    en: "Lab members do the research together. You can apply to join, and the research lead and the lead maintainer decide. The research lead is still setting the conditions for joining; they will be written here once they are settled.",
+  },
+  howTitle: { zh: "現在怎麼申請", en: "How to apply for now" },
+  how: {
+    zh: "寄信告訴我們你的背景，以及想在 Lab 做哪一件研究。",
+    en: "Write to us about your background and the piece of research you would like to do in the Lab.",
+  },
+  apply: { zh: "寄信申請", en: "Apply by email" },
+} as const;
+
+/* ── § 8: take part ─────────────────────────────────────────────────── */
 
 export const JOIN = {
   label: { zh: "加入", en: "Take part" },
@@ -662,7 +682,7 @@ export const DOORS: ReadonlyArray<Door> = [
     key: "slack",
     who: { zh: "所有人", en: "Everyone" },
     action: { zh: "加入 Slack", en: "Join the Slack" },
-    body: { zh: "有問題、發現誤判，都可以在這裡講。", en: "Ask a question or report a false positive here." },
-    linkLabel: { zh: "加入", en: "Join" },
+    body: { zh: "填入群問卷，最後一頁就是邀請連結。有問題、發現誤判，都可以在裡面講。", en: "Fill in the intake form; its last page gives you the invite. Ask a question or report a false positive there." },
+    linkLabel: { zh: "填入群問卷", en: "Open the intake form" },
   },
 ];

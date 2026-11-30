@@ -28,12 +28,12 @@ import { BorderFigure } from "@/components/lab/BorderFigure";
 import { PublicationRegister } from "@/components/lab/PublicationRegister";
 import { StatusRegister } from "@/components/lab/StatusRegister";
 import { ReviewSheet } from "@/components/lab/ReviewSheet";
-import { ReviewRequestForm } from "@/components/lab/ReviewRequestForm";
+import { JoinLab } from "@/components/lab/JoinLab";
 import { Doors } from "@/components/lab/Doors";
 import { LabMark } from "@/components/lab/LabMark";
 import {
   CAUSE, FORM, HERO, INDEPENDENCE, INSTRUMENTS_TEXT, JOIN, META, NATIONS, NCSC_SOURCE, PAPERS, PROJECT_DOI, PUBLIC, REVIEW,
-  REVIEW_DRAFTS, SLACK_INVITE, STATUS, type B, type Publication,
+  LAB_JOIN, REVIEW_DRAFTS, SLACK_INVITE, STATUS, type B, type Publication,
 } from "@/lib/lab";
 
 export function generateStaticParams() {
@@ -289,8 +289,26 @@ export default async function LabPage({ params }: { params: Promise<{ locale: st
               </p>
             </div>
             <div className="border border-ink bg-white px-5 md:px-8 py-7">
-              <ReviewRequestForm locale={locale} />
+              <div className="text-[13px] text-stone">{pick(FORM.drafts)}</div>
+              <ul className="mt-3 border-t border-fog">
+                {REVIEW_DRAFTS.map((draft) => (
+                  <li key={draft.key} className="py-3 border-b border-fog text-[16px] text-ink">{pick(draft.title)}</li>
+                ))}
+              </ul>
+              <div className="mt-6">
+                <a href={SLACK_INVITE} className={SOLID} target="_blank" rel="noopener noreferrer">{pick(FORM.register)}<Sign name="diple" size={12} /></a>
+              </div>
             </div>
+          </div>
+        </div>
+      </SheetRow>
+
+      {/* Joining the Lab */}
+      <SheetRow id="join-lab" className="scroll-mt-28">
+        <div className="px-6 md:px-14 py-20 md:py-24">
+          <Intro n={7} label={pick(LAB_JOIN.label)} title={title(pick(LAB_JOIN.title))}>{pick(LAB_JOIN.body)}</Intro>
+          <div className="mt-12">
+            <JoinLab locale={locale} />
           </div>
         </div>
       </SheetRow>
@@ -298,7 +316,7 @@ export default async function LabPage({ params }: { params: Promise<{ locale: st
       {/* Ways in */}
       <SheetRow>
         <div className="px-6 md:px-14 pt-20 md:pt-24 pb-14">
-          <Intro n={7} label={pick(JOIN.label)} title={title(pick(JOIN.title))}>{pick(JOIN.body)}</Intro>
+          <Intro n={8} label={pick(JOIN.label)} title={title(pick(JOIN.title))}>{pick(JOIN.body)}</Intro>
           <div className="mt-12">
             <Doors locale={locale} slackInvite={SLACK_INVITE} />
           </div>

@@ -1,0 +1,61 @@
+name: Apply to become a maintainer
+description: Ask to be considered as an ATR maintainer. This issue is public.
+title: "[Maintainer application] "
+labels: ["maintainer-application"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. To apply privately, write to adam@agentthreatrule.org with the same fields.
+
+        The criteria are on the governance page: https://agentthreatrule.org/en/governance
+        What happens after you apply is on the join page: https://agentthreatrule.org/en/community/join#maintainer
+  - type: input
+    id: github
+    attributes:
+      label: GitHub account
+      placeholder: "@your-handle"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area you want to take on
+      multiple: true
+      options:
+        - rules
+        - spec
+        - engine
+        - documentation
+    validations:
+      required: true
+  - type: textarea
+    id: record
+    attributes:
+      label: Your record
+      description: Links to your merged pull requests and reviews in this repository.
+    validations:
+      required: true
+  - type: textarea
+    id: interests
+    attributes:
+      label: Interests
+      description: Your employer, and any funding or commercial interest related to AI agent security. Write "none" if there is none. Having an interest does not rule you out; leaving one out does.
+    validations:
+      required: true
+  - type: dropdown
+    id: two_factor
+    attributes:
+      label: Two-factor authentication on your GitHub account
+      options:
+        - "On"
+        - Not yet; I will turn it on before any permission is granted
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Consent
+      options:
+        - label: I understand this application and the replies to it are public.
+          required: true

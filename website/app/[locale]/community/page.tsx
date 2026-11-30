@@ -8,6 +8,8 @@ import { MemberDirectory } from "./MemberDirectory";
 import Phrased from "@/components/Phrased";
 import { Sign } from "@/components/Sign";
 import workgroups from "@/data/workgroups.json";
+import { SLACK_INTAKE_FORM } from "@/lib/community-links";
+import { STAGES } from "@/lib/community-path";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -28,8 +30,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 const REPO = "https://github.com/Agent-Threat-Rule/agent-threat-rules";
 const DISCUSSIONS = `${REPO}/discussions`;
-/** Permanent invite made for the website, tracked apart from the other invites. */
-const DISCORD = "https://discord.gg/UQrujeDYU3";
 const GOOD_FIRST = 'is:open label:"good first issue"';
 
 const FIRST_STEPS: ReadonlyArray<{ time: { en: string; zh: string }; what: { en: string; zh: string }; href: string }> = [
@@ -50,7 +50,7 @@ const FIRST_STEPS: ReadonlyArray<{ time: { en: string; zh: string }; what: { en:
   },
   {
     time: { en: "Any time", zh: "隨時" },
-    what: { en: "Ask a question in GitHub Discussions, no Discord needed. In Discord, /start lists these steps and /now what each area needs.", zh: "在 GitHub Discussions 發問，不需要 Discord。在 Discord 裡，/start 會列出這些步驟，/now 會列出各區現在需要什麼。" },
+    what: { en: "Ask a question in GitHub Discussions. You do not need Slack for that.", zh: "在 GitHub Discussions 發問，不需要 Slack。" },
     href: DISCUSSIONS,
   },
 ];
@@ -114,8 +114,8 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
               : "Contributors write and review rules. Anyone may open issues and pull requests; only maintainers with repository permission can merge. Experts will be listed here once they agree in writing; none are listed yet."}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <a href={DISCORD} target="_blank" rel="noopener noreferrer" className="bg-ink text-paper px-5 py-2.5 text-[14px] hover:opacity-90 transition-opacity">
-              {zh ? "加入 Discord" : "Join the Discord"}
+            <a href={SLACK_INTAKE_FORM} target="_blank" rel="noopener noreferrer" className="bg-ink text-paper px-5 py-2.5 text-[14px] hover:opacity-90 transition-opacity">
+              {zh ? "加入 Slack" : "Join the Slack"}
             </a>
             <a href={`/${locale}/community/join`} className="border border-ink text-ink px-5 py-2.5 text-[14px] hover:bg-white transition-colors">
               {zh ? "申請加入" : "Apply to join"}
@@ -146,15 +146,44 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       </SheetRow>
 
       <SheetRow>
-      <section id="start" className="px-6 md:px-14 py-20 grid lg:grid-cols-[1fr_1.4fr] gap-12 scroll-mt-24">
+      <section id="path" className="px-6 md:px-14 py-20 scroll-mt-24">
         <SectionHead
           mark="§1"
+          label={zh ? "參與的路" : "The path"}
+          title={zh ? "從訪客到 Lab 成員，五個階段" : "Five stages, from visitor to Lab member"}
+          body={zh ? "每一階寫了怎麼進來、做什麼、誰決定。不必照順序走完，停在哪一階都可以。" : "Each stage says how you get in, what you do there and who decides. You do not have to go through all of them; stopping at any stage is fine."}
+        />
+        <div className="border-t border-ink">
+          <div className="hidden md:grid grid-cols-[40px_190px_1fr_1fr_1fr] gap-x-6 py-2.5 border-b border-fog text-[13px] text-stone">
+            <span />
+            <span>{zh ? "階段" : "Stage"}</span>
+            <span>{zh ? "怎麼進來" : "How you get in"}</span>
+            <span>{zh ? "做什麼" : "What you do"}</span>
+            <span>{zh ? "誰決定" : "Who decides"}</span>
+          </div>
+          {STAGES.map((stage, i) => (
+            <div key={stage.key} className="grid md:grid-cols-[40px_190px_1fr_1fr_1fr] gap-x-6 gap-y-1 py-4 border-b border-fog text-[14px] leading-[1.6]">
+              <span className="font-data text-[11px] text-mist pt-0.5">{i + 1}</span>
+              <a href={stage.href.startsWith("#") ? stage.href : `/${locale}${stage.href}`} className="text-[15px] text-ink hover:underline underline-offset-4">{pick(stage.name)}</a>
+              <span className="text-graphite">{pick(stage.entry)}</span>
+              <span className="text-graphite">{pick(stage.work)}</span>
+              <span className="text-stone">{pick(stage.decides)}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+      </SheetRow>
+
+      <SheetRow>
+      <section id="start" className="px-6 md:px-14 py-20 grid lg:grid-cols-[1fr_1.4fr] gap-12 scroll-mt-24">
+        <SectionHead
+          mark="§2"
           label={zh ? "從哪裡開始" : "Where to start"}
           title={zh ? "照你有的時間，挑第一件事" : "Pick a first thing for the time you have"}
           body={
             zh
-              ? "Discord 用來討論，決定和功勞記在 GitHub，不用 Discord 也能參與。任何人都可以直接開 issue 或 PR；動手前在 issue 留言說一聲，避免兩個人做同一件事。"
-              : "Discord is for talking; decisions and credit are recorded on GitHub, and you can take part without Discord. Anyone can open an issue or a pull request; say so on the issue before you start, so two people don't do the same work."
+              ? "Slack 用來討論，訊息 90 天後就搜不到，所以決定和功勞記在 GitHub。不用 Slack 也能參與。任何人都可以直接開 issue 或 PR；動手前在 issue 留言說一聲，避免兩個人做同一件事。"
+              : "Slack is for talking. Its messages stop being searchable after 90 days, so decisions and credit are recorded on GitHub, and you can take part without Slack. Anyone can open an issue or a pull request; say so on the issue before you start, so two people don't do the same work."
           }
         />
         <dl className="border-t border-fog">
@@ -176,13 +205,13 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       <SheetRow>
       <section className="px-6 md:px-14 py-20">
         <SectionHead
-          mark="§2"
+          mark="§3"
           label={zh ? "現在在做什麼" : "Being worked on now"}
           title={zh ? "各區的進行中與缺人的工作" : "What is in progress, and where help is needed"}
           body={
             zh
-              ? `只列專案名稱，細節在各自的 issue 與 Discord 頻道。這些是目前工作所在的區域，不是治理頁說的正式工作組。最後更新 ${workgroups.updated}。`
-              : `Project names only; the details live in each issue and Discord channel. These are the areas where work happens today, not the formal working groups described on the governance page. Last updated ${workgroups.updated}.`
+              ? `只列專案名稱，細節在各自的 issue 與 Slack 頻道。這些是目前工作所在的區域，不是治理頁說的正式工作組。最後更新 ${workgroups.updated}。`
+              : `Project names only; the details live in each issue and Slack channel. These are the areas where work happens today, not the formal working groups described on the governance page. Last updated ${workgroups.updated}.`
           }
         />
         <div className="grid md:grid-cols-2 border-t border-fog">
@@ -194,7 +223,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
                 <div className="flex items-baseline justify-between gap-4">
                   <div className="text-[15px] text-ink">{pick(area.name)}</div>
                   <div className="font-data text-[11px] text-stone">
-                    {area.discord ? `#${area.discord}` : zh ? "尚無頻道" : "No channel yet"}
+                    {area.channel ? `#${area.channel}` : zh ? "尚無頻道" : "No channel yet"}
                   </div>
                 </div>
                 <p className="mt-1 text-[13px] leading-[1.6] text-stone">
@@ -248,7 +277,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       <SheetRow>
       <section className="px-6 md:px-14 py-20">
         <SectionHead
-          mark="§3"
+          mark="§4"
           label={zh ? "GitHub 貢獻紀錄" : "On GitHub"}
           title={zh ? "在 repo 裡留下貢獻的人" : "People with contributions in the repository"}
           body={
@@ -283,7 +312,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       <SheetRow>
       <section className="px-6 md:px-14 py-20 grid lg:grid-cols-[1fr_1.4fr] gap-12">
         <SectionHead
-          mark="§4"
+          mark="§5"
           label={zh ? "工作組" : "Working groups"}
           title={zh ? "三個規劃中的工作組，都還沒成立" : "Three planned working groups, none formed yet"}
           body={zh ? "這三組是規劃，目前都還沒成立，也沒有負責人。成立的條件寫在治理頁：三個以上彼此獨立的實作者提出同樣的需求。在那之前，相關的工作都在 GitHub 上非同步進行。" : "These are planned, not running: none has formed and none has a lead. The governance page sets the condition for starting one, three or more independent implementers asking for the same thing. Until then the work happens asynchronously on GitHub."}
@@ -306,7 +335,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       <SheetRow>
       <section className="px-6 md:px-14 py-20 grid lg:grid-cols-[1fr_1.4fr] gap-12">
         <SectionHead
-          mark="§5"
+          mark="§6"
           label={zh ? "成員會收到什麼" : "What members get"}
           title={zh ? "只承諾做得到的事" : "Only promises that can be kept"}
         />

@@ -5,6 +5,7 @@ import { pageMetadata } from "@/lib/seo";
 import { SectionHead } from "@/components/SectionHead";
 import { SheetRow } from "@/components/Sheet";
 import Phrased from "@/components/Phrased";
+import { MAINTAINER_APPLICATION, SLACK_INTAKE_FORM } from "@/lib/community-links";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 const CONTACT = "adam@agentthreatrule.org";
 const APPLY_GITHUB = "https://github.com/Agent-Threat-Rule/agent-threat-rules/issues/new?template=join-community.yml";
-const PRIVACY_UPDATED = "2026-11-08";
+const PRIVACY_UPDATED = "2026-11-30";
 
 type B = { en: string; zh: string };
 
@@ -45,7 +46,7 @@ const ROWS: ReadonlyArray<{ label: B; expert: B; contributor: B }> = [
   {
     label: { en: "Rights", zh: "權利" },
     expert: { en: "Open issues and pull requests like anyone. Merging is limited to maintainers with repository permission.", zh: "跟所有人一樣，可以提 issue 和 pull request。只有握有 repo 權限的維護者能合併。" },
-    contributor: { en: "Open issues and pull requests, as experts do. Contributors are nominated as maintainers through sustained review work.", zh: "跟專家一樣，可以提 issue 和 pull request。長期投入審查的貢獻者，會被提名為維護者。" },
+    contributor: { en: "Open issues and pull requests, as experts do. Contributors with a record of review work can apply to become maintainers.", zh: "跟專家一樣，可以提 issue 和 pull request。有審查紀錄的貢獻者可以申請成為維護者。" },
   },
   {
     label: { en: "Intake", zh: "收件" },
@@ -59,6 +60,35 @@ const STEPS: ReadonlyArray<B> = [
   { en: "Adam Lin, the maintainer, reads every application and invites people personally.", zh: "維護者 Adam Lin 會看每一份申請，親自邀請。" },
   { en: "Once invited, we draft your directory entry for you to confirm.", zh: "受邀後，名錄文字由我們草擬、你確認。" },
   { en: "Your merged work is recorded in the public community ledger under your GitHub name, and your tier follows from it.", zh: "你被合併的貢獻會以 GitHub 名稱記進公開的社群帳本，階別依帳本計算。" },
+];
+
+// What the criteria are is stated once, on the governance page; this table links to it
+// instead of repeating the numbers.
+const MAINTAINER: ReadonlyArray<{ head: B; body: B; link?: { path: string; label: B } }> = [
+  {
+    head: { en: "Who can apply", zh: "誰可以申請" },
+    body: {
+      en: "Anyone whose merged work and reviews in the repository meet the candidate criteria. You also state your interests in public and turn on two-factor authentication.",
+      zh: "在 repo 裡合併過的貢獻和審查紀錄達到候選條件的人。另外要公開自己的利益關係，帳號要開兩步驟驗證。",
+    },
+    link: { path: "/governance", label: { en: "Candidate criteria", zh: "候選條件" } },
+  },
+  {
+    head: { en: "1. You apply", zh: "1. 提出申請" },
+    body: { en: "Through the public form, or by email if you would rather apply privately.", zh: "用公開的表單；想私下申請就用 email。" },
+  },
+  {
+    head: { en: "2. A written reply", zh: "2. 書面回覆" },
+    body: { en: "The current maintainers reply in writing within 30 days, with the reason if the answer is no.", zh: "現任維護者 30 天內書面回覆；不通過會說明理由。" },
+  },
+  {
+    head: { en: "3. Review permission first", zh: "3. 先給審查權限" },
+    body: { en: "For three months you can review pull requests and cannot merge them.", zh: "前三個月可以審 pull request，不能合併。" },
+  },
+  {
+    head: { en: "4. Merge permission", zh: "4. 合併權限" },
+    body: { en: "After that, merge permission is granted. Adding a maintainer needs the approval of every current maintainer.", zh: "之後才給合併權限。新增維護者要現任維護者全體同意。" },
+  },
 ];
 
 const PRIVACY: ReadonlyArray<{ head: B; body: B }> = [
@@ -86,8 +116,8 @@ const PRIVACY: ReadonlyArray<{ head: B; body: B }> = [
   {
     head: { en: "Where it is kept and who sees it", zh: "存在哪裡、誰看得到" },
     body: {
-      en: "A GitHub application is a public issue. Email applications and member records are kept privately by the maintainer, not in any public repository. Only the maintainer, and maintainers he names to review applications, can see them. They are never sold and never shared with any company, including PANGUARD AI, INC., the maintainer's company.",
-      zh: "用 GitHub 申請是一則公開的 issue。email 申請與成員資料由維護者私下保存，不放在任何公開的 repository。只有維護者，以及他指定審閱申請的維護者看得到。絕不出售，也不提供給任何公司，包括維護者的公司 PANGUARD AI, INC.。",
+      en: "A GitHub application is a public issue. Answers to the Slack intake form are kept in Google Forms, in the maintainer's Google Workspace account. Email applications and member records are kept privately by the maintainer, not in any public repository. Only the maintainer, and maintainers he names to review applications, can see them. They are never sold and never shared with any company, including PANGUARD AI, INC., the maintainer's company.",
+      zh: "用 GitHub 申請是一則公開的 issue。Slack 入群問卷的回覆存在 Google 表單裡，屬於維護者的 Google Workspace 帳號。email 申請與成員資料由維護者私下保存，不放在任何公開的 repository。只有維護者，以及他指定審閱申請的維護者看得到。絕不出售，也不提供給任何公司，包括維護者的公司 PANGUARD AI, INC.。",
     },
   },
   {
@@ -154,7 +184,7 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
           ))}
         </div>
         <p className="mt-4 text-[13px] text-stone">
-          {zh ? "指導小組（TSC 與維護者）不開放申請。席位依章程，從貢獻中提名。" : "Steering (the TSC and maintainers) is not open to applications. Seats follow the charter: people are nominated from their contributions."}
+          {zh ? "維護者可以申請，條件和流程在下面。技術指導委員會（TSC）的席次照章程提名，不開放申請。" : "You can apply to become a maintainer; the criteria and the steps are below. Seats on the Technical Steering Committee follow the charter and are filled by nomination, not by application."}
         </p>
       </section>
 
@@ -173,8 +203,62 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
         </p>
       </section>
 
+      <section id="slack" className="mt-14 border-t border-ink pt-6 scroll-mt-24" aria-labelledby="slack-heading">
+        <h2 id="slack-heading" className="font-data text-[11px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "只想先加入 Slack" : "Just joining the Slack"}</h2>
+        <p className="text-[14px] leading-[1.6] text-graphite max-w-[620px]">
+          {zh ? "不用申請列名。填入群問卷，最後一頁就是邀請連結。問卷是英文的，四題必填。" : "You do not need to apply to be listed. Fill in the intake form and its last page gives you the invite. Four questions are required."}
+        </p>
+        <div className="mt-4">
+          <a href={SLACK_INTAKE_FORM} target="_blank" rel="noopener noreferrer" className="inline-flex items-center px-5 py-2.5 border border-ink text-[14px] text-ink hover:bg-white">
+            {zh ? "填入群問卷" : "Open the intake form"}
+          </a>
+        </div>
+      </section>
+
+      <section id="maintainer" className="mt-14 scroll-mt-24">
+        <SectionHead
+          mark="§1"
+          label={zh ? "維護者" : "Maintainers"}
+          title={zh ? "申請成為維護者" : "Apply to become a maintainer"}
+          body={zh ? "維護者可以審查和合併 pull request。合併權集中在少數人手上，是 ATR 目前已知最大的結構風險，所以這條路是開著的。" : "Maintainers review and merge pull requests. Merge rights resting with a few people is the largest known structural risk to ATR, which is why this route is open."}
+        />
+        <dl className="border-t border-fog">
+          {MAINTAINER.map((row) => (
+            <div key={row.head.en} className="grid md:grid-cols-[200px_1fr] gap-2 md:gap-6 py-4 border-b border-fog">
+              <dt className="text-[14px] text-ink">{pick(row.head)}</dt>
+              <dd className="text-[14px] leading-[1.6] text-graphite">
+                {pick(row.body)}
+                {row.link && (
+                  <>
+                    {" "}
+                    <Link href={`${prefix}${row.link.path}`} className="text-blue hover:underline underline-offset-4">{pick(row.link.label)}</Link>
+                  </>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <a href={MAINTAINER_APPLICATION} className="inline-flex items-center px-5 py-2.5 bg-ink text-paper text-[14px] hover:opacity-90">
+            {zh ? "申請成為維護者（公開）" : "Apply to become a maintainer (public)"}
+          </a>
+          <span className="inline-flex items-center px-5 py-2.5 border border-fog text-[14px] text-ink select-all">{CONTACT}</span>
+        </div>
+        <p className="mt-3 text-[13px] text-stone">
+          {zh ? "想私下申請就寄信到上面的地址，內容照表單的欄位寫。" : "To apply privately, email the address above with the same fields as the form."}
+        </p>
+      </section>
+
+      <section id="lab" className="mt-14 border-t border-ink pt-6 scroll-mt-24" aria-labelledby="lab-heading">
+        <h2 id="lab-heading" className="font-data text-[11px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "加入 ATR Lab" : "Joining ATR Lab"}</h2>
+        <p className="text-[14px] leading-[1.6] text-graphite max-w-[620px]">
+          {zh ? "Lab 是 ATR 的研究團隊，另外申請，目前用寄信的。條件研究負責人還在訂。" : "The Lab is ATR's research team and is applied to separately, by email for now. The research lead is still setting the conditions."}{" "}
+          <Link href={`${prefix}/lab#join-lab`} className="text-blue hover:underline underline-offset-4">{zh ? "看怎麼加入 Lab" : "See how to join the Lab"}</Link>
+        </p>
+      </section>
+
       <section className="mt-14">
-        <SectionHead mark="§1" label={zh ? "接下來" : "What happens next"} title={zh ? "四個步驟" : "Four steps"} />
+        <SectionHead mark="§2" label={zh ? "接下來" : "What happens next"} title={zh ? "申請列名之後的四個步驟" : "Four steps after you apply to be listed"} />
         <ol className="border-t border-fog">
           {STEPS.map((step, i) => (
             <li key={step.en} className="grid grid-cols-[40px_1fr] gap-3 py-4 border-b border-fog">
@@ -186,7 +270,7 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
       </section>
 
       <section className="mt-14">
-        <SectionHead mark="§2" label={zh ? "你的資料" : "Your data"} title={zh ? "你的資料怎麼處理" : "How your data is handled"} />
+        <SectionHead mark="§3" label={zh ? "你的資料" : "Your data"} title={zh ? "你的資料怎麼處理" : "How your data is handled"} />
         <dl className="border-t border-fog">
           {PRIVACY.map((p) => (
             <div key={p.head.en} className="grid md:grid-cols-[200px_1fr] gap-2 md:gap-6 py-4 border-b border-fog">

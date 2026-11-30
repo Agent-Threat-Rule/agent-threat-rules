@@ -10,7 +10,7 @@ No CLA. No proprietary tooling. No telemetry by default — the CLI sends nothin
 
 The [community page](https://agentthreatrule.org/en/community) lists the areas where work happens now (rules, engine and integrations, ATR Eval, test cases, laws and frameworks), what is in progress in each, and where help is needed. Issues labelled `good first issue` carry an area label (`wg/rules`, `wg/engine`, `wg/mappings`, `wg/community`) and say which files to touch and how to test. Issues for ATR Eval and its test cases open when the ATR Eval repository is published. Anyone can open an issue or a pull request; comment "I'd like to take this" on an issue before you start, so two people don't do the same work. Solved problems drop off the list automatically. To be listed in the community directory, [apply to join](https://agentthreatrule.org/en/community/join).
 
-Questions are welcome on the [ATR Discord](https://discord.gg/qX76Gb4Nzk). You never need Discord to contribute: everything can be done in issues and pull requests here.
+Questions are welcome on the ATR Slack; the [intake form](https://docs.google.com/forms/d/e/1FAIpQLSf0d79L454ty09EFfWEec997rnj5DFwhL4xAanbouujM_IXIg/viewform) gives you the invite. You never need Slack to contribute: everything can be done in issues and pull requests here.
 
 ---
 

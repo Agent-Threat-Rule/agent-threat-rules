@@ -55,10 +55,10 @@ const SECTIONS: ReadonlyArray<{ h: B; body: B }> = [
     },
   },
   {
-    h: { en: "Applications to review a draft", zh: "審查方法草稿的申請" },
+    h: { en: "The intake form and applications to the Lab", zh: "入群問卷與 Lab 申請" },
     body: {
-      en: `An application sent from the ATR Lab page goes by email, from your own mail program, to ATR's lead maintainer. It is used only to handle the application and to send you the draft. Applications that are not accepted are deleted within six months. An application through the GitHub form is a public issue on GitHub. Your name and organisation are published with your comments only if you agree. To have an application deleted, write to ${CONTACTS.general}.`,
-      zh: `從 ATR Lab 頁送出的申請，是由你自己的郵件程式，用 email 寄給 ATR 的主要維護者。資料只用來處理這份申請、把草稿寄給你；沒有通過的申請，六個月內刪除。透過 GitHub 表單的申請，會是 GitHub 上的一則公開 issue。你的姓名和單位，要你同意才會跟意見一起公開。要刪除申請，請寫信到 ${CONTACTS.general}。`,
+      en: `You register to review a draft through the Slack intake form. The same form is how you join the Slack workspace. Its answers are kept in Google Forms, in the lead maintainer's Google Workspace account, and are used only to handle the request you made. An application to join ATR Lab goes by email to the lead maintainer. Your name and organisation are published with your comments only if you agree. To have your answers deleted, write to ${CONTACTS.general}.`,
+      zh: `登記審查方法草稿，用的是 Slack 入群問卷；加入 Slack 工作區也是同一份。回覆存在 Google 表單裡，屬於主要維護者的 Google Workspace 帳號，只用來處理你提出的那件事。申請加入 ATR Lab 是用 email 寄給主要維護者。你的姓名和單位，要你同意才會跟意見一起公開。要刪除你的回覆，請寫信到 ${CONTACTS.general}。`,
     },
   },
   {

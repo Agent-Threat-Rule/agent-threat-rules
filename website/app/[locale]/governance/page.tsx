@@ -311,7 +311,10 @@ export default async function GovernancePage({
           </ul>
           <p>
             {zh ? "申請方式：" : "How to apply: "}
-            {zh ? "寄信到 " : "write to "}
+            <a href="https://github.com/Agent-Threat-Rule/agent-threat-rules/issues/new?template=maintainer-application.yml" className="text-blue hover:underline">
+              {zh ? "用公開的申請表單" : "use the public application form"}
+            </a>
+            {zh ? "，或寄信到 " : ", or write to "}
             <a
               href="mailto:adam@agentthreatrule.org?subject=ATR%20maintainer%20application"
               className="text-blue hover:underline"
