@@ -235,15 +235,15 @@ export const INSTRUMENTS: ReadonlyArray<Instrument> = [
   },
   {
     key: "pricing",
-    verb: { zh: "定價", en: "Pricing" },
+    verb: { zh: "預期損失", en: "Expected loss" },
     name: "ATR Pricing Model",
     body: {
-      zh: "agent 出了事，損失誰來承擔、該準備多少，今天沒有共同的算法。這個模型的目標是把量到的結果，換算成保險業和管風險的人用得上的數字。",
-      en: "When an agent fails, there is as yet no agreed way to work out who carries the loss or how much should be set aside. The aim of this model is to turn the measurements into figures an insurer or a risk owner can use.",
+      zh: "agent 出了事，損失誰來承擔、該準備多少，今天沒有共同的算法。這個模型估計的是一年的預期損失。保額和保費怎麼訂，由保險公司和精算師依自己的資料決定。",
+      en: "When an agent fails, there is as yet no agreed way to work out who carries the loss or how much should be set aside. This model estimates expected loss per year. Turning that into cover and premiums is for insurers and actuaries, working from their own data.",
     },
     precedent: {
-      zh: "哈雷編出生命表（1693），年金的價格第一次能用資料算出來。",
-      en: "With Halley's life table (1693), the price of an annuity could be calculated from data for the first time.",
+      zh: "哈雷編出生命表（1693），年金第一次有了能用資料計算的依據。",
+      en: "Halley's life table (1693) gave annuities, for the first time, a basis that could be calculated from data.",
     },
     state: { zh: "方法草稿", en: "Method draft" },
     href: "#review",
@@ -382,7 +382,7 @@ export const PUBLIC = {
     spec: { zh: "規格", en: "Specification" },
     draft: { zh: "草稿", en: "Draft" },
   },
-  openForReview: { zh: "開放審查", en: "Open for review" },
+  openForReview: { zh: "可先登記審查", en: "Register to review" },
   releaseTitle: { zh: "ATR Rules {v}", en: "ATR Rules {v}" },
   specTitle: { zh: "Agent Threat Rules 規格 {v}", en: "Agent Threat Rules specification {v}" },
   allResearch: { zh: "全部研究與數字", en: "All research and figures" },
@@ -466,12 +466,12 @@ export const STATUS_ROWS: ReadonlyArray<StatusRow> = [
   },
   {
     item: { zh: "ATR Eval", en: "ATR Eval" },
-    today: { zh: "程式碼已公開，還沒發版；方法草稿開放審查", en: "Source public, no release yet; method draft open for review" },
+    today: { zh: "程式碼已公開，還沒發版；方法草稿 0.4.0，正式實驗還沒跑", en: "Source public, no release yet; method draft 0.4.0, and the formal experiment has not been run" },
     missing: { zh: "第一個正式版本", en: "A first release" },
   },
   {
     item: { zh: "ATR Pricing Model", en: "ATR Pricing Model" },
-    today: { zh: "方法草稿開放審查", en: "Method draft open for review" },
+    today: { zh: "方法草稿，只估預期損失，不算保費", en: "Method draft; it estimates expected loss and does not set premiums" },
     missing: { zh: "公開全文", en: "Publication of the full text" },
   },
   {
@@ -495,8 +495,8 @@ export const REVIEW = {
   label: { zh: "公開審查", en: "Open review" },
   title: { zh: "先請懂的人來挑毛病。", en: "The methods go first to the people best placed to find fault with them." },
   body: {
-    zh: "ATR Eval 和 ATR Pricing Model 的方法草稿，現在開放專家審查。每一則意見我們都會書面回覆，意見和回覆跟著下一版一起公開。",
-    en: "The method drafts for ATR Eval and the ATR Pricing Model are now open for expert review. We will answer every comment in writing and publish the comments, with our answers, alongside the next version.",
+    zh: "ATR Eval 和 ATR Pricing Model 的方法草稿正在整理成審查包，現在可以先登記，整理好就寄給你。每一則意見我們都會書面回覆，意見和回覆跟著下一版一起公開。",
+    en: "The method drafts for ATR Eval and the ATR Pricing Model are being put together as a review pack. You can register now, and we will send it when it is ready. We will answer every comment in writing and publish the comments, with our answers, alongside the next version.",
   },
   steps: [
     {

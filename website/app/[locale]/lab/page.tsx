@@ -135,7 +135,7 @@ export default async function LabPage({ params }: { params: Promise<{ locale: st
     [String(stats.ruleCount), zh ? "生效規則" : "Effective rules"],
     [String(stats.categoryCount), zh ? "威脅類別" : "Threat categories"],
     [String(orgs.length), zh ? "合併過的組織" : "Organisations that merged it"],
-    [String(REVIEW_DRAFTS.length), zh ? "開放審查的草稿" : "Drafts open for review"],
+    [String(REVIEW_DRAFTS.length), zh ? "待審查的方法草稿" : "Method drafts awaiting review"],
   ];
 
   return (
