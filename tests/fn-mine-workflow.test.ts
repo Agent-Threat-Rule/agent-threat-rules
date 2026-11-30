@@ -281,3 +281,22 @@ describe("pre-push backstop", () => {
     expect(all[i].if).toBe("steps.mine.outputs.files != ''");
   });
 });
+
+// The AST10 mapping was regenerated and added after a merge but missing from
+// DERIVED, so every conflict in it stopped the lane until a human stepped in.
+describe("merge conflicts in generated files", () => {
+  const SEMANTIC = resolve(__dirname, "..", ".github", "workflows", "promote-semantic.yml");
+  const derived = (text: string): string => /DERIVED='([^']+)'/.exec(text)?.[1] ?? "";
+
+  it("resolves every file the resume step regenerates", () => {
+    const run = step(RESUME).run ?? "";
+    const added = (/git add (stats\.json .+)/.exec(run)?.[1] ?? "").split(" ").filter(Boolean);
+    expect(added.length).toBeGreaterThan(0);
+    const pattern = new RegExp(`^(${derived(run)})$`);
+    expect(added.filter((f) => !pattern.test(f)), "add these paths to DERIVED in fn-mine-scheduled.yml").toEqual([]);
+  });
+
+  it("uses the same list as promote-semantic.yml", () => {
+    expect(derived(readFileSync(WORKFLOW, "utf8"))).toBe(derived(readFileSync(SEMANTIC, "utf8")));
+  });
+});
