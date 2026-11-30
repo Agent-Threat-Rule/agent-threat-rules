@@ -278,6 +278,23 @@ export function loadAdopters(): AdoptersData {
   };
 }
 
+/** Individual maintainers listed in ADOPTERS.md; lists of organisations leave them out. */
+const INDIVIDUAL_ADOPTERS = new Set(["Independent", "Ajay Nyayapathi"]);
+
+function shortOrgName(org: string): string {
+  return org.replace(/\s*\(.*\)\s*$/, "").replace(/^CNCF \/ /, "");
+}
+
+/**
+ * Organisations whose maintainers merged ATR: tiers S, 1 and 2 with status
+ * "shipped", each named once, in the order ADOPTERS.md declares them. The
+ * home page and the lab page both show this list, so it is computed here.
+ */
+export function mergedOrganisations(adopters: AdoptersData): string[] {
+  const shipped = [...adopters.tierS, ...adopters.tier1, ...adopters.tier2].filter((a) => a.status === "shipped");
+  return [...new Set(shipped.map((a) => shortOrgName(a.org)).filter((org) => !INDIVIDUAL_ADOPTERS.has(org)))];
+}
+
 /**
  * Verification stamp produced by scripts/verify-adopters.mjs (run weekly in
  * CI and on every ADOPTERS.md change): every evidence link re-checked

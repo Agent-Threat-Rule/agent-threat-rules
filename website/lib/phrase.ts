@@ -27,13 +27,44 @@ const ASCII_TAIL = /[\x21-\x7e]+$/;
 const ASCII_HEAD = /^[\x21-\x7e]+/;
 const PUNCT_OR_SPACE = /[\s，。、：；！？「」『』（）《》〈〉…—·]/g;
 
+// Words and names the segmenter cuts apart (量 / 尺, ATR / Eval). Each stays
+// whole, so a line never breaks inside one. When a page shows a word split
+// across two lines, add the word here.
+const KEEP = [
+  "量尺", "評測", "評量", "重算", "簽章", "發版", "掛名", "核保", "資安", "紅隊", "社群", "託管", "不採納", "部分採納",
+  "用得上", "安全機制", "共同編號", "SQL 注入",
+  "ATR Lab", "ATR Rules", "ATR Eval", "ATR Router", "ATR Pricing Model", "Open Source Collective",
+];
+
 let segmenter: Intl.Segmenter | null = null;
+let keptRuns: string[][] | null = null;
+
+function segments(text: string): string[] {
+  segmenter ??= new Intl.Segmenter("zh-Hant", { granularity: "word" });
+  return [...segmenter.segment(text)].map((s) => s.segment);
+}
+
+/**
+ * Joins every run of segments that spells a KEEP entry back into one piece.
+ * A space inside a kept name becomes a no-break space, because a browser may
+ * still wrap at an ordinary space inside a piece.
+ */
+function joinKept(segs: string[]): string[] {
+  // Longest entries first, so "ATR Pricing Model" wins over a shorter name.
+  keptRuns ??= KEEP.map(segments).filter((run) => run.length > 1).sort((a, b) => b.length - a.length);
+  const out: string[] = [];
+  for (let i = 0; i < segs.length; ) {
+    const run = keptRuns.find((r) => r.every((piece, k) => segs[i + k] === piece));
+    out.push(run ? run.join("").replace(/ /g, "\u00a0") : segs[i]);
+    i += run ? run.length : 1;
+  }
+  return out;
+}
 
 function words(text: string): string[] {
-  segmenter ??= new Intl.Segmenter("zh-Hant", { granularity: "word" });
   const out: string[] = [];
   let carry = "";
-  for (const { segment } of segmenter.segment(text)) {
+  for (const segment of joinKept(segments(text))) {
     if (OPEN.test(segment) || PREFIX.test(segment)) {
       carry += segment;
     } else if (CLOSE.test(segment) && out.length > 0 && !carry) {

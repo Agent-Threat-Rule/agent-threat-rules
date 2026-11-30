@@ -55,6 +55,13 @@ const SECTIONS: ReadonlyArray<{ h: B; body: B }> = [
     },
   },
   {
+    h: { en: "Applications to review a draft", zh: "審查方法草稿的申請" },
+    body: {
+      en: `An application sent from the ATR Lab page goes by email, from your own mail program, to ATR's lead maintainer. It is used only to handle the application and to send you the draft. Applications that are not accepted are deleted within six months. An application through the GitHub form is a public issue on GitHub. Your name and organisation are published with your comments only if you agree. To have an application deleted, write to ${CONTACTS.general}.`,
+      zh: `從 ATR Lab 頁送出的申請，是由你自己的郵件程式，用 email 寄給 ATR 的主要維護者。資料只用來處理這份申請、把草稿寄給你；沒有通過的申請，六個月內刪除。透過 GitHub 表單的申請，會是 GitHub 上的一則公開 issue。你的姓名和單位，要你同意才會跟意見一起公開。要刪除申請，請寫信到 ${CONTACTS.general}。`,
+    },
+  },
+  {
     h: { en: "Email you send us", zh: "你寄來的 email" },
     body: {
       en: "Email to an agentthreatrule.org address is read by the maintainers and kept only as long as the conversation needs it.",

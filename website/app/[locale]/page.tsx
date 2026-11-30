@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { locales, type Locale } from "@/lib/i18n";
 import { loadSiteStats } from "@/lib/stats";
 import { getSpecMeta } from "@/lib/spec-meta";
-import { loadAdopters } from "@/lib/adopters";
+import { loadAdopters, mergedOrganisations } from "@/lib/adopters";
 import { loadAllRules, loadRuleDetail, categoryDisplayName } from "@/lib/rules";
 import { rulesLanes, type Lane } from "@/lib/lanes";
 import { loadCrosswalks } from "@/lib/crosswalks";
@@ -74,9 +74,6 @@ function laneSentence(lanes: ReadonlyArray<Lane>, maturity: string, zh: boolean)
     : `Its maturity is ${maturity}, so it runs in the ${list} lanes and the enforce lane does not load it.`;
 }
 
-// Individual maintainers listed in ADOPTERS.md; the strip names organisations.
-const INDIVIDUALS = new Set(["Independent", "Ajay Nyayapathi"]);
-
 const REFERENCES = ["MITRE ATLAS", "OWASP Agentic", "OWASP LLM", "NIST AI RMF", "EU AI Act", "ISO/IEC 42001"];
 
 const H2 = "text-[30px] md:text-[40px] leading-[1.18] tracking-[-0.01em] text-ink";
@@ -84,10 +81,6 @@ const KICKER = "text-[13px] text-stone";
 /** A text link that leads on, marked with the diple (components/Sign.tsx). */
 const READ_ON = "inline-flex items-center gap-2 text-[16px] text-blue border-b border-current pb-0.5 hover:text-blue-hover";
 const TEXT_LINK = "text-[14px] text-ink underline underline-offset-[6px] decoration-2 hover:decoration-ink";
-
-function shortOrg(org: string) {
-  return org.replace(/\s*\(.*\)\s*$/, "").replace(/^CNCF \/ /, "");
-}
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
@@ -105,8 +98,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const latestRelease = loadChangelog().find((e) => /^\d+\.\d+\.\d+/.test(e.version) && e.date);
   const latestPosts = [...posts].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 2);
 
-  const shipped = [...adopters.tierS, ...adopters.tier1, ...adopters.tier2].filter((a) => a.status === "shipped");
-  const orgs = [...new Set(shipped.map((a) => shortOrg(a.org)).filter((o) => !INDIVIDUALS.has(o)))];
+  const orgs = mergedOrganisations(adopters);
 
   const effectiveByCategory = new Map<string, number>();
   for (const r of rules) {
