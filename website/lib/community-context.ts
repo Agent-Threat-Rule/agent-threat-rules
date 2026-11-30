@@ -26,8 +26,8 @@ export const INVITATION = {
   label: { zh: "我們的邀請", en: "Our invitation" },
   title: { zh: "來一起訂這一次的標準", en: "Come and set the standard this time" },
   body: {
-    zh: "ATR Eval 和 ATR Pricing Model 的方法還是草稿，正式實驗還沒跑。現在指出測量方法哪裡錯，比結果出來之後再改有用。每一則意見我們都會書面回覆，意見和回覆跟著下一版一起公開。",
-    en: "The methods for ATR Eval and the ATR Pricing Model are still drafts, and the formal experiment has not been run. Pointing out now where the measurement is wrong is worth more than correcting it after the results are out. We will answer every comment in writing and publish the comments, with our answers, alongside the next version.",
+    zh: "標準要由用它的人一起訂。技術指導委員會還有兩個外部席次空著，照章程提名。方法的研究和審查在 ATR Lab 進行，那是另一頁。",
+    en: "A standard is set by the people who use it. The Technical Steering Committee still has two external seats unfilled, to be filled by nomination under the charter. Research on the methods, and the review of them, happens in ATR Lab, which has its own page.",
   },
   // Declaration, "Our invitation", verbatim.
   to: [
@@ -48,23 +48,9 @@ export const INVITATION = {
       ask: { zh: "你們建造的每一個系統，都應該從第一天起就被守護。", en: "Every system you build deserves to be protected from its first day." },
     },
   ],
-  waysTitle: { zh: "現在可以做的", en: "What you can do now" },
   ways: [
-    {
-      what: { zh: "登記成為方法草稿的審查者", en: "Register to review the method drafts" },
-      note: { zh: "審查包整理好就寄給你。", en: "We send the review pack when it is ready." },
-      path: "/lab#review",
-    },
-    {
-      what: { zh: "申請加入 ATR Lab", en: "Apply to join ATR Lab" },
-      note: { zh: "和研究團隊一起做研究。加入條件還在訂。", en: "Do the research with the team. The research lead is still setting the conditions." },
-      path: "/lab#join-lab",
-    },
-    {
-      what: { zh: "技術指導委員會的外部席次", en: "The external seats on the Technical Steering Committee" },
-      note: { zh: "兩個外部席次還空著，照章程提名。", en: "Two external seats are still unfilled, and are filled by nomination under the charter." },
-      path: "/charter",
-    },
+    { what: { zh: "看章程與席次", en: "Read the charter and the seats" }, path: "/charter" },
+    { what: { zh: "看 ATR Lab", en: "See ATR Lab" }, path: "/lab" },
   ],
 } as const;
 

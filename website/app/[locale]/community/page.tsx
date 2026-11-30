@@ -179,20 +179,16 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
               </div>
             ))}
           </dl>
-          <div>
-            <div className="text-[13px] text-stone">{pick(INVITATION.waysTitle)}</div>
-            <ul className="mt-3 border-t border-ink">
-              {INVITATION.ways.map((way) => (
-                <li key={way.path} className="border-b border-fog py-4">
-                  <a href={`/${locale}${way.path}`} className="text-[16px] text-ink hover:underline underline-offset-4">
-                    {pick(way.what)}
-                    <Sign name="diple" size={10} className="ml-1.5 align-[-1px] text-blue" />
-                  </a>
-                  <p className="mt-1 text-[13.5px] leading-[1.6] text-stone">{pick(way.note)}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ul className="self-start border-t border-ink">
+            {INVITATION.ways.map((way) => (
+              <li key={way.path} className="border-b border-fog py-4">
+                <a href={`/${locale}${way.path}`} className="text-[16px] text-ink hover:underline underline-offset-4">
+                  {pick(way.what)}
+                  <Sign name="diple" size={10} className="ml-1.5 align-[-1px] text-blue" />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
       </SheetRow>
@@ -233,7 +229,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
         <SectionHead
           mark="§3"
           label={zh ? "參與的路" : "The path"}
-          title={zh ? "從訪客到 Lab 成員，五個階段" : "Five stages, from visitor to Lab member"}
+          title={zh ? "從訪客到維護者，四個階段" : "Four stages, from visitor to maintainer"}
           body={zh ? "每一階寫了怎麼進來、做什麼、誰決定。不必照順序走完，停在哪一階都可以。來審查方法或談合作的專家不用照這張表走，直接看上面的邀請。" : "Each stage says how you get in, what you do there and who decides. You do not have to go through all of them; stopping at any stage is fine. Experts who come to review the methods or to discuss working together need not follow this table: see the invitation above."}
         />
         <div className="border-t border-ink">

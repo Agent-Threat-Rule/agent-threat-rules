@@ -1,11 +1,11 @@
-/* The five stages of taking part in ATR. The community page, the join page
- * and the Lab page use these names, and so do the intake form and the Slack
+/* The four stages of taking part in the ATR community. The community page and
+ * the join page use these names, and so do the intake form and the Slack
  * workspace, so nobody has to work out again which kind of person they are. */
 
 type B = { en: string; zh: string };
 
 export interface Stage {
-  key: "visitor" | "member" | "contributor" | "maintainer" | "lab";
+  key: "visitor" | "member" | "contributor" | "maintainer";
   name: B;
   /** How you get in. */
   entry: B;
@@ -22,7 +22,7 @@ export const STAGES: ReadonlyArray<Stage> = [
     key: "visitor",
     name: { en: "Visitor", zh: "訪客" },
     entry: { en: "Nothing to apply for.", zh: "不用申請。" },
-    work: { en: "Read the rules and the Lab page.", zh: "讀規則和 Lab 頁。" },
+    work: { en: "Read the rules and this page.", zh: "讀規則和這一頁。" },
     decides: { en: "Nobody.", zh: "沒有人需要決定。" },
     href: "/rules",
   },
@@ -49,13 +49,5 @@ export const STAGES: ReadonlyArray<Stage> = [
     work: { en: "Review pull requests first; after three months, merge them too.", zh: "先審 pull request，三個月後才能合併。" },
     decides: { en: "Every current maintainer has to approve.", zh: "現任維護者全體同意。" },
     href: "/community/join#maintainer",
-  },
-  {
-    key: "lab",
-    name: { en: "Lab member", zh: "Lab 成員" },
-    entry: { en: "Apply to the Lab by email. The conditions are still being set.", zh: "寄信向 Lab 申請。條件還在訂。" },
-    work: { en: "Do research with the Lab.", zh: "和 Lab 一起做研究。" },
-    decides: { en: "The research lead and the lead maintainer.", zh: "研究負責人和主要維護者。" },
-    href: "/lab#join-lab",
   },
 ];

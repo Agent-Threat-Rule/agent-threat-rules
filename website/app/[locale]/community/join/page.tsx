@@ -254,13 +254,10 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
         </p>
       </section>
 
-      <section id="lab" className="mt-14 border-t border-ink pt-6 scroll-mt-24" aria-labelledby="lab-heading">
-        <h2 id="lab-heading" className="font-data text-[11px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "加入 ATR Lab" : "Joining ATR Lab"}</h2>
-        <p className="text-[14px] leading-[1.6] text-graphite max-w-[620px]">
-          {zh ? "Lab 是 ATR 的研究團隊，另外申請，目前用寄信的。條件研究負責人還在訂。" : "The Lab is ATR's research team and is applied to separately, by email for now. The research lead is still setting the conditions."}{" "}
-          <Link href={`${prefix}/lab#join-lab`} className="text-blue hover:underline underline-offset-4">{zh ? "看怎麼加入 Lab" : "See how to join the Lab"}</Link>
-        </p>
-      </section>
+      <p id="lab" className="mt-14 border-t border-ink pt-6 text-[14px] leading-[1.6] text-graphite max-w-[620px] scroll-mt-24">
+        {zh ? "研究團隊 ATR Lab 不屬於社群的階段，有自己的一頁。" : "ATR Lab, the research team, is not a stage of the community and has its own page."}{" "}
+        <Link href={`${prefix}/lab`} className="text-blue hover:underline underline-offset-4">{zh ? "看 ATR Lab" : "See ATR Lab"}</Link>
+      </p>
 
       <section className="mt-14">
         <SectionHead mark="§2" label={zh ? "接下來" : "What happens next"} title={zh ? "申請列名之後的四個步驟" : "Four steps after you apply to be listed"} />
