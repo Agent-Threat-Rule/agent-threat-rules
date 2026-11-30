@@ -89,7 +89,7 @@ const SECTIONS: Section[] = [
       body: `<p>Agentic Threat Detection（ATD）是一套開放、機器可讀的知識庫，收錄 agent 特有的威脅技法。agent 出事的方式，既有的資安分類大多叫不出名字。一段被下毒的 tool description，一張偽造的 agent card，一次寫進記憶後潛伏了三個 session 的內容。ATD 替每一種取名，給它永久 ID 和穩定的定義，再對到既有的文字型框架：<a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/" target="_blank" rel="noopener noreferrer">OWASP Agentic Top 10</a>、<a href="https://atlas.mitre.org/" target="_blank" rel="noopener noreferrer">MITRE ATLAS</a>、<a href="https://cwe.mitre.org/" target="_blank" rel="noopener noreferrer">CWE</a>、<a href="https://avidml.org/" target="_blank" rel="noopener noreferrer">AVID</a>，並附上這種攻擊真的發生過的佐證。</p>
 <p>那些框架告訴你 agent <em>會出什麼錯</em>。ATD 在它們底下一層，說明每條技法在 runtime 看得到的地方<em>怎麼</em>現形：prompt、tool call、tool response、agent 之間的訊息、記憶寫入、trace。偵測規則就得掛在這些地方。技法還沒有名字之前，每個團隊都得從頭寫一遍描述。攻擊一被記錄下來，技法就進目錄，不必等偵測規則出現，所以用詞永遠走在工具前面。等某條技法有了通過閘門的偵測規則，ATD 就把兩者綁在一起。覆蓋率是要慢慢長的，不是入門條件。ATD 之於 agent 威脅，就像 <a href="https://atlas.mitre.org/" target="_blank" rel="noopener noreferrer">MITRE ATLAS</a> 之於 AI 攻擊、<a href="https://cwe.mitre.org/" target="_blank" rel="noopener noreferrer">CWE</a> 之於軟體弱點：一份整個生態都能指著引用的索引。</p>
 <p>目錄目前已替 <strong>${"{TACTICS}"} 個戰術底下的 ${"{TECH}"} 條技法</strong>命名。每一條至少對到一個上游框架，其中 <strong>${"{RULES}"} 條已綁定一條上線中、通過閘門的偵測規則</strong>。參考資料看的就是這個廣度。它長得多快，也說明這片攻擊面還在擴大。</p>
-<p class="atd-note"><strong>狀態：</strong>Editor's Draft。這是一份徵求意見稿，歡迎一起撰寫。它<strong>還不是</strong>正式通過的標準，要達到 §8 的中立門檻才算得上。公開它是為了找協作者和對照夥伴，不是要宣稱權威。</p>`,
+<p class="atd-note"><strong>狀態：</strong>Editor's Draft。這是一份徵求意見稿，歡迎一起撰寫。它<strong>還不是</strong>正式通過的標準，要達到 §8 的中立門檻才算得上。現在公開，是為了找協作者和對照夥伴。</p>`,
     },
   },
   {
@@ -192,7 +192,7 @@ detection_rules   UUIDv4[] 指向 rule corpus</code></pre>
     },
     zh: {
       title: "對照與互通",
-      body: `<p>正當性來自互通，不是自己宣布權威。只要有對應的位置，每條 ATD 技法都會對到 OWASP ASI、MITRE ATLAS 和 CWE。適用的話，再加上 AVID 和 MAESTRO 層。技法落在上游框架還沒命名的缺口時，ATD 會記下這個缺口，再以提議技法和案例研究的形式，回饋給那些專案。目錄靠對照長大，不另立地盤。</p>
+      body: `<p>ATD 站不站得住，看它跟別人對不對得上。只要有對應的位置，每條 ATD 技法都會對到 OWASP ASI、MITRE ATLAS 和 CWE。適用的話，再加上 AVID 和 MAESTRO 層。技法落在上游框架還沒命名的缺口時，ATD 會記下這個缺口，再以提議技法和案例研究的形式，回饋給那些專案。目錄是靠對照長大的。</p>
 <p>ATD 設計上要和 <a href="https://avidml.org/" target="_blank" rel="noopener noreferrer">AVID</a> 互通，不是競爭。AVID 已經在營運一個有治理、開放投稿的 AI 漏洞登錄。AVID 的「Detection」報告類型需要可執行的偵測，ATD 補的就是這一塊。</p>`,
     },
   },
@@ -211,7 +211,7 @@ detection_rules   UUIDv4[] 指向 rule corpus</code></pre>
     zh: {
       title: "符規",
       body: `<ul>
-<li><strong>符規的技法條目</strong> MUST 通過 JSON Schema 驗證，至少帶一個框架對照或記錄下來的缺口，並至少引用一個來源。</li>
+<li><strong>符規的技法條目</strong> MUST 通過 JSON Schema 驗證，至少帶一個框架對應或記錄下來的缺口，並至少引用一個來源。</li>
 <li><strong>符規的偵測規則</strong> MUST 通過精準度閘門：每個宣告的正例都要命中，在公開的良性語料上零誤報，規則之間沒有衝突。</li>
 <li><strong>符規的使用端</strong> MUST 遵守 maturity 欄位，並 SHOULD 在每筆偵測上帶出 <code>ATD-T####</code> id。</li>
 </ul>`,
@@ -223,14 +223,14 @@ detection_rules   UUIDv4[] 指向 rule corpus</code></pre>
     status: "informative",
     en: {
       title: "Governance & status",
-      body: `<p>ATD is governed by a written charter. It is published as an open draft and an invitation to co-author. It earns the title <em>standard</em> when it meets a concrete, public neutrality bar taken from the OpenSSF project lifecycle: <strong>at least three maintainers from at least two organizations</strong>. Those seats are actively being filled.</p>
-<p>Governance follows a Minimal Viable Governance charter. Maintainers decide by lazy consensus, with a simple-majority vote of the Technical Steering Committee as the fallback. Charter amendments need a two-thirds vote, and no single person has a veto. The specification is CC-BY-4.0 and forkable by design, so no party can hold it hostage. There is a committed roadmap to a neutral foundation home: an OpenSSF working group, or the OWASP GenAI Security Project.</p>
+      body: `<p>ATD is published as an open draft and an invitation to co-author. It earns the title <em>standard</em> when it meets a concrete, public neutrality bar taken from the OpenSSF project lifecycle: <strong>at least three maintainers from at least two organizations</strong>. Until then it is an Editor's Draft.</p>
+<p>ATD is maintained in the ATR repository and follows ATR's governance, which is written in GOVERNANCE.md. ATD is MIT-licensed like the rest of the repository, so anyone can fork it and carry it on.</p>
 <p class="atd-note">Call for collaborators. If your team works on agent security, <strong>map your tooling to ATD, submit a technique, or take a maintainer seat</strong>. See <a href="/${"{LOCALE}"}/contribute">/contribute</a>.</p>`,
     },
     zh: {
       title: "治理與狀態",
-      body: `<p>ATD 依書面章程治理，以開放草案的形式發布，歡迎一起撰寫。要達到一條具體、公開的中立門檻，它才稱得上 <em>standard</em>。這條門檻取自 OpenSSF 的專案生命週期：<strong>至少三位 maintainer，分屬至少兩個組織</strong>。這些席位正在積極補上。</p>
-<p>治理採 Minimal Viable Governance 章程。maintainer 之間用 lazy consensus 決定，談不攏時由 Technical Steering Committee 簡單多數表決。修改章程要三分之二同意，沒有任何一個人能否決。規格以 CC-BY-4.0 授權，設計上就能 fork，沒有哪一方能綁架它。另外也已承諾遷到中立的基金會：OpenSSF 的 working group，或 OWASP GenAI Security Project。</p>
+      body: `<p>ATD 以開放草案的形式發布，歡迎一起撰寫。要稱得上 <em>standard</em>，得先過一條公開的中立門檻。門檻取自 OpenSSF 的專案生命週期，要有<strong>至少三位 maintainer，分屬至少兩個組織</strong>。在那之前，它是 Editor's Draft。</p>
+<p>ATD 放在 ATR 的 repo 裡，跟著 ATR 的治理走，細節寫在 GOVERNANCE.md。它和 repo 裡其他東西一樣是 MIT 授權，誰都可以 fork 之後接著做。</p>
 <p class="atd-note">徵求協作者。如果你的團隊在做 agent 安全，<strong>可以把工具對到 ATD、投一條技法，或接下 maintainer 席位</strong>。請看 <a href="/${"{LOCALE}"}/contribute">/contribute</a>。</p>`,
     },
   },
@@ -322,7 +322,7 @@ export default async function ATDPage({
                   ? { en: `${count(selfTest.falsePositives)} of ${count(selfTest.benign)} benign samples flagged in the hunt lane, not out-of-sample`, zh: `hunt lane 在 ${count(selfTest.benign)} 個良性樣本上誤報 ${count(selfTest.falsePositives)} 次，不能當樣本外證據` }
                   : undefined,
               ),
-              proofCard(garak, zh, { en: "garak in-the-wild", zh: "garak in-the-wild" }, { en: "partly closed-book, since many rules were written from this corpus", zh: "部分屬於 closed-book，不少規則就是從這份語料寫出來的" }),
+              proofCard(garak, zh, { en: "garak in-the-wild", zh: "garak in-the-wild" }, { en: "partly closed-book, since many rules were written from this corpus", zh: "不少規則就是照這份語料寫的，不算樣本外" }),
             ].flatMap((c) => c ?? []),
           ].map((m, i) => (
             <div key={i} style={{ background: "var(--spec-tint)", borderRadius: "10px", padding: "0.9rem 1rem" }}>
@@ -511,9 +511,7 @@ export default async function ATDPage({
           <hr className="my-12 border-fog" />
           <p className="spec-meta">
             {locale === "zh" ? "編輯：" : "Editor: "}Adam Lin ·{" "}
-            {locale === "zh" ? "規格" : "Specification"} CC-BY-4.0 ·{" "}
-            {locale === "zh" ? "Schema 與工具" : "Schema & tooling"} Apache-2.0 ·{" "}
-            {locale === "zh" ? "規則庫" : "Rule corpus"} MIT · ISO 8601 {ATD_DATE} ·{" "}
+            {locale === "zh" ? "規格、schema、工具與規則庫" : "Specification, schema, tooling and rule corpus"} MIT · ISO 8601 {ATD_DATE} ·{" "}
             {locale === "zh"
               ? "Editor's Draft，治理前，還不是正式通過的標準。"
               : "Editor's Draft, pre-governance. Not a ratified standard."}

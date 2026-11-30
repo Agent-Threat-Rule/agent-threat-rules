@@ -82,7 +82,7 @@ const WORKING_GROUPS: ReadonlyArray<{ name: { en: string; zh: string }; scope: {
     scope: { en: "Red-team the rules, report bypasses and false positives, and tighten the rules that cause them.", zh: "拿規則做紅隊測試，回報繞過和誤判，把造成誤判的規則收窄。" },
   },
   {
-    name: { en: "Framework crosswalks", zh: "框架對照" },
+    name: { en: "Framework crosswalks", zh: "框架對應" },
     scope: { en: "Map OWASP, MITRE ATLAS, NIST AI RMF, EU AI Act and ISO/IEC 42001 item by item, with a gap column.", zh: "逐條對照 OWASP、MITRE ATLAS、NIST AI RMF、EU AI Act 與 ISO/IEC 42001，附缺口欄。" },
   },
   {
@@ -296,7 +296,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
                 <div className="mt-4 text-[13px]">
                   {issues ? (
                     <a href={issues} target="_blank" rel="noopener noreferrer" className="text-blue hover:underline underline-offset-4">
-                      {zh ? "這一區的新手任務" : "First issues in this area"}
+                      {zh ? "這一區開著的題目" : "Open issues in this area"}
                       <Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
                     </a>
                   ) : (
@@ -383,7 +383,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
         <SectionHead
           mark="§7"
           label={zh ? "成員會收到什麼" : "What members get"}
-          title={zh ? "只承諾做得到的事" : "Only promises that can be kept"}
+          title={zh ? "固定會做的，和還在規劃的" : "What happens regularly, and what is planned"}
         />
         <dl className="border-t border-fog">
           {CADENCE.map((c) => (

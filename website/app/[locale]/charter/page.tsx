@@ -27,7 +27,7 @@ export async function generateMetadata({
     title: "Charter",
     description:
       locale === "zh"
-        ? "ATR 章程:定義 ATR 是什麼、不是什麼、決策如何做成、以及技術指導委員會 (TSC) 如何就任。"
+        ? "ATR 章程寫明 ATR 是什麼、不做什麼、決定怎麼做成，以及技術指導委員會（TSC）的席次怎麼產生。"
         : "The ATR charter defines what ATR is, what it is not, how decisions are made, and how the Technical Steering Committee is seated.",
   });
 }
@@ -42,20 +42,20 @@ interface SeatCriterion {
 
 const TSC_CRITERIA: SeatCriterion[] = [
   {
-    en: "Demonstrated technical contribution to ATR — rules merged, engine work, benchmark work, or schema work — within the past twelve months.",
-    zh: "過去十二個月內對 ATR 有可佐證之技術貢獻 — 合併的規則、engine 開發、benchmark 工作或 schema 工作。",
+    en: "A seat is held by an individual, not an organization. The seat follows the person when they change roles, and a seat-holder MUST disclose a change of employment within 14 days.",
+    zh: "席次跟人，不跟組織。持有人換了工作，席次還是他的，但要在 14 天內公開新雇主。",
   },
   {
-    en: "Public maintainer of an ATR implementer organization or a downstream library that ships ATR in production.",
-    zh: "為某 ATR implementer 組織或將 ATR 投入生產環境之下游 library 的公開維護者。",
+    en: "The industry seat goes to an external maintainer at an organization that ships ATR rules in production at the time of nomination.",
+    zh: "產業席次給一位外部維護者。提名的時候，他所在的組織已經把 ATR 規則用在正式環境。",
   },
   {
-    en: "Endorsement from the current maintainer plus one external implementer (the implementer MUST come from a different organization than the candidate).",
-    zh: "取得現任維護者背書,加上一位外部 implementer 背書 (該 implementer MUST 來自與候選人不同之組織)。",
+    en: "The community and threat-intel seat goes to an external maintainer at a standards body, a government CERT or a recognized open threat-intel project.",
+    zh: "社群與威脅情資席次給一位外部維護者，來自標準組織、政府 CERT，或有公信力的開放威脅情資專案。",
   },
   {
-    en: "Commitment to attend bi-monthly TSC calls and to respond to charter-level decisions within seven days.",
-    zh: "承諾參與每兩個月一次之 TSC 會議,並於七日內回應章程層級之決策。",
+    en: "The TSC meets in public every two weeks and MUST meet at least once a month. A member who misses three regular meetings in a row without apology may be removed.",
+    zh: "TSC 每兩週公開開會一次，再少也要每月一次。連續三次例會無故缺席，可以被解任。",
   },
 ];
 
@@ -83,7 +83,7 @@ export default async function CharterPage({
           className="text-[13px] text-stone mb-3"
           style={{ fontFamily: "var(--font-data)" }}
         >
-          {zh ? "章程 — Project Charter" : "Project Charter"}
+          {zh ? "章程（Project Charter）" : "Project Charter"}
         </p>
         <h1
           className="text-[32px] md:text-[48px] font-bold text-navy-ink mb-4 leading-[1.1]"
@@ -148,7 +148,7 @@ export default async function CharterPage({
               <li>
                 <a href="#tsc">
                   <span className="toc-section-num">§6</span>
-                  {zh ? "TSC 就任標準" : "TSC Seating Criteria"}
+                  {zh ? "TSC 席次規定" : "TSC Seating Criteria"}
                 </a>
               </li>
             </ol>
@@ -206,7 +206,7 @@ export default async function CharterPage({
                   >
                     ✓
                   </span>
-                  {zh ? "範圍內 (In scope)" : "In scope"}
+                  {zh ? "範圍內（In scope）" : "In scope"}
                 </p>
                 <p
                   className="text-graphite leading-relaxed text-sm"
@@ -225,7 +225,7 @@ export default async function CharterPage({
                   <span aria-hidden="true" className="inline-block mr-2">
                     ✗
                   </span>
-                  {zh ? "範圍外 (Out of scope)" : "Out of scope"}
+                  {zh ? "範圍外（Out of scope）" : "Out of scope"}
                 </p>
                 <p
                   className="text-graphite leading-relaxed text-sm"
@@ -249,11 +249,15 @@ export default async function CharterPage({
               </a>
               {t(locale, "charter.governance.h")}
             </h2>
-            <p>{t(locale, "charter.governance.body")}</p>
             <p>
               {zh
-                ? "完整治理章程、維護者角色定義、決策升級流程,以及 BDFL → TSC 過渡之時程,規範於 "
-                : "The full governance charter, maintainer role definitions, decision-escalation flow, and the BDFL → TSC transition timeline are normatively defined in "}
+                ? "維護 ATR 的有三個人。發起人 Adam Lin 是章程裡說的首席維護者（BDFL），最後由他拍板。技術指導委員會（TSC）目前兩位，都是維護者。交接的規定另外寫在 TSC-CHARTER.md 和 docs/BDFL-charter.md。"
+                : "Three people maintain ATR. Adam Lin, who started the project, is the lead maintainer (BDFL) and makes the final call. The Technical Steering Committee has two members today, both maintainers. The handover is also described in TSC-CHARTER.md and docs/BDFL-charter.md."}
+            </p>
+            <p>
+              {zh
+                ? "維護者各自管什麼、談不攏的時候找誰、決定權怎麼從首席維護者交到 TSC，都以 "
+                : "What each maintainer is responsible for, who settles a disagreement, and how authority moves from the lead maintainer to the TSC are defined in "}
               <a
                 href={GOVERNANCE_URL}
                 target="_blank"
@@ -262,7 +266,7 @@ export default async function CharterPage({
               >
                 GOVERNANCE.md<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
               </a>
-              {zh ? "。" : "."}
+              {zh ? " 為準。" : "."}
             </p>
           </section>
 
@@ -291,18 +295,18 @@ export default async function CharterPage({
             </h2>
             <p className="text-sm text-stone" style={{ maxWidth: "42em" }}>
               {zh
-                ? "TSC 尚在籌組。下列程序已先行明訂,於 GOVERNANCE.md 之過渡條件滿足後生效;在此之前,由首席維護者 (BDFL) 行使此角色 —— 把規則先寫好,正是為了不讓單一維護者的判斷成為標準的唯一依靠。"
-                : "The TSC is being seated. The procedures below are defined ahead of that and take effect once the transition criteria in GOVERNANCE.md are met; until then the lead maintainer (BDFL) acts in this role — the procedures are written first precisely so that no single maintainer's judgment is the standard's only safeguard."}
+                ? "這一節的每一項決定，現在由首席維護者 Adam Lin 最後拍板。TSC 目前兩位，都是 ATR 維護者。外部席次就任之後，交給 TSC 表決。"
+                : "Adam Lin, the lead maintainer, currently makes the final call on every decision in this section. The TSC has two members today, both ATR maintainers. Once an external seat is taken up, these decisions go to a TSC vote."}
             </p>
             <p>
               {zh
-                ? "規格層級 (spec-level) 之變更走 RFC process:任何人皆可於 repository 上開立 RFC issue 或 PR 描述提案,維護者標示為 RFC 後啟動公開討論窗 — 通常為十四日,複雜提案得延長至三十日。討論結束後,以 consensus 為主、必要時由維護者裁決 (maintainer call),通過後合併。實作層級 (engine-level) 之缺失修正、文件編輯與 rule 新增等不走 RFC process,以一般 PR 流程處理。"
-                : "Spec-level changes go through the RFC process: anyone may open an RFC issue or PR describing the proposal, the maintainer labels it as RFC, and a public discussion window opens — typically fourteen days, extended to thirty for complex proposals. After discussion closes, decisions are reached by consensus where possible and by maintainer call where not. Engine-level fixes, documentation edits, and new rule submissions do not require the RFC process and follow the standard PR flow."}
+                ? "規格層級（spec-level）的變更走 RFC 流程。誰都可以在 repo 開一個 RFC issue 或 PR 說明提案，維護者標成 RFC 之後，公開討論就開始。通常討論十四天，複雜的提案可以延長到三十天。討論結束，有共識就照共識，沒有共識由維護者裁決，通過就合併。引擎層級（engine-level）的修正、文件編輯和新增規則不走 RFC，照一般的 PR 流程。"
+                : "Spec-level changes go through the RFC process. Anyone may open an RFC issue or PR describing the proposal. The maintainer labels it as RFC, and a public discussion window opens. It usually runs fourteen days, or up to thirty for a complex proposal. When discussion closes, the proposal follows consensus if there is one, and the maintainer decides if there is not. Engine-level fixes, documentation edits and new rules do not need an RFC and follow the standard PR flow."}
             </p>
             <p>
               {zh
-                ? "通過門檻為「rough consensus from active contributors」 — 即在公開討論窗中,實質貢獻者 (定義見 GOVERNANCE.md) 之間未存在持續且未解決之反對意見。在 TSC 正式就任前,BDFL 對所有 RFC 保有最終裁決權 (final call),並承諾以書面形式公開記錄其裁決理由於 RFC 線程中。"
-                : "The threshold for adoption is rough consensus from active contributors — no sustained, unresolved objections from substantive contributors (definition in GOVERNANCE.md) within the public discussion window. Until the TSC is seated, the BDFL retains final call on every RFC and commits to publicly recording the rationale for each call inline on the RFC thread."}
+                ? "通過的門檻是活躍貢獻者之間的大致共識（rough consensus），也就是公開討論期間，實質貢獻者（定義見 GOVERNANCE.md）之間沒有一直解決不了的反對意見。每一份 RFC 最後由首席維護者裁決，理由公開寫在那份 RFC 的討論串裡。"
+                : "A proposal passes on rough consensus among active contributors. That means no substantive contributor (defined in GOVERNANCE.md) still has a sustained, unresolved objection when the discussion window ends. The lead maintainer makes the final call on every RFC and records the reason in public on the RFC thread."}
             </p>
             <p className="text-sm text-stone mt-4" style={{ maxWidth: "42em" }}>
               {zh ? "完整流程見 " : "Full procedure: "}
@@ -314,7 +318,7 @@ export default async function CharterPage({
               >
                 GOVERNANCE.md<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
               </a>
-              .
+              {zh ? "。" : "."}
             </p>
           </section>
 
@@ -324,23 +328,23 @@ export default async function CharterPage({
               <a href="#tsc" className="section-anchor" aria-hidden="true">
                 §6
               </a>
-              {zh ? "TSC 就任標準" : "TSC Seating Criteria"}
+              {zh ? "TSC 席次規定" : "TSC Seating Criteria"}
             </h2>
             <p className="text-sm text-stone" style={{ maxWidth: "42em" }}>
               {zh
-                ? "TSC 尚在籌組。下列就任標準已先行明訂,於 GOVERNANCE.md 之過渡條件滿足後生效;在此之前,由首席維護者 (BDFL) 行使此角色。標準先於委員會寫定,意味著委員會一旦就任,是依既有規則承接,而非另起爐灶。"
-                : "The TSC is being seated. The criteria below are defined ahead of that and take effect once the transition criteria in GOVERNANCE.md are met; until then the lead maintainer (BDFL) acts in this role. Writing the criteria before the committee exists means that, once seated, it inherits a defined process rather than improvising one."}
+                ? "TSC 現在有幾位，見 §5。"
+                : "How many members the TSC has today is in §5."}
             </p>
             <p>
               {zh
-                ? "下列四項條件 MUST 同時滿足,方得提名為 ATR Technical Steering Committee 成員。提名以對 GOVERNANCE.md 之 pull request 為之,並於 RFC 流程中公開討論。"
-                : "All four criteria below MUST be satisfied to be eligible for nomination to the ATR Technical Steering Committee. Nominations are made via pull request to GOVERNANCE.md and are subject to public review under the RFC process."}
+                ? "TSC-CHARTER.md 草案對席次有下面四項規定。兩個外部席次的第一任人選由首席維護者邀請，對方書面確認之後才公布姓名。之後有席次出缺，TSC 在 14 天內公開徵求人選，至少徵求 30 天，再由在任成員表決選出。"
+                : "The draft TSC-CHARTER.md sets the four rules below for seats. The lead maintainer invites the first holders of the two external seats, and no name is published before the candidate confirms in writing. When a seat later falls vacant, the TSC issues a public call for candidates within 14 days, keeps it open for at least 30 days, and the seated members vote on the replacement."}
             </p>
             <ol>
               {TSC_CRITERIA.map((c, i) => (
                 <li key={i}>
                   <strong>
-                    {zh ? `條件 ${i + 1}` : `Criterion ${i + 1}`}.
+                    {zh ? `規定 ${i + 1}` : `Rule ${i + 1}`}.
                   </strong>{" "}
                   {zh ? c.zh : c.en}
                 </li>
@@ -348,8 +352,8 @@ export default async function CharterPage({
             </ol>
             <p className="text-sm text-stone mt-4" style={{ maxWidth: "42em" }}>
               {zh
-                ? "TSC 就任不要求所屬組織為 implementer。學術機構、獨立研究者與政府研究員若滿足上述條件,皆得提名。"
-                : "TSC seating does not require the candidate's organization to be an implementer. Academic affiliates, independent researchers, and government researchers are eligible if the four criteria are met."}
+                ? "只有產業席次要求所屬組織已經在正式環境用 ATR。TSC 擴到五席的時候，會多一席學術與研究席次，給獨立的 AI 資安研究者，還有一席給政府與標準組織。"
+                : "Only the industry seat requires an organization that ships ATR in production. When the TSC expands to five seats, it adds an academic and research seat for an independent AI security researcher, and a government and standards-body seat."}
             </p>
           </section>
 

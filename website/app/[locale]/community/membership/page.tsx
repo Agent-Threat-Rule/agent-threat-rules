@@ -54,7 +54,7 @@ const FREE: ReadonlyArray<B> = [
 
 const BENEFITS: ReadonlyArray<B> = [
   { en: "Logo by tier on the membership page, and a member case page.", zh: "會員頁依級別顯示 logo，並有一頁會員案例。" },
-  { en: "One seat on the Members Council: one organization, one vote, at every tier. The Council advises on coverage priorities and crosswalk needs.", zh: "會員議會一席：不論級別，一個單位一票。議會對該優先覆蓋什麼、需要哪些框架對照提出建議。" },
+  { en: "One seat on the Members Council: one organization, one vote, at every tier. The Council advises on coverage priorities and crosswalk needs.", zh: "會員議會一席：不論級別，一個單位一票。議會對該優先覆蓋什麼、需要哪些框架對應提出建議。" },
   { en: "A written maintainers' briefing each quarter, with an optional call.", zh: "每季一份維護者書面簡報，可加一場選擇性的線上會議。" },
   { en: "A first response within 7 days on false-positive reports and integration issues you raise. A response time, not an outcome.", zh: "你提出的誤判回報與整合問題，7 天內第一次回應。承諾的是回應時間，不是結果。" },
   { en: "Help mapping your engine against the L1 conformance suite.", zh: "協助你把引擎拿去對照 L1 符規測試套件。" },

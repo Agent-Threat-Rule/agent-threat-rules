@@ -22,8 +22,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: locale === "zh" ? "整合對照表" : "Integrations matrix",
     description:
       locale === "zh"
-        ? "每一筆公開採用用了 ATR 哪個元件、跑在哪一層，都附公開證據。"
-        : "Each public adoption, mapped to the ATR component it uses and the layer it runs in, with public evidence.",
+        ? "ADOPTERS.md 裡每一筆用的是 ATR 的哪個元件、跑在哪一層，每一筆都附公開證據。"
+        : "Each ADOPTERS.md entry, mapped to the ATR component it uses and the layer it runs in, with public evidence.",
   });
 }
 
@@ -45,15 +45,15 @@ export default async function IntegrationsMatrixPage({ params }: { params: Promi
       title={zh ? "整合對照表" : "Integrations matrix"}
       lead={
         zh
-          ? "每一筆公開採用，用的是 ATR 哪個元件，在哪一層跑。分類只看 ADOPTERS.md 裡那一筆自己怎麼寫。沒寫的，就標「未說明」，不用猜的。"
-          : "Which ATR component each public adoption uses, and the layer it runs in. The classification reads only that entry's own sentence in ADOPTERS.md. If the sentence names no component, the table says so rather than guess."
+          ? "想知道別人把 ATR 接在哪裡，看這張表。ADOPTERS.md 裡的每一筆，用的是哪個元件、跑在哪一層，都照那一筆自己寫的來分。只在文件或清單裡提到 ATR 的另外放一類，沒講用哪個元件的就標「沒寫」。"
+          : "Which ATR component each ADOPTERS.md entry uses, and the layer it runs in. The classification reads only that entry's own sentence. Entries in a project's docs, catalogue or list form their own group, and an entry whose sentence names no component is marked as not stated."
       }
       generatedAt={versions.generatedAt}
     >
       <Callout label={zh ? "中立" : "Neutral"}>
         {zh
-          ? "所有採用者都照同一套規則列出，不排名，也不推薦。PR 合併過，證明當時整合過，不代表今天還在用。哪一筆寫錯了，直接改 ADOPTERS.md。"
-          : "Every adopter is listed by the same rules. No ranking, no recommendation. A merged pull request shows an integration happened. It does not prove the integration is still in use. To correct an entry, edit ADOPTERS.md."}
+          ? "每一筆都用同一套規則分，不排名也不推薦。表裡記的是 PR 合併當時的內容，現在的樣子以對方的 repo 為準。看到哪一筆寫錯，直接送 PR 改 ADOPTERS.md。"
+          : "Every entry is classified by the same rules. No ranking, no recommendation. A merged pull request records what was merged at the time, and the project's repository shows the current state. To correct an entry, edit ADOPTERS.md."}
       </Callout>
 
       <section className="mt-12">

@@ -1,6 +1,7 @@
 # ATR → NSA "Model Context Protocol (MCP): Security Design Considerations" Mapping
 
-- **ATR corpus version:** v3.5.8 HEAD, 847 rules across 10 detection-rule categories. Headline benchmarks below were measured at v3.5.0 (2026-06-16).
+- **ATR corpus today:** 847 rules across 10 detection-rule categories (kept in step with `data/stats.json`)
+- **Mapping snapshot:** the cited rule IDs and per-category counts were verified at v3.5.2 HEAD, a 655-rule corpus, on 2026-06-29. Benchmarks quoted below were measured at v3.5.0 (2026-06-16).
 - **NSA guidance:** *Model Context Protocol (MCP): Security Design Considerations for AI-Driven Automation*, Cybersecurity Information Sheet (CSI), **NSA Artificial Intelligence Security**, **May 2026 Ver. 1.0** (U/OO/6030316-26 | PP-26-1834), posted 2026-06-02 on media.defense.gov; developed with the Carnegie Mellon University Software Engineering Institute.
 - **Document date:** 2026-06-29 (ratings recalibrated after an adversarial second-reviewer pass — see Verification status)
 - **Maintainer:** Adam Lin (adam@agentthreatrule.org)
@@ -17,7 +18,7 @@ The NSA MCP CSI ships authoritative risk framing and **9 named recommendations**
 
 Where ATR squarely fits, and where it only contributes content:
 
-- **Squarely (DIRECT): "Track and patch MCP related vulnerabilities" [R8]** — the CSI recommends a *"formal process for monitoring MCP related vulnerabilities ... through CVEs, vendor advisories, or open source issue trackers ... subscribing to relevant security feeds."* That is ATR's CVE flywheel (2,262 CVEs tracked across 15 feeds → 594 detection-ready signatures).
+- **Squarely (DIRECT): "Track and patch MCP related vulnerabilities" [R8]** — the CSI recommends a *"formal process for monitoring MCP related vulnerabilities ... through CVEs, vendor advisories, or open source issue trackers ... subscribing to relevant security feeds."* That is ATR's CVE flywheel (2,262 CVEs tracked across 15 feeds → 88 active rules + 594 detection-ready proposals).
 - **Squarely (DIRECT): "Filter and monitor output pipelines and chained execution" [R6]** — ATR's densest, strongest cluster (indirect-injection and malicious-tool-response detection) is exactly output-channel scrutiny.
 - **Contributes content, not the tool: "Scan local network for open or vulnerable MCP servers" [R9]** — ATR is **not a scanner** and does no network discovery; it supplies the rule *content* the CSI's named tools (MCP Scanner, Ramparts, CyberMCP, Proximity) consume.
 - **Contributes content, not the control: "Instrument for logging and detection" [R7]** — ATR emits **no logs**; it is the detection-content layer a SIEM consumes.
@@ -56,8 +57,8 @@ The CSI's real-world examples section maps onto existing ATR coverage too: *Tool
 | R5 | **Sign and verify MCP messages** (crypto signatures in payload, time-bound, replay metadata; OWASP ASVS V7) | `agent-manipulation/` 00116 a2a-message-validation, 00076 inter-agent-message-spoofing detect *prose describing* unsigned/spoofed messages | COMPLEMENTARY (signature verification is infra) |
 | R6 | **Filter and monitor output pipelines and chained execution** (treat each output as untrusted; detect indirect injection / toolchain pivot) | **ATR core:** `prompt-injection/` 00002 indirect, 00083† indirect-tool-injection, 00080† encoding-evasion; `tool-poisoning/` 00010 malicious-response; 00063 multi-skill-chain | DIRECT |
 | R7 | **Instrument for logging and detection** (log all invocations w/ params + identities + hashes; SIEM; minimize FP) | detection *content* a SIEM consumes: per-rule event taxonomy + audit-evasion detection (00085†/00094†/00105); 0-FP-gated rules match the CSI's "minimize false positives" — but ATR emits no logs/instrumentation itself | MODERATE |
-| R8 | **Track and patch MCP related vulnerabilities** (CVE / advisory / OSS-tracker monitoring; security-feed subscription; versioned inventory) | **ATR CVE flywheel:** 2,262 CVEs tracked across 15 feeds → 88 active rules + 594 detection-ready proposals. Proof: 00451 litellm-admin-sqli (CISA KEV), 00534 alibaba-rds-mcp (Akamai 2026-06), Semantic Kernel MSRC → rule in ~2h | DIRECT |
-| R9 | **Scan local network for open or vulnerable MCP servers** (CSI names MCP Scanner, Ramparts, CyberMCP, Proximity) | ATR is the rule *content* those scanners consume (829 machine-readable rules as of 2026-10-07; see `data/stats.json` for the current count, and `ADOPTERS.md` for downstream repositories that have merged ATR rules, including the open-source cisco-ai-defense/skill-scanner) — **ATR is not itself a scanner and does no network discovery** | COMPLEMENTARY |
+| R8 | **Track and patch MCP related vulnerabilities** (CVE / advisory / OSS-tracker monitoring; security-feed subscription; versioned inventory) | **ATR CVE flywheel:** 2,262 CVEs tracked across 15 feeds → 88 active rules + 594 detection-ready proposals. Proof: 00451 litellm-admin-sqli (CISA KEV), 00534 alibaba-rds-mcp (Akamai 2026-06), Semantic Kernel CVE-2026-26030 → rules merged 2h 16m after Microsoft's regression-test PR opened, 4 days after Microsoft's 2026-05-07 write-up | DIRECT |
+| R9 | **Scan local network for open or vulnerable MCP servers** (CSI names MCP Scanner, Ramparts, CyberMCP, Proximity) | ATR is the rule *content* those scanners consume (machine-readable rules; the header gives the current count, and `ADOPTERS.md` lists downstream repositories that have merged ATR rules, including the open-source cisco-ai-defense/skill-scanner) — **ATR is not itself a scanner and does no network discovery** | COMPLEMENTARY |
 
 **The headline:** R6 and R8 are squarely ATR's wheelhouse — output-channel scrutiny and CVE-fed rules. R7 and R9 are real but **partial**: ATR supplies the detection *content*, not the SIEM (R7) or the scanner (R9). The honest framing is "ATR is the rule layer beneath the controls," not "ATR implements the controls."
 
@@ -100,7 +101,7 @@ This NSA MCP mapping is MCP-specific material that could be offered to the COSAi
 
 - [x] **Primary CSI PDF extracted verbatim** (17 pages, May 2026 Ver. 1.0) — 8 security concerns + 9 recommendations reproduced exactly.
 - [x] All cited ATR rule IDs verified to exist at v3.5.2 HEAD, with correct category directories (2026-06-29).
-- [x] Per-category counts pinned to disk truth (655 total).
+- [x] Per-category counts pinned to disk truth (655-rule corpus at v3.5.2 HEAD).
 - [x] CSI cross-references confirmed: Five Eyes guidance [3], OWASP ASVS V7, OASIS CoSAI [25], CVE-2025-49596.
 - [x] **Adversarial second-reviewer pass completed (2026-06-29)** — recalibrated ratings against actual rule contents: R9 DIRECT→COMPLEMENTARY (ATR is not a scanner), R7 STRONG→MODERATE (emits no logs), A1/A3/A5 STRONG→MODERATE, A6/A7 →COMPLEMENTARY, A8 STRONG→MODERATE, R5 MODERATE→COMPLEMENTARY; fixed 3 category-label errors (00095, 00066, 00500); flagged 5 draft-rule dependencies.
 - [ ] Add reverse index (ATR rule → CSI concern/recommendation), matching the SAFE-MCP mapping's cross-reference table.

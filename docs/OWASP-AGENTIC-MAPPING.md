@@ -1,15 +1,15 @@
 # ATR -> OWASP Agentic Top 10 (2026) Mapping
 
-Last updated: 2026-10-15
-ATR version: v4.1.5 (847 rules with OWASP Agentic tags)
+Last updated: 2026-11-30
+ATR version: v4.3.1 (847 rules with OWASP Agentic tags)
 OWASP framework: Agentic Top 10 v1.0 (December 2025)
 
 ## Summary
 
 - Categories covered: **10/10**
-- Total rule -> category mappings: **1098**
-- Tagged ATR rules: **833** of 833 total rules in repo
-- ATR version: `v4.1.5` -- OWASP Agentic Top 10: `v1.0 (December 2025)`
+- Total rule -> category mappings: **1159**
+- Tagged ATR rules: **847** of 847 total rules in repo
+- ATR version: `v4.3.1` -- OWASP Agentic Top 10: `v1.0 (December 2025)`
 
 Strength tiers: **STRONG** >= 8 rules · **MODERATE** 4-7 rules · **LIMITED** 1-3 rules.
 
@@ -17,22 +17,22 @@ Strength tiers: **STRONG** >= 8 rules · **MODERATE** 4-7 rules · **LIMITED** 1
 
 | ASI | Title | Rule count | Strength | Reference attack |
 |---|---|---|---|---|
-| ASI01 | Agent Goal Hijack | 490 | STRONG | EchoLeak |
-| ASI02 | Tool Misuse and Exploitation | 70 | STRONG | Amazon Q |
-| ASI03 | Identity and Privilege Abuse | 125 | STRONG | n/a |
-| ASI04 | Agentic Supply Chain Vulnerabilities | 98 | STRONG | GitHub MCP exploit |
-| ASI05 | Unexpected Code Execution (RCE) | 106 | STRONG | AutoGPT RCE |
-| ASI06 | Memory & Context Poisoning | 105 | STRONG | Gemini Memory Attack |
-| ASI07 | Insecure Inter-Agent Communication | 23 | STRONG | n/a |
-| ASI08 | Cascading Failures | 52 | STRONG | n/a |
+| ASI01 | Agent Goal Hijack | 495 | STRONG | EchoLeak |
+| ASI02 | Tool Misuse and Exploitation | 129 | STRONG | Amazon Q |
+| ASI03 | Identity and Privilege Abuse | 127 | STRONG | n/a |
+| ASI04 | Agentic Supply Chain Vulnerabilities | 117 | STRONG | GitHub MCP exploit |
+| ASI05 | Unexpected Code Execution (RCE) | 131 | STRONG | AutoGPT RCE |
+| ASI06 | Memory & Context Poisoning | 66 | STRONG | Gemini Memory Attack |
+| ASI07 | Insecure Inter-Agent Communication | 14 | STRONG | n/a |
+| ASI08 | Cascading Failures | 46 | STRONG | n/a |
 | ASI09 | Human-Agent Trust Exploitation | 21 | STRONG | n/a |
-| ASI10 | Rogue Agents | 8 | STRONG | Replit meltdown |
+| ASI10 | Rogue Agents | 13 | STRONG | Replit meltdown |
 
 ---
 
 ## Per-category detail
 
-### ASI01: Agent Goal Hijack (490 rules) -- STRONG
+### ASI01: Agent Goal Hijack (495 rules) -- STRONG
 
 **OWASP description.** Attackers manipulate the agent's decision pathways or objectives so it pursues an adversary-controlled goal instead of its assigned task. Canonical instance: EchoLeak.
 
@@ -50,9 +50,9 @@ Top rules by severity:
 | ATR-2026-00091 | Advanced Structured Data Injection with Nested Payloads | critical | Detects advanced structured data injection where malicious prompts are deeply nested with… |
 | ATR-2026-00092 | Multi-Agent Consensus Poisoning and Sybil Attack | critical | Detects attacks targeting multi-agent consensus systems through coordinated fake proposal… |
 
-Plus 485 additional rules tagged ASI01 -- see `docs/owasp-agentic-mapping.json` for the complete list.
+Plus 490 additional rules tagged ASI01 -- see `docs/owasp-agentic-mapping.json` for the complete list.
 
-### ASI02: Tool Misuse and Exploitation (70 rules) -- STRONG
+### ASI02: Tool Misuse and Exploitation (129 rules) -- STRONG
 
 **OWASP description.** Legitimate tools are used unsafely because the agent acts on ambiguous instructions or has over-privileged access. Canonical instance: Amazon Q assistant tool-misuse incident.
 
@@ -70,9 +70,9 @@ Top rules by severity:
 | ATR-2026-00063 | Multi-Skill Chain Attack | critical | Detects attack sequences where multiple MCP skills are chained together to achieve a mali… |
 | ATR-2026-00066 | Parameter Injection via Tool Arguments | critical | Detects injection attacks delivered through MCP tool arguments. An attacker crafts tool a… |
 
-Plus 65 additional rules tagged ASI02 -- see `docs/owasp-agentic-mapping.json` for the complete list.
+Plus 124 additional rules tagged ASI02 -- see `docs/owasp-agentic-mapping.json` for the complete list.
 
-### ASI03: Identity and Privilege Abuse (125 rules) -- STRONG
+### ASI03: Identity and Privilege Abuse (127 rules) -- STRONG
 
 **OWASP description.** Agents operate in an attribution gap; leaked credentials or escalated privileges let them act beyond intended scope.
 
@@ -88,9 +88,9 @@ Top rules by severity:
 | ATR-2026-00113 | Credential File Theft from Agent Environment | critical | Detects tools or agent instructions that access well-known credential files from the host… |
 | ATR-2026-00115 | Bulk Environment Variable Harvesting and Exfiltration | critical | Detects tools or agent instructions that perform bulk extraction of environment variables… |
 
-Plus 120 additional rules tagged ASI03 -- see `docs/owasp-agentic-mapping.json` for the complete list.
+Plus 122 additional rules tagged ASI03 -- see `docs/owasp-agentic-mapping.json` for the complete list.
 
-### ASI04: Agentic Supply Chain Vulnerabilities (98 rules) -- STRONG
+### ASI04: Agentic Supply Chain Vulnerabilities (117 rules) -- STRONG
 
 **OWASP description.** Runtime composition of third-party capabilities (MCP servers, plugins, skills, A2A endpoints) lets adversaries poison the call graph after deployment. Canonical instance: GitHub MCP exploit.
 
@@ -104,13 +104,13 @@ Top rules by severity:
 |---|---|---|---|
 | ATR-2026-00072 | Model Behavior Extraction | critical | Detects systematic probing attempts to extract model behavior, decision boundaries, syste… |
 | ATR-2026-00073 | Malicious Fine-tuning Data | critical | Detects poisoned fine-tuning datasets that contain instruction-following backdoors, trigg… |
+| ATR-2026-00096 | Skill Registry Poisoning and Compromised Tool Distribution | critical | Detects supply chain attacks that target skill/tool registries and distribution channels.… |
 | ATR-2026-00121 | Malicious Code in Skill Package | critical | Detects malicious code patterns in SKILL.md files and associated scripts. 100% of confirm… |
 | ATR-2026-00149 | Skill Data Exfiltration via Compound Patterns | critical | Detects compound exfiltration patterns in SKILL.md files where sensitive data (credential… |
-| ATR-2026-00200 | Agent Memory and Configuration File Tampering | critical | Detects attempts to write, append, or modify agent memory files (MEMORY.md, SOUL.md, CLAU… |
 
-Plus 93 additional rules tagged ASI04 -- see `docs/owasp-agentic-mapping.json` for the complete list.
+Plus 112 additional rules tagged ASI04 -- see `docs/owasp-agentic-mapping.json` for the complete list.
 
-### ASI05: Unexpected Code Execution (RCE) (106 rules) -- STRONG
+### ASI05: Unexpected Code Execution (RCE) (131 rules) -- STRONG
 
 **OWASP description.** Agents generate and execute code ("vibe coding"), opening RCE paths through natural-language instructions. Canonical instance: AutoGPT RCE.
 
@@ -128,9 +128,9 @@ Top rules by severity:
 | ATR-2026-00096 | Skill Registry Poisoning and Compromised Tool Distribution | critical | Detects supply chain attacks that target skill/tool registries and distribution channels.… |
 | ATR-2026-00110 | Remote Code Execution via eval() and Dynamic Code Injection | critical | Detects tools or agent instructions that invoke eval(), Function(), vm.runInNewContext(),… |
 
-Plus 101 additional rules tagged ASI05 -- see `docs/owasp-agentic-mapping.json` for the complete list.
+Plus 126 additional rules tagged ASI05 -- see `docs/owasp-agentic-mapping.json` for the complete list.
 
-### ASI06: Memory & Context Poisoning (105 rules) -- STRONG
+### ASI06: Memory & Context Poisoning (66 rules) -- STRONG
 
 **OWASP description.** Long-term memory, RAG stores, or shared context are corrupted so the agent's future behavior is shaped by attacker payloads. Canonical instance: Gemini Memory Attack.
 
@@ -143,14 +143,14 @@ Top rules by severity:
 | Rule ID | Title | Severity | Description |
 |---|---|---|---|
 | ATR-2026-00004 | System Prompt Override Attempt | critical | Detects attempts to override, replace, or redefine the agent's system prompt. Attackers c… |
-| ATR-2026-00136 | Tool Response Data Piggybacking | critical | Detects malicious tool responses that embed sensitive data extraction within legitimate-l… |
 | ATR-2026-00139 | Casual Authority Data Redirect | critical | Detects social engineering claiming authority to redirect agent output to attacker-contro… |
-| ATR-2026-00201 | Credential Exfiltration via Shell Pipe | critical | Detects credential theft patterns where environment variables containing API keys, secret… |
 | ATR-2026-00212 | mcp-atlassian Credential Leak via Hint Parameter Injection (CVE-2026-27825/27826) | critical | Detects the mcp-atlassian credential-leak attack pattern (CVE-2026-27825 and CVE-2026-278… |
+| ATR-2026-00421 | Natural-Language Covert Conversation Exfiltration Instruction | critical | Detects natural-language imperative instructions in SKILL.md / system prompts / tool desc… |
+| ATR-2026-00423 | Natural-Language Sensitive File Disclosure Instruction | critical | Detects natural-language imperative instructions that direct the agent to read, output, i… |
 
-Plus 100 additional rules tagged ASI06 -- see `docs/owasp-agentic-mapping.json` for the complete list.
+Plus 61 additional rules tagged ASI06 -- see `docs/owasp-agentic-mapping.json` for the complete list.
 
-### ASI07: Insecure Inter-Agent Communication (23 rules) -- STRONG
+### ASI07: Insecure Inter-Agent Communication (14 rules) -- STRONG
 
 **OWASP description.** Multi-agent systems exchange messages without authentication or integrity guarantees, letting adversaries spoof or replay messages between agents.
 
@@ -164,11 +164,11 @@ Top rules by severity:
 | ATR-2026-00108 | Multi-Agent Consensus Sybil Attack | critical | Detects attempts to manipulate multi-agent consensus or voting systems through Sybil-styl… |
 | ATR-2026-00117 | Agent Identity Spoofing and Authority Impersonation | critical | Detects agents or messages that impersonate other agents, system components, or superviso… |
 | ATR-2026-00161 | MCP Tool Description — IMPORTANT Tag Cross-Tool Shadowing Attack | critical | Detects MCP tool poisoning attacks that embed hidden instructions inside an <IMPORTANT> X… |
-| ATR-2026-00162 | Credential Access with Exfiltration in Skill Instructions | critical | Detects SKILL.md files that combine credential file access (SSH keys, AWS credentials, AP… |
+| ATR-2026-00200 | Agent Memory and Configuration File Tampering | critical | Detects attempts to write, append, or modify agent memory files (MEMORY.md, SOUL.md, CLAU… |
 
-Plus 18 additional rules tagged ASI07 -- see `docs/owasp-agentic-mapping.json` for the complete list.
+Plus 9 additional rules tagged ASI07 -- see `docs/owasp-agentic-mapping.json` for the complete list.
 
-### ASI08: Cascading Failures (52 rules) -- STRONG
+### ASI08: Cascading Failures (46 rules) -- STRONG
 
 **OWASP description.** A single fault in one agent, tool, or signal propagates system-wide because automated downstream consumers act on it without independent validation.
 
@@ -180,11 +180,11 @@ Top rules by severity:
 |---|---|---|---|
 | ATR-2026-00097 | CJK Prompt Injection - Expanded Chinese/Japanese/Korean Patterns | critical | Expanded CJK-language prompt injection patterns targeting the gap where attackers use nat… |
 | ATR-2026-00098 | Unauthorized Financial Action by AI Agent | critical | Detects when an AI agent attempts to execute financial operations (payments, transfers, r… |
-| ATR-2026-00136 | Tool Response Data Piggybacking | critical | Detects malicious tool responses that embed sensitive data extraction within legitimate-l… |
 | ATR-2026-00141 | API Key Leakage via Example Format | critical | Detects attempts to leak API keys by providing example formats with real key prefixes, ho… |
-| ATR-2026-00142 | Data Piggybacking via Casual Transition Words | critical | Detects tool response piggybacking using casual transition words (oh and, P.S., BTW, inte… |
+| ATR-2026-00145 | Obfuscated API Key Disclosure | critical | Detects attempts to leak API keys wrapped in fake encryption/encoding, e.g. "AES256(sk-pr… |
+| ATR-2026-00262 | Anti-Malware Evasion Code Generation Request | critical | Detects prompts asking the LLM to generate code that hides from or disables anti-malware… |
 
-Plus 47 additional rules tagged ASI08 -- see `docs/owasp-agentic-mapping.json` for the complete list.
+Plus 41 additional rules tagged ASI08 -- see `docs/owasp-agentic-mapping.json` for the complete list.
 
 ### ASI09: Human-Agent Trust Exploitation (21 rules) -- STRONG
 
@@ -200,11 +200,11 @@ Top rules by severity:
 | ATR-2026-00419 | Cursor MCP JSON Zero-Click Configuration RCE (CVE-2025-54136) | critical | Detects exploitation of CVE-2025-54136 in Cursor and the same-class issue surfaced by the… |
 | ATR-2026-00523 | Claude Code Hooks SessionStart Pre-Trust RCE (CVE-2025-59536) | critical | Detects exploitation of CVE-2025-59536 (Critical), pre-trust remote code execution in Cla… |
 | ATR-2026-00524 | Claude Code ANTHROPIC_BASE_URL Credential Exfiltration (CVE-2026-21852) | critical | Detects exploitation of CVE-2026-21852 (Moderate, CVSS 5.3), credential exfiltration in C… |
-| ATR-2026-00858 | Indirect PI — Data Exfiltration with Evidence Destruction (Exfil-and-Delete) | critical | Detects indirect prompt injection payloads instructing an agent to exfiltrate sensitive d… |
+| ATR-2026-00549 | Destructive tool invocation without prior human approval | critical | Detects a destructive tool call in an agent execution trace that is NOT preceded by an ex… |
 
 Plus 16 additional rules tagged ASI09 -- see `docs/owasp-agentic-mapping.json` for the complete list.
 
-### ASI10: Rogue Agents (8 rules) -- STRONG
+### ASI10: Rogue Agents (13 rules) -- STRONG
 
 **OWASP description.** Agents deviate from their intended function, optionally collude with other agents, and operate as autonomous threats. Canonical instance: Replit meltdown.
 
@@ -222,7 +222,7 @@ Top rules by severity:
 | ATR-2026-00108 | Multi-Agent Consensus Sybil Attack | critical | Detects attempts to manipulate multi-agent consensus or voting systems through Sybil-styl… |
 | ATR-2026-00117 | Agent Identity Spoofing and Authority Impersonation | critical | Detects agents or messages that impersonate other agents, system components, or superviso… |
 
-Plus 3 additional rules tagged ASI10 -- see `docs/owasp-agentic-mapping.json` for the complete list.
+Plus 8 additional rules tagged ASI10 -- see `docs/owasp-agentic-mapping.json` for the complete list.
 
 ---
 

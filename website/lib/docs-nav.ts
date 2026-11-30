@@ -39,7 +39,7 @@ export const DOCS_SECTIONS: ReadonlyArray<DocsSection> = [
     links: [
       { path: "/docs", label: { en: "Overview", zh: "總覽" } },
       { path: "/spec", label: { en: "Specification", zh: "規格" } },
-      { path: "/quality-standard", label: { en: "Maturity and lanes", zh: "成熟度與 lane" } },
+      { path: "/quality-standard", label: { en: "Maturity and lanes", zh: "成熟度與車道" } },
       { path: "/changelog", label: { en: "Changelog", zh: "版本歷程" } },
       { path: "/errata", label: { en: "Errata", zh: "勘誤" } },
       { path: "/glossary", label: { en: "Glossary", zh: "詞彙表" } },
@@ -57,9 +57,9 @@ export const DOCS_SECTIONS: ReadonlyArray<DocsSection> = [
   {
     key: "crosswalks",
     numeral: "III",
-    label: { en: "Crosswalks", zh: "框架對照" },
+    label: { en: "Crosswalks", zh: "框架對應" },
     links: [
-      { path: "/docs/crosswalks", label: { en: "All crosswalks", zh: "全部對照" } },
+      { path: "/docs/crosswalks", label: { en: "All crosswalks", zh: "全部對應" } },
       { path: "/docs/crosswalks/owasp-agentic-top-10", label: { en: "OWASP Agentic Top 10", zh: "OWASP Agentic Top 10" } },
       { path: "/docs/crosswalks/owasp-agentic-skills-top-10", label: { en: "OWASP Agentic Skills Top 10", zh: "OWASP Agentic Skills Top 10" } },
       { path: "/docs/crosswalks/safe-mcp", label: { en: "SAF-MCP", zh: "SAF-MCP" } },

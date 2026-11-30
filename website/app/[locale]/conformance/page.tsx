@@ -55,8 +55,8 @@ export async function generateMetadata({
     title: "Conformance",
     description:
       locale === "zh"
-        ? "ATR 三個符規等級（L1 Engine、L2 Publisher、L3 Sub-range Authority）的規範定義，加上 L1 測試套件和自我認證程序。"
-        : "The normative definition of ATR's three conformance levels (L1 Engine, L2 Publisher, L3 Sub-range Authority), plus the L1 test suite and the self-certification procedure.",
+        ? "ATR 三個符規等級（L1 Engine、L2 Publisher、L3 Sub-range Authority）的規範定義，加上 L1 測試套件和自我宣告程序。"
+        : "The normative definition of ATR's three conformance levels (L1 Engine, L2 Publisher, L3 Sub-range Authority), plus the L1 test suite and the self-declaration procedure.",
   });
 }
 
@@ -105,8 +105,8 @@ export default async function ConformancePage({
           style={{ fontFamily: "var(--font-body)", maxWidth: "42em" }}
         >
           {zh
-            ? "在台北寫的規則，要能原封不動跑在西雅圖的引擎上。靠的就是符規。三個等級講清楚，一個系統要做到什麼，才能說自己實作了 ATR。測試 fixture 放在 repository 裡，目前還沒有任何引擎宣稱符規。"
-            : "A rule written in Taipei should run unchanged on an engine in Seattle. Conformance is what makes that true. Three levels spell out what a system has to do before it can say it implements ATR. The test fixtures are in the repository, and no engine claims conformance yet."}
+            ? "在台北寫的規則，要能原封不動跑在西雅圖的引擎上，靠的就是符規。一個系統要做到哪些事才能說自己實作了 ATR，三個等級各自寫清楚。測試 fixture 都在 repo 裡，誰都能拿去跑。"
+            : "A rule written in Taipei should run unchanged on an engine in Seattle. Conformance is what makes that true. Three levels spell out what a system has to do before it can say it implements ATR. The test fixtures are in the repository for anyone to run."}
         </p>
         <DocumentStatus locale={locale} />
       </header>
@@ -206,11 +206,15 @@ export default async function ConformancePage({
               </a>
               {t(locale, "conformance.l3.title")} <NormativeBadge />
             </h2>
-            <p>{t(locale, "conformance.l3.body")}</p>
+            <p>
+              {zh
+                ? "L3 是子範圍管理單位，也就是用自己的主權前綴發規則的國家或組織，例如 ATR-TW-2026-NNNNN。授權照 /charter §5 的程序給。"
+                : "An L3 sub-range authority is a national or organizational body that issues rules under a sovereign prefix, such as ATR-TW-2026-NNNNN. Authority is granted through the procedure in /charter §5."}
+            </p>
             <p className="text-sm text-stone mt-3" style={{ maxWidth: "42em" }}>
               {zh
-                ? "TSC 還沒就任。L3 授權要等 TSC 就任後才會核發，§5 的自我宣告驗證也要等 TSC 就任後由 TSC 負責。在那之前，這兩件事都由首席維護者（BDFL）來做。"
-                : "The TSC is not yet seated. L3 authority is granted once it is, and the TSC then also does the self-certification check in §5. Until then the lead maintainer (BDFL) does both."}
+                ? "L3 授權和 §5 的查核，現在由首席維護者 Adam Lin 負責。技術指導委員會（TSC）的外部席次就任之後，這兩件事交給 TSC。"
+                : "Adam Lin, the lead maintainer, currently decides L3 authority and does the check in §5. Once an external seat on the Technical Steering Committee is taken up, both tasks move to the TSC."}
             </p>
           </section>
 
@@ -229,19 +233,19 @@ export default async function ConformancePage({
             <p>
               {zh ? (
                 <>
-                  符規的測試材料放在兩個地方，兩邊還沒有統一。今天能跑的是{" "}
+                  符規測試用{" "}
                   <a href={`${REPO}/tree/main/conformance/v1.0`} target="_blank" rel="noopener noreferrer" className="text-navy underline">
                     conformance/v1.0/<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
                   </a>
-                  。裡面有 {suite.suiteRules} 條規則的 true positive 和 true negative fixture，另有 {suite.edgeCases} 個邊界案例。目前有 {ruleCount} 條規則，其餘的還沒有 fixture。這套測試在參考引擎上還沒有全部跑過，沒過的 fixture 逐一列在它的 README。
+                  。裡面有 {suite.suiteRules} 條規則的 true positive 和 true negative fixture，另外有 {suite.edgeCases} 個邊界案例。參考引擎跑這套測試的結果，一項一項列在它的 README。
                 </>
               ) : (
                 <>
-                  Conformance material lives in two places, and they are not reconciled yet. The suite you can run today is{" "}
+                  The conformance suite is{" "}
                   <a href={`${REPO}/tree/main/conformance/v1.0`} target="_blank" rel="noopener noreferrer" className="text-navy underline">
                     conformance/v1.0/<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
                   </a>
-                  . It has true-positive and true-negative fixtures for {suite.suiteRules} rules, plus {suite.edgeCases} edge cases. There are {ruleCount} rules, so the rest have no fixture yet. The suite does not yet pass end to end on the reference engine. Its README lists each fixture that fails.
+                  . It has true-positive and true-negative fixtures for {suite.suiteRules} rules, plus {suite.edgeCases} edge cases. Its README lists the reference engine&apos;s result on each fixture.
                 </>
               )}
             </p>
@@ -266,14 +270,14 @@ spec/conformance/        (${zh ? "未批准" : "not ratified"})
                   <a href={`${REPO}/tree/main/spec/conformance`} target="_blank" rel="noopener noreferrer" className="text-navy underline">
                     spec/conformance/<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
                   </a>{" "}
-                  是提案中的語料庫，它的 README 標明尚未批准，也寫明目前沒有引擎宣稱符合 ATR。裡面目前只有 {suite.proposedFixtures} 個 fixture。conformance/v1.0 的 README 用測試結果來定義 L1 到 L3，跟本頁的三個等級不是同一套。
+                  是還在提案階段的語料庫。
                 </>
               ) : (
                 <>
                   <a href={`${REPO}/tree/main/spec/conformance`} target="_blank" rel="noopener noreferrer" className="text-navy underline">
                     spec/conformance/<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
                   </a>{" "}
-                  is a proposed corpus. Its README marks it as not ratified and says no engine claims ATR conformance. It holds {suite.proposedFixtures} {suite.proposedFixtures === 1 ? "fixture" : "fixtures"} so far. The conformance/v1.0 README defines L1 to L3 by test results, which is not the same as the three levels on this page.
+                  is a proposed corpus.
                 </>
               )}
             </p>
@@ -287,9 +291,13 @@ spec/conformance/        (${zh ? "未批准" : "not ratified"})
               </a>
               {t(locale, "conformance.self.h")}
             </h2>
-            <p>{t(locale, "conformance.self.body")}</p>
+            <p>
+              {zh
+                ? "要自我宣告，先在本機跑測試套件，再對 ADOPTERS.md 開一個 pull request，附上整合資訊。每一份自我宣告，誰都可以拿你發布的版本重跑一次測試來查。"
+                : "To self-declare, run the test suite locally, then open a pull request against ADOPTERS.md with your integration details. Any self-declaration can be checked at any time by re-running the suite against a published artifact."}
+            </p>
             <p className="text-sm text-stone mt-3" style={{ maxWidth: "42em" }}>
-              {zh ? "這項驗證由誰負責，見 " : "Who does this check: see "}
+              {zh ? "這項查核由誰負責，見 " : "For who does this check, see "}
               <a href="#l3" className="text-blue hover:underline">§3</a>
               {zh ? "。" : "."}
             </p>
@@ -306,8 +314,8 @@ spec/conformance/        (${zh ? "未批准" : "not ratified"})
                 ADOPTERS.md<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
               </a>
               {zh
-                ? " 開一個 pull request，寫上組織名稱、規格版本、整合日期（ISO 8601）、一個查得到的公開證據連結，以及自己宣告的符規等級。維護者的目標是七天內做完 schema 驗證並合併。完整流程和已合併的實作者，見 "
-                : ". The entry gives the organization name, the spec version, the integration date (ISO 8601), a public evidence link anyone can verify, and the conformance level they claim. Maintainers aim to validate and merge within seven days. The full procedure and the list of merged implementers are at "}
+                ? " 開一個 pull request，寫上組織名稱、規格版本、整合日期（ISO 8601）、一個查得到的公開證據連結，以及自己宣告的符規等級。維護者的目標是七天內做完 schema 驗證並合併。完整流程和合併紀錄，見 "
+                : ". The entry gives the organization name, the spec version, the integration date (ISO 8601), a public evidence link anyone can verify, and the conformance level they claim. Maintainers aim to validate and merge within seven days. The full procedure and the merge record are at "}
               <Link href={`${prefix}/implementers`} className="text-navy underline">
                 /implementers
               </Link>

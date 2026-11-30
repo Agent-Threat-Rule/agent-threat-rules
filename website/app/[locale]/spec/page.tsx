@@ -145,7 +145,7 @@ const SECTIONS: Section[] = [
   <li>包含 <code>test_cases.true_positives</code> 和 <code>test_cases.true_negatives</code>（<code>maturity: experimental</code> 時各至少 1 個，<code>maturity: stable</code> 時各至少 5 個）。</li>
   <li>宣告 <code>severity</code>，值從 <code>{informational, low, medium, high, critical}</code> 中選一個。</li>
 </ol>
-<p>L1、L2、L3 三個符規等級，以及用測試套件自我認證的程序，見 <a href="/zh/conformance">/conformance</a>。</p>`,
+<p>L1、L2、L3 三個符規等級，以及用測試套件自我宣告的程序，見 <a href="/zh/conformance">/conformance</a>。</p>`,
     },
   },
   {
@@ -261,7 +261,7 @@ test_cases:
     zh: {
       title: "採用",
       body: `<p>完整的實作者報告列出每個組織的符規等級、規格版本、整合日期和公開憑據，放在 <a href="/zh/implementers">/implementers</a>。截至本文件日期，已經實作的整合有：Microsoft Agent Governance Toolkit（範例目錄）、Cisco AI Defense 的開源 skill-scanner、MISP／CIRCL（galaxy 與 taxonomies）、OWASP A-S-R-H Project，以及 Gen Digital Sage（Norton、Avast、AVG 的母公司）。每一筆的憑據都是公開 repo 裡一個已合併的 pull request；PR 合併了，不代表對任何廠商的商業產品有所表示。NIST OSCAL 有一個 pull request（#338）提供 AI RMF profile 範例，還開著，在等 NIST 審查；這不是 NIST 的背書。</p>
-<p>新的採用者自己對 <a href="https://github.com/Agent-Threat-Rule/agent-threat-rules/blob/main/ADOPTERS.md" target="_blank" rel="noopener noreferrer"><code>ADOPTERS.md</code></a> 開 pull request 登記。維護者不預先審核，採用的是自我認證。</p>`,
+<p>新的採用者自己對 <a href="https://github.com/Agent-Threat-Rule/agent-threat-rules/blob/main/ADOPTERS.md" target="_blank" rel="noopener noreferrer"><code>ADOPTERS.md</code></a> 開 pull request 登記。維護者不預先審核，採用的是自我宣告。</p>`,
     },
   },
   {
@@ -387,13 +387,13 @@ test_cases:
     status: "informative",
     en: {
       title: "Citation",
-      body: `<p>If you use ATR in academic work, security research, institutional documentation, or sovereign-AI compliance filings, please cite the specification via DOI. Full BibTeX / APA / IEEE / Chicago citation formats are at <a href="/en/citations">/citations</a>.</p>
-<p>DOI: <a href="https://doi.org/10.5281/zenodo.19178002" target="_blank" rel="noopener noreferrer">10.5281/zenodo.19178002</a></p>`,
+      body: `<p>If you use ATR in academic work, security research, institutional documentation, or sovereign-AI compliance filings, cite the specification by its version and date, and cite the paper that sets out why ATR exists by its DOI. Full BibTeX / APA / IEEE / Chicago citation formats are at <a href="/en/citations">/citations</a>.</p>
+<p>Paper DOI: <a href="https://doi.org/10.5281/zenodo.19178002" target="_blank" rel="noopener noreferrer">10.5281/zenodo.19178002</a></p>`,
     },
     zh: {
       title: "引用",
-      body: `<p>在學術論文、資安研究、機構文件或主權 AI 的合規送件裡用到 ATR，請用 DOI 引用本規格。BibTeX、APA、IEEE、Chicago 各種格式都在 <a href="/zh/citations">/citations</a>。</p>
-<p>DOI：<a href="https://doi.org/10.5281/zenodo.19178002" target="_blank" rel="noopener noreferrer">10.5281/zenodo.19178002</a></p>`,
+      body: `<p>在學術論文、資安研究、機構文件或主權 AI 的合規送件裡用到 ATR，引用規格請寫版本與日期，引用說明 ATR 為什麼存在的那篇論文請用它的 DOI。BibTeX、APA、IEEE、Chicago 各種格式都在 <a href="/zh/citations">/citations</a>。</p>
+<p>論文 DOI：<a href="https://doi.org/10.5281/zenodo.19178002" target="_blank" rel="noopener noreferrer">10.5281/zenodo.19178002</a></p>`,
     },
   },
   {
@@ -548,7 +548,7 @@ export default async function SpecPage({
             <a href={`mailto:${meta.editors[0].email}`} className="text-blue underline">
               {meta.editors[0].email}
             </a>
-            {">"} · DOI{" "}
+            {">"} · {zh ? "論文 DOI" : "Paper DOI"}{" "}
             <a
               href={`https://doi.org/${meta.doi}`}
               target="_blank"
@@ -557,7 +557,7 @@ export default async function SpecPage({
             >
               {meta.doi}
             </a>{" "}
-            · {zh ? "MIT 授權" : "MIT License"} · ISO 8601 {meta.lastModified}
+            · {zh ? "MIT 授權" : "MIT License"} · {zh ? "規格日期" : "Specification dated"} {meta.lastModified}
           </p>
         </div>
       </div>

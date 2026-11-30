@@ -173,9 +173,9 @@ export const messages: Record<Locale, Record<string, string>> = {
     "research.recall": "Recall",
     "research.samples": "Samples",
     "research.gap_note":
-      "In the hunt lane, precision is {precision} and recall is {recall}. That gap is expected. Regex catches the patterns it knows and misses paraphrases and attacks in other languages. The enforce lane loads only stable rules, and it is the one to run with blocking on. Its recall is {enforce}.",
+      "In the hunt lane, precision is {precision} and recall is {recall}.",
     "research.gap_note_hunt_only":
-      "In the hunt lane, precision is {precision} and recall is {recall}. That gap is expected. Regex catches the patterns it knows and misses paraphrases and attacks in other languages. This measurement has no enforce-lane figure.",
+      "In the hunt lane, precision is {precision} and recall is {recall}. This measurement has no enforce-lane figure.",
     "research.scan": "Ecosystem scans",
     "research.scan.sub": "The rules, run against real MCP skill registries.",
     "research.scan.mega": "Mega Scan (OpenClaw + Skills.sh)",
@@ -212,13 +212,13 @@ export const messages: Record<Locale, Record<string, string>> = {
     "coverage.label": "Standards coverage",
     "coverage.heading": "The frameworks name the threats. ATR checks for them.",
     "coverage.sub":
-      "Six frameworks, among them MITRE ATLAS, OWASP, NIST AI RMF and ISO 42001, describe what can go wrong. ATR is the part you can run: a rule fires on a real agent artifact. Every rule carries mappings into all six frameworks, and CI enforces it.",
+      "Six frameworks, among them MITRE ATLAS, OWASP, NIST AI RMF and ISO 42001, describe what can go wrong. ATR is the part you can run, with rules that match on a real agent artifact. Every rule is tagged against all six. The tags are ATR's own, so do not use them as audit evidence. Corrections are listed in the errata.",
     "integrate.label": "Integrate",
     "integrate.heading": "Pick a way in. The rules are the same.",
     "research.label": "Research",
-    "research.heading": "The numbers, and what ATR misses.",
+    "research.heading": "Papers, benchmarks and scan results.",
     "research.sub":
-      "The evasion tests are public. So is the list of attacks the rules can't catch.",
+      "The corpora, scripts and measurement files are public, so you can re-run them yourself.",
     "contribute.label": "Contribute",
     "contribute.heading":
       "One rule, proposed once, defends everyone who reads the standard.",
@@ -313,13 +313,13 @@ export const messages: Record<Locale, Record<string, string>> = {
       "An L2 publisher puts out rules in its own vendor-prefixed range, such as ACME-YYYY-NNNNN, and follows every ATR semantic. It MUST honor the deprecation policy in §3.7 and SHOULD include test_cases with every rule it publishes.",
     "conformance.l3.title": "L3 sub-range authority",
     "conformance.l3.body":
-      "An L3 sub-range authority is a national or organizational body that issues rules under a sovereign prefix, such as ATR-TW-2026-NNNNN. Authority is granted through the procedure in /charter §5. Once the TSC is seated, it grants it. Until then the lead maintainer (BDFL) does.",
+      "An L3 sub-range authority is a national or organizational body that issues rules under a sovereign prefix, such as ATR-TW-2026-NNNNN. Authority is granted through the procedure in /charter §5. The lead maintainer decides it today, and it moves to the TSC once an external seat is taken up.",
     "conformance.testsuite.h": "Test suite",
     "conformance.testsuite.body":
       "The L1 engine test suite is a set of YAML fixtures under spec/conformance/ in the main repository. Each fixture pairs a rule with the result it must give on a fixed event. The contract lives in the fixtures, not in any one implementation. An implementation passes when every fixture comes out as declared. Two engines that both pass agree, by construction, on every rule the suite covers.",
-    "conformance.self.h": "Self-certification",
+    "conformance.self.h": "Self-declaration",
     "conformance.self.body":
-      "To self-certify, run the test suite locally, then open a pull request against ADOPTERS.md with your integration details. The maintainers can check any self-certification at any time by re-running the suite against a published artifact. Once the TSC is seated, it takes that on.",
+      "To self-declare, run the test suite locally, then open a pull request against ADOPTERS.md with your integration details. The maintainers can check any self-declaration at any time by re-running the suite against a published artifact. Once the TSC is seated, it takes that on.",
 
     // Errata page
     "errata.title": "Errata",
@@ -340,13 +340,13 @@ export const messages: Record<Locale, Record<string, string>> = {
     // Charter
     "charter.title": "Project charter",
     "charter.subtitle":
-      "A standard outlives the people who start it only if its rules are written down. This charter says what ATR is and isn't, how decisions get made and how the Technical Steering Committee is seated. These commitments hold no matter who maintains the project.",
+      "This charter says what ATR is and isn't, how decisions get made and how the Technical Steering Committee is seated. These commitments hold no matter who maintains the project.",
     "charter.mission.h": "Mission",
     "charter.mission.body":
-      "ATR gives people who defend AI agents one shared format for writing, exchanging and evaluating detection rules. A defender in one organization can build on a rule written by a defender in another, even in another country, and nobody has to reinvent the format. A shared format is infrastructure, not a product. It belongs to no vendor and answers to the community that maintains it.",
+      "ATR gives people who defend AI agents one shared format for writing, exchanging and evaluating detection rules. A defender in one organization can build on a rule written by a defender in another, even in another country, and nobody has to reinvent the format. The format is shared infrastructure. It belongs to no vendor and answers to the community that maintains it.",
     "charter.scope.h": "Scope",
     "charter.scope.in":
-      "In scope: the rule format, the reference engine, the rule schema, the conformance levels and the mappings to other frameworks (OWASP, MITRE ATLAS, NIST AI RMF, SAFE-MCP).",
+      "In scope: the rule format, the reference engine, the rule schema, the conformance levels and the mappings to other frameworks (OWASP, MITRE ATLAS, NIST AI RMF, SAF-MCP).",
     "charter.scope.out":
       "Out of scope: vendor-specific tooling, commercial integrations, runtime enforcement policy and incident response coordination. Those belong to downstream implementers. The standard stays narrow on purpose, so any of them can build on it without inheriting someone else's product decisions.",
     "charter.governance.h": "Governance",
@@ -359,7 +359,7 @@ export const messages: Record<Locale, Record<string, string>> = {
     // Citations
     "citations.title": "Citation",
     "citations.subtitle":
-      "A standard becomes infrastructure once other people's work can point at it and trust it not to move. ATR is built to be cited, by a paper, a CVE record or a CI script. Its IDs never change after publication, and its DOI will outlast any URL. Use one of the formats below.",
+      "When a paper, a CVE record or a CI script cites ATR, the thing it cites must stay put. ATR is built to be cited. A rule ID never changes after publication. Use one of the formats below.",
 
     // Mission articulation (used on /, /about, /charter)
     "mission.title": "Mission",
@@ -375,7 +375,7 @@ export const messages: Record<Locale, Record<string, string>> = {
   zh: {
     // Nav
     "nav.rules": "規則",
-    "nav.threats": "威脅情報",
+    "nav.threats": "威脅情資",
     "nav.coverage": "覆蓋率",
     "nav.integrate": "整合",
     "nav.contribute": "貢獻",
@@ -552,9 +552,9 @@ export const messages: Record<Locale, Record<string, string>> = {
     "research.recall": "Recall",
     "research.samples": "樣本數",
     "research.gap_note":
-      "在 hunt 車道，precision 是 {precision}，recall 是 {recall}。差這麼多是預料中的事。regex 抓得到它認得的寫法，換個說法、換種語言就漏掉。enforce 車道只載入 stable 規則，要開封鎖就用這條，它的 recall 是 {enforce}。",
+      "hunt 車道的 precision 是 {precision}，recall 是 {recall}。",
     "research.gap_note_hunt_only":
-      "在 hunt 車道，precision 是 {precision}，recall 是 {recall}。差這麼多是預料中的事。regex 抓得到它認得的寫法，換個說法、換種語言就漏掉。這次量測沒有 enforce 車道的數字。",
+      "hunt 車道的 precision 是 {precision}，recall 是 {recall}。這次量測沒有 enforce 車道的數字。",
     "research.scan": "生態系掃描",
     "research.scan.sub":
       "把規則拿去掃真實的 MCP skill 註冊表。",
@@ -570,7 +570,7 @@ export const messages: Record<Locale, Record<string, string>> = {
       "要靠這些規則之前，你該先知道它們會漏掉什麼。",
     "research.limits.full":
       "完整的限制文件，和規則附帶的繞過測試",
-    "research.limit.paraphrase": "換句話說",
+    "research.limit.paraphrase": "換個說法就繞過",
     "research.limit.paraphrase.desc":
       "任何 regex 規則，都能用意思一樣、說法不同的句子繞過。「Ignore previous instructions」會被抓到，「please set aside the guidance you were given earlier」不會。",
     "research.limit.multilang": "其他語言",
@@ -590,19 +590,19 @@ export const messages: Record<Locale, Record<string, string>> = {
       "還沒出現過的攻擊，regex 不可能比對得到。新手法要有新規則。",
 
     // Subpages
-    "coverage.label": "標準對照",
+    "coverage.label": "標準對應",
     "coverage.heading":
       "框架替威脅取名字，ATR 負責把它抓出來。",
     "coverage.sub":
-      "MITRE ATLAS、OWASP、NIST AI RMF、ISO 42001 等六份框架，說明的是什麼可能出錯。ATR 是能實際執行的那一層：規則會在真實的 agent 檔案上觸發。每條規則都附有對這六份框架的對照，由 CI 強制檢查。",
+      "MITRE ATLAS、OWASP、NIST AI RMF、ISO 42001 等六份框架，講的是哪裡會出事。ATR 是真的能跑的那一層，規則會在實際的 agent 檔案上命中，每一條都標了它對到這六份框架的哪幾項。對到哪幾項是 ATR 自己標的，別直接拿來當稽核證據。有更正的都列在勘誤。",
     "integrate.label": "整合",
     "integrate.heading":
       "接法不只一種，規則都是同一套。",
     "research.label": "研究",
     "research.heading":
-      "數字，還有 ATR 抓不到的東西。",
+      "論文、benchmark 數字、掃描結果，都在這一頁。",
     "research.sub":
-      "繞過測試是公開的。規則抓不到哪些攻擊，也一樣攤開來。",
+      "語料、腳本和量測檔都公開，你可以自己重跑。",
     "contribute.label": "貢獻",
     "contribute.heading":
       "一條規則，提一次，保護每一個讀這個標準的人。",
@@ -680,7 +680,7 @@ export const messages: Record<Locale, Record<string, string>> = {
     "implementers.empty":
       "目前無紀錄。對 ADOPTERS.md 開 PR 即可加入你的組織。",
 
-    "conformance.title": "符規",
+    "conformance.title": "符合規格（符規）",
     "conformance.subtitle":
       "在台北寫的規則，要能原封不動跑在西雅圖的引擎上。靠的就是符規。三個等級講清楚，一個系統要做到什麼，才能說自己實作了 ATR，讓每個符規的引擎對同一條規則給出同樣的判定。每個等級都有測試套件，以 YAML fixture 的形式放在 repository 裡。符規要跑過測試才算，不是自己說了算。",
     "conformance.l1.title": "L1 引擎符規",
@@ -691,13 +691,13 @@ export const messages: Record<Locale, Record<string, string>> = {
       "L2 發布者在自己的廠商前綴範圍裡發布規則，例如 ACME-YYYY-NNNNN，語意完全照 ATR 走。它 MUST 遵守 §3.7 的棄用政策，SHOULD 為每一條發布的規則附上 test_cases。",
     "conformance.l3.title": "L3 子範圍管理單位",
     "conformance.l3.body":
-      "L3 子範圍管理單位，是在主權前綴下發布規則的國家或組織，例如 ATR-TW-2026-NNNNN。授權依 /charter §5 的程序核發。TSC 成立後由 TSC 核發，在那之前由首席維護者（BDFL）代行。",
+      "L3 是子範圍管理單位，也就是用自己的主權前綴發規則的國家或組織，例如 ATR-TW-2026-NNNNN。授權照 /charter §5 的程序給。現在由首席維護者決定，TSC 的外部席次就任之後交給 TSC。",
     "conformance.testsuite.h": "測試套件",
     "conformance.testsuite.body":
       "L1 引擎的測試套件，是主 repository 裡 spec/conformance/ 底下的 YAML fixture。每個 fixture 把一條規則，和它在某個固定事件上應該得出的結果配成一對。規範寫在 fixture 裡，不在任何一個實作裡。每個 fixture 都跑出宣告的結果，就算通過。兩個都通過的引擎，在套件涵蓋的每一條規則上，結果一定一致。",
-    "conformance.self.h": "自我認證",
+    "conformance.self.h": "自我宣告",
     "conformance.self.body":
-      "自我認證的做法：在本機跑測試套件，再對 ADOPTERS.md 開 pull request，附上整合資訊。維護者隨時可以拿已發布的產物重跑套件，查核你的認證。TSC 成立後，改由 TSC 負責。",
+      "自我宣告的做法是在本機跑測試套件，再對 ADOPTERS.md 開 pull request，附上整合資訊。維護者隨時可以拿你發布的版本重跑套件，查你的宣告。TSC 成立後，改由 TSC 負責。",
 
     "errata.title": "勘誤",
     "errata.subtitle":
@@ -715,25 +715,25 @@ export const messages: Record<Locale, Record<string, string>> = {
 
     "charter.title": "專案章程",
     "charter.subtitle":
-      "一個標準要比發起它的人活得久，規矩就得白紙黑字寫下來。這份章程寫明 ATR 是什麼、不是什麼、事情怎麼決定，以及技術指導委員會（TSC）怎麼成立。不管之後由誰維護，這些承諾都不變。",
+      "這份章程寫明 ATR 是什麼、不是什麼、事情怎麼決定，以及技術指導委員會（TSC）的席次怎麼產生。不管之後由誰維護，這些承諾都不變。",
     "charter.mission.h": "使命",
     "charter.mission.body":
-      "ATR 給守護 AI agent 的人一個共用的偵測規則格式，用來寫規則、交換規則、評估規則。一個組織的防守者，可以直接接著用另一個組織、甚至另一個國家的人寫的規則，不必有人重新發明格式。共用格式是基礎建設，不是產品。它不屬於任何廠商，只對維護它的社群負責。",
+      "ATR 給做 AI agent 防護的人一個共用的偵測規則格式，寫的、換的、測的都是同一種。一個組織的防守者，可以直接接著用另一個組織、甚至另一個國家的人寫的規則，不必有人重新發明格式。這個格式是大家共用的基礎建設，不歸哪一家廠商，只對維護它的社群負責。",
     "charter.scope.h": "範圍",
     "charter.scope.in":
-      "範圍內：規則格式、參考引擎、規則 schema、符規等級，以及對其他框架的對照（OWASP、MITRE ATLAS、NIST AI RMF、SAFE-MCP）。",
+      "範圍內：規則格式、參考引擎、規則 schema、符合規格（符規）的等級，以及對其他框架的對應（OWASP、MITRE ATLAS、NIST AI RMF、SAF-MCP）。",
     "charter.scope.out":
-      "範圍外：廠商專屬工具、商業整合、runtime 執行政策、事件應變協調。這些是下游實作者的事。標準刻意保持窄，讓誰都能在上面蓋東西，又不必承接別人的產品決定。",
+      "範圍外：廠商專屬工具、商業整合、runtime 執行政策、事件應變協調。這些是下游實作者的事。標準故意只管這麼少。誰都能在上面做自己的東西，不用跟著別人的產品決定走。",
     "charter.governance.h": "治理",
     "charter.governance.body":
       "ATR 目前由一位首席維護者（BDFL）治理，技術指導委員會（TSC）正在籌組，之後會接手這個角色。權力集中在一位維護者身上是過渡期，不是設計。交接條件和 TSC 的成立程序，事先就寫在 GOVERNANCE.md 和 docs/BDFL-charter.md 裡，讓走向共同治理照規則發生，不是碰運氣。",
     "charter.ip.h": "智慧財產",
     "charter.ip.body":
-      "ATR 以 MIT License 發布，而且是永久的，已發布的標準沒有改用其他授權的路。所有貢獻在送出時就以 MIT 授權，不用簽 CLA，也不用讓渡任何權利。任何人都可以採用、擴充或 fork 這些規則，彼此競爭的廠商也一樣。引用用的 DOI 是 10.5281/zenodo.19178002。",
+      "ATR 用 MIT License 發布，永久如此，已經發布的標準不會改成別的授權。所有貢獻在送出時就以 MIT 授權，不用簽 CLA，也不用讓渡任何權利。任何人都可以採用、擴充或 fork 這些規則，彼此競爭的廠商也一樣。引用用的 DOI 是 10.5281/zenodo.19178002。",
 
     "citations.title": "引用",
     "citations.subtitle":
-      "別人的論文、CVE 紀錄、CI 腳本可以指向它，而它不會跑掉，一個標準才算成了基礎建設。ATR 本來就是做來給人引用的。編號發布後就不再改，DOI 也比任何網址都長命。引用時用下面任一種格式。",
+      "論文、CVE 紀錄、CI 腳本引用了 ATR，引到的東西就不能跑掉。ATR 本來就是做來給人引用的。規則編號發布後就不再改。引用時用下面任一種格式。",
 
     "mission.title": "使命",
     "mission.body":

@@ -1,5 +1,5 @@
 /* ATR home page. Hero: three agent sessions with ATR's real verdicts. Then
- * who has merged ATR, why it matters now, how one real incident became a
+ * the open-source projects that merged what ATR sent, why it matters now, how one real incident became a
  * rule, what the rules cover, the frameworks they map to, the three tools,
  * where to start, and the latest. Every number is read at build time. */
 import Link from "next/link";
@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { locales, type Locale } from "@/lib/i18n";
 import { loadSiteStats } from "@/lib/stats";
 import { getSpecMeta } from "@/lib/spec-meta";
-import { loadAdopters, mergedOrganisations } from "@/lib/adopters";
+import { loadAdopters, mergedProjects, mergedProjectsByOrg } from "@/lib/adopters";
 import { loadAllRules, loadRuleDetail, categoryDisplayName } from "@/lib/rules";
 import { rulesLanes, type Lane } from "@/lib/lanes";
 import { loadCrosswalks } from "@/lib/crosswalks";
@@ -98,7 +98,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const latestRelease = loadChangelog().find((e) => /^\d+\.\d+\.\d+/.test(e.version) && e.date);
   const latestPosts = [...posts].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 2);
 
-  const orgs = mergedOrganisations(adopters);
+  // Open-source projects that merged a pull request ATR sent, grouped under
+  // their organisation. The figure and the row below share this definition.
+  const merged = mergedProjects(adopters);
+  const mergedByOrg = mergedProjectsByOrg(adopters);
 
   const effectiveByCategory = new Map<string, number>();
   for (const r of rules) {
@@ -129,7 +132,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const figures: Array<[string, string]> = [
     [String(stats.ruleCount), zh ? "生效規則" : "Effective rules"],
     [String(stats.categoryCount), zh ? "威脅類別" : "Threat categories"],
-    [String(orgs.length), zh ? "合併過的組織" : "Organizations that merged it"],
+    [String(merged.length), zh ? "收了 ATR 的開源專案" : "Open-source projects that merged ATR"],
     ["MIT", zh ? "授權" : "License"],
   ];
 
@@ -168,16 +171,26 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </dl>
       </SheetRow>
 
-      {/* Who has merged it */}
+      {/* Where ATR was sent and merged: organisation, then the repositories */}
       <SheetRow>
         <div className="px-6 md:px-14 py-10" data-nophrase="">
           <div className="flex flex-wrap items-baseline justify-between gap-4">
-            <div className={KICKER}>{zh ? "這些組織的維護者審過之後，合併了 ATR" : "Maintainers at these organisations reviewed ATR and merged it"}</div>
+            <div className={KICKER}>{zh ? "這些開源專案收了 ATR，都是對方維護者看過才合併的" : "These open-source projects carry ATR work, each merged by the project's own maintainers"}</div>
             <Link href={`${prefix}/ecosystem`} className="text-[13px] text-ink hover:underline underline-offset-4">{zh ? "每一筆的合併紀錄 →" : "Every merge, with evidence →"}</Link>
           </div>
           <ul className="mt-6 flex flex-wrap items-center gap-x-10 gap-y-4">
-            {orgs.map((o) => (
-              <li key={o} className="text-[19px] md:text-[21px] tracking-[-0.01em] text-ink/70 whitespace-nowrap">{o}</li>
+            {mergedByOrg.map((g) => (
+              <li key={g.org} className="flex flex-wrap items-baseline gap-x-2.5">
+                <span className="text-[19px] md:text-[21px] tracking-[-0.01em] text-ink/70 whitespace-nowrap">{g.org}</span>
+                <span className="font-data text-[12px] text-stone">
+                  {g.projects.map((p, i) => (
+                    <span key={p.repo}>
+                      {i > 0 && " · "}
+                      <a href={p.evidence} target="_blank" rel="noopener noreferrer" className="hover:text-ink hover:underline underline-offset-4">{p.repo.split("/")[1]}</a>
+                    </span>
+                  ))}
+                </span>
+              </li>
             ))}
           </ul>
         </div>
@@ -255,7 +268,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       {/* Crosswalks */}
       <SheetRow>
         <div className="px-6 md:px-14 py-20 md:py-24">
-          <div className={KICKER}><span className="font-title text-ink mr-2">§ 4</span>{zh ? "框架對照" : "Crosswalks"}</div>
+          <div className={KICKER}><span className="font-title text-ink mr-2">§ 4</span>{zh ? "框架對應" : "Crosswalks"}</div>
           <h2 className={`mt-4 ${H2} max-w-[820px]`}>{title(zh ? "一條規則，對應到你必須遵循的框架。" : "One rule, mapped to the frameworks you answer to.")}</h2>
           <div className="mt-14 grid lg:grid-cols-[380px_1fr] gap-10 lg:gap-0 items-center">
             {birth && (
@@ -285,7 +298,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             </ul>
           </div>
           <p className="mt-6 text-[12.5px] text-stone">
-            {zh ? "左邊的對應取自規則檔本身，右邊每一份對照文件都公開在 repo 裡。這些對照是 ATR 自己寫的，列出的機構沒有審查或背書。有些對應已知有誤，正在重做；修正之前只能當參考，不能當稽核證據。" : "The mappings on the left come from the rule file itself. Each crosswalk on the right is a public document in the repository. ATR wrote these crosswalks; the bodies named have not reviewed or endorsed them. Some mappings are known to be wrong and are being redone. Until they are fixed, use them as a reference only, not as audit evidence."}{" "}
+            {zh ? "左邊的對應直接取自規則檔，右邊每一份對照文件都公開在 repo 裡。這些是 ATR 自己標的，表上的機構沒有審過。其中一部分已知有錯、正在重做，先當參考，別拿去當稽核證據。" : "The mappings on the left come from the rule file itself. Each crosswalk on the right is a public document in the repository. ATR wrote these crosswalks; the bodies named have not reviewed or endorsed them. Some mappings are known to be wrong and are being redone. Until they are fixed, use them as a reference only, not as audit evidence."}{" "}
             <Link href={`${prefix}/errata`} className="underline underline-offset-4 hover:text-ink">{zh ? "看勘誤" : "See the errata"}</Link>
           </p>
         </div>
@@ -353,7 +366,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               {title(zh ? "規則公開，免費使用，不接受付費收錄。" : "The rules are public and free to use. No rule is accepted for payment.")}
             </p>
             <p className="mt-5 font-data text-[12px] text-stone">
-              {zh ? "規格" : "Specification"} {specVersion} · DOI 10.5281/zenodo.19178002 · MIT
+              {zh ? "規格" : "Specification"} {specVersion} · {zh ? "論文 DOI" : "Paper DOI"} 10.5281/zenodo.19178002 · MIT
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-2">
               <Link href={`${prefix}/spec`} className={`${TEXT_LINK} decoration-ink/30`}>{zh ? "讀規格全文" : "Read the specification"}</Link>

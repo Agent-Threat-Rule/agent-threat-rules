@@ -214,7 +214,7 @@ export default async function RuleDetailPage({
         {crosswalks.length > 0 && (
           <section className="mt-10" aria-labelledby="crosswalks-heading">
             <h2 id="crosswalks-heading" className="font-body text-[13px] text-stone mb-2">
-              {zh ? "框架對照" : "Framework mappings"}
+              {zh ? "框架對應" : "Framework mappings"}
             </h2>
             <dl className="border-t border-fog">
               {crosswalks.map((cw) => (

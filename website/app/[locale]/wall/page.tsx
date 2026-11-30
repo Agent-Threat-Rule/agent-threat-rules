@@ -229,7 +229,7 @@ export default async function WallPage({ params }: { params: Promise<{ locale: s
             },
             {
               en: "Share Threat Intel",
-              zh: "分享威脅情報",
+              zh: "分享威脅情資",
               desc: zh
                 ? "看到一種還沒人寫進規則的 AI agent 攻擊手法？在 Discussions 裡描述它。技法先被記錄，規則隨後跟上——知識層不必等偵測層就位。"
                 : "Seen an AI agent attack technique no rule covers yet? Describe it in Discussions. The technique gets documented first; a rule follows — the knowledge layer doesn't wait on the detection layer.",

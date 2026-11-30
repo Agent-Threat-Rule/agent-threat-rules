@@ -1,7 +1,7 @@
 import { Reveal } from "@/components/Reveal";
 import { loadSiteStats } from "@/lib/stats";
 import { locales, type Locale } from "@/lib/i18n";
-import { listActors } from "@/lib/actors";
+import { listActors, actorCount, ACTOR_DATA_AS_OF } from "@/lib/actors";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata } from "next";
@@ -98,19 +98,19 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
     <div className="pt-20 pb-16 px-6 md:px-14">
       <Reveal>
         <div className="text-[13px] text-stone mb-3">
-          {zh ? "公開威脅情報" : "Public Threat Feed"}
+          {zh ? "公開威脅情資" : "Public Threat Feed"}
         </div>
       </Reveal>
       <Reveal delay={0.1}>
         <h1 className="text-[32px] md:text-[48px] leading-[1.12] tracking-[-0.01em] font-medium mb-2">
-          {zh ? "攻擊先發生在野外。" : "The attack happens in the wild first."}
+          {zh ? "被標記的 skill 和發布它們的帳號。" : "Flagged skills and the accounts that published them."}
         </h1>
       </Reveal>
       <Reveal delay={0.2}>
         <p className="text-base text-stone font-light mb-8 max-w-[560px] leading-[1.8]">
           {zh
-            ? <>偵測標準如果只寫在規格書裡，就沒有意義。<br />ATR 在野外掃了 {stats.megaScanTotal.toLocaleString()} 個真實的 skill 和 MCP server 定義，標記出 {stats.megaScanFlagged.toLocaleString()} 個有風險（engine v2.0.0，{stats.megaScanDate}）。<br className="sm:hidden" />背後的行為者，也公開記錄下來。<br /><br className="sm:hidden" />名單和規則都用 MIT 授權公開。誰都可以查詢、引用，自己核對一遍。</>
-            : <>A detection standard that only lives in a spec is worth nothing. ATR scanned {stats.megaScanTotal.toLocaleString()} real agent skills and MCP server definitions in the wild and flagged {stats.megaScanFlagged.toLocaleString()} of them (engine v2.0.0, {stats.megaScanDate}). It also documented the actors behind them.<br /><br className="sm:hidden" />The list and the rules are public under MIT. Anyone can query and cite them, and check the work.</>}
+            ? <>規則有沒有用，要拿真的 skill 來掃才知道。<br />ATR 在野外掃了 {stats.megaScanTotal.toLocaleString()} 個真實的 skill 和 MCP server 定義，標記出 {stats.megaScanFlagged.toLocaleString()} 個有風險（engine v2.0.0，{stats.megaScanDate}）。<br className="sm:hidden" />發布這些 skill 的帳號，也公開記錄下來。<br /><br className="sm:hidden" />名單和規則都用 MIT 授權公開。誰都可以拿去查、拿去引用，也可以自己核對一遍。</>
+            : <>You only learn whether rules work by scanning real skills. ATR scanned {stats.megaScanTotal.toLocaleString()} real agent skills and MCP server definitions in the wild and flagged {stats.megaScanFlagged.toLocaleString()} of them (engine v2.0.0, {stats.megaScanDate}). It also documented the actors behind them.<br /><br className="sm:hidden" />The list and the rules are public under MIT. Anyone can query and cite them, and check the work.</>}
         </p>
       </Reveal>
 
@@ -119,11 +119,11 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
         <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-fog mb-8">
           <div className="bg-paper p-4 md:p-5">
             <div className="font-data text-2xl md:text-3xl font-bold text-critical">{bl.total_flagged.toLocaleString()}</div>
-            <div className="font-data text-xs text-stone mt-1">{zh ? "這份檔案標記的" : "flagged in this file"}</div>
+            <div className="font-data text-xs text-stone mt-1">{zh ? "個 skill 被標記" : "skills flagged in this file"}</div>
           </div>
           <div className="bg-paper p-4 md:p-5">
             <div className="font-data text-2xl md:text-3xl font-bold text-critical">{bl.threat_actors.length}</div>
-            <div className="font-data text-xs text-stone mt-1">{zh ? "記錄在案的行為者" : "documented actors"}</div>
+            <div className="font-data text-xs text-stone mt-1">{zh ? "被點名的帳號" : "accounts named"}</div>
           </div>
           <div className="bg-paper p-4 md:p-5">
             <div className="font-data text-2xl md:text-3xl font-bold text-ink">{bl.severity.critical}</div>
@@ -136,8 +136,8 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
         </div>
         <p className="text-xs text-mist mb-8 leading-[1.7] max-w-[620px]">
           {zh
-            ? `這些數字是這份公開黑名單檔案本身的統計，快照日期 ${bl.generated}。「已標記」代表規則命中，不是人判定的惡意。行為者是以整個帳號為單位、在發布者層級歸因的，不是逐檔分析。可以對外引用的野外掃描數字，是掃描 ${stats.megaScanTotal.toLocaleString()} 個、標記 ${stats.megaScanFlagged.toLocaleString()} 個（engine v2.0.0，${stats.megaScanDate}）。`
-            : `These counts describe this public blacklist file itself, as of ${bl.generated}. "Flagged" means a rule matched. It is not a human verdict of malice. Actors are attributed at the publisher level, across the whole account, not file by file. The wild-scan figures cleared for external citation are ${stats.megaScanTotal.toLocaleString()} items scanned and ${stats.megaScanFlagged.toLocaleString()} flagged (engine v2.0.0, ${stats.megaScanDate}).`}
+            ? `上面四個數字算的是這份黑名單檔案，${bl.generated} 的版本。有規則命中就算「標記」，是不是惡意還要人來看。帳號是整個一起算的。對外引用請用野外掃描的數字，掃 ${stats.megaScanTotal.toLocaleString()} 個、標記 ${stats.megaScanFlagged.toLocaleString()} 個（engine v2.0.0，${stats.megaScanDate}）。`
+            : `These counts describe this public blacklist file itself, as of ${bl.generated}. "Flagged" means a rule matched. A person still has to decide whether it is malicious. Accounts are judged as a whole. For outside citation, use the wild-scan figures: ${stats.megaScanTotal.toLocaleString()} items scanned and ${stats.megaScanFlagged.toLocaleString()} flagged (engine v2.0.0, ${stats.megaScanDate}).`}
         </p>
       </Reveal>
 
@@ -155,8 +155,8 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
             </div>
             <p className="text-sm text-graphite mt-3 max-w-[620px] leading-[1.7]">
               {zh
-                ? `ATR 不只列規則，也追寫出這些攻擊的人。下面這 ${actors.length} 個行為者，是在同一次掃描裡找出來的。他們把惡意 skill 偽裝成錢包工具、圖像生成器、商業助手，放上公開的 registry 散布。每份檔案都附實際證據：C2 位址、壓縮檔密碼、命名模式，還有對應的 ATLAS 技法。在野外看到的手法，會寫成偵測規則，回到標準裡。`
-                : `ATR tracks the people who write the attacks, not only the rules that catch them. The ${actors.length} actors below turned up in a single scan. They spread malicious skills across public registries, dressed up as wallet tools, image generators and business assistants. Each profile carries the actual evidence: C2 addresses, archive passwords, naming patterns and the mapped ATLAS technique. What shows up in the wild becomes a detection rule, and that rule goes back into the standard.`}
+                ? `下面這 ${actors.length} 個帳號，都出自 2026 年 4 月那次掃描和報告。它們把 skill 偽裝成錢包工具、圖像生成器、商業工具，放上公開的 registry。hightower6eu 的檔案附壓縮檔密碼和下載網址，sakaen736jih 的附 C2 位址和 base64 樣本，52yuanchangxing 的檔案裡只有報告記的數量。資料截止 ${ACTOR_DATA_AS_OF}。`
+                : `ATR also records the accounts that publish these skills. The ${actors.length} accounts below come from one scan and one report in April 2026. Their skills pose as wallet tools, image generators and business tools on public registries. The hightower6eu profile lists an archive password and download URLs, the sakaen736jih profile lists a C2 address and a base64 sample, and the 52yuanchangxing profile has only the counts the report recorded. Data as of ${ACTOR_DATA_AS_OF}.`}
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-fog">
@@ -175,12 +175,12 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
                   </span>
                 </div>
                 <div className="font-data text-[clamp(28px,4vw,40px)] font-bold text-ink mt-3 leading-none">
-                  {a.skillsMalicious}
+                  {actorCount(a).count}
                 </div>
                 <div className="font-data text-xs text-stone mt-2">
                   {zh
-                    ? `個 skill 歸為惡意（帳號層級歸因，${a.malRatio}）`
-                    : `skills attributed as malicious (publisher-level, ${a.malRatio})`}
+                    ? `個 skill ${actorCount(a).basis.zh}，帳號共發布 ${a.skillsPublished} 個`
+                    : `skills ${actorCount(a).basis.en}, of ${a.skillsPublished} the account published`}
                 </div>
                 <p className="text-sm text-graphite mt-4 leading-[1.7] line-clamp-3">
                   {zh ? a.summary.zh : a.summary.en}
@@ -200,7 +200,7 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
           <Reveal>
             <div className="flex items-center gap-2 mb-4">
               <div className="text-[13px] text-stone">
-                {zh ? "掃描沒有高風險發現的 skill" : "Skills with no high-risk findings"}
+                {zh ? "掃過、沒有高風險命中的 skill" : "Skills with no high-risk findings"}
               </div>
               <span className="font-data text-[12px] text-stone">{zh ? `${wl.generated} 掃描` : `Scanned ${wl.generated}`}</span>
             </div>
@@ -208,8 +208,8 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
           <Reveal delay={0.1}>
             <p className="text-sm text-graphite mb-6 max-w-[520px] leading-[1.8]">
               {zh
-                ? <>同一套規則也掃過這些 skill。它們在 {wl.generated} 那次 ATR 掃描裡沒有任何 CRITICAL 或 HIGH 發現，下載也超過 100 次。這不是認證，只代表那次掃描沒有規則在高風險等級命中；之後的版本沒有重掃。</>
-                : <>The same rules scanned these skills too. In the ATR scan of {wl.generated} they had no CRITICAL or HIGH findings, and each has more than 100 downloads. This is not a certification. It only means no rule matched at high severity in that scan, and later rule versions have not rescanned them.</>}
+                ? <>下面這些 skill 下載都超過 100 次，{wl.generated} 那次 ATR 掃描沒有任何 CRITICAL 或 HIGH 命中。這不是認證，只代表那一次沒掃到，後來的版本沒有再掃。</>
+                : <>Each of these skills has more than 100 downloads and had no CRITICAL or HIGH findings in the ATR scan of {wl.generated}. This is not a certification. It only means that scan found nothing at high severity, and later rule versions have not rescanned them.</>}
             </p>
           </Reveal>
           <Reveal delay={0.2}>
@@ -257,8 +257,8 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
               </div>
               <p className="text-sm text-graphite mt-2 leading-[1.7]">
                 {zh
-                  ? "每個被標記的 skill，都在同一份機器可讀的 blacklist.json 裡，每筆附上命中的規則和證據。任何 CI、registry 或 agent framework 都能直接拉。不用註冊，不用金鑰，也不收費。"
-                  : "Every flagged skill is in one machine-readable blacklist.json. Each entry carries the rule it hit and the evidence behind it. Any CI, registry or agent framework can pull it directly. No signup, no key, no fee."}
+                  ? "每個被標記的 skill，都在同一份機器可讀的 blacklist.json 裡，每筆附上命中的規則和標記理由。CI、registry 或 agent framework 都能直接拉，不用註冊、不用金鑰，免費。"
+                  : "Every flagged skill is in one machine-readable blacklist.json. Each entry carries the rule it hit and the reason it was listed. Any CI, registry or agent framework can pull it directly. No signup, no key, no fee."}
               </p>
             </div>
             <div className="flex flex-col gap-2 md:shrink-0">
@@ -287,8 +287,8 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
       <Reveal delay={0.5}>
         <p className="text-xs text-mist mt-6 leading-[1.8] max-w-[480px]">
           {zh
-            ? <>這份清單由公開的 ATR 生態掃描自動產生，<br className="sm:hidden" />依據的是 MIT 授權的規則。<br />被標記是一個訊號，不是定罪。<br className="sm:hidden" />請對照命中的規則，自己判斷。<br />覺得標錯了？開一個 GitHub Issue，審查過程公開。</>
-            : <>This list is generated from open ATR ecosystem scans,<br className="sm:hidden" /> built on the MIT-licensed rules.<br />A flag is a signal, not a verdict.<br className="sm:hidden" /> Check the rule it hit and judge for yourself.<br />Think one is wrong? Open a GitHub Issue. The review happens in the open.</>}
+            ? <>這份清單是 ATR 生態掃描自動產生的，<br className="sm:hidden" />用的就是公開的那套規則。<br />被標記只代表有規則命中，<br className="sm:hidden" />是不是惡意請對照命中的規則自己判斷。<br />覺得哪一筆標錯了，開一個 GitHub Issue，審查過程是公開的。</>
+            : <>This list is generated from open ATR ecosystem scans,<br className="sm:hidden" /> built on the MIT-licensed rules.<br />A flag only means a rule matched.<br className="sm:hidden" /> Check the rule it hit and judge for yourself.<br />Think one is wrong? Open a GitHub Issue. The review happens in the open.</>}
         </p>
       </Reveal>
 

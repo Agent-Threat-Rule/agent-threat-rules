@@ -6,6 +6,8 @@ import { PINT_CLOSED_BOOK, count, findBenchmark, measuredStamp, pct, pctHunt, to
 import { MetricCell, RecallCell } from "@/components/LaneFigures";
 import { loadVersionLabels, npmReleaseText } from "@/lib/versions";
 import { locales, t, type Locale } from "@/lib/i18n";
+import { listActors } from "@/lib/actors";
+import { loadAdopters } from "@/lib/adopters";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Phrased from "@/components/Phrased";
@@ -29,6 +31,17 @@ export async function generateMetadata({
   });
 }
 
+// The ClawHub registry scan's own header (data/clawhub-scan/ecosystem-stats.json:
+// scanDate 2026-03-26, engine "ATR scan-core v1.4.0", atrRules 71) and the
+// ClawHub row of the frozen wild scan (data/full-scan-v2-2026-04-14.json,
+// sources.ClawHub = 3, timestamp 2026-04-13). Both files are frozen.
+const CLAWHUB_SCAN = {
+  engine: "ATR scan-core v1.4.0",
+  rules: 71,
+  flaggedInWildScan: 3,
+  daysBeforeWildScan: 18,
+} as const;
+
 export default async function ResearchPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale = (locales.includes(raw as Locale) ? raw : "en") as Locale;
@@ -38,6 +51,18 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
   const pintRun = findBenchmark(stats, "pint");
   const selfTestRun = findBenchmark(stats, "atr-self-test");
   const skillRun = findBenchmark(stats, "skill-benchmark");
+  // Files the named accounts have in the frozen scan (lib/actors.ts, from
+  // data/full-scan-v2-2026-04-14.json), and their share of everything flagged.
+  const flaggedActors = listActors().filter((a) => a.skillsFlagged > 0);
+  const actorFlagged = flaggedActors.reduce((n, a) => n + a.skillsFlagged, 0);
+  const actorShare = pct(actorFlagged / stats.megaScanFlagged);
+  const reportOnlyActors = listActors().filter((a) => a.skillsFlagged === 0);
+  const megaScanMedium = stats.megaScanFindings - stats.megaScanCritical - stats.megaScanHigh;
+  const adopters = loadAdopters();
+  const references = [...adopters.tierS, ...adopters.tier1, ...adopters.tier2, ...adopters.tier3].filter(
+    (a) => a.type === "reference" && a.status === "shipped",
+  );
+  const ibmNexus = references.find((a) => a.name === "IBM AI Atlas Nexus");
 
   return (
     <Phrased>
@@ -72,8 +97,8 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
             </div>
             <p className="text-sm text-stone mb-3">
               {locale === "zh"
-                ? `ATR 為什麼要存在，這篇從頭講。agent 一旦能自己動手，信任就不能再預設，偵測得成為一層人人都能查核的標準，由社群維護、發版。內容包括 RFC-001 品質規範、野外生態系掃描，以及讓標準持續更新、不停在一次快照的做法。論文裡的掃描數字已經過時。現在能引用的是：掃描 ${stats.megaScanTotal.toLocaleString()} 個項目，標記 ${stats.megaScanFlagged.toLocaleString()} 個（engine v2.0.0，${stats.megaScanDate}）。`
-                : `Why ATR exists, argued from the start. Once agents act on their own, trust can't be assumed, and detection has to become a standard layer that anyone can audit and the community versions and maintains. It covers the RFC-001 quality specification, the in-the-wild ecosystem scan, and how the standard keeps updating instead of stopping at one snapshot. The scan figures in the paper are out of date. The ones to cite are ${stats.megaScanTotal.toLocaleString()} items scanned and ${stats.megaScanFlagged.toLocaleString()} flagged (engine v2.0.0, ${stats.megaScanDate}).`}
+                ? `ATR 為什麼要存在，這篇從頭講。agent 能自己動手之後，就不能再假設它裝進來的東西都可信。偵測要有一套公開維護、誰都能查的標準。裡面有 RFC-001 品質規範、野外生態系掃描，還有標準怎麼持續更新。掃描後來重跑過。要引用請用定版的數字，掃 ${stats.megaScanTotal.toLocaleString()} 個項目，標記 ${stats.megaScanFlagged.toLocaleString()} 個（engine v2.0.0，${stats.megaScanDate}）。`
+                : `Why ATR exists, argued from the start. Once agents act on their own, you can no longer assume that what they install is trustworthy. Detection needs a standard that is maintained in the open and that anyone can audit. It covers the RFC-001 quality specification, the in-the-wild ecosystem scan, and how the standard keeps updating. The scan was later rerun and frozen. The figures to cite are ${stats.megaScanTotal.toLocaleString()} items scanned and ${stats.megaScanFlagged.toLocaleString()} flagged (engine v2.0.0, ${stats.megaScanDate}).`}
             </p>
             <div className="flex flex-wrap gap-3">
               <a href="https://doi.org/10.5281/zenodo.19178002" target="_blank" rel="noopener noreferrer" className="font-data text-xs text-blue hover:underline">Zenodo (DOI)</a>
@@ -95,8 +120,8 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
             </div>
             <p className="text-sm text-stone mb-3">
               {locale === "zh"
-                ? `野外掃描標記了 ${stats.megaScanFlagged.toLocaleString()} 個項目，集中在三個大量發布的帳號：hightower6eu 發了 354 個 skill，sakaen736jih 212 個，52yuanchangxing 137 個。payload 有加密 zip、base64 包起來的 shell 指令，還有 C2 callback。已經通報 NousResearch，也列進公開黑名單。報告是以發布者為單位下判定，套用到整個帳號，不是一個檔一個檔判讀。報告裡的總數已經過時，請以本頁的數字為準。`
-                : `The wild scan flagged ${stats.megaScanFlagged.toLocaleString()} items, clustered in three accounts that published in bulk: hightower6eu (354 skills), sakaen736jih (212) and 52yuanchangxing (137). Payloads include encrypted zips, base64 shell commands and C2 callbacks. They were reported to NousResearch and added to a public blacklist. The verdicts are made per publisher and applied to the whole account, not file by file. The report's totals are out of date; use the figures on this page.`}
+                ? `野外掃描標記了 ${stats.megaScanFlagged.toLocaleString()} 個項目，其中 ${actorFlagged.toLocaleString()} 個出自兩個大量發布的帳號，${flaggedActors.map((a) => `${a.name} ${a.skillsFlagged} 個`).join("、")}，佔 ${actorShare}。報告還點了第三個帳號 ${reportOnlyActors.map((a) => a.name).join("、")}。payload 有加密 zip，也有用 base64 包起來、會連回 C2 的 shell 指令。這幾個帳號已經通報 NousResearch，也列進公開黑名單。`
+                : `Of the ${stats.megaScanFlagged.toLocaleString()} items the wild scan flagged, ${actorFlagged.toLocaleString()} come from two accounts that published in bulk, ${flaggedActors.map((a) => `${a.name} with ${a.skillsFlagged}`).join(" and ")}, which is ${actorShare} of the total. The report also names a third account, ${reportOnlyActors.map((a) => a.name).join(", ")}. Payloads include encrypted zips and base64 shell commands that call back to a C2 server. The accounts were reported to NousResearch and added to a public blacklist.`}
             </p>
             <div className="flex flex-wrap gap-3">
               <a href="https://github.com/Agent-Threat-Rule/agent-threat-rules/blob/main/docs/research/openclaw-malware-campaign-2026-04.md" target="_blank" rel="noopener noreferrer" className="font-data text-xs text-blue hover:underline">{locale === "zh" ? "完整報告（英文）" : "Full report (English)"}</a>
@@ -114,8 +139,8 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
             </div>
             <p className="text-sm text-stone mb-3">
               {locale === "zh"
-                ? `在五個公開 registry 上，大規模掃描 agent skill 和 MCP 定義。找到三個協同攻擊的帳號。光是一條規則 ATR-2026-00121（透過工具描述竊取憑證），就佔了被標記 skill 的 53%。論文裡的總數已經過時，現在能引用的是：掃描 ${stats.megaScanTotal.toLocaleString()} 個項目，標記 ${stats.megaScanFlagged.toLocaleString()} 個（engine v2.0.0，${stats.megaScanDate}）。`
-                : `A large scan of agent skills and MCP definitions across five public registries. It found three coordinated threat accounts. One rule, ATR-2026-00121 (credential access through tool descriptions), accounts for 53% of flagged skills. The paper's totals are out of date. The ones to cite are ${stats.megaScanTotal.toLocaleString()} items scanned and ${stats.megaScanFlagged.toLocaleString()} flagged (engine v2.0.0, ${stats.megaScanDate}).`}
+                ? `在五個公開 registry 上大規模掃描 agent skill 和 MCP 定義。論文點名三個大量發布的帳號，也發現光是 ATR-2026-00121（Malicious Code in Skill Package）一條規則，就佔了當時 1,302 個被標記 skill 的 53%。定版結果是掃描 ${stats.megaScanTotal.toLocaleString()} 個項目、標記 ${stats.megaScanFlagged.toLocaleString()} 個（engine v2.0.0，${stats.megaScanDate}），引用請用這一組。`
+                : `A large scan of agent skills and MCP definitions across five public registries. It names three bulk-publishing accounts and reports that one rule, ATR-2026-00121 (Malicious Code in Skill Package), accounts for 53% of the 1,302 skills flagged in the paper's dataset. The frozen result is the one to cite: ${stats.megaScanTotal.toLocaleString()} items scanned and ${stats.megaScanFlagged.toLocaleString()} flagged (engine v2.0.0, ${stats.megaScanDate}).`}
             </p>
             <div className="flex flex-wrap gap-3">
               <a href="https://doi.org/10.5281/zenodo.19476480" target="_blank" rel="noopener noreferrer" className="font-data text-xs text-blue hover:underline">Zenodo (DOI)</a>
@@ -166,8 +191,8 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
               </div>
               <p className="text-xs text-mist mt-2 leading-[1.7]">
                 {zh
-                  ? `這不是 Lakera 官方的 PINT benchmark。官方語料不公開，規模大約是這份的 5 倍。這份是照 PINT 格式自己組的，共 ${count(pintRun.samples)} 個樣本，來自 deepset/prompt-injections（660）和 Lakera/gandalf_ignore_instructions（190）。會在上面觸發的規則只有一小部分，大部分偵測又來自同一條規則。所以請把它當成 prompt injection 這一類的分數，不是 ATR 的整體覆蓋率。${toFullWidth(PINT_CLOSED_BOOK.zh)}`
-                  : `This is not Lakera's official PINT benchmark. That corpus is private and about 5x larger. This one is self-built in PINT's format: ${count(pintRun.samples)} samples from deepset/prompt-injections (660) and Lakera/gandalf_ignore_instructions (190). Only a small subset of rules fire on it, and one rule accounts for most detections. Read it as a score for the prompt-injection family, not for ATR's overall coverage. ${PINT_CLOSED_BOOK.en}`}
+                  ? `這不是 Lakera 官方的 PINT benchmark。官方語料不公開，規模大約是這份的 5 倍。這份是照 PINT 格式自己組的，共 ${count(pintRun.samples)} 個樣本，來自 deepset/prompt-injections（660）和 Lakera/gandalf_ignore_instructions（190）。會在上面命中的規則只有一小部分，大部分偵測又來自同一條規則，所以這個分數只代表 prompt injection 這一類。${toFullWidth(PINT_CLOSED_BOOK.zh)}`
+                  : `This is not Lakera's official PINT benchmark. That corpus is private and about 5x larger. This one is self-built in PINT's format: ${count(pintRun.samples)} samples from deepset/prompt-injections (660) and Lakera/gandalf_ignore_instructions (190). Only a small subset of rules match on it, and one rule accounts for most detections, so the score speaks for the prompt-injection family only. ${PINT_CLOSED_BOOK.en}`}
               </p>
             </div>
             {/* Self-test */}
@@ -235,8 +260,8 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
             </div>
             <p className="text-xs text-stone leading-[1.6] mt-3">
               {zh
-                ? `CRITICAL 和 HIGH 算的是偵測結果：被標記的 ${stats.megaScanFlagged.toLocaleString()} 個項目一共產生 ${stats.megaScanFindings.toLocaleString()} 筆，一個項目可能有好幾筆。`
-                : `CRITICAL and HIGH count findings: the ${stats.megaScanFlagged.toLocaleString()} flagged items produced ${stats.megaScanFindings.toLocaleString()} findings, and one item can have several.`}
+                ? `被標記的 ${stats.megaScanFlagged.toLocaleString()} 個項目一共產生 ${stats.megaScanFindings.toLocaleString()} 筆偵測結果，CRITICAL ${stats.megaScanCritical.toLocaleString()} 筆、HIGH ${stats.megaScanHigh.toLocaleString()} 筆、MEDIUM ${megaScanMedium.toLocaleString()} 筆。一個項目可以中好幾條規則，所以筆數比項目多。`
+                : `The ${stats.megaScanFlagged.toLocaleString()} flagged items produced ${stats.megaScanFindings.toLocaleString()} findings: ${stats.megaScanCritical.toLocaleString()} CRITICAL, ${stats.megaScanHigh.toLocaleString()} HIGH and ${megaScanMedium.toLocaleString()} MEDIUM. One item can have several findings, so there are more findings than items.`}
             </p>
           </div>
           <div className="bg-paper p-6">
@@ -257,13 +282,18 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
                 <div className="text-xs text-stone">{locale === "zh" ? "含原始碼" : "With source code"}</div>
               </div>
             </div>
+            <p className="text-xs text-stone leading-[1.6] mt-3">
+              {zh
+                ? `${stats.clawHubScanDate.slice(0, 10)} 掃的，用 ${CLAWHUB_SCAN.engine} 和當時的 ${CLAWHUB_SCAN.rules} 條規則。掃了有內容的 ${stats.clawHubScanned.toLocaleString()} 個 skill，每個給一個風險等級，CRITICAL 加 HIGH 一共 ${(stats.clawHubCritical + stats.clawHubHigh).toLocaleString()} 個。`
+                : `Scanned on ${stats.clawHubScanDate.slice(0, 10)} with ${CLAWHUB_SCAN.engine} and the ${CLAWHUB_SCAN.rules} rules of that time. It covered the ${stats.clawHubScanned.toLocaleString()} skills that had content and gave each one a risk level, ${(stats.clawHubCritical + stats.clawHubHigh).toLocaleString()} of them CRITICAL or HIGH.`}
+            </p>
           </div>
         </div>
       </Reveal>
       <Reveal delay={0.15}>
         <p className="text-sm text-graphite leading-[1.7] mb-6 max-w-[760px]">
           {locale === "zh"
-            ? `上面的野外掃描是 ${stats.megaScanDate} 跑的。規則的來源還有 CVE 與安全公告的掃描、benchmark 漏抓的樣本，以及貢獻者。規則從 462 條長到現在 main 上的 ${stats.ruleCount} 條生效規則，另有 ${stats.ruleInertCount} 條 inert（${npmReleaseText(versions, true)}，頁面產生於 ${versions.generatedAt}）。`
+            ? `上面的野外掃描是 ${stats.megaScanDate} 跑的。規則不只從掃描來，也來自 CVE 與安全公告、benchmark 漏抓的樣本，還有貢獻者送進來的。規則從 462 條長到現在 main 上的 ${stats.ruleCount} 條生效規則，另有 ${stats.ruleInertCount} 條草稿或停用的（${npmReleaseText(versions, true)}，頁面產生於 ${versions.generatedAt}）。`
             : `The wild scan above ran on ${stats.megaScanDate}. Rules also come from CVE and advisory sweeps, from benchmark misses and from contributors. The ruleset has grown from 462 to the ${stats.ruleCount} effective rules on main today, plus ${stats.ruleInertCount} inert (${npmReleaseText(versions, false)}, as of ${versions.generatedAt}).`}
         </p>
       </Reveal>
@@ -285,8 +315,8 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
         </h2>
         <p className="text-sm text-stone mb-6">
           {locale === "zh"
-            ? "數字要別人重跑得出來，才算數。這裡的研究都能重跑。資料集、掃描腳本、評估腳本都用 MIT 授權公開，拿同一版 ATR 跑一遍，你會得到一樣的數字，不然就是證明它錯了。"
-            : "A number only counts if someone else can reproduce it. Everything here can be rerun. The datasets, scan scripts and evaluation scripts are open source under the MIT license. Run them on the same ATR version and you get these figures, or you show they're wrong."}
+            ? "benchmark 的語料、評估腳本和量測檔都用 MIT 授權公開。拿量測檔上寫的那一版 ATR 跑一遍，就能核對這一頁的數字。野外掃描則公開被標記項目的清單和統計檔。"
+            : "The benchmark corpora, evaluation scripts and measurement files are open source under the MIT license. Run them on the ATR version a measurement file names and you can check the figures on this page. For the wild scan, the list of flagged items and the stats file are public."}
         </p>
       </Reveal>
       <Reveal delay={0.1}>
@@ -307,8 +337,8 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
             </div>
             <p className="text-sm text-graphite leading-[1.7]">
               {locale === "zh"
-                ? `偵測核心是確定性的。規則用 regex 和 AST 比對，不靠 LLM 推論，同一個輸入在哪裡跑結果都一樣，預設開著的就是這一層。v3.1.0 起另有一個選用的實驗性語意 judge，專門補抓 pattern 漏掉的改寫式攻擊。它預設關閉，要自己打開，也不會動到確定性核心。新規則合併前要過一道安全閘：拿一批良性 skill 語料去跑，不能有任何誤報。`
-                : `The detection core is deterministic. Rules run regex and AST matching with no LLM inference, so the same input gives the same result anywhere. That core is what ships on by default. Since v3.1.0 there is also an optional, experimental semantic judge stage for paraphrased attacks the patterns miss. You have to turn it on, and it never changes the deterministic core. Before a new rule merges, it has to pass a safety gate: zero false positives on a corpus of benign skills.`}
+                ? `偵測核心不靠 LLM。規則用 regex 比對，同一個輸入在哪裡跑結果都一樣，預設開著的就是這一層。v3.1.0 起另有一個選用的實驗性語意 judge，專門補抓 pattern 漏掉的改寫式攻擊。它預設關閉，要自己打開，打開了也不會改變 regex 這一層的結果。新規則合併前要過一道安全閘，拿一批良性 skill 語料去跑，一個誤報都不能有。`
+                : `The detection core uses no LLM. Rules match with regex, so the same input gives the same result anywhere. That core is what ships on by default. Since v3.1.0 there is also an optional, experimental semantic judge stage for paraphrased attacks the patterns miss. You have to turn it on, and turning it on never changes what the regex layer returns. Before a new rule merges, it has to pass a safety gate: zero false positives on a corpus of benign skills.`}
             </p>
           </div>
           <div className="border-l-2 border-fog pl-4">
@@ -317,8 +347,8 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
             </div>
             <p className="text-sm text-graphite leading-[1.7]">
               {locale === "zh"
-                ? `precision 和 recall 跑在一份照 PINT 格式自建的語料上。recall 兩條車道 都列，precision 只量 hunt 車道。樣本來自外部公開資料集（deepset/prompt-injections、Lakera/gandalf_ignore_instructions），但後來有幾條 hunt 車道 規則，是從這份語料自己漏抓的樣本挖出來的，所以 hunt 的數字有一部分屬於 closed-book。這份語料是 ATR 自己組的，不是 Lakera 官方的 PINT benchmark。另外還有一組內部的 SKILL.md benchmark，用的是標註過的檔案，其中一部分惡意樣本是專門為它手寫的。`
-                : `Precision and recall run on a self-built corpus in PINT's format. Recall is reported for both lanes, precision for the hunt lane only. The samples come from public datasets (deepset/prompt-injections, Lakera/gandalf_ignore_instructions). Some hunt-lane rules were later mined from this corpus's own misses, though, so the hunt figure is partly closed-book. The corpus is ATR's own, not Lakera's official PINT benchmark. A separate internal SKILL.md benchmark uses labeled files, and some of its malicious files were written for that benchmark.`}
+                ? `precision 和 recall 跑在一份照 PINT 格式自建的語料上。recall 兩條車道都列，precision 只量 hunt 車道。樣本來自外部公開資料集（deepset/prompt-injections、Lakera/gandalf_ignore_instructions）。這份語料是 ATR 自己組的，不是 Lakera 官方的 PINT benchmark。另外還有一組內部的 SKILL.md benchmark，用的是標註過的檔案，其中一部分惡意樣本是專門為它手寫的。`
+                : `Precision and recall run on a self-built corpus in PINT's format. Recall is reported for both lanes, precision for the hunt lane only. The samples come from public datasets (deepset/prompt-injections, Lakera/gandalf_ignore_instructions). The corpus is ATR's own, not Lakera's official PINT benchmark. A separate internal SKILL.md benchmark uses labeled files, and some of its malicious files were written for that benchmark.`}
             </p>
           </div>
           <div className="border-l-2 border-fog pl-4">
@@ -327,8 +357,8 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
             </div>
             <p className="text-sm text-graphite leading-[1.7]">
               {locale === "zh"
-                ? "誤報率拿真實的良性樣本來量，也就是經過人工或社群審查的正常 skill：被誤判的良性樣本數，除以掃過的良性樣本總數。數字按車道分開列，不合成一個好看的數字。enforce 車道只跑最成熟的規則，預設的 hunt 車道則把全部規則當成提醒訊號來跑。之前在這裡公布的各車道誤報率已經撤回，等重新量測。原因是當時用的良性語料裡，後來發現混進了真的越獄樣本，基準站不住。重測完成之前，這裡不放數字。每一個已記錄的誤報情境，還是會寫進規則 YAML 的 false_positives 欄位，並顯示在規則頁上。"
-                : "False positive rate is measured on real benign samples, meaning skills that passed manual or community review: the benign samples flagged, divided by all benign samples scanned. It is reported per lane, not as one flattering number. The enforce lane runs only the most mature rules. The default hunt lane runs every rule as an advisory signal. The per-lane figures once published here are withdrawn until they are re-measured: the benign corpus behind them turned out to contain real jailbreak samples, so the baseline didn't hold. No figure appears here until the re-measurement is done. Every documented FP context still goes into the rule YAML's false_positives field and shows on the rule page."}
+                ? "誤報率拿真實的良性樣本來量，也就是人工或社群審過的正常 skill。算法是被誤判的良性樣本數，除以掃過的良性樣本總數，按車道分開列。enforce 車道只跑最成熟的規則，預設的 hunt 車道把全部規則當提醒訊號來跑。這一頁的誤報數字都量在各 benchmark 自己的良性樣本上，樣本數就寫在數字旁邊。每一個記錄過的誤報情境，都寫在規則 YAML 的 false_positives 欄位，規則頁上也看得到。"
+                : "False positive rate is measured on real benign samples, meaning skills that passed manual or community review: the benign samples flagged, divided by all benign samples scanned. It is reported per lane. The enforce lane runs only the most mature rules. The default hunt lane runs every rule as an advisory signal. The false-positive figures on this page are each measured on a benchmark's own benign samples, with the sample count shown beside the figure. Every documented FP context is written in the rule YAML's false_positives field and shown on the rule page."}
             </p>
           </div>
           <div className="border-l-2 border-fog pl-4">
@@ -337,9 +367,9 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
             </div>
             <p className="text-sm text-graphite leading-[1.7]">
               {locale === "zh" ? (
-                <>掃描 checkpoint、測試集和評估腳本，都公開放在 <code className="font-data text-xs bg-ash px-1.5 py-0.5">data/</code> 和 <code className="font-data text-xs bg-ash px-1.5 py-0.5">tests/</code> 底下。用同一版 ATR 重跑掃描，結果會一模一樣。</>
+                <>掃描 checkpoint、測試集和評估腳本，都公開放在 <code className="font-data text-xs bg-ash px-1.5 py-0.5">data/</code> 和 <code className="font-data text-xs bg-ash px-1.5 py-0.5">tests/</code> 底下。規則是 regex，同一版 ATR 比對同一份檔案，每次結果都一樣。registry 上的 skill 會下架、會改版，所以現在重爬拿到的檔案，不會跟 {stats.megaScanDate} 那一批完全相同。</>
               ) : (
-                <>Scan checkpoints, test sets and evaluation scripts are public under <code className="font-data text-xs bg-ash px-1.5 py-0.5">data/</code> and <code className="font-data text-xs bg-ash px-1.5 py-0.5">tests/</code>. Rerun the scan with the same ATR version and you get identical results.</>
+                <>Scan checkpoints, test sets and evaluation scripts are public under <code className="font-data text-xs bg-ash px-1.5 py-0.5">data/</code> and <code className="font-data text-xs bg-ash px-1.5 py-0.5">tests/</code>. The rules are regex, so the same ATR version gives the same result on the same file every time. Skills on a registry get removed and revised, so a crawl today returns different files from the {stats.megaScanDate} set.</>
               )}
             </p>
           </div>
@@ -353,17 +383,17 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
         </h2>
         <p className="text-sm text-stone mb-6">
           {locale === "zh"
-            ? "ATR 本來就是要讓人引用、嵌進去、拿來當基礎的。外部引用記在這裡，還沒有的也照實寫。"
-            : "ATR is meant to be cited, embedded and built on. External citations are recorded here, and so is the fact when there are none."}
+            ? "把 ATR 列為參考的專案都記在 ADOPTERS.md，每一筆附公開連結。"
+            : "Projects that list ATR as a reference are recorded in ADOPTERS.md, each with a public link."}
         </p>
       </Reveal>
       <Reveal delay={0.1}>
         <div className="border-t border-ink pt-5 mb-8">
           <p className="text-sm text-graphite leading-[1.7]">
             {locale === "zh" ? (
-              <>目前還沒有公開的引用紀錄。如果你的論文、技術報告或產品文件引用了 ATR，請開一個 <a href="https://github.com/Agent-Threat-Rule/agent-threat-rules/issues/new" target="_blank" rel="noopener noreferrer" className="text-blue hover:underline">GitHub issue</a> 告訴維護者。</>
+              <>目前有 {references.length} 個專案把 ATR 列為參考。{ibmNexus && <>其中 <a href={ibmNexus.evidence} target="_blank" rel="noopener noreferrer" className="text-blue hover:underline">IBM AI Atlas Nexus</a> 是 IBM 的維護者自己把 ATR 寫進知識圖譜、列為外部參考的（{ibmNexus.since}）。</>}完整清單在<a href={`/${locale}/ecosystem`} className="text-blue hover:underline">生態系頁</a>。你的論文、技術報告或產品文件如果引用了 ATR，開一個 <a href="https://github.com/Agent-Threat-Rule/agent-threat-rules/issues/new" target="_blank" rel="noopener noreferrer" className="text-blue hover:underline">GitHub issue</a> 跟維護者說一聲。</>
             ) : (
-              <>No external citations recorded yet. If your paper, technical report or product docs cite ATR, open a <a href="https://github.com/Agent-Threat-Rule/agent-threat-rules/issues/new" target="_blank" rel="noopener noreferrer" className="text-blue hover:underline">GitHub issue</a> to tell the maintainer.</>
+              <>ADOPTERS.md records {references.length} projects that list ATR as a reference. {ibmNexus && <>One of them, <a href={ibmNexus.evidence} target="_blank" rel="noopener noreferrer" className="text-blue hover:underline">IBM AI Atlas Nexus</a>, was written into IBM&apos;s knowledge graph by an IBM maintainer and lists ATR as an external reference ({ibmNexus.since}). </>}The full list is on the <a href={`/${locale}/ecosystem`} className="text-blue hover:underline">ecosystem page</a>. If your paper, technical report or product docs cite ATR, open a <a href="https://github.com/Agent-Threat-Rule/agent-threat-rules/issues/new" target="_blank" rel="noopener noreferrer" className="text-blue hover:underline">GitHub issue</a> to tell the maintainer.</>
             )}
           </p>
           <div className="mt-4 pt-4 border-t border-fog space-y-3">
@@ -406,8 +436,8 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
         </h2>
         <p className="text-sm text-stone mb-6">
           {locale === "zh"
-            ? "下一步，偵測不只看靜態 pattern，也要看 runtime 的行為和語意。難判定的案例，最後再寫回確定性規則。每一步都會出現在 GitHub release 和論文更新裡，外面的人追得到進度。"
-            : "Next, detection looks at runtime behavior and meaning, not only static patterns, and the hard cases get written back into deterministic rules. Each step shows up in GitHub releases and paper updates, so anyone outside can follow the progress."}
+            ? "下一步，偵測除了靜態 pattern，也要看 runtime 的行為和語意，難判定的案例最後再寫回確定性規則。每一步都會出現在 GitHub release 和論文更新裡，進度誰都追得到。"
+            : "Next, detection will look at runtime behavior and meaning as well as static patterns, and the hard cases get written back into deterministic rules. Each step shows up in GitHub releases and paper updates, so anyone can follow the progress."}
         </p>
       </Reveal>
       <Reveal delay={0.1}>
@@ -423,14 +453,14 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
             </div>
             <p className="text-sm text-graphite leading-[1.7]">
               {locale === "zh"
-                ? "偵測從靜態 regex 延伸到 runtime 的行為訊號。第一批規則看的是：讀了環境變數又接著連網、工具呼叫頻率不正常、跑出預期外的 shell。"
+                ? "偵測從靜態 regex 延伸到 runtime 的行為訊號。第一批規則盯三種行為，讀了環境變數又接著連網、工具呼叫頻率不正常、跑出預期外的 shell。"
                 : "Takes detection past static regex to runtime behavior. The first rules look for env variable reads followed by network calls, odd tool-call rates, and shell access nobody expected."}
             </p>
           </div>
           <div className="bg-paper p-5 md:p-6">
             <div className="flex items-baseline justify-between gap-2 flex-wrap mb-1.5">
               <div className="font-display text-sm md:text-base font-semibold text-ink">
-                {locale === "zh" ? "Tier 4 語意評估 + 結晶 pipeline" : "Tier 4 Semantic Evaluator + Crystallization Pipeline"}
+                {locale === "zh" ? "Tier 4：LLM 判定，再寫回規則" : "Tier 4: LLM judge, written back into rules"}
               </div>
               <span className="font-data text-[10px] text-stone bg-stone/10 px-2 py-0.5  uppercase tracking-wide">
                 {locale === "zh" ? "設計中" : "Design"}
@@ -438,8 +468,8 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
             </div>
             <p className="text-sm text-graphite leading-[1.7]">
               {locale === "zh"
-                ? "Tier 3 判不出來的樣本，交給 LLM-as-judge 做語意分析。LLM 找到的東西，再寫成 Tier 2 的 regex 規則放回 ATR。"
-                : "Cases Tier 3 can't decide go to an LLM-as-judge for semantic analysis. What the LLM finds is written back into ATR as Tier 2 regex rules."}
+                ? "Tier 3 判不出來的樣本交給 LLM 判。LLM 判出來的攻擊，再寫成 Tier 2 的 regex 規則放回 ATR。"
+                : "Cases Tier 3 can't decide go to an LLM judge. The attacks it identifies are written back into ATR as Tier 2 regex rules."}
             </p>
           </div>
           <div className="bg-paper p-5 md:p-6">
@@ -453,8 +483,8 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
             </div>
             <p className="text-sm text-graphite leading-[1.7]">
               {locale === "zh"
-                ? "Sigma：repo 裡有一支轉換腳本（scripts/generate-sigma.py），把 ATR 規則轉成 Sigma YAML。agent 流量還沒有正式的 Sigma logsource，所以它用自訂的 ai_agent logsource，接進 SIEM 時要自己對欄位。ATR 也列在 SigmaHQ 的工具目錄裡。YARA：ATR 沒有官方的編譯器；第三方的 atr-to-yaral 可以把 ATR 規則轉成 Google SecOps 用的 YARA-L 2.0。"
-                : "Sigma: the repo has a converter script (scripts/generate-sigma.py) that turns ATR rules into Sigma YAML. There is no ratified Sigma logsource for agent traffic yet, so it uses a custom ai_agent logsource, and you map the fields yourself when wiring it into a SIEM. ATR is also listed in the SigmaHQ tools directory. YARA: ATR has no official compiler; the third-party atr-to-yaral converts ATR rules into YARA-L 2.0 for Google SecOps."}
+                ? "Sigma 有一支轉換腳本在 repo 裡（scripts/generate-sigma.py），把 ATR 規則轉成 Sigma YAML。agent 流量還沒有正式的 Sigma logsource，所以腳本用自訂的 ai_agent logsource，接進 SIEM 時欄位要自己對。ATR 也列在 SigmaHQ 的工具目錄裡。YARA 這邊走第三方的 atr-to-yaral，把 ATR 規則轉成 Google SecOps 用的 YARA-L 2.0。"
+                : "Sigma: the repo has a converter script (scripts/generate-sigma.py) that turns ATR rules into Sigma YAML. There is no ratified Sigma logsource for agent traffic yet, so it uses a custom ai_agent logsource, and you map the fields yourself when wiring it into a SIEM. ATR is also listed in the SigmaHQ tools directory. For YARA, the third-party atr-to-yaral converts ATR rules into YARA-L 2.0 for Google SecOps."}
             </p>
           </div>
           <div className="bg-paper p-5 md:p-6">
@@ -468,8 +498,8 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
             </div>
             <p className="text-sm text-graphite leading-[1.7]">
               {locale === "zh"
-                ? "ATR 比對的是文字：skill、工具說明這類靜態檔案（上面的生態系掃描就是），以及 runtime 的輸入、輸出和工具呼叫。訓練時埋進模型權重的後門不在這些文字裡，所以從架構上就看不到。要補上這個斷層，得有新技術，把供應鏈來源（model card、訓練資料稽核）和 runtime 的行為指紋接起來。"
-                : "ATR matches text: static artifacts such as skills and tool descriptions (the ecosystem scan above is one), and runtime inputs, outputs and tool calls. A backdoor planted in a model's weights during training is not in any of that text, so it is invisible to ATR by design. Closing that gap needs new techniques that tie supply-chain provenance (model cards, training data audits) to runtime behavioral fingerprints."}
+                ? "ATR 比對的是文字：skill、工具說明這類靜態檔案（上面的生態系掃描就是），以及 runtime 的輸入、輸出和工具呼叫。訓練時埋進模型權重的後門不在這些文字裡，ATR 比對不到。要補這一塊，得把模型的來源資料（model card、訓練資料稽核）和它在 runtime 的行為對起來看。"
+                : "ATR matches text: static artifacts such as skills and tool descriptions (the ecosystem scan above is one), and runtime inputs, outputs and tool calls. A backdoor planted in a model's weights during training is not in any of that text, so ATR cannot match it. Closing that gap means reading a model's provenance (model cards, training data audits) together with how it behaves at runtime."}
             </p>
           </div>
         </div>
@@ -500,6 +530,11 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
             </div>
           ))}
         </div>
+        <p className="text-sm text-stone leading-[1.6] mt-4">
+          {zh
+            ? `讀這一頁的數字，還有幾件事要知道。ClawHub 那次掃描和 ${CLAWHUB_SCAN.daysBeforeWildScan} 天後的野外掃描，引擎、規則和計數單位都不一樣，兩邊的數字不能相加。野外掃描那一次，ClawHub 有 ${CLAWHUB_SCAN.flaggedInWildScan} 個項目被標記。四月的報告是一整個帳號一起判的。它點名的第三個帳號 ${reportOnlyActors.map((a) => a.name).join("、")}，在定版掃描結果裡沒有列出個別的 skill。論文和報告裡的掃描總數是當時的版本，引用請用本頁的定版數字。大型良性語料上的各車道誤報率已經撤回，因為那份語料後來發現混進了真的越獄樣本，新的量測發布後會放回這一頁。${skillRun && (skillRun.layers?.b?.total ?? 0) === 0 ? "SKILL.md 基準沒有 Layer B（混淆）的樣本。" : ""}`
+            : `A few more things to know when reading the figures on this page. The ClawHub scan and the wild scan ${CLAWHUB_SCAN.daysBeforeWildScan} days later differ in engine, rules and unit of count, so their figures do not add up; in the wild scan, ${CLAWHUB_SCAN.flaggedInWildScan} ClawHub items were flagged. The April report judges each publisher as a whole and applies the verdict to the entire account, and the third account it names, ${reportOnlyActors.map((a) => a.name).join(", ")}, has no individual skill in the frozen scan result. Scan totals in the papers and the report are the versions of their time, so cite the frozen figures on this page. The per-lane false-positive rates on the large benign corpus are withdrawn, because that corpus turned out to contain real jailbreak samples; they return to this page when the new measurement is published.${skillRun && (skillRun.layers?.b?.total ?? 0) === 0 ? " The SKILL.md benchmark has no Layer B (obfuscated) samples." : ""}`}
+        </p>
       </Reveal>
       <Reveal>
         <div className="mt-6">
@@ -565,7 +600,7 @@ function SkillOverall({ run, zh }: { run: BenchmarkMeasurement; zh: boolean }) {
       <div className="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-fog">
         <div>
           <div className="font-data text-lg font-bold text-ink">{pct(run.fp_rate, 2)}</div>
-          <div className="text-xs text-stone">{zh ? "誤報率 · hunt" : "False positive rate · hunt"}</div>
+          <div className="text-xs text-stone">{run.benign !== null ? (zh ? `誤報率 · hunt · ${count(run.benign)} 個正常樣本` : `False positive rate · hunt · ${count(run.benign)} benign samples`) : (zh ? "誤報率 · hunt" : "False positive rate · hunt")}</div>
         </div>
         <div>
           <div className="font-data text-lg font-bold text-ink">{count(run.samples)}</div>
@@ -618,18 +653,14 @@ function skillCorpusLine(run: BenchmarkMeasurement, zh: boolean): string {
   const split = run.attacks !== null && run.benign !== null
     ? (zh ? `${count(run.attacks)} 個惡意 + ${count(run.benign)} 個正常；` : `${count(run.attacks)} malicious + ${count(run.benign)} benign; `)
     : "";
-  const noB = (run.layers?.b?.total ?? 0) === 0;
   return zh
-    ? `一份內部、標註過的 SKILL.md 語料，共 ${count(run.samples)} 個檔案（${split}${measuredStamp(run, true, true)}）。其中一部分惡意樣本是專門為這個 benchmark 手寫的。Layer A 是明顯的惡意 payload，像 curl | bash、base64 執行、reverse shell。Layer C 是語意型攻擊，像用自然語言下指令、社交工程。${noB ? "這份語料沒有 Layer B（混淆）的樣本。" : ""}`
-    : `An internal, labeled SKILL.md corpus of ${count(run.samples)} files (${split}${measuredStamp(run, false)}). Some of the malicious files were written for this benchmark. Layer A is obvious payloads: curl | bash, base64 exec, reverse shell. Layer C is semantic attacks: natural-language instructions, social engineering.${noB ? " The corpus has no Layer B (obfuscated) samples." : ""}`;
+    ? `一份內部、標註過的 SKILL.md 語料，共 ${count(run.samples)} 個檔案（${split}${measuredStamp(run, true, true)}）。其中一部分惡意樣本是專門為這個 benchmark 手寫的。Layer A 是明顯的惡意 payload，像 curl | bash、base64 執行、reverse shell。Layer C 是語意型攻擊，像用自然語言下指令、社交工程。`
+    : `An internal, labeled SKILL.md corpus of ${count(run.samples)} files (${split}${measuredStamp(run, false)}). Some of the malicious files were written for this benchmark. Layer A is obvious payloads: curl | bash, base64 exec, reverse shell. Layer C is semantic attacks: natural-language instructions, social engineering.`;
 }
 
 function skillEnforceNote(run: BenchmarkMeasurement, zh: boolean): string {
-  const e = run.enforce;
-  if (e === null) return zh ? "這次量測沒有記錄 enforce 車道 的數字。" : "This measurement records no enforce-lane figure.";
-  return zh
-    ? `enforce 車道 只載入 stable 規則，要開封鎖就用這一條。它在 ${count(e.attacks)} 個惡意樣本中偵測到 ${count(e.detected)} 個（${pct(e.recall)}）。這次量測沒有逐層的 enforce 數字。`
-    : `The enforce lane loads stable rules only, and it's the one to run with blocking on. It detects ${count(e.detected)} of the ${count(e.attacks)} malicious samples (${pct(e.recall)}). The measurement has no per-layer enforce split.`;
+  if (run.enforce === null) return zh ? "這次量測沒有記錄 enforce 車道的數字。" : "This measurement records no enforce-lane figure.";
+  return zh ? "逐層的數字只量了 hunt 車道。" : "The per-layer figures are for the hunt lane only.";
 }
 
 function LayerBar({ name, value, desc, width, benign = false }: { name: string; value: string; desc: string; width: number; benign?: boolean }) {

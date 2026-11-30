@@ -21,7 +21,8 @@ export const LICENSE_DOC = `${REPO}/blob/main/LICENSE`;
 /** Date of the "Continuity" section in GOVERNANCE.md that the status rows quote. */
 export const GOVERNANCE_AS_OF = "2026-11-11";
 export const MCP_COMMAND = "npx -y agent-threat-rules mcp";
-/** DOI of the paper that sets out why ATR exists; the one to cite for the project. */
+/** DOI of the preprint "The Collapse of Trust", which sets out why ATR exists. It is the
+ * paper's DOI, not the specification's: the specification is cited by version and date. */
 export const PROJECT_DOI = "10.5281/zenodo.19178002";
 
 /* ── Page description (search results and link previews) ────────────── */
@@ -198,7 +199,7 @@ export const INSTRUMENTS_TEXT = {
   frequency: { zh: "發生頻率", en: "frequency" },
   severity: { zh: "一次的損失", en: "loss per incident" },
   expected: { zh: "一年的預期損失", en: "expected loss per year" },
-  merged: { zh: "這些組織的維護者審過之後，合併了 ATR", en: "Maintainers at these organisations reviewed ATR and merged it" },
+  merged: { zh: "我們把 ATR 送進這些組織的開源專案，對方維護者看過以後合併了", en: "We sent ATR to these organisations' open-source projects, and each project's own maintainers reviewed and merged it" },
   mergedLink: { zh: "每一筆的合併紀錄", en: "Every merge, with evidence" },
 } as const;
 
@@ -357,7 +358,7 @@ export const NATIONS = {
 
 /* ── § 5: in public ─────────────────────────────────────────────────── */
 
-export type PublicationKind = "release" | "paper" | "spec" | "draft";
+export type PublicationKind = "release" | "preprint" | "spec" | "draft";
 
 export interface Publication {
   /** YYYY-MM or YYYY-MM-DD; empty for a draft that has not been published. */
@@ -380,7 +381,7 @@ export const PUBLIC = {
   publishedTitle: { zh: "已發表與草稿", en: "Published and in draft" },
   kinds: {
     release: { zh: "發版", en: "Release" },
-    paper: { zh: "論文", en: "Paper" },
+    preprint: { zh: "預印本", en: "Preprint" },
     spec: { zh: "規格", en: "Specification" },
     draft: { zh: "草稿", en: "Draft" },
   },
@@ -390,12 +391,12 @@ export const PUBLIC = {
   allResearch: { zh: "全部研究與數字", en: "All research and figures" },
 } as const;
 
-// The three papers are described in full on the research page; this register
-// lists them with their identifiers. Dates are the Zenodo publication months.
+// The three preprints are described in full on the research page; this register
+// lists them with the titles, type and identifiers Zenodo records (checked 2026-11-30).
 export const PAPERS: ReadonlyArray<Publication> = [
   {
     date: "2026-04",
-    kind: "paper",
+    kind: "preprint",
     title: {
       zh: "信任的崩塌：自主 AI Agent 時代的安全架構",
       en: "The Collapse of Trust: Security Architecture for the Age of Autonomous AI Agents",
@@ -405,17 +406,17 @@ export const PAPERS: ReadonlyArray<Publication> = [
   },
   {
     date: "2026-04",
-    kind: "paper",
+    kind: "preprint",
     title: {
-      zh: "A Large-Scale Security Audit of the AI Agent Ecosystem",
-      en: "A Large-Scale Security Audit of the AI Agent Ecosystem",
+      zh: "96,096 Skills, 751 Malware: A Large-Scale Security Audit of the AI Agent Ecosystem",
+      en: "96,096 Skills, 751 Malware: A Large-Scale Security Audit of the AI Agent Ecosystem",
     },
     href: "https://doi.org/10.5281/zenodo.19476480",
     doi: "10.5281/zenodo.19476480",
   },
   {
     date: "2026-04",
-    kind: "paper",
+    kind: "preprint",
     title: {
       zh: "30 CVEs in 60 Days: The Model Context Protocol Attack Surface",
       en: "30 CVEs in 60 Days: The Model Context Protocol Attack Surface",
@@ -464,7 +465,7 @@ export const STATUS_ROWS: ReadonlyArray<StatusRow> = [
   {
     item: { zh: "ATR Rules", en: "ATR Rules" },
     today: { zh: "{n} 條生效規則，版本 {v}，MIT 授權", en: "{n} effective rules, version {v}, MIT licensed" },
-    missing: { zh: "正確的框架對照（現有的有已知錯誤，正在重做）", en: "Some framework mappings have known errors and are being redone" },
+    missing: { zh: "正確的框架對應（現有的有已知錯誤，正在重做）", en: "Some framework mappings have known errors and are being redone" },
   },
   {
     item: { zh: "ATR Eval", en: "ATR Eval" },
@@ -584,7 +585,7 @@ export const FORM = {
   submit: { zh: "寄出申請", en: "Send application" },
   github: { zh: "改用 GitHub 申請（公開）", en: "Apply on GitHub instead (public)" },
   note: {
-    zh: "申請會寄到 ATR 主要維護者的信箱，你填的資料只用來處理這次申請。沒通過的，六個月內刪除。改用 GitHub 申請的話，內容是公開的。",
+    zh: "申請會寄到 ATR 首席維護者的信箱，你填的資料只用來處理這次申請。沒通過的，六個月內刪除。改用 GitHub 申請的話，內容是公開的。",
     en: "Your application goes by email to ATR's lead maintainer, and your details are used only to handle it. Applications that are not accepted are deleted within six months. If you apply on GitHub instead, the application is a public issue.",
   },
   privacy: { zh: "資料怎麼處理", en: "How data is handled" },

@@ -68,7 +68,7 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
             </h3>
             <p className="text-sm text-stone leading-relaxed mb-3">
               {zh
-                ? "任何引擎都可以實作這個標準，這條路是給正在實作的人。表單是結構化的，5 分鐘填完。需要 spec 導讀、設計審查、你那個語言的範例程式碼，或合規框架對照，就走這條。維護者七天內回覆。"
+                ? "任何引擎都可以實作這個標準，這條路是給正在實作的人。表單是結構化的，5 分鐘填完。需要 spec 導讀、設計審查、你那個語言的範例程式碼，或合規框架對應，就走這條。維護者七天內回覆。"
                 : "Any engine may implement the standard. This path is for the people building one. The intake form is structured and takes five minutes. Use it when you need a spec walkthrough, a design review, sample code for your language, or a mapping to compliance frameworks. Maintainers respond within seven days."}
             </p>
             <a

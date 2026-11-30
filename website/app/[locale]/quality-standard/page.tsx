@@ -295,7 +295,6 @@ function SupportWord({ v, zh }: { v: Support; zh: boolean }) {
 // figure carries an explicit "as of" date. Re-verify against data/stats.json
 // before citing externally — rule/scan counts move.
 const EVIDENCE = [
-  { stat: "Merged", statZh: "已合併", label: "ATR rule pack merged into cisco-ai-defense/skill-scanner (PR #99, 2026-04-22)", labelZh: "ATR 規則包已合併進 cisco-ai-defense/skill-scanner（PR #99，2026-04-22）" },
   { stat: "101,280", statZh: "101,280", label: "Real agent skills and MCP definitions scanned across 5 registries (engine v2.0.0, as of 2026-04-13)", labelZh: "在 5 個 registry 掃描過的真實 agent skill 與 MCP 定義（engine v2.0.0，截至 2026-04-13）" },
   { stat: "1,434", statZh: "1,434", label: "Items flagged by that scan (as of 2026-04-13)", labelZh: "那次掃描標記出的項目（截至 2026-04-13）" },
   { stat: "Withdrawn", statZh: "已撤回", label: "Per-lane false-positive rates, withdrawn pending re-measurement", labelZh: "各車道的誤報率，已撤回，等重新量測" },
