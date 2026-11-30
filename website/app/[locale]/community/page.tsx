@@ -131,11 +131,6 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
               <Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
             </a>
           </div>
-          <p className="mt-3 text-[13px] text-stone max-w-[560px]">
-            {zh ? "利益揭露：ATR 首席維護者林冠辛創辦並控制 PANGUARD AI, INC.，這家公司販售以 ATR 為基礎的 AI agent 資安產品。在這裡貢獻的成果以 MIT 授權釋出，任何人都能使用，包括這家公司。兩者如何區隔，寫在" : "Interests: ATR's lead maintainer, Adam Lin, founded and controls PANGUARD AI, INC., which sells AI agent security products built on ATR. Work contributed here is MIT-licensed and anyone may use it, including that company. How the two are kept apart is on the "}
-            <a href={`/${locale}/governance`} className="text-blue hover:underline underline-offset-4">{zh ? "治理頁" : "governance page"}</a>
-            {zh ? "。" : "."}
-          </p>
         </div>
         <div className="self-end border-t border-fog pt-4 font-data text-[11.5px] leading-[1.7] text-stone">
           <div className="text-ink mb-2">{zh ? "名錄 · 2026 年 11 月開放" : "Directory · opened November 2026"}</div>
