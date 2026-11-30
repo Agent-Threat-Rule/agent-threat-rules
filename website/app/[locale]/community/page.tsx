@@ -32,7 +32,10 @@ const REPO = "https://github.com/Agent-Threat-Rule/agent-threat-rules";
 const DISCUSSIONS = `${REPO}/discussions`;
 const GOOD_FIRST = 'is:open label:"good first issue"';
 
-const FIRST_STEPS: ReadonlyArray<{ time: { en: string; zh: string }; what: { en: string; zh: string }; href: string }> = [
+/** Run on a file of your own; the same command is in the pinned Slack welcome. */
+const SCAN_COMMAND = "npx -y agent-threat-rules@latest scan yourfile";
+
+const FIRST_STEPS: ReadonlyArray<{ time: { en: string; zh: string }; what: { en: string; zh: string }; href: string; command?: string }> = [
   {
     time: { en: "5 min", zh: "5 分鐘" },
     what: { en: "Report something ATR flagged by mistake. A confirmed report counts as a contribution.", zh: "回報 ATR 誤判的正常內容。確認成立就算一次貢獻。" },
@@ -40,6 +43,12 @@ const FIRST_STEPS: ReadonlyArray<{ time: { en: string; zh: string }; what: { en:
   },
   {
     time: { en: "10 min", zh: "10 分鐘" },
+    what: { en: "Scan an MCP config or a SKILL.md of your own, and tell us what it got wrong.", zh: "掃一份你自己的 MCP 設定或 SKILL.md，告訴我們它哪裡判錯了。" },
+    href: `${REPO}/issues/new/choose`,
+    command: SCAN_COMMAND,
+  },
+  {
+    time: { en: "15 min", zh: "15 分鐘" },
     what: { en: "Submit an attack sample with a harmless look-alike. No setup needed.", zh: "交一個攻擊樣本，附一段長得像但無害的對照。不用裝任何東西。" },
     href: `${REPO}/issues/new?template=red-team-probe.yml`,
   },
@@ -195,6 +204,9 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
                   {pick(step.what)}
                   <Sign name="diple" size={10} className="ml-1.5 align-[-1px] text-blue" />
                 </a>
+                {step.command && (
+                  <code className="mt-2 block w-fit max-w-full border border-fog bg-white px-2.5 py-1.5 font-data text-[11.5px] text-ink whitespace-nowrap overflow-x-auto" data-nophrase="">{step.command}</code>
+                )}
               </dd>
             </div>
           ))}
