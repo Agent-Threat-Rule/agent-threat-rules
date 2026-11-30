@@ -10,6 +10,8 @@ import { Sign } from "@/components/Sign";
 import workgroups from "@/data/workgroups.json";
 import { SLACK_INTAKE_FORM } from "@/lib/community-links";
 import { STAGES } from "@/lib/community-path";
+import { BUILDERS, CONTEXT, INVITATION } from "@/lib/community-context";
+import { PrecedentTimeline } from "@/components/lab/PrecedentTimeline";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -21,10 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     locale,
     path: "/community",
     title: locale === "zh" ? "社群" : "Community",
-    description:
-      locale === "zh"
-        ? "維護 ATR 的人：維護者和貢獻者，還有 GitHub 上的貢獻紀錄。TSC 籌組中。"
-        : "The people who maintain ATR: maintainers and contributors, and the contributions GitHub records. The TSC is being formed.",
+    description: locale === "zh" ? `${CONTEXT.title.zh}。${CONTEXT.seed.zh}` : `${CONTEXT.title.en}. ${CONTEXT.seed.en}`,
   });
 }
 
@@ -113,14 +112,12 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       <SheetRow grid>
       <section className="grid lg:grid-cols-[1.3fr_1fr] gap-12 px-6 md:px-14 pt-24 pb-20">
         <div>
-          <div className="font-data text-[11px] uppercase tracking-[0.1em] text-stone mb-6">{zh ? "社群" : "Community"}</div>
+          <div className="font-data text-[11px] uppercase tracking-[0.1em] text-stone mb-6">{pick(CONTEXT.kicker)}</div>
           <h1 className="text-[32px] md:text-[48px] leading-[1.1] tracking-[-0.01em] font-medium text-ink max-w-[620px] text-balance">
-            {zh ? "維護 ATR 的人" : "The people who maintain ATR"}
+            {pick(CONTEXT.title)}
           </h1>
           <p className="mt-6 text-[17px] leading-[1.6] text-graphite max-w-[560px] text-pretty">
-            {zh
-              ? "貢獻者寫規則，也審規則。誰都可以提 issue 和 pull request，但只有握有 repo 權限的維護者能合併。專家要在書面同意後才會列在這裡，目前還沒有。"
-              : "Contributors write and review rules. Anyone may open issues and pull requests; only maintainers with repository permission can merge. Experts will be listed here once they agree in writing; none are listed yet."}
+            {pick(CONTEXT.premise)}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <a href={SLACK_INTAKE_FORM} target="_blank" rel="noopener noreferrer" className="bg-ink text-paper px-5 py-2.5 text-[14px] hover:opacity-90 transition-opacity">
@@ -129,16 +126,11 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
             <a href={`/${locale}/community/join`} className="border border-ink text-ink px-5 py-2.5 text-[14px] hover:bg-white transition-colors">
               {zh ? "申請加入" : "Apply to join"}
             </a>
-            <a href="#start" className="text-[14px] text-blue hover:underline underline-offset-4">
-              {zh ? "從哪裡開始" : "Where to start"}
+            <a href="#invitation" className="text-[14px] text-blue hover:underline underline-offset-4">
+              {pick(INVITATION.label)}
               <Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
             </a>
           </div>
-          <p className="mt-4 text-[13px] text-stone max-w-[560px]">
-            {zh
-              ? "下面是目前可以做的題目，任何人都可以直接開 issue 或 PR。做完的題目會自動從清單消失。想列在名錄裡，再申請加入。"
-              : "Below are problems you can work on now. Anyone can open an issue or a pull request. Solved problems drop off the list automatically. To be listed in the directory, apply to join."}
-          </p>
           <p className="mt-3 text-[13px] text-stone max-w-[560px]">
             {zh ? "利益揭露：ATR 首席維護者林冠辛創辦並控制 PANGUARD AI, INC.，這家公司販售以 ATR 為基礎的 AI agent 資安產品。在這裡貢獻的成果以 MIT 授權釋出，任何人都能使用，包括這家公司。兩者如何區隔，寫在" : "Interests: ATR's lead maintainer, Adam Lin, founded and controls PANGUARD AI, INC., which sells AI agent security products built on ATR. Work contributed here is MIT-licensed and anyone may use it, including that company. How the two are kept apart is on the "}
             <a href={`/${locale}/governance`} className="text-blue hover:underline underline-offset-4">{zh ? "治理頁" : "governance page"}</a>
@@ -155,30 +147,52 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       </SheetRow>
 
       <SheetRow>
-      <section id="path" className="px-6 md:px-14 py-20 scroll-mt-24">
-        <SectionHead
-          mark="§1"
-          label={zh ? "參與的路" : "The path"}
-          title={zh ? "從訪客到 Lab 成員，五個階段" : "Five stages, from visitor to Lab member"}
-          body={zh ? "每一階寫了怎麼進來、做什麼、誰決定。不必照順序走完，停在哪一階都可以。" : "Each stage says how you get in, what you do there and who decides. You do not have to go through all of them; stopping at any stage is fine."}
-        />
-        <div className="border-t border-ink">
-          <div className="hidden md:grid grid-cols-[40px_190px_1fr_1fr_1fr] gap-x-6 py-2.5 border-b border-fog text-[13px] text-stone">
-            <span />
-            <span>{zh ? "階段" : "Stage"}</span>
-            <span>{zh ? "怎麼進來" : "How you get in"}</span>
-            <span>{zh ? "做什麼" : "What you do"}</span>
-            <span>{zh ? "誰決定" : "Who decides"}</span>
+      <section className="px-6 md:px-14 py-16 md:py-20">
+        <PrecedentTimeline locale={locale} thisYear={new Date().getUTCFullYear()} />
+        <div className="mt-12 grid lg:grid-cols-[1.3fr_1fr] gap-8 lg:gap-12">
+          <p className="font-title text-[20px] md:text-[23px] leading-[1.6] text-ink max-w-[680px]">{pick(CONTEXT.seed)}</p>
+          <div className="self-end text-[14px] leading-[1.7] text-stone">
+            <p>
+              {pick(CONTEXT.status)}{" "}
+              <a href={`/${locale}/governance`} className="text-blue hover:underline underline-offset-4">{zh ? "治理頁" : "Governance"}</a>
+            </p>
+            <p className="mt-2">
+              <a href={`/${locale}/lab`} className="text-blue hover:underline underline-offset-4">
+                {pick(CONTEXT.lab)}
+                <Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
+              </a>
+            </p>
           </div>
-          {STAGES.map((stage, i) => (
-            <div key={stage.key} className="grid md:grid-cols-[40px_190px_1fr_1fr_1fr] gap-x-6 gap-y-1 py-4 border-b border-fog text-[14px] leading-[1.6]">
-              <span className="font-data text-[11px] text-mist pt-0.5">{i + 1}</span>
-              <a href={stage.href.startsWith("#") ? stage.href : `/${locale}${stage.href}`} className="text-[15px] text-ink hover:underline underline-offset-4">{pick(stage.name)}</a>
-              <span className="text-graphite">{pick(stage.entry)}</span>
-              <span className="text-graphite">{pick(stage.work)}</span>
-              <span className="text-stone">{pick(stage.decides)}</span>
-            </div>
-          ))}
+        </div>
+      </section>
+      </SheetRow>
+
+      <SheetRow>
+      <section id="invitation" className="px-6 md:px-14 py-20 scroll-mt-24">
+        <SectionHead mark="§1" label={pick(INVITATION.label)} title={pick(INVITATION.title)} body={pick(INVITATION.body)} />
+        <div className="grid lg:grid-cols-[1.25fr_1fr] gap-12 lg:gap-16">
+          <dl className="border-t border-ink">
+            {INVITATION.to.map((row) => (
+              <div key={row.who.en} className="border-b border-fog py-5">
+                <dt className="text-[13px] text-stone">{pick(row.who)}</dt>
+                <dd className="mt-1.5 font-title text-[19px] md:text-[21px] leading-[1.5] text-ink">{pick(row.ask)}</dd>
+              </div>
+            ))}
+          </dl>
+          <div>
+            <div className="text-[13px] text-stone">{pick(INVITATION.waysTitle)}</div>
+            <ul className="mt-3 border-t border-ink">
+              {INVITATION.ways.map((way) => (
+                <li key={way.path} className="border-b border-fog py-4">
+                  <a href={`/${locale}${way.path}`} className="text-[16px] text-ink hover:underline underline-offset-4">
+                    {pick(way.what)}
+                    <Sign name="diple" size={10} className="ml-1.5 align-[-1px] text-blue" />
+                  </a>
+                  <p className="mt-1 text-[13.5px] leading-[1.6] text-stone">{pick(way.note)}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
       </SheetRow>
@@ -187,7 +201,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       <section id="start" className="px-6 md:px-14 py-20 grid lg:grid-cols-[1fr_1.4fr] gap-12 scroll-mt-24">
         <SectionHead
           mark="§2"
-          label={zh ? "從哪裡開始" : "Where to start"}
+          label={pick(BUILDERS.label)}
           title={zh ? "照你有的時間，挑第一件事" : "Pick a first thing for the time you have"}
           body={
             zh
@@ -215,9 +229,38 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       </SheetRow>
 
       <SheetRow>
-      <section className="px-6 md:px-14 py-20">
+      <section id="path" className="px-6 md:px-14 py-20 scroll-mt-24">
         <SectionHead
           mark="§3"
+          label={zh ? "參與的路" : "The path"}
+          title={zh ? "從訪客到 Lab 成員，五個階段" : "Five stages, from visitor to Lab member"}
+          body={zh ? "每一階寫了怎麼進來、做什麼、誰決定。不必照順序走完，停在哪一階都可以。來審查方法或談合作的專家不用照這張表走，直接看上面的邀請。" : "Each stage says how you get in, what you do there and who decides. You do not have to go through all of them; stopping at any stage is fine. Experts who come to review the methods or to discuss working together need not follow this table: see the invitation above."}
+        />
+        <div className="border-t border-ink">
+          <div className="hidden md:grid grid-cols-[40px_190px_1fr_1fr_1fr] gap-x-6 py-2.5 border-b border-fog text-[13px] text-stone">
+            <span />
+            <span>{zh ? "階段" : "Stage"}</span>
+            <span>{zh ? "怎麼進來" : "How you get in"}</span>
+            <span>{zh ? "做什麼" : "What you do"}</span>
+            <span>{zh ? "誰決定" : "Who decides"}</span>
+          </div>
+          {STAGES.map((stage, i) => (
+            <div key={stage.key} className="grid md:grid-cols-[40px_190px_1fr_1fr_1fr] gap-x-6 gap-y-1 py-4 border-b border-fog text-[14px] leading-[1.6]">
+              <span className="font-data text-[11px] text-mist pt-0.5">{i + 1}</span>
+              <a href={stage.href.startsWith("#") ? stage.href : `/${locale}${stage.href}`} className="text-[15px] text-ink hover:underline underline-offset-4">{pick(stage.name)}</a>
+              <span className="text-graphite">{pick(stage.entry)}</span>
+              <span className="text-graphite">{pick(stage.work)}</span>
+              <span className="text-stone">{pick(stage.decides)}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+      </SheetRow>
+
+      <SheetRow>
+      <section className="px-6 md:px-14 py-20">
+        <SectionHead
+          mark="§4"
           label={zh ? "現在在做什麼" : "Being worked on now"}
           title={zh ? "各區的進行中與缺人的工作" : "What is in progress, and where help is needed"}
           body={
@@ -289,7 +332,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       <SheetRow>
       <section className="px-6 md:px-14 py-20">
         <SectionHead
-          mark="§4"
+          mark="§5"
           label={zh ? "GitHub 貢獻紀錄" : "On GitHub"}
           title={zh ? "在 repo 裡留下貢獻的人" : "People with contributions in the repository"}
           body={
@@ -324,7 +367,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       <SheetRow>
       <section className="px-6 md:px-14 py-20 grid lg:grid-cols-[1fr_1.4fr] gap-12">
         <SectionHead
-          mark="§5"
+          mark="§6"
           label={zh ? "工作組" : "Working groups"}
           title={zh ? "三個規劃中的工作組，都還沒成立" : "Three planned working groups, none formed yet"}
           body={zh ? "這三組是規劃，目前都還沒成立，也沒有負責人。成立的條件寫在治理頁：三個以上彼此獨立的實作者提出同樣的需求。在那之前，相關的工作都在 GitHub 上非同步進行。" : "These are planned, not running: none has formed and none has a lead. The governance page sets the condition for starting one, three or more independent implementers asking for the same thing. Until then the work happens asynchronously on GitHub."}
@@ -347,7 +390,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       <SheetRow>
       <section className="px-6 md:px-14 py-20 grid lg:grid-cols-[1fr_1.4fr] gap-12">
         <SectionHead
-          mark="§6"
+          mark="§7"
           label={zh ? "成員會收到什麼" : "What members get"}
           title={zh ? "只承諾做得到的事" : "Only promises that can be kept"}
         />

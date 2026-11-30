@@ -6,6 +6,7 @@ import { SectionHead } from "@/components/SectionHead";
 import { SheetRow } from "@/components/Sheet";
 import Phrased from "@/components/Phrased";
 import { MAINTAINER_APPLICATION, SLACK_INTAKE_FORM } from "@/lib/community-links";
+import { CONTEXT } from "@/lib/community-context";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -161,6 +162,10 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
       <h1 className="text-[32px] md:text-[48px] leading-[1.1] tracking-[-0.01em] font-medium text-ink text-balance">
         {zh ? "加入 ATR 社群" : "Join the ATR community"}
       </h1>
+      <p className="mt-5 font-title text-[19px] md:text-[21px] leading-[1.6] text-ink max-w-[680px]">
+        {pick(CONTEXT.seed)}{" "}
+        <Link href={`${prefix}/community`} className="font-body text-[14px] text-blue hover:underline underline-offset-4 whitespace-nowrap">{zh ? "為什麼是現在" : "Why now"}</Link>
+      </p>
       <p className="mt-5 text-[17px] leading-[1.6] text-graphite max-w-[620px] text-pretty">
         {zh
           ? "ATR 是一份開放標準，由寫規則的人與用規則做決策的人一起維護。加入免費。機構會員是另一回事，目前還沒開放。"

@@ -46,7 +46,7 @@ export const STAGES: ReadonlyArray<Stage> = [
     key: "maintainer",
     name: { en: "Maintainer", zh: "維護者" },
     entry: { en: "Apply once your merged work meets the criteria.", zh: "合併過的貢獻達到條件後提出申請。" },
-    work: { en: "Review pull requests, and later merge them.", zh: "審 pull request，之後才能合併。" },
+    work: { en: "Review pull requests first; after three months, merge them too.", zh: "先審 pull request，三個月後才能合併。" },
     decides: { en: "Every current maintainer has to approve.", zh: "現任維護者全體同意。" },
     href: "/community/join#maintainer",
   },
