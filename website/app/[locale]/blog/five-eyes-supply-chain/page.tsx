@@ -111,7 +111,7 @@ export default async function FiveEyesPostPage({
 
           <h2 className="font-display text-xl font-bold text-ink pt-4">跑起來</h2>
           <pre className="bg-ink text-paper font-data text-[13px] p-4 overflow-x-auto">
-            <code>npm install -g agent-threat-rules@3.5.0{"\n"}npx agent-threat-rules scan .</code>
+            <code>npm install -g agent-threat-rules{"\n"}npx agent-threat-rules scan .</code>
           </pre>
           <p>
             把路徑換成你的 skill 目錄或 MCP 設定就能跑。掃到不是你自己寫的元件被標記，就先別信它，
@@ -125,7 +125,7 @@ export default async function FiveEyesPostPage({
                 href="https://www.cyber.gov.au/business-government/secure-design/artificial-intelligence/careful-adoption-of-agentic-ai-services"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 Five Eyes: Careful Adoption of Agentic AI Services (2026-04-30)
               </a>
@@ -133,7 +133,7 @@ export default async function FiveEyesPostPage({
             <li>
               <Link
                 href={`/${locale}/research`}
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 ATR: large-scale ecosystem scan of agent skills and MCP definitions
               </Link>
@@ -198,7 +198,7 @@ export default async function FiveEyesPostPage({
 
           <h2 className="font-display text-xl font-bold text-ink pt-4">Run it</h2>
           <pre className="bg-ink text-paper font-data text-[13px] p-4 overflow-x-auto">
-            <code>npm install -g agent-threat-rules@3.5.0{"\n"}npx agent-threat-rules scan .</code>
+            <code>npm install -g agent-threat-rules{"\n"}npx agent-threat-rules scan .</code>
           </pre>
           <p>
             Change the path to your skill directory or MCP config and run it. If it flags a component
@@ -213,7 +213,7 @@ export default async function FiveEyesPostPage({
                 href="https://www.cyber.gov.au/business-government/secure-design/artificial-intelligence/careful-adoption-of-agentic-ai-services"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 Five Eyes: Careful Adoption of Agentic AI Services (2026-04-30)
               </a>
@@ -221,7 +221,7 @@ export default async function FiveEyesPostPage({
             <li>
               <Link
                 href={`/${locale}/research`}
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 ATR: large-scale ecosystem scan of agent skills and MCP definitions
               </Link>

@@ -72,12 +72,12 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
         <div className="text-[13px] text-stone mb-3">{t(locale, "research.label")}</div>
       </Reveal>
       <Reveal delay={0.1}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.12] tracking-[-0.01em] font-medium mb-2">
+        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium mb-5">
           {t(locale, "research.heading")}
         </h1>
       </Reveal>
       <Reveal delay={0.2}>
-        <p className="text-base text-stone font-light mb-10">
+        <p className="text-base text-stone mb-10">
           {t(locale, "research.sub")}
         </p>
       </Reveal>
@@ -172,7 +172,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
 
       {/* Benchmarks */}
       <Reveal>
-        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-1 mt-10">{t(locale, "research.benchmarks")}</h2>
+        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16">{t(locale, "research.benchmarks")}</h2>
         <p className="text-sm text-stone mb-6">{t(locale, "research.benchmarks.sub")}</p>
       </Reveal>
       {pintRun && selfTestRun && (
@@ -235,7 +235,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
 
       {/* Ecosystem Scan Data */}
       <Reveal>
-        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-1 mt-10">{t(locale, "research.scan")}</h2>
+        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16">{t(locale, "research.scan")}</h2>
         <p className="text-sm text-stone mb-6">{t(locale, "research.scan.sub")}</p>
       </Reveal>
       <Reveal delay={0.1}>
@@ -310,7 +310,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
 
       {/* Methodology */}
       <Reveal>
-        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-1 mt-10">
+        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16">
           {locale === "zh" ? "數字怎麼來的" : "How the numbers are made"}
         </h2>
         <p className="text-sm text-stone mb-6">
@@ -378,7 +378,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
 
       {/* External Citations */}
       <Reveal>
-        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-1 mt-10">
+        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16">
           {locale === "zh" ? "外部引用" : "External citations"}
         </h2>
         <p className="text-sm text-stone mb-6">
@@ -431,7 +431,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
 
       {/* Upcoming Research */}
       <Reveal>
-        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-1 mt-10">
+        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16">
           {locale === "zh" ? "接下來的研究" : "What's next"}
         </h2>
         <p className="text-sm text-stone mb-6">
@@ -447,7 +447,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
               <div className="font-display text-sm md:text-base font-semibold text-ink">
                 {locale === "zh" ? "Tier 3 行為評估層" : "Tier 3 Behavioral Evaluator"}
               </div>
-              <span className="font-data text-[10px] text-blue bg-ink/10 px-2 py-0.5  uppercase tracking-wide">
+              <span className="font-data text-[12px] text-blue bg-ink/10 px-2 py-0.5  uppercase tracking-wide">
                 {locale === "zh" ? "進行中" : "In progress"}
               </span>
             </div>
@@ -462,7 +462,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
               <div className="font-display text-sm md:text-base font-semibold text-ink">
                 {locale === "zh" ? "Tier 4：LLM 判定，再寫回規則" : "Tier 4: LLM judge, written back into rules"}
               </div>
-              <span className="font-data text-[10px] text-stone bg-stone/10 px-2 py-0.5  uppercase tracking-wide">
+              <span className="font-data text-[12px] text-stone bg-stone/10 px-2 py-0.5  uppercase tracking-wide">
                 {locale === "zh" ? "設計中" : "Design"}
               </span>
             </div>
@@ -477,7 +477,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
               <div className="font-display text-sm md:text-base font-semibold text-ink">
                 {locale === "zh" ? "轉成 Sigma / YARA" : "Sigma / YARA output"}
               </div>
-              <span className="font-data text-[10px] text-stone bg-stone/10 px-2 py-0.5  uppercase tracking-wide">
+              <span className="font-data text-[12px] text-stone bg-stone/10 px-2 py-0.5  uppercase tracking-wide">
                 {locale === "zh" ? "部分可用" : "Partly available"}
               </span>
             </div>
@@ -492,7 +492,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
               <div className="font-display text-sm md:text-base font-semibold text-ink">
                 {locale === "zh" ? "訓練期和 runtime 之間的斷層" : "The gap between training and runtime"}
               </div>
-              <span className="font-data text-[10px] text-stone bg-stone/10 px-2 py-0.5  uppercase tracking-wide">
+              <span className="font-data text-[12px] text-stone bg-stone/10 px-2 py-0.5  uppercase tracking-wide">
                 {locale === "zh" ? "開放問題" : "Open problem"}
               </span>
             </div>
@@ -516,7 +516,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
 
       {/* Limitations */}
       <Reveal>
-        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-1 mt-10">{t(locale, "research.limits")}</h2>
+        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16">{t(locale, "research.limits")}</h2>
         <p className="text-sm text-stone mb-6">{t(locale, "research.limits.sub")}</p>
       </Reveal>
       <Reveal delay={0.1}>
@@ -569,7 +569,7 @@ function SkillBenchmark({ run, zh }: { run: BenchmarkMeasurement; zh: boolean })
   return (
     <>
       <Reveal>
-        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-1 mt-10">
+        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16">
           {zh ? "SKILL.md 偵測基準" : "SKILL.md detection benchmark"}
         </h2>
         <p className="text-sm text-stone mb-6">

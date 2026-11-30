@@ -43,12 +43,12 @@ export default async function GovernancePage({
         </div>
       </Reveal>
       <Reveal delay={0.05}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.12] tracking-[-0.01em] font-medium text-ink mb-4">
+        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink mb-5">
           {zh ? "ATR 怎麼治理，都寫在公開紀錄裡。" : "Governance is on the public record."}
         </h1>
       </Reveal>
       <Reveal delay={0.1}>
-        <p className="text-base text-stone font-light max-w-[640px] leading-[1.8] mb-12">
+        <p className="text-base text-stone max-w-[640px] leading-[1.8] mb-12">
           {zh
             ? "誰在維護、規則怎麼進來、spec 怎麼改、首席維護者有什麼利益衝突，全部寫在這一頁，也都能在 GitHub 上查。ATR 是 MIT 授權的開放標準，不隸屬任何公司。"
             : "This page says who maintains ATR, how a rule gets in, how the spec changes and what conflicts the lead maintainer has. All of it can be checked on GitHub. ATR is an MIT-licensed open standard, and no company owns it."}

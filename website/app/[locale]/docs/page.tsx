@@ -89,10 +89,10 @@ export default async function DocsOverviewPage({ params }: { params: Promise<{ l
         <div className="mt-5 grid sm:grid-cols-2 border-t border-l border-fog">
           {DOCS_SECTIONS.map((s) => (
             <Link key={s.key} href={`${prefix}${s.links[0].path}`} className="p-6 border-r border-b border-fog bg-white/40 hover:bg-white transition-colors">
-              <div className="font-data text-[11px] text-mist">{s.numeral}.</div>
+              <div className="font-data text-[12px] text-mist">{s.numeral}.</div>
               <div className="mt-1 text-[16px] text-ink">{pick(s.label, locale)}</div>
               <p className="mt-2 text-[13px] leading-[1.6] text-stone">{pick(SECTION_NOTES[s.key], locale)}</p>
-              <div className="mt-3 font-data text-[10.5px] text-mist">{s.links.length} {zh ? "頁" : s.links.length === 1 ? "page" : "pages"}</div>
+              <div className="mt-3 font-data text-[12px] text-mist">{s.links.length} {zh ? "頁" : s.links.length === 1 ? "page" : "pages"}</div>
             </Link>
           ))}
         </div>
@@ -107,8 +107,8 @@ export default async function DocsOverviewPage({ params }: { params: Promise<{ l
             { href: "/rules/index.csv", label: "rules/index.csv", note: zh ? "同一份資料的 CSV" : "The same data as CSV" },
           ].map((x) => (
             <li key={x.href} className="flex justify-between gap-4 py-3 border-b border-fog">
-              <a href={x.href} className="font-data text-[12.5px] text-blue hover:underline underline-offset-4">{x.label}</a>
-              <span className="text-[12.5px] text-stone">{x.note}</span>
+              <a href={x.href} className="font-data text-[13px] text-blue hover:underline underline-offset-4">{x.label}</a>
+              <span className="text-[13px] text-stone">{x.note}</span>
             </li>
           ))}
         </ul>

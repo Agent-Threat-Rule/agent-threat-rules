@@ -95,7 +95,7 @@ export default async function CharterPage({
           {t(locale, "charter.title")}
         </h1>
         <p
-          className="text-base md:text-xl text-graphite leading-snug mb-6"
+          className="text-base md:text-[18px] text-graphite leading-[1.7] mb-6"
           style={{ fontFamily: "var(--font-body)", maxWidth: "42em" }}
         >
           {t(locale, "charter.subtitle")}

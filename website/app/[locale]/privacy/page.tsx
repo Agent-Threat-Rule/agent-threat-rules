@@ -104,13 +104,13 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
         </Callout>
       )}
       {!LEGAL_DRAFT && (
-        <p className="mt-6 font-data text-[11.5px] text-stone">{zh ? `生效日 ${PRIVACY_IN_EFFECT}` : `In effect from ${PRIVACY_IN_EFFECT}`}</p>
+        <p className="mt-6 font-data text-[12px] text-stone">{zh ? `生效日 ${PRIVACY_IN_EFFECT}` : `In effect from ${PRIVACY_IN_EFFECT}`}</p>
       )}
       <div className="mt-8 max-w-[720px]">
         {SECTIONS.map((s) => (
           <section key={s.h.en} className="py-5 border-t border-fog">
             <h2 className="text-[17px] text-ink">{pick(s.h)}</h2>
-            <p className="mt-2 text-[14.5px] leading-[1.75] text-graphite">{pick(s.body)}</p>
+            <p className="mt-2 text-[15px] leading-[1.75] text-graphite">{pick(s.body)}</p>
           </section>
         ))}
       </div>

@@ -61,7 +61,7 @@ export function MemberDirectory({ members, locale }: { members: Member[]; locale
               }`}
             >
               {pick(TAB_LABELS[key])}
-              <span className="font-data text-[11px] text-stone border border-fog px-1.5 rounded-[2px] tabular-nums">{counts[key]}</span>
+              <span className="font-data text-[12px] text-stone border border-fog px-1.5 rounded-[2px] tabular-nums">{counts[key]}</span>
             </button>
           ))}
         </div>
@@ -94,9 +94,9 @@ export function MemberDirectory({ members, locale }: { members: Member[]; locale
                 <div className="w-full aspect-square bg-ash" aria-hidden="true" />
               )}
               <div className="mt-3 text-[15px] text-ink">{m.name}</div>
-              <div className="mt-0.5 text-[12.5px] leading-snug text-stone">{zh ? m.titleZh ?? m.title : m.title}</div>
-              {m.organization && <div className="mt-0.5 text-[12.5px] text-graphite">{m.organization}</div>}
-              <div className="mt-3 flex flex-wrap gap-1.5 font-data text-[10.5px] text-stone">
+              <div className="mt-0.5 text-[13px] leading-snug text-stone">{zh ? m.titleZh ?? m.title : m.title}</div>
+              {m.organization && <div className="mt-0.5 text-[13px] text-graphite">{m.organization}</div>}
+              <div className="mt-3 flex flex-wrap gap-1.5 font-data text-[12px] text-stone">
                 <span className="border border-fog px-1.5 rounded-[2px]">{pick(TIER_NOTE[m.tier])}</span>
                 {m.founding && <span className="border border-fog px-1.5 rounded-[2px]">{zh ? "創始成員" : "Founding"}</span>}
                 <span className="border border-fog px-1.5 rounded-[2px]">{m.country}</span>

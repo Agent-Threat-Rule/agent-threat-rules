@@ -139,17 +139,17 @@ export default async function Unit42SkillSupplyChainPage({
           <h2 className="font-display text-xl font-bold text-ink pt-4">來源</h2>
           <ul className="space-y-2">
             <li>
-              <a href={blogUrl} target="_blank" rel="noopener noreferrer" className="font-data text-xs text-blue hover:underline break-all">
+              <a href={blogUrl} target="_blank" rel="noopener noreferrer" className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]">
                 Palo Alto Unit 42: AI Agent Supply Chain Risks (Behavioral Integrity Verification)
               </a>
             </li>
             <li>
-              <a href={paperUrl} target="_blank" rel="noopener noreferrer" className="font-data text-xs text-blue hover:underline break-all">
+              <a href={paperUrl} target="_blank" rel="noopener noreferrer" className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]">
                 Behavioral Integrity Verification for AI Agent Skills — arXiv:2605.11770
               </a>
             </li>
             <li>
-              <a href={crosswalkUrl} target="_blank" rel="noopener noreferrer" className="font-data text-xs text-blue hover:underline break-all">
+              <a href={crosswalkUrl} target="_blank" rel="noopener noreferrer" className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]">
                 ATR → Unit 42 BIV crosswalk (7 families / 29 capabilities, per-item)
               </a>
             </li>
@@ -237,17 +237,17 @@ export default async function Unit42SkillSupplyChainPage({
           <h2 className="font-display text-xl font-bold text-ink pt-4">Sources</h2>
           <ul className="space-y-2">
             <li>
-              <a href={blogUrl} target="_blank" rel="noopener noreferrer" className="font-data text-xs text-blue hover:underline break-all">
+              <a href={blogUrl} target="_blank" rel="noopener noreferrer" className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]">
                 Palo Alto Unit 42: AI Agent Supply Chain Risks (Behavioral Integrity Verification)
               </a>
             </li>
             <li>
-              <a href={paperUrl} target="_blank" rel="noopener noreferrer" className="font-data text-xs text-blue hover:underline break-all">
+              <a href={paperUrl} target="_blank" rel="noopener noreferrer" className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]">
                 Behavioral Integrity Verification for AI Agent Skills — arXiv:2605.11770
               </a>
             </li>
             <li>
-              <a href={crosswalkUrl} target="_blank" rel="noopener noreferrer" className="font-data text-xs text-blue hover:underline break-all">
+              <a href={crosswalkUrl} target="_blank" rel="noopener noreferrer" className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]">
                 ATR → Unit 42 BIV crosswalk (7 families / 29 capabilities, per-item)
               </a>
             </li>

@@ -16,7 +16,7 @@ const SQL_COMMAND = "SELECT * FROM users WHERE name = ?";
 const SQL_DATA = "Robert'); DROP TABLE users;--";
 
 const CHIP = "min-w-0 border border-fog bg-white px-3 py-2 font-data text-[11.5px] leading-[1.6] text-graphite break-words";
-const LANE_LABEL = "text-[12.5px] text-stone";
+const LANE_LABEL = "text-[13px] text-stone";
 
 function Panel({ name, roads, how, verdict, children, className = "" }: { name: string; roads: string; how?: string; verdict: string; children: ReactNode; className?: string }) {
   return (
@@ -24,10 +24,10 @@ function Panel({ name, roads, how, verdict, children, className = "" }: { name: 
     <div className={`flex flex-col bg-white border border-ink ${className}`}>
       <div className="flex items-center justify-between gap-3 px-4 h-10 border-b border-fog">
         <span className="text-[13px] text-ink">{name}</span>
-        <span className="font-data text-[10.5px] uppercase tracking-[0.12em] text-stone">{roads}</span>
+        <span className="font-data text-[11px] uppercase tracking-[0.12em] text-stone">{roads}</span>
       </div>
       <div className="flex-1 flex flex-col justify-center gap-3 px-4 py-6">
-        {how && <p className="mb-2 text-[13.5px] leading-[1.65] text-stone">{how}</p>}
+        {how && <p className="mb-2 text-[14px] leading-[1.65] text-stone">{how}</p>}
         {children}
       </div>
       <div className="border-t border-fog px-4 py-3.5 text-[15px] leading-[1.6] text-ink">{verdict}</div>
@@ -42,7 +42,7 @@ function Lane({ label, children, end, stopped = false }: { label: string; childr
     <div className="grid grid-cols-[64px_minmax(0,1fr)] sm:grid-cols-[64px_minmax(0,1fr)_100px] gap-x-3 gap-y-1.5 items-center">
       <span className={LANE_LABEL}>{label}</span>
       {children}
-      <span className="col-start-2 sm:col-start-3 inline-flex items-center gap-1.5 text-[12.5px] text-ink whitespace-nowrap">
+      <span className="col-start-2 sm:col-start-3 inline-flex items-center gap-1.5 text-[13px] text-ink whitespace-nowrap">
         <Sign name={stopped ? "enforce" : "diple"} size={13} />
         {end}
       </span>

@@ -126,7 +126,7 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
             <span className="font-data text-[12px] text-mist">{String(i + 1).padStart(2, "0")}</span>
             <div>
               <dt className="text-[17px] text-ink">{it.q}</dt>
-              <dd className="mt-2 text-[14.5px] leading-[1.7] text-graphite max-w-[700px]">{it.a}</dd>
+              <dd className="mt-2 text-[15px] leading-[1.7] text-graphite max-w-[700px]">{it.a}</dd>
             </div>
           </div>
         ))}

@@ -81,7 +81,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ local
                 <div className="text-[13px] text-ink mb-2">{fw.name}</div>
                 <ul className="border-t border-fog">
                   {fw.list.map((x) => (
-                    <li key={x.ref} className="flex justify-between gap-4 py-2 border-b border-fog text-[12.5px] text-graphite">
+                    <li key={x.ref} className="flex justify-between gap-4 py-2 border-b border-fog text-[13px] text-graphite">
                       <span>{x.ref}</span>
                       <span className="font-data text-stone tabular-nums">({x.count})</span>
                     </li>
@@ -96,9 +96,9 @@ export default async function CategoryPage({ params }: { params: Promise<{ local
       <section className="mt-12">
         <h2 className="text-[20px] text-ink">{zh ? "規則" : "Rules"}</h2>
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-left border-t border-fog min-w-[640px]">
+          <table className="table-stack w-full text-left border-t border-fog md:min-w-[640px]">
             <thead>
-              <tr className="border-b border-fog font-data text-[10px] uppercase tracking-[0.08em] text-mist">
+              <tr className="border-b border-fog font-data text-[12px] uppercase tracking-[0.08em] text-mist">
                 <th className="py-2.5 pr-4 font-normal">ID</th>
                 <th className="py-2.5 pr-4 font-normal">{zh ? "名稱" : "Title"}</th>
                 <th className="py-2.5 pr-4 font-normal">{zh ? "嚴重度" : "Severity"}</th>
@@ -111,13 +111,13 @@ export default async function CategoryPage({ params }: { params: Promise<{ local
                 const lanes = rulesLanes(r);
                 return (
                   <tr key={r.id} className="border-b border-fog align-top">
-                    <td className="py-2.5 pr-4 font-data text-[11.5px] whitespace-nowrap">
+                    <td className="py-2.5 pr-4 font-data text-[12px] whitespace-nowrap">
                       <Link href={`${prefix}/rules/${r.id}`} className="text-blue hover:underline underline-offset-4">{r.id}</Link>
                     </td>
                     <td className="py-2.5 pr-4 text-[13px] text-ink">{r.title}</td>
-                    <td className="py-2.5 pr-4 text-[12.5px] text-graphite">{r.severity}</td>
-                    <td className="py-2.5 pr-4 text-[12.5px] text-graphite">{normalizeMaturity(r.maturity)}</td>
-                    <td className="py-2.5 text-[12.5px] text-graphite whitespace-nowrap">
+                    <td className="py-2.5 pr-4 text-[13px] text-graphite">{r.severity}</td>
+                    <td className="py-2.5 pr-4 text-[13px] text-graphite">{normalizeMaturity(r.maturity)}</td>
+                    <td className="py-2.5 text-[13px] text-graphite whitespace-nowrap">
                       {lanes.length > 0 ? lanes.join(" · ") : <span className="text-stone">{zh ? "無，不生效" : "none, inert"}</span>}
                     </td>
                   </tr>

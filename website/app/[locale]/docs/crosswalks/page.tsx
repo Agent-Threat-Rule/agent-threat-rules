@@ -54,9 +54,9 @@ export default async function CrosswalksIndexPage({ params }: { params: Promise<
       </Callout>
 
       <div className="mt-8 overflow-x-auto">
-        <table className="w-full text-left border-t border-fog min-w-[620px]">
+        <table className="table-stack w-full text-left border-t border-fog md:min-w-[620px]">
           <thead>
-            <tr className="border-b border-fog font-data text-[10px] uppercase tracking-[0.08em] text-mist">
+            <tr className="border-b border-fog font-data text-[12px] uppercase tracking-[0.08em] text-mist">
               <th className="py-2.5 pr-4 font-normal">{zh ? "框架" : "Framework"}</th>
               <th className="py-2.5 pr-4 font-normal">{zh ? "發布方" : "Owner"}</th>
               <th className="py-2.5 pr-4 font-normal">{zh ? "文件日期" : "Document date"}</th>
@@ -70,8 +70,8 @@ export default async function CrosswalksIndexPage({ params }: { params: Promise<
                   <Link href={`${prefix}/docs/crosswalks/${d.slug}`} className="text-blue hover:underline underline-offset-4">{d.framework}</Link>
                 </td>
                 <td className="py-3 pr-4 text-[13px] text-graphite">{d.owner}</td>
-                <td className="py-3 pr-4 font-data text-[11.5px] text-stone">{d.declared?.replace(/^(Last updated|Version):\s*/i, "") ?? "—"}</td>
-                <td className="py-3 font-data text-[11.5px] text-stone whitespace-nowrap">{d.committed ?? "—"}</td>
+                <td className="py-3 pr-4 font-data text-[12px] text-stone">{d.declared?.replace(/^(Last updated|Version):\s*/i, "") ?? "—"}</td>
+                <td className="py-3 font-data text-[12px] text-stone whitespace-nowrap">{d.committed ?? "—"}</td>
               </tr>
             ))}
           </tbody>

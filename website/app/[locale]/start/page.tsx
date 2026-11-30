@@ -41,10 +41,10 @@ export default async function StartPage({ params }: { params: Promise<{ locale: 
           <div className="text-[13px] text-stone mb-3">
             {zh ? "從這裡開始" : "Start here"}
           </div>
-          <h1 className="text-[32px] md:text-[48px] leading-[1.12] tracking-[-0.01em] font-medium mb-2 text-balance">
+          <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium mb-5 text-balance">
             {zh ? "你是為了什麼來的？" : "What brings you to ATR?"}
           </h1>
-          <p className="text-base text-stone font-light max-w-[640px]">
+          <p className="text-base text-stone max-w-[640px]">
             {zh
               ? "找最像你的一列，每一列只連到兩頁。"
               : "Find the row closest to why you are here. Each one links to two pages."}

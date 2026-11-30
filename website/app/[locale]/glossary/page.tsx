@@ -216,7 +216,7 @@ export default async function GlossaryPage({
           {t(locale, "glossary.title")}
         </h1>
         <p
-          className="text-base md:text-xl text-graphite leading-snug mb-6"
+          className="text-base md:text-[18px] text-graphite leading-[1.7] mb-6"
           style={{ fontFamily: "var(--font-body)", maxWidth: "42em" }}
         >
           {t(locale, "glossary.subtitle")}
@@ -235,7 +235,7 @@ export default async function GlossaryPage({
             >
               {zh ? "字母索引" : "Alphabetical Index"}
             </p>
-            <ol className="not-prose">
+            <ol className="not-prose flex flex-wrap gap-x-4 lg:block">
               {letters.map((ch) => (
                 <li key={ch}>
                   <a href={`#letter-${ch.toLowerCase()}`}>

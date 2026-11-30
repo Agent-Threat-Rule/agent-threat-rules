@@ -79,7 +79,7 @@ export default async function CitationsPage({
           {t(locale, "citations.title")}
         </h1>
         <p
-          className="text-base md:text-xl text-graphite leading-snug mb-6"
+          className="text-base md:text-[18px] text-graphite leading-[1.7] mb-6"
           style={{ fontFamily: "var(--font-body)", maxWidth: "42em" }}
         >
           {t(locale, "citations.subtitle")}

@@ -81,12 +81,12 @@ export default async function CoveragePage({ params }: { params: Promise<{ local
         <div className="text-[13px] text-stone mb-3">{t(locale, "coverage.label")}</div>
       </Reveal>
       <Reveal delay={0.1}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.12] tracking-[-0.01em] font-medium mb-2">
+        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium mb-5">
           {t(locale, "coverage.heading")}
         </h1>
       </Reveal>
       <Reveal delay={0.2}>
-        <p className="text-base text-stone font-light mb-10">
+        <p className="text-base text-stone mb-10">
           {t(locale, "coverage.sub")}
         </p>
       </Reveal>
@@ -139,7 +139,7 @@ export default async function CoveragePage({ params }: { params: Promise<{ local
 
       {/* OWASP Agentic Top 10 */}
       <Reveal>
-        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-1 mt-12">OWASP Agentic Top 10</h2>
+        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16">OWASP Agentic Top 10</h2>
         <p className="text-sm text-stone mb-6">
           {locale === "zh"
             ? `${stats.owaspAgentic} 個類別有規則。一條規則標了幾類，就在每一類各算一次。8 條以上記 STRONG，4 到 7 條記 MODERATE，1 到 3 條記 LIMITED。${source ? `資料是 ${source.generatedAt} 從 ATR ${source.atrVersion} 的 ${source.ruleFiles} 個規則檔算出來的。` : ""}`
@@ -151,18 +151,18 @@ export default async function CoveragePage({ params }: { params: Promise<{ local
       </Reveal>
       <Reveal delay={0.1}>
         <div className="border border-fog">
-          <div className="hidden md:grid grid-cols-[100px_1fr_100px_100px] bg-ash border-b border-fog">
+          <div className="hidden md:grid grid-cols-[100px_minmax(0,1fr)_100px_180px] bg-ash border-b border-fog">
             <div className="px-4 py-2.5 font-data text-xs text-stone uppercase tracking-wider font-semibold">ID</div>
             <div className="px-4 py-2.5 font-data text-xs text-stone uppercase tracking-wider font-semibold">{locale === "zh" ? "類別" : "Category"}</div>
             <div className="px-4 py-2.5 font-data text-xs text-stone uppercase tracking-wider font-semibold">{locale === "zh" ? "規則數" : "Rules"}</div>
             <div className="px-4 py-2.5 font-data text-xs text-stone uppercase tracking-wider font-semibold">{locale === "zh" ? "狀態" : "Status"}</div>
           </div>
           {coverage.owaspAgentic.map((m) => (
-            <div key={m.id} className="grid grid-cols-1 md:grid-cols-[100px_1fr_100px_100px] border-b border-fog last:border-b-0 hover:bg-ash/50 transition-colors">
+            <div key={m.id} className="grid grid-cols-[72px_minmax(0,1fr)_56px] md:grid-cols-[100px_minmax(0,1fr)_100px_180px] border-b border-fog last:border-b-0 hover:bg-ash/50 transition-colors">
               <div className="px-4 py-3 font-data text-sm text-blue">{m.id}</div>
               <div className="px-4 py-3 text-sm text-ink">{m.category}</div>
-              <div className="px-4 py-3 font-data text-sm text-ink">{m.ruleCount}</div>
-              <div className="px-4 py-3">
+              <div className="px-4 py-3 font-data text-sm text-ink text-right md:text-left">{m.ruleCount}</div>
+              <div className="col-start-2 md:col-start-auto px-4 pb-3 md:py-3">
                 <span className={`font-data text-xs ${statusColor(m.status) || "text-stone"}`}>
                   {m.status}
                 </span>
@@ -174,7 +174,7 @@ export default async function CoveragePage({ params }: { params: Promise<{ local
 
       {/* OWASP AST10 */}
       <Reveal>
-        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-1 mt-12">OWASP Agentic Skills Top 10 (AST10)</h2>
+        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16">OWASP Agentic Skills Top 10 (AST10)</h2>
         <p className="text-sm text-stone mb-6">
           {stats.owaspAst10} {locale === "zh" ? "個類別有規則。" : "categories have rules."}
           {gaps.none.length > 0 && (locale === "zh" ? `${gaps.none.join("、")} 沒有規則。` : ` ${EN_LIST.format(gaps.none)} have no rule.`)}
@@ -184,18 +184,18 @@ export default async function CoveragePage({ params }: { params: Promise<{ local
       </Reveal>
       <Reveal delay={0.1}>
         <div className="border border-fog">
-          <div className="hidden md:grid grid-cols-[100px_1fr_100px_100px] bg-ash border-b border-fog">
+          <div className="hidden md:grid grid-cols-[100px_minmax(0,1fr)_100px_180px] bg-ash border-b border-fog">
             <div className="px-4 py-2.5 font-data text-xs text-stone uppercase tracking-wider font-semibold">ID</div>
             <div className="px-4 py-2.5 font-data text-xs text-stone uppercase tracking-wider font-semibold">{locale === "zh" ? "類別" : "Category"}</div>
             <div className="px-4 py-2.5 font-data text-xs text-stone uppercase tracking-wider font-semibold">{locale === "zh" ? "規則數" : "Rules"}</div>
             <div className="px-4 py-2.5 font-data text-xs text-stone uppercase tracking-wider font-semibold">{locale === "zh" ? "狀態" : "Status"}</div>
           </div>
           {coverage.owaspAst10.map((m) => (
-            <div key={m.id} className="grid grid-cols-1 md:grid-cols-[100px_1fr_100px_100px] border-b border-fog last:border-b-0 hover:bg-ash/50 transition-colors">
+            <div key={m.id} className="grid grid-cols-[72px_minmax(0,1fr)_56px] md:grid-cols-[100px_minmax(0,1fr)_100px_180px] border-b border-fog last:border-b-0 hover:bg-ash/50 transition-colors">
               <div className="px-4 py-3 font-data text-sm text-blue">{m.id}</div>
               <div className="px-4 py-3 text-sm text-ink">{m.category}</div>
-              <div className="px-4 py-3 font-data text-sm text-ink">{m.ruleCount}</div>
-              <div className="px-4 py-3">
+              <div className="px-4 py-3 font-data text-sm text-ink text-right md:text-left">{m.ruleCount}</div>
+              <div className="col-start-2 md:col-start-auto px-4 pb-3 md:py-3">
                 <span className={`font-data text-xs ${statusColor(m.status) || "text-stone"}`}>
                   {m.status}
                 </span>
@@ -207,7 +207,7 @@ export default async function CoveragePage({ params }: { params: Promise<{ local
 
       {/* SAFE-MCP */}
       <Reveal>
-        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-1 mt-12">SAF-MCP</h2>
+        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16">SAF-MCP</h2>
         <p className="text-sm text-stone mb-4">{locale === "zh" ? `SAF Framework Model v2 現行的技術裡，有 ${stats.safeMcp} 項至少對到一條審查過的 ATR 規則。對應分兩種，partial 是規則只對到這項技術的一部分，adjacent 是只沾到邊、光靠它偵測不到這項技術。每一組對應都是看規則實際的 pattern 提出來的，兩位獨立審查者都同意才留下。這些是候選對應，SAF 沒有驗證過，也不代表偵測成效。沒有對應規則的技術，列在對應表最後面。` : `${stats.safeMcp} active SAF Framework Model v2 techniques have at least one reviewed ATR rule mapped to them. A partial rule covers a bounded part of the technique. An adjacent rule adds supporting context and does not detect the technique on its own. Each pair was proposed from the rule's actual patterns and kept only when two independent reviewers agreed. These are candidate mappings. SAF has not validated them, and they make no claim about detection effectiveness. Techniques with no mapped rule are listed at the end of the mapping.`}</p>
         <a
           href="https://github.com/Agent-Threat-Rule/agent-threat-rules/blob/main/docs/SAFE-MCP-MAPPING.md"
@@ -221,7 +221,7 @@ export default async function CoveragePage({ params }: { params: Promise<{ local
 
       {/* MITRE ATLAS */}
       <Reveal>
-        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-1 mt-12">MITRE ATLAS</h2>
+        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16">MITRE ATLAS</h2>
         <p className="text-sm text-stone mb-4">{locale === "zh" ? "每條規則的 YAML 都帶 MITRE ATLAS 參照，再加上 OWASP Agentic、OWASP LLM、EU AI Act、NIST AI RMF、ISO 42001，一共標六個框架，少標一個就進不了 main。想照戰術找規則，到規則瀏覽器看。" : "Every rule's YAML carries a MITRE ATLAS reference, along with OWASP Agentic, OWASP LLM, EU AI Act, NIST AI RMF and ISO 42001 tags, six frameworks in all. A rule missing any of the six does not reach main. The rule explorer groups rules by tactic."}</p>
         <Link
           href={`/${locale}/rules`}

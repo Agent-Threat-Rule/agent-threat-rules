@@ -181,7 +181,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <ul className="mt-6 flex flex-wrap items-center gap-x-10 gap-y-4">
             {mergedByOrg.map((g) => (
               <li key={g.org} className="flex flex-wrap items-baseline gap-x-2.5">
-                <span className="text-[19px] md:text-[21px] tracking-[-0.01em] text-ink/70 whitespace-nowrap">{g.org}</span>
+                <span className="text-[20px] md:text-[22px] tracking-[-0.01em] text-ink/70 whitespace-nowrap">{g.org}</span>
                 <span className="font-data text-[12px] text-stone">
                   {g.projects.map((p, i) => (
                     <span key={p.repo}>
@@ -277,10 +277,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 <div className="mt-1 text-[14px] leading-snug text-ink">{birth.title}</div>
                 <ul className="mt-4 flex flex-wrap gap-1.5">
                   {birth.mappings.map((m) => (
-                    <li key={m} className="font-data text-[10.5px] px-1.5 py-0.5 border border-fog text-graphite">{m}</li>
+                    <li key={m} className="font-data text-[12px] px-1.5 py-0.5 border border-fog text-graphite">{m}</li>
                   ))}
-                  <li className="font-data text-[10.5px] px-1.5 py-0.5 border border-fog text-graphite">EU AI Act Art. 14, 15</li>
-                  <li className="font-data text-[10.5px] px-1.5 py-0.5 border border-fog text-graphite">NIST AI RMF Map · Measure · Manage</li>
+                  <li className="font-data text-[12px] px-1.5 py-0.5 border border-fog text-graphite">EU AI Act Art. 14, 15</li>
+                  <li className="font-data text-[12px] px-1.5 py-0.5 border border-fog text-graphite">NIST AI RMF Map · Measure · Manage</li>
                 </ul>
                 <span className="hidden lg:block absolute top-1/2 -right-12 w-12 h-px bg-ink" aria-hidden="true" />
               </div>
@@ -290,14 +290,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 <li key={c.slug} className="relative lg:pl-8">
                   <span className="hidden lg:block absolute left-0 top-1/2 w-5 h-px bg-fog" aria-hidden="true" />
                   <Link href={`${prefix}/docs/crosswalks/${c.slug}`} className="block py-3 border-b border-fog group">
-                    <span className="block text-[11.5px] text-stone">{c.owner}</span>
+                    <span className="block text-[12px] text-stone">{c.owner}</span>
                     <span className="block text-[14px] text-ink group-hover:underline underline-offset-4">{c.framework}</span>
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
-          <p className="mt-6 text-[12.5px] text-stone">
+          <p className="mt-6 text-[13px] text-stone">
             {zh ? "左邊的對應直接取自規則檔，右邊每一份對照文件都公開在 repo 裡。這些是 ATR 自己標的，表上的機構沒有審過。其中一部分已知有錯、正在重做，先當參考，別拿去當稽核證據。" : "The mappings on the left come from the rule file itself. Each crosswalk on the right is a public document in the repository. ATR wrote these crosswalks; the bodies named have not reviewed or endorsed them. Some mappings are known to be wrong and are being redone. Until they are fixed, use them as a reference only, not as audit evidence."}{" "}
             <Link href={`${prefix}/errata`} className="underline underline-offset-4 hover:text-ink">{zh ? "看勘誤" : "See the errata"}</Link>
           </p>
@@ -319,7 +319,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                   <span className="font-title text-[30px] md:text-[44px] leading-none text-ink mb-5 md:mb-8" aria-hidden="true">{ROMAN[i]}</span>
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="text-[17px] text-ink group-hover:underline underline-offset-4">{tool.name}</span>
-                    <span className="text-[11.5px] text-stone">{tool.state ? (zh ? tool.state.zh : tool.state.en) : tool.released ? (zh ? "已發布" : "Released") : zh ? "尚未公開" : "Not yet public"}</span>
+                    <span className="text-[12px] text-stone">{tool.state ? (zh ? tool.state.zh : tool.state.en) : tool.released ? (zh ? "已發布" : "Released") : zh ? "尚未公開" : "Not yet public"}</span>
                   </div>
                   <p className="mt-2 text-[15px] text-ink">{pick(tool.line)}</p>
                   <p className="mt-1.5 text-[14px] leading-[1.65] text-graphite flex-1">{pick(tool.body)}</p>
@@ -390,7 +390,7 @@ function LatestRow({ href, date, kind, title }: { href: string; date: string; ki
     <li className="border-b border-fog">
       <Link href={href} className="group grid grid-cols-[96px_1fr] sm:grid-cols-[120px_80px_1fr] gap-x-4 gap-y-1 py-5 items-baseline">
         <span className="font-data text-[12px] text-stone tabular-nums">{date}</span>
-        <span className="hidden sm:block text-[12.5px] text-stone">{kind}</span>
+        <span className="hidden sm:block text-[13px] text-stone">{kind}</span>
         <span className="text-[16px] leading-snug text-ink group-hover:underline underline-offset-4">{title}</span>
       </Link>
     </li>

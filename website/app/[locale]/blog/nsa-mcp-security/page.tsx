@@ -138,7 +138,7 @@ export default async function NsaMcpPostPage({
                 href={csiUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 NSA: Model Context Protocol (MCP) Security Design Considerations (May 2026 Ver. 1.0)
               </a>
@@ -148,7 +148,7 @@ export default async function NsaMcpPostPage({
                 href={mappingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 ATR → NSA MCP CSI mapping (8 concerns + 9 recommendations, per-rule)
               </a>
@@ -239,7 +239,7 @@ export default async function NsaMcpPostPage({
                 href={csiUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 NSA: Model Context Protocol (MCP) Security Design Considerations (May 2026 Ver. 1.0)
               </a>
@@ -249,7 +249,7 @@ export default async function NsaMcpPostPage({
                 href={mappingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 ATR → NSA MCP CSI mapping (8 concerns + 9 recommendations, per-rule)
               </a>

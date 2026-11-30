@@ -479,7 +479,7 @@ export default async function SpecPage({
         <p className="text-[13px] text-stone mb-3">
           {zh ? `正式規格 · ATR Core ${meta.specVersion} · 草案` : `Canonical specification · ATR Core ${meta.specVersion} · Draft`}
         </p>
-        <h1 className="text-[32px] md:text-[48px] text-ink mb-4 leading-[1.1]">
+        <h1 className="text-[32px] md:text-[48px] text-ink mb-5 leading-[1.1]">
           {t(locale, "spec.title")}
         </h1>
         <p className="text-[17px] text-graphite leading-[1.7] mb-6 max-w-[720px]">

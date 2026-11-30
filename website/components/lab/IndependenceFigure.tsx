@@ -61,7 +61,7 @@ function Ledger({ zh }: { zh: boolean }) {
           <li key={c.promise.en} className="py-4 border-b border-fog">
             <div>
               <p className="text-[16px] leading-[1.6] text-ink">{pick(c.promise)}</p>
-              <p className="mt-1 text-[13.5px] leading-[1.6] text-stone">
+              <p className="mt-1 text-[14px] leading-[1.6] text-stone">
                 {c.href ? (
                   <a href={c.href} className="underline underline-offset-4 decoration-ink/30 hover:decoration-ink hover:text-ink" target="_blank" rel="noopener noreferrer">{pick(c.keeper)}</a>
                 ) : (

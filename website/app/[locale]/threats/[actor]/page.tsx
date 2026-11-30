@@ -82,13 +82,13 @@ export default async function ActorPage({
         </div>
       </Reveal>
       <Reveal delay={0.05}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.06] tracking-[-0.01em] font-medium text-ink break-all">
+        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink break-all">
           {actor.name}
         </h1>
       </Reveal>
       <Reveal delay={0.1}>
         <div className="flex flex-wrap items-center gap-3 mt-4">
-          <span className="font-data text-[10px] md:text-xs font-bold text-critical bg-critical/10 px-2 py-1 rounded-[2px] uppercase tracking-wide">
+          <span className="font-data text-[12px] md:text-xs font-bold text-critical bg-critical/10 px-2 py-1 rounded-[2px] uppercase tracking-wide">
             {statusLabel[actor.status][locale]}
           </span>
           <span className="font-data text-xs text-stone">
@@ -347,7 +347,7 @@ export default async function ActorPage({
                 <span className="font-data text-xs md:text-sm text-ink">{r.id}</span>
               ) : null}
               <span
-                className={`font-data text-[10px] px-2 py-0.5 rounded-[2px] uppercase tracking-wide ${
+                className={`font-data text-[12px] px-2 py-0.5 rounded-[2px] uppercase tracking-wide ${
                   r.status === "open"
                     ? "bg-high/10 text-high"
                     : r.status === "closed"

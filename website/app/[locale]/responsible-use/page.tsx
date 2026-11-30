@@ -45,12 +45,12 @@ export default async function ResponsibleUsePage({
         </div>
       </Reveal>
       <Reveal delay={0.05}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.12] tracking-[-0.01em] font-medium text-ink mb-4">
+        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink mb-5">
           {zh ? "公開的攻擊偵測標準，躲不掉雙重用途這一題。" : "A public attack-detection standard must answer for dual use."}
         </h1>
       </Reveal>
       <Reveal delay={0.1}>
-        <p className="text-base text-stone font-light max-w-[640px] leading-[1.8] mb-12">
+        <p className="text-base text-stone max-w-[640px] leading-[1.8] mb-12">
           {zh
             ? `ATR 的 ${stats.ruleCount} 條規則寫的是 AI agent 會遇到的攻擊手法，寫下來是為了偵測。可是把攻擊寫清楚的標準，也可能被人當成攻擊的配方來讀。CVE、Sigma、YARA、ATT&CK 都碰過同樣的問題。ATR 的做法是攤開來，規則公開，誰都能審，界線就寫在這一頁。下面講設計用途、已知的雙重用途風險、ATR 抓不到什麼，還有看到濫用要找誰。`
             : `ATR's ${stats.ruleCount} rules describe attack patterns against AI agents so that they can be detected. A standard that documents attacks can also be misread as a recipe for them. CVE, Sigma, YARA and ATT&CK all carry the same tension. ATR's answer is transparency: the rules are public and reviewable, and the boundaries are written down here instead of relying on obscurity. This page covers the design intent, the known dual-use risks, what ATR does not catch, and how to report misuse.`}

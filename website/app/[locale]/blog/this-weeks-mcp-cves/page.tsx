@@ -134,7 +134,7 @@ export default async function ThisWeeksMcpCvesPostPage({
                 href="https://github.com/advisories/GHSA-4h5r-5jm8-jxjm"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 gemini-mcp-tool — CVE-2026-0755 (GitHub Advisory)
               </a>
@@ -144,7 +144,7 @@ export default async function ThisWeeksMcpCvesPostPage({
                 href="https://github.com/advisories/GHSA-vcv2-r9jh-99m5"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 agentic-flow — GHSA-vcv2-r9jh-99m5 (GitHub Advisory)
               </a>
@@ -152,7 +152,7 @@ export default async function ThisWeeksMcpCvesPostPage({
             <li>
               <Link
                 href={`/${locale}/blog/static-guardrails-lose`}
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 Part 1: The math says static guardrails lose
               </Link>
@@ -241,7 +241,7 @@ export default async function ThisWeeksMcpCvesPostPage({
                 href="https://github.com/advisories/GHSA-4h5r-5jm8-jxjm"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 gemini-mcp-tool — CVE-2026-0755 (GitHub Advisory)
               </a>
@@ -251,7 +251,7 @@ export default async function ThisWeeksMcpCvesPostPage({
                 href="https://github.com/advisories/GHSA-vcv2-r9jh-99m5"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 agentic-flow — GHSA-vcv2-r9jh-99m5 (GitHub Advisory)
               </a>
@@ -259,7 +259,7 @@ export default async function ThisWeeksMcpCvesPostPage({
             <li>
               <Link
                 href={`/${locale}/blog/static-guardrails-lose`}
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 Part 1: The math says static guardrails lose
               </Link>

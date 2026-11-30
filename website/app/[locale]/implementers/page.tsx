@@ -148,7 +148,7 @@ export default async function ImplementersPage({
           {zh ? "ATR 送出去、被對方合併的 pull request" : "Pull requests ATR sent and other projects merged"}
         </h1>
         <p
-          className="text-base md:text-xl text-graphite leading-snug mb-6"
+          className="text-base md:text-[18px] text-graphite leading-[1.7] mb-6"
           style={{
             fontFamily: "var(--font-body)",
             maxWidth: "42em",

@@ -172,8 +172,8 @@ export function RouterFlow({ locale }: { locale: string }) {
                   className={`relative overflow-hidden border px-3 py-2 transition-all duration-500 ${on ? "border-ink bg-white" : "border-fog"} ${off ? "opacity-60" : ""}`}
                 >
                   <div className="flex items-baseline gap-3">
-                    <span className={`font-data text-[10.5px] shrink-0 ${on ? "text-ink" : "text-mist"}`}>{a.id}</span>
-                    <span className={`text-[12.5px] leading-[1.45] truncate ${on ? "text-ink" : "text-stone"}`}>{pick(a.title)}</span>
+                    <span className={`font-data text-[11px] shrink-0 ${on ? "text-ink" : "text-mist"}`}>{a.id}</span>
+                    <span className={`text-[13px] leading-[1.45] truncate ${on ? "text-ink" : "text-stone"}`}>{pick(a.title)}</span>
                     {off && <span className="ml-auto shrink-0 text-[11px] text-mist">{zh ? "不適用" : "n/a"}</span>}
                   </div>
                   {fits[j] && (
@@ -209,7 +209,7 @@ export function RouterFlow({ locale }: { locale: string }) {
                 className={`relative border px-4 py-3.5 transition-all duration-500 ${delivered(k) ? "border-ink bg-white translate-x-0" : "border-fog text-mist lg:translate-x-2"}`}
               >
                 <span className="absolute right-0 top-0 w-3 h-3 border-l border-b border-inherit bg-paper" aria-hidden="true" />
-                <div className={`font-data text-[12.5px] ${delivered(k) ? "text-ink" : "text-mist"}`}>{o.name}</div>
+                <div className={`font-data text-[13px] ${delivered(k) ? "text-ink" : "text-mist"}`}>{o.name}</div>
                 <div className="mt-0.5 text-[12px] text-stone">{pick(o.to)}</div>
                 <span className={`absolute right-4 bottom-3.5 w-2 h-2 bg-ink transition-opacity duration-300 ${delivered(k) ? "opacity-100" : "opacity-0"}`} aria-hidden="true" />
               </div>

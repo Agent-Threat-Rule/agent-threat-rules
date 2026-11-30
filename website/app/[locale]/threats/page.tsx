@@ -102,12 +102,12 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
         </div>
       </Reveal>
       <Reveal delay={0.1}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.12] tracking-[-0.01em] font-medium mb-2">
+        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium mb-5">
           {zh ? "被標記的 skill 和發布它們的帳號。" : "Flagged skills and the accounts that published them."}
         </h1>
       </Reveal>
       <Reveal delay={0.2}>
-        <p className="text-base text-stone font-light mb-8 max-w-[560px] leading-[1.8]">
+        <p className="text-base text-stone mb-8 max-w-[560px] leading-[1.8]">
           {zh
             ? <>規則有沒有用，要拿真的 skill 來掃才知道。<br />ATR 在野外掃了 {stats.megaScanTotal.toLocaleString()} 個真實的 skill 和 MCP server 定義，標記出 {stats.megaScanFlagged.toLocaleString()} 個有風險（engine v2.0.0，{stats.megaScanDate}）。<br className="sm:hidden" />發布這些 skill 的帳號，也公開記錄下來。<br /><br className="sm:hidden" />名單和規則都用 MIT 授權公開。誰都可以拿去查、拿去引用，也可以自己核對一遍。</>
             : <>You only learn whether rules work by scanning real skills. ATR scanned {stats.megaScanTotal.toLocaleString()} real agent skills and MCP server definitions in the wild and flagged {stats.megaScanFlagged.toLocaleString()} of them (engine v2.0.0, {stats.megaScanDate}). It also documented the actors behind them.<br /><br className="sm:hidden" />The list and the rules are public under MIT. Anyone can query and cite them, and check the work.</>}
@@ -149,7 +149,7 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
               <div className="text-[13px] text-stone">
                 {zh ? "已知威脅行為者" : "Known Threat Actors"}
               </div>
-              <span className="font-data text-[11px] text-mist">
+              <span className="font-data text-[12px] text-mist">
                 {zh ? "點進去看完整檔案" : "Click for full profile"}
               </span>
             </div>
@@ -170,7 +170,7 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
                   <div className="font-data text-sm text-critical font-semibold break-all">
                     {a.name}
                   </div>
-                  <span className="font-data text-[10px] text-critical bg-critical/10 px-2 py-0.5 rounded-[2px] uppercase tracking-wide">
+                  <span className="font-data text-[12px] text-critical bg-critical/10 px-2 py-0.5 rounded-[2px] uppercase tracking-wide">
                     {zh ? "2026-04 掃描時活躍" : "Active at 2026-04 scan"}
                   </span>
                 </div>
@@ -195,7 +195,7 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
       </Reveal>
 
       {/* ── Whitelist: scanned with no high/critical findings ── */}
-      <section className="py-10 md:py-14 px-5 md:px-6 bg-[#F0FAF0] border-y border-green/20 -mx-5 md:-mx-6">
+      <section className="py-10 md:py-14 border-t border-ink">
         <div className="max-w-[1120px] mx-auto">
           <Reveal>
             <div className="flex items-center gap-2 mb-4">
@@ -215,14 +215,14 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
           <Reveal delay={0.2}>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
               {wl.entries.slice(0, 21).map((entry) => (
-                <div key={entry.skill} className="bg-white border border-green/20  p-3 md:p-4">
+                <div key={entry.skill} className="bg-paper border border-fog p-4">
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <div className="font-data text-xs font-medium text-ink truncate">{entry.skill}</div>
-                    <span className="font-data text-[10px] text-stone shrink-0">{entry.downloads.toLocaleString()} {zh ? "下載" : "dl"}</span>
+                    <span className="font-data text-[12px] text-stone shrink-0">{entry.downloads.toLocaleString()} {zh ? "下載" : "dl"}</span>
                   </div>
                   {/* A plain scan note, not the "No Issues" badge: a scan with no
                       high-severity match is not a statement that a skill is safe. */}
-                  <div className="font-data text-[10px] text-stone">
+                  <div className="font-data text-[12px] text-stone">
                     {zh ? `${wl.generated} 掃描：沒有高風險命中` : `Scan ${wl.generated}: no high/critical findings`}
                   </div>
                 </div>

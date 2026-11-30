@@ -123,7 +123,7 @@ export default async function StaticGuardrailsPostPage({
                 href="https://www.nist.gov/news-events/news/2026/06/nist-mathematical-proof-supports-transition-continuous-monitor-and-update"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 NIST: Mathematical Proof Supports Transition to Continuous Monitor-and-Update (2026-06-09)
               </a>
@@ -133,7 +133,7 @@ export default async function StaticGuardrailsPostPage({
                 href="https://github.com/NVIDIA/SkillSpector"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 NVIDIA SkillSpector — install-time agent-skill scanner (2026-06)
               </a>
@@ -141,7 +141,7 @@ export default async function StaticGuardrailsPostPage({
             <li>
               <Link
                 href={`/${locale}/research`}
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 ATR: large-scale ecosystem scan of agent skills and MCP definitions
               </Link>
@@ -223,7 +223,7 @@ export default async function StaticGuardrailsPostPage({
                 href="https://www.nist.gov/news-events/news/2026/06/nist-mathematical-proof-supports-transition-continuous-monitor-and-update"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 NIST: Mathematical Proof Supports Transition to Continuous Monitor-and-Update (2026-06-09)
               </a>
@@ -233,7 +233,7 @@ export default async function StaticGuardrailsPostPage({
                 href="https://github.com/NVIDIA/SkillSpector"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 NVIDIA SkillSpector — install-time agent-skill scanner (2026-06)
               </a>
@@ -241,7 +241,7 @@ export default async function StaticGuardrailsPostPage({
             <li>
               <Link
                 href={`/${locale}/research`}
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 ATR: large-scale ecosystem scan of agent skills and MCP definitions
               </Link>

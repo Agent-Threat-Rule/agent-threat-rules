@@ -65,8 +65,8 @@ export default async function IntegrationsMatrixPage({ params }: { params: Promi
                 <span className="text-[14px] text-ink">{pick(c.label)}</span>
                 <span className="font-data text-[18px] text-ink tabular-nums">{rs.length}</span>
               </div>
-              <p className="mt-2 text-[12.5px] leading-[1.55] text-stone">{pick(c.note)}</p>
-              {c.repoPath && <div className="mt-3 font-data text-[10.5px] text-mist">{c.repoPath}/</div>}
+              <p className="mt-2 text-[13px] leading-[1.55] text-stone">{pick(c.note)}</p>
+              {c.repoPath && <div className="mt-3 font-data text-[12px] text-mist">{c.repoPath}/</div>}
             </a>
           ))}
         </div>
@@ -77,15 +77,15 @@ export default async function IntegrationsMatrixPage({ params }: { params: Promi
           <div className="flex items-baseline justify-between gap-4 flex-wrap">
             <h2 className="text-[20px] text-ink">{pick(c.label)}</h2>
             {c.repoPath && (
-              <a href={`${REPO}/tree/main/${c.repoPath}`} className="font-data text-[11px] text-blue hover:underline underline-offset-4" target="_blank" rel="noopener noreferrer">
+              <a href={`${REPO}/tree/main/${c.repoPath}`} className="font-data text-[12px] text-blue hover:underline underline-offset-4" target="_blank" rel="noopener noreferrer">
                 {c.repoPath}/<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
               </a>
             )}
           </div>
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left border-t border-fog min-w-[640px]">
+            <table className="table-stack w-full text-left border-t border-fog md:min-w-[640px]">
               <thead>
-                <tr className="border-b border-fog font-data text-[10px] uppercase tracking-[0.08em] text-mist">
+                <tr className="border-b border-fog font-data text-[12px] uppercase tracking-[0.08em] text-mist">
                   <th className="py-2.5 pr-4 font-normal">{zh ? "專案" : "Project"}</th>
                   <th className="py-2.5 pr-4 font-normal">{zh ? "層級" : "Layer"}</th>
                   <th className="py-2.5 pr-4 font-normal">{zh ? "整合內容（譯自 ADOPTERS.md）" : "Integration (from ADOPTERS.md)"}</th>
@@ -96,15 +96,15 @@ export default async function IntegrationsMatrixPage({ params }: { params: Promi
                 {rs.map((r) => (
                   <tr key={r.name + r.evidence} className="border-b border-fog align-top">
                     <td className="py-3 pr-4">
-                      <div className="text-[13.5px] text-ink">{r.name}</div>
-                      <div className="font-data text-[10.5px] text-stone mt-0.5">
+                      <div className="text-[14px] text-ink">{r.name}</div>
+                      <div className="font-data text-[12px] text-stone mt-0.5">
                         tier {r.tier}{r.status === "in-review" ? (zh ? " · 審查中" : " · in review") : ""}
                       </div>
                     </td>
-                    <td className="py-3 pr-4 text-[12.5px] text-graphite whitespace-nowrap">{pick(LAYERS[r.layer] ?? LAYERS.other)}</td>
-                    <td className="py-3 pr-4 text-[12.5px] leading-[1.55] text-graphite">{adopterIntegrationText(r, locale)}</td>
+                    <td className="py-3 pr-4 text-[13px] text-graphite whitespace-nowrap">{pick(LAYERS[r.layer] ?? LAYERS.other)}</td>
+                    <td className="py-3 pr-4 text-[13px] leading-[1.55] text-graphite">{adopterIntegrationText(r, locale)}</td>
                     <td className="py-3 text-right">
-                      <a href={r.evidence} target="_blank" rel="noopener noreferrer" className="font-data text-[11px] text-blue hover:underline underline-offset-4"><Sign name="diple" size={10} className="ml-1.5 align-[-1px]" /></a>
+                      <a href={r.evidence} target="_blank" rel="noopener noreferrer" className="text-[12px] text-blue hover:underline underline-offset-4 whitespace-nowrap">{zh ? "證據" : "Evidence"}<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" /></a>
                     </td>
                   </tr>
                 ))}

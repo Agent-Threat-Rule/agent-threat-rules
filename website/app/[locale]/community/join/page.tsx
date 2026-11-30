@@ -154,15 +154,15 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
   return (
     <Phrased>
     <>
-      <SheetRow grid>
+      <SheetRow>
       <div className="max-w-[972px] px-6 md:px-14 pt-24 pb-24">
-      <div className="font-data text-[11px] uppercase tracking-[0.1em] text-stone mb-6">
+      <div className="font-data text-[12px] uppercase tracking-[0.1em] text-stone mb-6">
         <Link href={`${prefix}/community`} className="hover:text-ink">{zh ? "社群" : "Community"}</Link> <span className="text-mist">/ {zh ? "加入" : "Join"}</span>
       </div>
-      <h1 className="text-[32px] md:text-[48px] leading-[1.1] tracking-[-0.01em] font-medium text-ink text-balance">
+      <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink text-balance">
         {zh ? "加入 ATR 社群" : "Join the ATR community"}
       </h1>
-      <p className="mt-5 font-title text-[19px] md:text-[21px] leading-[1.6] text-ink max-w-[680px]">
+      <p className="mt-5 font-title text-[20px] md:text-[22px] leading-[1.6] text-ink max-w-[680px]">
         {pick(CONTEXT.seed)}{" "}
         <Link href={`${prefix}/community`} className="font-body text-[14px] text-blue hover:underline underline-offset-4 whitespace-nowrap">{zh ? "為什麼是現在" : "Why now"}</Link>
       </p>
@@ -173,18 +173,24 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
       </p>
 
       <section className="mt-12" aria-labelledby="tiers-heading">
-        <h2 id="tiers-heading" className="font-data text-[11px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "兩種身分" : "Two ways to take part"}</h2>
+        <h2 id="tiers-heading" className="font-data text-[12px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "兩種身分" : "Two ways to take part"}</h2>
         <div className="border-t border-fog">
-          <div className="grid grid-cols-[100px_1fr_1fr] gap-4 py-3 border-b border-fog text-[14px] text-ink">
+          <div className="hidden md:grid grid-cols-[100px_1fr_1fr] gap-4 py-3 border-b border-fog text-[14px] text-ink">
             <span />
             <span>{zh ? "專家" : "Expert"}</span>
             <span>{zh ? "貢獻者" : "Contributor"}</span>
           </div>
           {ROWS.map((row) => (
-            <div key={row.label.en} className="grid grid-cols-[100px_1fr_1fr] gap-4 py-4 border-b border-fog">
-              <span className="font-data text-[11px] uppercase tracking-[0.08em] text-stone pt-0.5">{pick(row.label)}</span>
-              <span className="text-[13.5px] leading-[1.6] text-graphite">{pick(row.expert)}</span>
-              <span className="text-[13.5px] leading-[1.6] text-graphite">{pick(row.contributor)}</span>
+            <div key={row.label.en} className="grid md:grid-cols-[100px_1fr_1fr] gap-x-4 gap-y-3 py-5 md:py-4 border-b border-fog">
+              <span className="font-data text-[12px] uppercase tracking-[0.08em] text-stone pt-0.5">{pick(row.label)}</span>
+              <span className="text-[14px] leading-[1.6] text-graphite">
+                <span className="md:hidden block text-[12px] text-stone mb-0.5">{zh ? "專家" : "Expert"}</span>
+                {pick(row.expert)}
+              </span>
+              <span className="text-[14px] leading-[1.6] text-graphite">
+                <span className="md:hidden block text-[12px] text-stone mb-0.5">{zh ? "貢獻者" : "Contributor"}</span>
+                {pick(row.contributor)}
+              </span>
             </div>
           ))}
         </div>
@@ -194,7 +200,7 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
       </section>
 
       <section className="mt-14 border-t border-ink pt-6" aria-labelledby="apply-heading">
-        <h2 id="apply-heading" className="font-data text-[11px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "申請" : "Apply"}</h2>
+        <h2 id="apply-heading" className="font-data text-[12px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "申請" : "Apply"}</h2>
         <div className="flex flex-wrap gap-3">
           <a href={APPLY_GITHUB} className="inline-flex items-center px-5 py-2.5 bg-ink text-paper text-[14px] hover:opacity-90">
             {zh ? "用 GitHub 申請（公開）" : "Apply on GitHub (public)"}
@@ -209,7 +215,7 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
       </section>
 
       <section id="slack" className="mt-14 border-t border-ink pt-6 scroll-mt-24" aria-labelledby="slack-heading">
-        <h2 id="slack-heading" className="font-data text-[11px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "只想先加入 Slack" : "Just joining the Slack"}</h2>
+        <h2 id="slack-heading" className="font-data text-[12px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "只想先加入 Slack" : "Just joining the Slack"}</h2>
         <p className="text-[14px] leading-[1.6] text-graphite max-w-[620px]">
           {zh ? "不用申請列名。填入群問卷，最後一頁就是邀請連結。問卷是英文的，四題必填。" : "To join the Slack you do not need to apply for a listing. Fill in the intake form; its last page gives you the invite. Four questions are required."}
         </p>
@@ -264,7 +270,7 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
         <ol className="border-t border-fog">
           {STEPS.map((step, i) => (
             <li key={step.en} className="grid grid-cols-[40px_1fr] gap-3 py-4 border-b border-fog">
-              <span className="font-data text-[11px] text-mist pt-0.5">{String(i + 1).padStart(2, "0")}</span>
+              <span className="font-data text-[12px] text-mist pt-0.5">{String(i + 1).padStart(2, "0")}</span>
               <span className="text-[14px] leading-[1.6] text-graphite">{pick(step)}</span>
             </li>
           ))}
@@ -281,7 +287,7 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
             </div>
           ))}
         </dl>
-        <p className="mt-3 font-data text-[11.5px] text-stone">{zh ? `最後更新 ${PRIVACY_UPDATED}` : `Last updated ${PRIVACY_UPDATED}`}</p>
+        <p className="mt-3 font-data text-[12px] text-stone">{zh ? `最後更新 ${PRIVACY_UPDATED}` : `Last updated ${PRIVACY_UPDATED}`}</p>
       </section>
       </div>
       </SheetRow>

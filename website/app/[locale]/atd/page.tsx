@@ -271,12 +271,12 @@ export default async function ATDPage({
         {/* ATD logo — enumeration bracket [ATD] in ATR palette (ink mark, blue dots) */}
         <div className="atd-logo" aria-label="ATD">
           <svg width="168" height="56" viewBox="0 0 168 56" role="img" aria-label="ATD" style={{ display: "block" }}>
-            <path d="M26 11 L13 11 L13 45 L26 45" fill="none" stroke="#07142A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M142 11 L155 11 L155 45 L142 45" fill="none" stroke="#07142A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-            <text x="84" y="38" textAnchor="middle" style={{ fontFamily: "var(--font-data)", fontWeight: 700, fontSize: "31px", letterSpacing: "1px" }} fill="#07142A">ATD</text>
-            <circle cx="38" cy="48" r="2.1" fill="#2563EB" />
-            <circle cx="46" cy="48" r="2.1" fill="#2563EB" />
-            <circle cx="54" cy="48" r="2.1" fill="#2563EB" />
+            <path d="M26 11 L13 11 L13 45 L26 45" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M142 11 L155 11 L155 45 L142 45" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            <text x="84" y="38" textAnchor="middle" style={{ fontFamily: "var(--font-data)", fontWeight: 700, fontSize: "31px", letterSpacing: "1px" }} fill="currentColor">ATD</text>
+            <circle cx="38" cy="48" r="2.1" fill="var(--brand)" />
+            <circle cx="46" cy="48" r="2.1" fill="var(--brand)" />
+            <circle cx="54" cy="48" r="2.1" fill="var(--brand)" />
           </svg>
         </div>
 
@@ -455,13 +455,13 @@ export default async function ATDPage({
                           <span style={{ fontFamily: "var(--font-data)", fontSize: "0.8rem", color: "var(--navy)", fontWeight: 600 }}>{t.id}</span>
                           <span className="text-ink" style={{ fontWeight: 500, fontSize: "0.96rem" }}>{t.title}</span>
                           {t.atrRule && (
-                            <Link href={`/${locale}/rules/${t.atrRule}`} style={{ fontFamily: "var(--font-data)", fontSize: "0.68rem", background: "var(--navy)", color: "#fff", borderRadius: "3px", padding: "2px 7px", textDecoration: "none" }}>
+                            <Link href={`/${locale}/rules/${t.atrRule}`} style={{ fontFamily: "var(--font-data)", fontSize: "0.75rem", background: "var(--navy)", color: "#fff", borderRadius: "3px", padding: "2px 7px", textDecoration: "none" }}>
                               {locale === "zh" ? "上線規則 ↗" : "live rule ↗"}
                             </Link>
                           )}
                         </div>
                         <p className="text-graphite" style={{ fontSize: "0.86rem", lineHeight: 1.55, margin: "0 0 0.5rem" }}>{atdDescription(t.id, t.mechanism, locale)}</p>
-                        <div className="flex flex-wrap gap-1.5 items-center" style={{ fontFamily: "var(--font-data)", fontSize: "0.68rem" }}>
+                        <div className="flex flex-wrap gap-1.5 items-center" style={{ fontFamily: "var(--font-data)", fontSize: "0.75rem" }}>
                           {t.evidence.kind === "cve" && t.evidence.url ? (
                             <a href={t.evidence.url} target="_blank" rel="noopener noreferrer" style={{ background: "#FBECEC", color: "#A32D2D", borderRadius: "3px", padding: "2px 7px", textDecoration: "none" }}>{t.evidence.label} ↗</a>
                           ) : t.evidence.kind === "research" ? (

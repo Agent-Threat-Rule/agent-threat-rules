@@ -8,7 +8,7 @@ const INPUT = "block w-full border border-fog bg-white px-3 py-2.5 text-[15px] l
 const LABEL = "block text-[13px] text-stone mb-1.5";
 const ERROR = "mt-1.5 text-[13px] text-critical";
 const SOLID = "inline-flex items-center bg-ink text-paper px-5 py-2.5 text-[14px] hover:bg-black transition-colors";
-const QUIET_LINK = "text-[13.5px] text-ink underline underline-offset-4 decoration-ink/30 hover:decoration-ink";
+const QUIET_LINK = "text-[14px] text-ink underline underline-offset-4 decoration-ink/30 hover:decoration-ink";
 
 type CopyState = "idle" | "copied" | "failed";
 
@@ -38,7 +38,7 @@ function Sent({ zh, text, onEdit }: { zh: boolean; text: string; onEdit: () => v
   return (
     <div role="status">
       <h3 className="font-title text-[24px] leading-snug text-ink">{pick(FORM.sentTitle)}</h3>
-      <p className="mt-2 text-[14.5px] leading-[1.7] text-graphite">
+      <p className="mt-2 text-[15px] leading-[1.7] text-graphite">
         {pick(FORM.sentBody)} <span className="font-data text-[13px] text-ink select-all">{LAB_CONTACT}</span>
         {zh ? "。" : "."}
       </p>
@@ -87,7 +87,7 @@ export function ReviewRequestForm({ locale }: { locale: string }) {
         <legend className={LABEL}>{pick(FORM.drafts)}</legend>
         <div className="grid sm:grid-cols-2 gap-2" aria-describedby={errorFor("drafts") ? "lab-drafts-error" : undefined}>
           {REVIEW_DRAFTS.map((draft) => (
-            <label key={draft.key} className="flex items-center gap-3 border border-fog bg-white px-3 py-2.5 text-[14.5px] leading-snug text-ink cursor-pointer hover:border-ink">
+            <label key={draft.key} className="flex items-center gap-3 border border-fog bg-white px-3 py-2.5 text-[15px] leading-snug text-ink cursor-pointer hover:border-ink">
               <input type="checkbox" className="w-4 h-4 accent-[var(--ink)]" checked={request.drafts.includes(draft.key)} onChange={() => toggleDraft(draft.key)} />
               {pick(draft.title)}
             </label>

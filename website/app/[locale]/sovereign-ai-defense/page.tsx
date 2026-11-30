@@ -73,8 +73,8 @@ export default async function SovereignAIDefensePage({
 
       {/* Slogan callout */}
       <Reveal delay={0.03}>
-        <div className="mb-7 md:mb-8 px-7 py-6 bg-ink ">
-          <p className="font-display text-[18px] md:text-[22px] font-medium italic leading-[1.4] tracking-[-0.01em] text-paper">
+        <div className="mb-8">
+          <p className="font-display font-title text-[18px] md:text-[20px] italic leading-[1.4] text-stone">
             &ldquo;Sovereign AI without Sovereign Defense is just Sovereign Risk.&rdquo;
           </p>
         </div>
@@ -82,7 +82,7 @@ export default async function SovereignAIDefensePage({
 
       {/* H1 */}
       <Reveal delay={0.08}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.06] tracking-[-0.01em] font-medium text-ink">
+        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink">
           {zh ? "每個國家都在做自己的主權 AI。" : "Every country is building sovereign AI."}
           <br />
           {zh ? "保護它的偵測規則，不該握在哪一家廠商手上。" : "The detection rules that defend it should belong to no single vendor."}
@@ -98,7 +98,7 @@ export default async function SovereignAIDefensePage({
 
       {/* Declarative opening */}
       <Reveal delay={0.15}>
-        <p className="text-[18px] md:text-[21px] font-medium text-ink leading-[1.5] max-w-[720px]">
+        <p className="text-[18px] md:text-[22px] font-medium text-ink leading-[1.5] max-w-[720px]">
           {zh ? (
             <>
               各國都在砸大錢，做自己管得住的主權 AI。可是保護這些 agent 的偵測規則，
@@ -351,7 +351,7 @@ export default async function SovereignAIDefensePage({
             </>
           )}
         </p>
-        <pre className="mt-7 bg-ink text-paper  p-5 text-[12.5px] md:text-[13px] leading-[1.7] overflow-x-auto font-data whitespace-pre">
+        <pre className="mt-7 bg-ink text-paper  p-5 text-[13px] md:text-[13px] leading-[1.7] overflow-x-auto font-data whitespace-pre">
           <code>{`# Open reference CLI (MIT) — export ATR rules into existing tooling
 atr convert splunk --output ./atr-rules.spl`}</code>
         </pre>
@@ -527,7 +527,7 @@ atr convert splunk --output ./atr-rules.spl`}</code>
             ? "要採用，打三行指令就好。不用找誰授權，不用跑採購，也不用等誰點頭："
             : "Adopting it takes three commands. There is no license to request, no procurement and no one to ask:"}
         </p>
-        <pre className="mt-4 bg-ink text-paper  p-5 text-[12.5px] md:text-[13px] leading-[1.7] overflow-x-auto font-data whitespace-pre">
+        <pre className="mt-4 bg-ink text-paper  p-5 text-[13px] md:text-[13px] leading-[1.7] overflow-x-auto font-data whitespace-pre">
           <code>{`# Adopt the open standard — MIT, no fee, no geopolitical strings
 npm install -g agent-threat-rules
 atr scan ./agent-config.json     # audit your own agents against ${ruleCount} rules
@@ -715,7 +715,7 @@ function StatCell({
         {value}
         <span className="text-[15px] md:text-lg">{unit}</span>
       </div>
-      <div className="text-[11.5px] text-stone mt-1.5 leading-[1.4]">{note}</div>
+      <div className="text-[12px] text-stone mt-1.5 leading-[1.4]">{note}</div>
     </div>
   );
 }
@@ -765,7 +765,7 @@ function ConditionCard({ num, head, body }: { num: string; head: string; body: s
     <div className="p-6 border border-fog  bg-paper">
       <div className="font-data text-[12px] text-stone mb-2">{num}</div>
       <div className="font-display text-[17px] font-bold text-ink mb-2">{head}</div>
-      <div className="text-[13.5px] text-graphite leading-[1.55]">{body}</div>
+      <div className="text-[14px] text-graphite leading-[1.55]">{body}</div>
     </div>
   );
 }

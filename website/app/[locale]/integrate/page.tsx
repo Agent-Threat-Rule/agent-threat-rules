@@ -193,12 +193,12 @@ export default async function IntegratePage({ params }: { params: Promise<{ loca
         <div className="text-[13px] text-stone mb-3">{t(locale, "integrate.label")}</div>
       </Reveal>
       <Reveal delay={0.1}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.12] tracking-[-0.01em] font-medium mb-2">
+        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium mb-5">
           {t(locale, "integrate.heading")}
         </h1>
       </Reveal>
       <Reveal delay={0.2}>
-        <p className="text-base text-stone font-light mb-10">
+        <p className="text-base text-stone mb-10">
           {t(locale, "integrate.ready", { count: String(stats.ruleCount) })}
         </p>
       </Reveal>
@@ -236,7 +236,7 @@ export default async function IntegratePage({ params }: { params: Promise<{ loca
                 <div className="text-xs text-stone mb-2">{tier.who}</div>
                 <div className="text-xs text-stone leading-[1.7] mb-2">{tier.how}</div>
                 <div className="text-xs text-ink font-medium leading-[1.7] mb-2">{tier.what}</div>
-                <div className="font-data text-[10px] text-mist mt-2 pt-2 border-t border-fog">{locale === "zh" ? "更新方式" : "Updates"}: {tier.update}</div>
+                <div className="font-data text-[12px] text-mist mt-2 pt-2 border-t border-fog">{locale === "zh" ? "更新方式" : "Updates"}: {tier.update}</div>
               </div>
             ))}
           </div>

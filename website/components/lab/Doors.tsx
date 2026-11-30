@@ -40,9 +40,9 @@ export function Doors({ locale, slackInvite }: { locale: string; slackInvite: st
         const body = closed ? JOIN.slackClosed.body : door.body;
         return (
         <li key={door.key} className={`flex flex-col py-8 border-fog border-b lg:border-b-0 ${i % 2 === 1 ? "sm:border-l sm:pl-7" : "sm:pr-7"} ${i > 0 ? "lg:border-l lg:pl-7" : ""} ${i < DOORS.length - 1 ? "lg:pr-7" : "lg:pr-0"}`}>
-          <span className="text-[12.5px] text-stone">{pick(door.who)}</span>
+          <span className="text-[13px] text-stone">{pick(door.who)}</span>
           <h3 className="mt-2 font-title text-[23px] leading-[1.3] text-ink">{pick(action)}</h3>
-          <p className="mt-3 text-[14.5px] leading-[1.7] text-graphite flex-1">{pick(body)}</p>
+          <p className="mt-3 text-[15px] leading-[1.7] text-graphite flex-1">{pick(body)}</p>
           {extra[door.key]}
           <div className="mt-5">
             <DoorAction door={door} zh={zh} prefix={prefix} slackInvite={slackInvite} />

@@ -112,8 +112,8 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       <SheetRow grid>
       <section className="grid lg:grid-cols-[1.3fr_1fr] gap-12 px-6 md:px-14 pt-24 pb-20">
         <div>
-          <div className="font-data text-[11px] uppercase tracking-[0.1em] text-stone mb-6">{pick(CONTEXT.kicker)}</div>
-          <h1 className="text-[32px] md:text-[48px] leading-[1.1] tracking-[-0.01em] font-medium text-ink max-w-[620px] text-balance">
+          <div className="font-data text-[12px] uppercase tracking-[0.1em] text-stone mb-6">{pick(CONTEXT.kicker)}</div>
+          <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink max-w-[620px] text-balance">
             {pick(CONTEXT.title)}
           </h1>
           <p className="mt-6 text-[17px] leading-[1.6] text-graphite max-w-[560px] text-pretty">
@@ -132,7 +132,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
             </a>
           </div>
         </div>
-        <div className="self-end border-t border-fog pt-4 font-data text-[11.5px] leading-[1.7] text-stone">
+        <div className="self-end border-t border-fog pt-4 font-data text-[12px] leading-[1.7] text-stone">
           <div className="text-ink mb-2">{zh ? "名錄 · 2026 年 11 月開放" : "Directory · opened November 2026"}</div>
           {zh
             ? "名錄只列本人同意公開的人，文字也經過本人確認。列出所屬單位，不代表該單位背書。要求移除，不問理由。"
@@ -145,7 +145,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       <section className="px-6 md:px-14 py-16 md:py-20">
         <PrecedentTimeline locale={locale} thisYear={new Date().getUTCFullYear()} />
         <div className="mt-12 grid lg:grid-cols-[1.3fr_1fr] gap-8 lg:gap-12">
-          <p className="font-title text-[20px] md:text-[23px] leading-[1.6] text-ink max-w-[680px]">{pick(CONTEXT.seed)}</p>
+          <p className="font-title text-[20px] md:text-[24px] leading-[1.6] text-ink max-w-[680px]">{pick(CONTEXT.seed)}</p>
           <div className="self-end text-[14px] leading-[1.7] text-stone">
             <p>
               {pick(CONTEXT.status)}{" "}
@@ -170,7 +170,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
             {INVITATION.to.map((row) => (
               <div key={row.who.en} className="border-b border-fog py-5">
                 <dt className="text-[13px] text-stone">{pick(row.who)}</dt>
-                <dd className="mt-1.5 font-title text-[19px] md:text-[21px] leading-[1.5] text-ink">{pick(row.ask)}</dd>
+                <dd className="mt-1.5 font-title text-[20px] md:text-[22px] leading-[1.5] text-ink">{pick(row.ask)}</dd>
               </div>
             ))}
           </dl>
@@ -189,7 +189,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       </SheetRow>
 
       <SheetRow>
-      <section id="start" className="px-6 md:px-14 py-20 grid lg:grid-cols-[1fr_1.4fr] gap-12 scroll-mt-24">
+      <section id="start" className="px-6 md:px-14 py-20 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-12 scroll-mt-24">
         <SectionHead
           mark="§2"
           label={pick(BUILDERS.label)}
@@ -202,15 +202,15 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
         />
         <dl className="border-t border-fog">
           {FIRST_STEPS.map((step) => (
-            <div key={step.time.en} className="border-b border-fog py-4 grid grid-cols-[96px_1fr] gap-4">
-              <dt className="font-data text-[11px] uppercase tracking-[0.08em] text-stone pt-0.5">{pick(step.time)}</dt>
+            <div key={step.time.en} className="border-b border-fog py-4 grid grid-cols-[72px_minmax(0,1fr)] md:grid-cols-[96px_minmax(0,1fr)] gap-4">
+              <dt className="font-data text-[12px] uppercase tracking-[0.08em] text-stone pt-0.5">{pick(step.time)}</dt>
               <dd className="text-[14px] leading-[1.6] text-graphite">
                 <a href={step.href} target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-4">
                   {pick(step.what)}
                   <Sign name="diple" size={10} className="ml-1.5 align-[-1px] text-blue" />
                 </a>
                 {step.command && (
-                  <code className="mt-2 block w-fit max-w-full border border-fog bg-white px-2.5 py-1.5 font-data text-[11.5px] text-ink whitespace-nowrap overflow-x-auto" data-nophrase="">{step.command}</code>
+                  <code className="mt-2 block w-fit max-w-full border border-fog bg-white px-2.5 py-1.5 font-data text-[12px] text-ink [overflow-wrap:anywhere]" data-nophrase="">{step.command}</code>
                 )}
               </dd>
             </div>
@@ -237,7 +237,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
           </div>
           {STAGES.map((stage, i) => (
             <div key={stage.key} className="grid md:grid-cols-[40px_190px_1fr_1fr_1fr] gap-x-6 gap-y-1 py-4 border-b border-fog text-[14px] leading-[1.6]">
-              <span className="font-data text-[11px] text-mist pt-0.5">{i + 1}</span>
+              <span className="font-data text-[12px] text-mist pt-0.5">{i + 1}</span>
               <a href={stage.href.startsWith("#") ? stage.href : `/${locale}${stage.href}`} className="text-[15px] text-ink hover:underline underline-offset-4">{pick(stage.name)}</a>
               <span className="text-graphite">{pick(stage.entry)}</span>
               <span className="text-graphite">{pick(stage.work)}</span>
@@ -268,7 +268,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
               <div key={area.id} className="border-b border-fog py-6 md:pr-10">
                 <div className="flex items-baseline justify-between gap-4">
                   <div className="text-[15px] text-ink">{pick(area.name)}</div>
-                  <div className="font-data text-[11px] text-stone">
+                  <div className="font-data text-[12px] text-stone">
                     {area.channel ? `#${area.channel}` : zh ? "尚無頻道" : "No channel yet"}
                   </div>
                 </div>
@@ -286,7 +286,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
                 <ul className="mt-4 flex flex-col gap-1.5">
                   {area.now.map((item) => (
                     <li key={item.en} className="grid grid-cols-[96px_1fr] gap-3 text-[13px] leading-[1.6]">
-                      <span className={`font-data text-[11px] pt-0.5 ${item.state === "needs-help" ? "text-blue" : "text-stone"}`}>
+                      <span className={`font-data text-[12px] pt-0.5 ${item.state === "needs-help" ? "text-blue" : "text-stone"}`}>
                         {pick(states[item.state])}
                       </span>
                       <span className="text-graphite">{pick(item)}</span>
@@ -344,7 +344,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
                   {c.avatar && <img src={`${c.avatar}&s=80`} alt="" className="w-9 h-9 rounded-full grayscale" loading="lazy" />}
                   <span>
                     <span className="block text-[13px] text-ink group-hover:underline underline-offset-4">{c.login}</span>
-                    <span className="block font-data text-[10.5px] text-stone">{c.contributions} {zh ? "次提交" : c.contributions === 1 ? "commit" : "commits"}</span>
+                    <span className="block font-data text-[12px] text-stone">{c.contributions} {zh ? "次提交" : c.contributions === 1 ? "commit" : "commits"}</span>
                   </span>
                 </a>
               </li>
@@ -356,7 +356,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       </SheetRow>
 
       <SheetRow>
-      <section className="px-6 md:px-14 py-20 grid lg:grid-cols-[1fr_1.4fr] gap-12">
+      <section className="px-6 md:px-14 py-20 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-12">
         <SectionHead
           mark="§6"
           label={zh ? "工作組" : "Working groups"}
@@ -370,7 +370,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
                 <div className="text-[15px] text-ink">{pick(wg.name)}</div>
                 <p className="mt-1 text-[13px] leading-[1.6] text-stone">{pick(wg.scope)}</p>
               </div>
-              <div className="font-data text-[11px] text-high sm:text-right">{zh ? "規劃中" : "Planned"}</div>
+              <div className="font-data text-[12px] text-high sm:text-right">{zh ? "規劃中" : "Planned"}</div>
             </li>
           ))}
         </ul>
@@ -379,7 +379,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       </SheetRow>
 
       <SheetRow>
-      <section className="px-6 md:px-14 py-20 grid lg:grid-cols-[1fr_1.4fr] gap-12">
+      <section className="px-6 md:px-14 py-20 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-12">
         <SectionHead
           mark="§7"
           label={zh ? "成員會收到什麼" : "What members get"}
@@ -388,7 +388,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
         <dl className="border-t border-fog">
           {CADENCE.map((c) => (
             <div key={c.when.en} className="border-b border-fog py-4 grid grid-cols-[120px_1fr] gap-4">
-              <dt className="font-data text-[11px] uppercase tracking-[0.08em] text-stone pt-0.5">{pick(c.when)}</dt>
+              <dt className="font-data text-[12px] uppercase tracking-[0.08em] text-stone pt-0.5">{pick(c.when)}</dt>
               <dd className="text-[14px] leading-[1.6] text-graphite">{pick(c.what)}</dd>
             </div>
           ))}
