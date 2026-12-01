@@ -217,7 +217,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
             </div>
           ))}
         </dl>
-        <div>
+        <div id="slack" className="scroll-mt-28">
           <h3 className="text-[17px] text-ink">{zh ? "Slack 裡有什麼" : "What is in the Slack"}</h3>
           <dl className="mt-4 border-t border-fog">
             {SLACK_ROOMS.map((room) => (

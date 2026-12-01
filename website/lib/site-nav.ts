@@ -1,9 +1,9 @@
 /**
  * Site navigation: six groups, used by the header dropdowns, the mobile
  * drawer and the footer index, so the three never list different pages.
- * Paths are below the locale prefix. Pages left out of the header (red team,
- * sovereign AI) keep their URLs and appear in the footer only. The old wall,
- * partner sync and the unopened membership page redirect (public/_redirects).
+ * Paths are below the locale prefix. The red team page is left out of the
+ * header and appears in the footer only. Retired pages redirect
+ * (public/_redirects).
  */
 
 export type Bilingual = { en: string; zh: string };
@@ -64,10 +64,8 @@ export const NAV_GROUPS: ReadonlyArray<NavGroup> = [
     links: [
       { path: "/start", label: { en: "Start here", zh: "從這裡開始" } },
       { path: "/integrate", label: { en: "Integrate", zh: "整合" } },
-      { path: "/docs/integrations", label: { en: "Integrations matrix", zh: "整合對照表" } },
       { path: "/compliance", label: { en: "Compliance mappings", zh: "合規對應" } },
       { path: "/ecosystem", label: { en: "Adopters", zh: "採用者" } },
-      { path: "/implementers", label: { en: "Implementer report", zh: "實作者報告" } },
     ],
   },
   {
@@ -100,8 +98,6 @@ export const NAV_GROUPS: ReadonlyArray<NavGroup> = [
 /** Footer-only links: pages kept at their URLs but out of the header. */
 export const FOOTER_EXTRA: ReadonlyArray<NavLink> = [
   { path: "/red-team", label: { en: "Red team program", zh: "紅隊計畫" } },
-  { path: "/sovereign-ai-defense", label: { en: "Sovereign AI", zh: "主權 AI" } },
-  { path: "/integrate/garak", label: { en: "garak and ATR", zh: "garak 與 ATR" } },
   { path: "/privacy", label: { en: "Privacy", zh: "隱私" } },
   { path: "/terms", label: { en: "Terms", zh: "條款" } },
 ];

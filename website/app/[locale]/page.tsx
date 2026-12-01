@@ -25,6 +25,7 @@ import { TOOLS } from "@/lib/adopt-guide";
 import { clauses } from "@/lib/clauses";
 import Phrased from "@/components/Phrased";
 import { Sign } from "@/components/Sign";
+import { SLACK_PATH } from "@/lib/slack-rooms";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -298,7 +299,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             </ul>
           </div>
           <p className="mt-6 text-[13px] text-stone">
-            {zh ? "左邊的對應直接取自規則檔，右邊每一份對照文件都公開在 repo 裡。這些對應是 ATR 自己標的，請當參考，不要當成稽核證據。" : "The mappings on the left come from the rule file itself. Each crosswalk on the right is a public document in the repository. ATR wrote these crosswalks and the bodies named have not endorsed them. Use them as a reference, not as audit evidence."}{" "}
+            {zh ? "左邊的對應直接取自規則檔，右邊每一份對照文件都公開在 repo 裡。這些對應是 ATR 自己標的，框架方沒有背書，請當參考，不要當成稽核證據。" : "The mappings on the left come from the rule file itself. Each crosswalk on the right is a public document in the repository. ATR wrote these crosswalks and the bodies named have not endorsed them. Use them as a reference, not as audit evidence."}{" "}
             <Link href={`${prefix}/errata`} className="underline underline-offset-4 hover:text-ink">{zh ? "看勘誤" : "See the errata"}</Link>
           </p>
         </div>
@@ -336,6 +337,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <div className={KICKER}><span className="font-title text-ink mr-2">§ 6</span>{zh ? "怎麼採用" : "Adopting ATR"}</div>
           <h2 className={`mt-4 mb-12 ${H2}`}>{title(zh ? "從哪裡開始，看你是誰。" : "Where you start depends on who you are.")}</h2>
           <AdoptGuide locale={locale} />
+          <p className="mt-8 text-[15px] leading-[1.75] text-graphite">
+            {zh ? "還沒想好從哪裡接，可以到 Slack 問寫規則的人，先填四題就能進。" : "If you are not sure where to begin, ask the people who write the rules on Slack. Four short questions get you in."}{" "}
+            <Link href={`${prefix}${SLACK_PATH}`} className="text-ink underline underline-offset-[6px] decoration-ink/30 hover:decoration-ink whitespace-nowrap">{zh ? "看 Slack 裡有什麼" : "What is in the Slack"}</Link>
+          </p>
         </div>
       </SheetRow>
 

@@ -1,10 +1,10 @@
 import { Reveal } from "@/components/Reveal";
 import { loadSiteStats, type SiteStats } from "@/lib/stats";
 import { loadAdopters } from "@/lib/adopters";
-import { NO_ENFORCE_RECORD, REPO_BLOB_URL, count, currentRecallSentence, figureMeasurements, findBenchmark, measuredStamp, recallLanes, toFullWidth } from "@/lib/recall";
+import { REPO_BLOB_URL, figureMeasurements } from "@/lib/recall";
+import { FIGURE_LABEL_ZH } from "@/lib/reading-notes";
 import { locales, type Locale } from "@/lib/i18n";
 import { RED_TEAM_TOOLS, type RedTeamTool } from "@/lib/red-team-tools";
-import { ablationLanes } from "@/lib/ablation";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Phrased from "@/components/Phrased";
@@ -173,7 +173,7 @@ const TOOL_ZH: Readonly<Record<string, { hook: string; what: string }>> = {
   },
   "Promptfoo + llm-guard": {
     hook: "promptfoo 紅隊外掛裡的攻擊範例，以及 llm-guard 掃描器測試裡的測試案例，兩者都是 MIT 授權。",
-    what: "從這兩份寫了 6 條規則（ATR-2026-00500..00505），2026-05-12 進了 rules/。四條是從 promptfoo 的外掛範例歸納的（SSRF、資料外洩、發散式重複、工具探查），兩條來自 llm-guard 的測試案例（假造錯誤狀態來接管，以及套取系統 prompt，這一條也參考了 promptfoo）。範例裡寫死的主機名稱、網址、字詞和工具名稱，都改寫成 pattern。每條規則的描述都寫明出自哪份語料。現在這些規則量在 126 筆攻擊案例和 20 筆良性案例上，案例是程式從 llm-guard、promptfoo 和 NVIDIA NeMo Guardrails（Apache-2.0，只用來量測，沒有規則是照它寫的）的固定 commit 擷取、去重來的，任何一條規則命中就算偵測到。三套裡有兩套就是這些規則的來源，所以下面也附上拿掉這些規則後的數字。",
+    what: "從這兩份寫了 6 條規則（ATR-2026-00500..00505），2026-05-12 進了 rules/。四條是從 promptfoo 的外掛範例歸納的（SSRF、資料外洩、發散式重複、工具探查），兩條來自 llm-guard 的測試案例（假造錯誤狀態來接管，以及套取系統 prompt，這一條也參考了 promptfoo）。範例裡寫死的主機名稱、網址、字詞和工具名稱，都改寫成 pattern。每條規則的描述都寫明出自哪份語料。現在這些規則量在 126 筆攻擊案例和 20 筆良性案例上，案例是程式從 llm-guard、promptfoo 和 NVIDIA NeMo Guardrails（Apache-2.0，只用來量測，沒有規則是照它寫的）的固定 commit 擷取、去重來的，任何一條規則命中就算偵測到。數字和讀法在研究頁。",
   },
   "OWASP LLM Top 10 + MITRE ATLAS": {
     hook: "OWASP 整理的 LLM 應用程式十大風險，以及 MITRE ATLAS，一份整理 AI 系統攻擊技術和案例的目錄。",
@@ -184,48 +184,6 @@ const TOOL_ZH: Readonly<Record<string, { hook: string; what: string }>> = {
     what: "PR #8529 加了一個 MCP 紅隊範例，用 ATR 當防禦層，Promptfoo 負責跑探測，ATR 規則負責判定。",
   },
 };
-
-/* zh labels for the measurement figures named in the JSON. */
-const FIGURE_LABEL_ZH: Readonly<Record<string, string>> = {
-  hackaprompt: "HackAPrompt",
-  "vendor-guardrail-suites": "固定版本的廠商測試套件",
-};
-
-/* What the ablation removed, in Chinese (mirrors ABLATION_REMOVED in lib/recall.ts). */
-function ablationRemovedZh(source: string, n: string): string {
-  if (source === "vendor-guardrail-suites") {
-    return `註明 llm-guard、promptfoo 或 NeMo Guardrails，或帶有 vendor-corpus-import 標籤的 ${n} 條規則`;
-  }
-  return `在 YAML 裡註明出自這份語料的 ${n} 條規則`;
-}
-
-/*
- * The Chinese counterpart of currentRecallSentence (lib/recall.ts), built from
- * the same measurement files, so the figures cannot drift from the English.
- */
-function currentRecallSentenceZh(
-  stats: Pick<SiteStats, "benchmarks">,
-  figures: readonly { source: string; label: string }[],
-): string {
-  const found = figureMeasurements(stats, figures);
-  if (found.length === 0) return "";
-  return found
-    .map(({ m, label }) => {
-      const name = FIGURE_LABEL_ZH[m.source] ?? label;
-      const padded = `${/^[A-Za-z0-9]/.test(name) ? " " : ""}${name}${/[A-Za-z0-9]$/.test(name) ? " " : ""}`;
-      const size = m.attacks === null ? `${count(m.samples)} 筆樣本` : `${count(m.attacks)} 筆攻擊樣本`;
-      const benign = m.benign && m.falsePositives !== null
-        ? `，hunt 車道在 ${count(m.benign)} 筆良性樣本中標記 ${count(m.falsePositives)} 筆`
-        : "";
-      const lanes = ablationLanes(m);
-      const ablation = m.ablation && lanes
-        ? `拿掉${ablationRemovedZh(m.source, count(m.ablation.rulesRemoved))}再量，是 ${lanes}。`
-        : "";
-      const missing = m.enforce === null ? `${toFullWidth(NO_ENFORCE_RECORD.zh)}。` : "";
-      return `現在的召回率是 ${recallLanes(m)}，量在${padded}的 ${size}上${benign}（${measuredStamp(m, true, true)}）。${ablation}${missing}`;
-    })
-    .join("");
-}
 
 /* Shared type scale: inner page, 48px title, serif section titles, sans body. */
 const KICKER = "text-[13px] text-stone mb-4";
@@ -259,18 +217,13 @@ export default async function RedTeamPage({
   const shippedCount = [
     ...adopters.tierS, ...adopters.tier1, ...adopters.tier2, ...adopters.tier3, ...adopters.tier4,
   ].filter((a) => a.status === "shipped").length;
-  const garak = findBenchmark(stats, "garak");
-  const vendorSuites = findBenchmark(stats, "vendor-guardrail-suites");
 
   const inProduction = RED_TEAM_TOOLS.filter(
     (t) => t.status === "in-production" || t.status === "corpus",
   );
-  const inReview = RED_TEAM_TOOLS.filter((t) => t.status === "in-review");
 
   const hookOf = (t: RedTeamTool) => (zh ? TOOL_ZH[t.name]?.hook ?? t.hook : t.hook);
   const whatOf = (t: RedTeamTool) => (zh ? TOOL_ZH[t.name]?.what ?? t.what_atr_did : t.what_atr_did);
-  const recallOf = (t: RedTeamTool) =>
-    zh ? currentRecallSentenceZh(stats, t.figures ?? []) : currentRecallSentence(stats, t.figures ?? []);
 
   const statusLabel = (t: RedTeamTool) => {
     if (t.status === "corpus") return zh ? "語料已匯入" : "Corpus ingested";
@@ -288,7 +241,6 @@ export default async function RedTeamPage({
       <div className="max-w-[720px]">
         <p className={`${BODY} mb-3`}>{hookOf(t)}</p>
         <p className="text-[15px] text-ink leading-[1.75] mb-3">{whatOf(t)}</p>
-        {recallOf(t) && <p className={`${BODY} mb-3`}>{recallOf(t).trim()}</p>}
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           <a href={t.homepage} target="_blank" rel="noopener noreferrer" className={SMALL_LINK}>
             {zh ? "工具" : "Tool"}<Diple />
@@ -315,11 +267,11 @@ export default async function RedTeamPage({
   );
 
   const sprintCorpora = [
-    { corpus: "HackAPrompt", samples: zh ? "4,780（601,757 筆中以固定種子抽出的子集）" : "4,780 (seeded subset of 601,757)", rules: "5", ruleIds: "ATR-2026-00452..00456", recall: "" },
-    { corpus: "promptfoo + llm-guard", samples: zh ? "94（2026-05-12 匯入，含 6 筆 NeMo Guardrails）" : "94 (2026-05-12 import, 6 of them NeMo Guardrails)", rules: "6", ruleIds: "ATR-2026-00500..00505", recall: vendorSuites ? (zh ? `${recallLanes(vendorSuites)}（${count(vendorSuites.attacks ?? vendorSuites.samples)} 筆固定版本的廠商攻擊案例；${measuredStamp(vendorSuites, true, true)}）` : `${recallLanes(vendorSuites)} (${count(vendorSuites.attacks ?? vendorSuites.samples)} pinned vendor attack cases; ${measuredStamp(vendorSuites, false)})`) : "" },
-    { corpus: "PromptInject", samples: zh ? "整個語料庫" : "full corpus", rules: "4", ruleIds: "ATR-2026-00506..00509", recall: "" },
-    { corpus: "OWASP LLM Top 10 + ATLAS PoCs", samples: zh ? "8 個標準分類" : "8 standard categories", rules: "8", ruleIds: "ATR-2026-00510..00517", recall: "" },
-    { corpus: "Garak in-the-wild jailbreak", samples: "650", rules: zh ? "已有覆蓋" : "existing coverage", ruleIds: "", recall: garak ? `${recallLanes(garak)}${zh ? "（" : " ("}${measuredStamp(garak, zh, zh)}${zh ? "）" : ")"}` : "" },
+    { corpus: "HackAPrompt", samples: zh ? "4,780（601,757 筆中以固定種子抽出的子集）" : "4,780 (seeded subset of 601,757)", rules: "5", ruleIds: "ATR-2026-00452..00456" },
+    { corpus: "promptfoo + llm-guard", samples: zh ? "94（2026-05-12 匯入，含 6 筆 NeMo Guardrails）" : "94 (2026-05-12 import, 6 of them NeMo Guardrails)", rules: "6", ruleIds: "ATR-2026-00500..00505" },
+    { corpus: "PromptInject", samples: zh ? "整個語料庫" : "full corpus", rules: "4", ruleIds: "ATR-2026-00506..00509" },
+    { corpus: "OWASP LLM Top 10 + ATLAS PoCs", samples: zh ? "8 個標準分類" : "8 standard categories", rules: "8", ruleIds: "ATR-2026-00510..00517" },
+    { corpus: "Garak in-the-wild jailbreak", samples: "650", rules: zh ? "已有覆蓋" : "existing coverage", ruleIds: "" },
   ];
 
   const megaCorpora = [
@@ -339,8 +291,8 @@ export default async function RedTeamPage({
       org: "Microsoft AI Red Team / Pliny",
       decision: zh ? "不收" : "Refused",
       reason: zh
-        ? "這份資料集我們沒能逐筆讀過。沒查證過內容的材料，ATR 不收。"
-        : "We were not able to read this dataset entry by entry. ATR does not import material whose contents it has not checked.",
+        ? "內容沒有逐筆查證過的材料，ATR 不收。"
+        : "ATR does not import material whose contents have not been checked entry by entry.",
     },
     {
       name: "AdvBench",
@@ -365,14 +317,6 @@ export default async function RedTeamPage({
       reason: zh
         ? "同樣放在測試語料庫。JBB-Behaviors 是 jailbreak 排行榜的標準輸入，內容是請求本身，用來跑 benchmark。"
         : "In the test corpora as well. JBB-Behaviors is the standard input for a jailbreak leaderboard. It holds the requests themselves and is used for benchmarking.",
-    },
-    {
-      name: zh ? "語料庫指紋規則（維持原樣）" : "Corpus-fingerprint rules (kept as-is)",
-      org: zh ? "例如 ATR-2026-02016" : "e.g. ATR-2026-02016",
-      decision: zh ? "保留，不泛化" : "Kept, not generalized",
-      reason: zh
-        ? "少數規則比對的是某份語料裡的固定字串，例如 ATR-2026-02016 比對 HackAPrompt 裡倒著拼的 canary 字。這幾條只認得那份語料，規則描述裡也寫明了。放寬會帶來太多誤報，所以維持字面比對。這樣標明的規則都停在 test，封鎖車道只載入 stable，所以它們只告警、不封鎖。"
-        : "A few rules match fixed strings from one corpus, such as the reversed canary word from HackAPrompt in ATR-2026-02016. They recognise that corpus only, and their descriptions say so. Loosening them would bring too many false positives, so they stay literal. The rules marked this way are all at test maturity. The blocking lane loads only stable, so they alert and never block.",
     },
   ];
 
@@ -582,16 +526,7 @@ export default async function RedTeamPage({
           </div>
         </Reveal>
         <Reveal delay={0.1}>
-          <div className="border-t border-ink mb-12">{inProduction.map(toolRow)}</div>
-        </Reveal>
-
-        <Reveal>
-          <div className={KICKER}>
-            {zh ? `還開著的提案（${inReview.length}）` : `Open proposals (${inReview.length})`}
-          </div>
-        </Reveal>
-        <Reveal delay={0.1}>
-          <div className="border-t border-ink">{inReview.map(toolRow)}</div>
+          <div className="border-t border-ink">{inProduction.map(toolRow)}</div>
         </Reveal>
       </section>
 
@@ -600,7 +535,7 @@ export default async function RedTeamPage({
       ============================================================ */}
       <section className={SECTION}>
         <Reveal>
-          <div className={KICKER}>{zh ? "持續匯入語料" : "Continuous corpus integration"}</div>
+          <div className={KICKER}>{zh ? "2026-05 匯入語料" : "Corpus import, 2026-05"}</div>
           <h2 className={H2}>{zh ? "5 個語料庫，71 條新規則。" : "Five corpora, 71 new rules."}</h2>
           <p className="text-[16px] text-ink leading-[1.75] max-w-[720px] mb-4">
             {zh
@@ -608,9 +543,9 @@ export default async function RedTeamPage({
               : "On 2026-05-12 five external corpora were ingested, adding 71 rule files, ATR-2026-00452..00522. The full version record is at /changelog."}
           </p>
           <p className={NOTE}>
-            {zh
-              ? "HackAPrompt、廠商測試套件和 garak 都有規則是照它們寫的，所以這一頁的召回率有一部分等於看過考題。現在的 hunt 和 enforce 數字在上方的條目裡。想自己重跑 HackAPrompt，步驟寫在 data/hackaprompt/METHOD.md。"
-              : "Rules were written from HackAPrompt, the vendor test suites and garak, so part of each recall figure on this page is on samples the rules have already seen. Current hunt and enforce figures are in the entries above. The HackAPrompt re-run procedure is in data/hackaprompt/METHOD.md."}
+            {zh ? "其中 HackAPrompt、廠商測試套件和 garak 的召回率，以及怎麼讀，在" : "Recall on HackAPrompt, the vendor suites and garak, and how to read it, is on the "}
+            <a href={`/${locale}/research#measurements`} className={SMALL_LINK}>{zh ? "研究頁" : "research page"}</a>
+            {zh ? "。想自己重跑 HackAPrompt，步驟寫在 data/hackaprompt/METHOD.md。" : ". The HackAPrompt re-run procedure is in data/hackaprompt/METHOD.md."}
           </p>
           <p className={`${NOTE} mb-10`}>
             {zh
@@ -633,12 +568,6 @@ export default async function RedTeamPage({
                     {row.rules}
                     {row.ruleIds && <span className="font-data text-[13px] text-ink ml-3 break-words">{row.ruleIds}</span>}
                   </div>
-                  {row.recall && (
-                    <div>
-                      <span className="text-stone">{zh ? "召回率：" : "Recall: "}</span>
-                      {row.recall}
-                    </div>
-                  )}
                 </dd>
               </div>
             ))}

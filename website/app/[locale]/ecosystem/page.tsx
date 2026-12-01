@@ -14,6 +14,7 @@ import {
   type ListedKind,
   type IntegrationType,
 } from "@/lib/adopters";
+import { COMPONENTS, loadMatrix } from "@/lib/integration-matrix";
 import { adopterIntegrationText } from "@/lib/adopters-zh";
 import {
   IntegrationTypeIcon,
@@ -51,8 +52,7 @@ export default async function EcosystemPage({ params }: { params: Promise<{ loca
   const verification = loadAdoptersVerification();
 
   // The page lists what has landed: entries whose Status is "shipped".
-  // In-review and planning entries stay tracked in ADOPTERS.md and are counted
-  // in the header, not listed.
+  // In-review and planning entries stay tracked in ADOPTERS.md and are not listed.
   const everyEntry: Adopter[] = [
     ...adopters.tierS,
     ...adopters.tier1,
@@ -74,14 +74,18 @@ export default async function EcosystemPage({ params }: { params: Promise<{ loca
   const commercial: Adopter[] = everyEntry.filter((a) => adoptionKind(a) === "commercial");
   const shippedCount =
     sections.reduce((n, s) => n + s.entries.length, 0) + commercial.length;
-  // In-review entries are tracked in ADOPTERS.md (and re-verified) but not shown
-  // on this page; the header says so, so the verification total adds up.
-  const inReviewCount = everyEntry.filter((a) => adoptionKind(a) === "in-review").length;
   // Organisations whose own maintainer wrote the listed pull request, as
   // ADOPTERS.md states on those entries.
   const selfWritten = everyEntry
     .filter((a) => a.status === "shipped" && prOpenedBy(a) === "project")
     .map((a) => a.org);
+  // Listings name ATR without using a component of it, and have their own
+  // section below, so the component table leaves them out.
+  const matrix = loadMatrix().filter((r) => r.status === "shipped" && r.component !== "listing");
+  const byComponent = COMPONENTS.map((component) => ({
+    component,
+    names: matrix.filter((r) => r.component === component.key).map((r) => r.name),
+  })).filter((g) => g.names.length > 0);
   const selfWrittenEn =
     selfWritten.length > 1
       ? `${selfWritten.slice(0, -1).join(", ")} and ${selfWritten[selfWritten.length - 1]}`
@@ -131,14 +135,6 @@ export default async function EcosystemPage({ params }: { params: Promise<{ loca
               {kindLabel(kind, locale)} {entries.length}
             </span>
           ))}
-          {inReviewCount > 0 && (
-            <>
-              {" · "}
-              {zh
-                ? `另外 ${inReviewCount} 筆 PR 對方還在看，記在 ADOPTERS.md`
-                : `${inReviewCount} more pull requests are in review at the other project, tracked in ADOPTERS.md`}
-            </>
-          )}
           {" · "}
           <a
             href="https://github.com/Agent-Threat-Rule/agent-threat-rules/blob/main/ADOPTERS.md"
@@ -163,8 +159,8 @@ export default async function EcosystemPage({ params }: { params: Promise<{ loca
                 }
               >
                 {zh
-                  ? `${verification.verifiedAt} 把 ${verification.total} 筆證據連結拿去 GitHub 再查一次，${verification.ok}/${verification.total} 通過`
-                  : `evidence for all ${verification.total} entries, shipped and in review, re-verified against GitHub ${verification.verifiedAt}: ${verification.ok}/${verification.total}`}
+                  ? `${verification.verifiedAt} 把 ADOPTERS.md 全部 ${verification.total} 筆的證據連結拿去 GitHub 再查一次，${verification.ok}/${verification.total} 通過`
+                  : `evidence for all ${verification.total} entries in ADOPTERS.md re-verified against GitHub ${verification.verifiedAt}: ${verification.ok}/${verification.total}`}
               </a>
             </>
           )}
@@ -202,6 +198,33 @@ export default async function EcosystemPage({ params }: { params: Promise<{ loca
           ))}
         </div>
       </Reveal>
+
+      {/* Which part of ATR each listed project uses (lib/integration-matrix.ts). */}
+      <section id="components" className="mb-12 scroll-mt-28">
+        <Reveal>
+          <div className="text-[13px] text-stone mb-1">{zh ? "接的是 ATR 的哪一塊" : "Which part of ATR they use"}</div>
+        </Reveal>
+        <Reveal delay={0.05}>
+          <dl className="mt-4 border-t border-ink">
+            {byComponent.map(({ component, names }) => (
+              <div key={component.key} className="grid md:grid-cols-[240px_minmax(0,1fr)] gap-x-8 gap-y-1 py-4 border-b border-fog">
+                <dt>
+                  <div className="text-[16px] leading-snug text-ink">{zh ? component.label.zh : component.label.en}</div>
+                  {component.repoPath && (
+                    <a href={`https://github.com/Agent-Threat-Rule/agent-threat-rules/tree/main/${component.repoPath}`} target="_blank" rel="noopener noreferrer" className="font-data text-[12px] text-stone hover:text-ink hover:underline">
+                      {component.repoPath}/
+                    </a>
+                  )}
+                </dt>
+                <dd className="max-w-[640px]">
+                  <p className="text-[15px] leading-[1.7] text-graphite">{zh ? component.note.zh : component.note.en}</p>
+                  <p className="mt-1 text-[14px] leading-[1.7] text-ink">{names.join(zh ? "、" : ", ")}</p>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
+      </section>
 
       {/* One section per kind of entry: merged, independent tools, listings */}
       {sections.map(({ kind, entries }) => (
@@ -379,6 +402,19 @@ export default async function EcosystemPage({ params }: { params: Promise<{ loca
           </Reveal>
         </section>
       )}
+
+      {/* How an engine declares conformance: the full procedure is on the conformance page. */}
+      <Reveal>
+        <div id="self-certify" className="mt-12 border-t border-ink pt-6 scroll-mt-28">
+          <h3 className="font-title text-[22px] text-ink">{zh ? "你的引擎要宣告符合規格" : "Declaring that your engine conforms"}</h3>
+          <p className="mt-3 text-[15px] leading-[1.75] text-graphite max-w-[640px]">
+            {zh
+              ? "先在自己的機器上跑完符規測試套件，再送 PR 到 ADOPTERS.md，寫上規格版本、整合日期、公開的證據連結和你宣告的等級。不用送審，也不收費。"
+              : "Run the conformance suite on your own machine, then open a pull request against ADOPTERS.md with the spec version, the integration date, a public evidence link and the level you declare. There is no review board and no fee."}{" "}
+            <a href={`/${locale}/conformance`} className="text-blue hover:underline">{zh ? "看等級和測試套件" : "The levels and the suite"}</a>
+          </p>
+        </div>
+      </Reveal>
 
       {/* Two-path CTA — Integration Request issue (in-flight) or ADOPTERS PR (public) */}
       <Reveal>

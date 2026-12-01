@@ -214,7 +214,7 @@ export default async function ConformancePage({
             <p className="text-sm text-stone mt-3" style={{ maxWidth: "42em" }}>
               {zh
                 ? "L3 授權和 §5 的查核，現在由首席維護者 Adam Lin 負責。技術指導委員會（TSC）的外部席次就任之後，這兩件事交給 TSC。"
-                : "Adam Lin, the lead maintainer, currently decides L3 authority and does the check in §5. Once an external seat on the Technical Steering Committee is taken up, both tasks move to the TSC."}
+                : "Adam Lin, the lead maintainer, currently decides L3 authority and does the check in §5. Once an external seat on the Technical Steering Committee is taken up, both tasks move to the committee."}
             </p>
           </section>
 
@@ -314,10 +314,10 @@ spec/conformance/        (${zh ? "未批准" : "not ratified"})
                 ADOPTERS.md<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
               </a>
               {zh
-                ? " 開一個 pull request，寫上組織名稱、規格版本、整合日期（ISO 8601）、一個查得到的公開證據連結，以及自己宣告的符規等級。維護者的目標是七天內做完 schema 驗證並合併。完整流程和合併紀錄，見 "
-                : ". The entry gives the organization name, the spec version, the integration date (ISO 8601), a public evidence link anyone can verify, and the conformance level they claim. Maintainers aim to validate and merge within seven days. The full procedure and the merge record are at "}
-              <Link href={`${prefix}/implementers`} className="text-navy underline">
-                /implementers
+                ? " 開一個 pull request，寫上組織名稱、規格版本、整合日期（ISO 8601）、一個查得到的公開證據連結，以及自己宣告的符規等級。維護者的目標是七天內做完 schema 驗證並合併。登記過的都列在 "
+                : ". The entry gives the organization name, the spec version, the integration date (ISO 8601), a public evidence link anyone can verify, and the conformance level they claim. Maintainers aim to validate and merge within seven days. Entries are listed at "}
+              <Link href={`${prefix}/ecosystem`} className="text-navy underline">
+                /ecosystem
               </Link>
               {zh ? "。" : "."}
             </p>

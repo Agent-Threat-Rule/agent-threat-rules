@@ -91,8 +91,8 @@ const ENTRIES: GlossaryEntry[] = [
   },
   {
     term: "Implementer Report",
-    en: "A self-declared public record of an organization's ATR integration, listed on /implementers.",
-    zh: "組織自己宣告、公開登記的 ATR 整合紀錄，列在 /implementers。",
+    en: "A self-declared public record of an organization's ATR integration, listed on /ecosystem.",
+    zh: "組織自己宣告、公開登記的 ATR 整合紀錄，列在 /ecosystem。",
   },
   {
     term: "MCP exchange",

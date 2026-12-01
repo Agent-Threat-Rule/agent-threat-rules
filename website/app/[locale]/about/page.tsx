@@ -70,25 +70,14 @@ const MILESTONES: Milestone[] = [
     },
   },
   {
-    date: "2026-04-13",
-    title: {
-      en: "Microsoft AGT merges a 15-rule ATR example (PR #908)",
-      zh: "Microsoft AGT 合併 15 條規則的 ATR 範例（PR #908）",
-    },
-    detail: {
-      en: "Merged as an example directory, 554 lines added, adapted to the PolicyDocument format.",
-      zh: "以範例目錄的形式合併，新增 554 行，規則改寫成 PolicyDocument 格式。",
-    },
-  },
-  {
     date: "2026-04-14",
     title: {
       en: "Research on a mass malware campaign published",
       zh: "發表研究，記錄一波大規模散布的惡意 skill",
     },
     detail: {
-      en: "101,280 agent skills and MCP definitions scanned across five registries, and 1,434 flagged (engine v2.0.0, data as of 2026-04-13). The research documented malicious skills from three coordinated threat accounts and notified NousResearch in issue #9809.",
-      zh: "在五個 registry 掃描了 101,280 個 agent skill 與 MCP 定義，1,434 個被標記（engine v2.0.0，資料截至 2026-04-13）。研究裡記了三個互相配合的帳號放出來的惡意 skill，也開了 issue #9809 通報 NousResearch。",
+      en: "101,280 agent skills and MCP definitions scanned across five registries, and 1,434 flagged (engine v2.0.0, data as of 2026-04-13). The report documents accounts that published malicious skills in bulk, two of them with entry-level scan records, and notified NousResearch in issue #9809.",
+      zh: "在五個 registry 掃描了 101,280 個 agent skill 與 MCP 定義，1,434 個被標記（engine v2.0.0，資料截至 2026-04-13）。報告記了大量散布惡意 skill 的帳號，其中兩個有逐筆的掃描紀錄，也開了 issue #9809 通報 NousResearch。",
     },
   },
   {
@@ -109,8 +98,8 @@ const MILESTONES: Milestone[] = [
       zh: "v2.0.11 · 涵蓋 NVIDIA garak",
     },
     detail: {
-      en: "193 new rules, many written from the NVIDIA garak probe corpus, for 311 in total. Current garak figures are on the coverage page.",
-      zh: "新增 193 條規則，不少是照著 NVIDIA garak 的 probe 語料寫的，總數來到 311 條。garak 目前的數字在框架覆蓋頁。",
+      en: "193 new rules, many written from the NVIDIA garak probe corpus, for 311 in total. Current garak figures are on the research page.",
+      zh: "新增 193 條規則，不少是照著 NVIDIA garak 的 probe 語料寫的，總數來到 311 條。garak 目前的數字在研究頁。",
     },
   },
   {
@@ -122,17 +111,6 @@ const MILESTONES: Milestone[] = [
     detail: {
       en: "A follow-up to the 34-rule PoC. It lands the ATR rule pack in skill-scanner, the Cisco AI Defense team's open-source repository, which consumes it two ways: through the rule-packs CLI and through skill-scanner itself.",
       zh: "34 條 PoC 之後接著送的 PR，把 ATR 規則集放進 Cisco AI Defense 團隊的開源 repo skill-scanner。在那裡有兩條路會用到這組規則，一條是 rule-packs CLI，一條是 skill-scanner 本身。",
-    },
-  },
-  {
-    date: "2026-04-26",
-    title: {
-      en: "Microsoft AGT example grows to 287 rules, plus a weekly sync workflow (PR #1277)",
-      zh: "Microsoft AGT 範例擴充到 287 條規則，加上每週同步 workflow（PR #1277）",
-    },
-    detail: {
-      en: "Builds on PR #908's 15-rule example with 272 more rules (287 in total) and a weekly sync workflow.",
-      zh: "接著 PR #908 的 15 條範例，再加 272 條，合計 287 條，還帶一個每週同步的 workflow。",
     },
   },
   {
@@ -155,6 +133,17 @@ const MILESTONES: Milestone[] = [
     detail: {
       en: "The OWASP Agent Security Regression Harness project merged four regression scenarios derived from ATR rules (PR #74, merged by Mert Satilmaz). The same day, Gen Digital, the parent of Norton, Avast and LifeLock, merged 27 ATR patterns into the Sage agentic-AI risk-scoring layer (PR #33, opened by the ATR maintainer).",
       zh: "OWASP 的 Agent Security Regression Harness 專案合併了四個從 ATR 規則改寫的回歸情境（PR #74，由 Mert Satilmaz 合併）。同一天，Norton、Avast、LifeLock 的母集團 Gen Digital，把 27 個 ATR pattern 合進 Sage 的 agentic AI 風險評分層（PR #33，由 ATR 維護者開出）。",
+    },
+  },
+  {
+    date: "2026-05-18",
+    title: {
+      en: "Microsoft AGT merges an example that imports ATR (PR #2308)",
+      zh: "Microsoft AGT 合併匯入 ATR 的範例（PR #2308）",
+    },
+    detail: {
+      en: "The example in the Agent Governance Toolkit repository compiles ATR YAML into AGT policies. A second one, an ACS annotator adapter, was merged on 2026-06-15 (PR #3025). The ATR maintainer opened both.",
+      zh: "這個範例放在 Agent Governance Toolkit 的 repo，把 ATR 的 YAML 編譯成 AGT 的政策。第二個範例是 ACS annotator adapter，2026-06-15 合併（PR #3025）。兩個 PR 都是 ATR 維護者開的。",
     },
   },
   {
@@ -226,7 +215,7 @@ export default async function AboutPage({
         <p className="text-sm md:text-base text-graphite max-w-[640px] mt-5 md:mt-6 leading-[1.8]">
           {zh
             ? "ATR 是一套開放標準，用來偵測衝著 AI agent 來的攻擊。這一頁講它做什麼、一路怎麼走到現在，還有現在誰在維護。"
-            : "ATR is the open detection standard for AI agent security threats. This page covers why it exists, how it works and who maintains it."}
+            : "ATR is the open detection standard for AI agent security threats. This page covers what it does, how it got here and who maintains it."}
         </p>
       </Reveal>
 
@@ -250,7 +239,7 @@ export default async function AboutPage({
         <p className="text-sm md:text-base text-graphite leading-[1.8] mt-4">
           {zh
             ? "v3.5.0 加了偵測車道（lane），每條規則都標上成熟度，用的人自己決定信到什麼程度。enforce 車道只讓最成熟的規則觸發。預設的 hunt 車道跑全部生效的規則，結果只當建議。"
-            : "The v3.5.0 release introduced detection lanes: every rule declares a maturity, and whoever runs the rules decides how far to trust them. The enforce lane fires only the most mature rules. The default hunt lane runs every effective rule, as advisory. False-positive rates are reported per lane."}
+            : "The v3.5.0 release introduced detection lanes: every rule declares a maturity, and whoever runs the rules decides how far to trust them. The enforce lane fires only the most mature rules. The default hunt lane runs every effective rule, as advisory."}
         </p>
       </Section>
 

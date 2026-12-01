@@ -7,6 +7,7 @@ import { SheetRow } from "@/components/Sheet";
 import Phrased from "@/components/Phrased";
 import { MAINTAINER_APPLICATION, SLACK_INTAKE_FORM } from "@/lib/community-links";
 import { CONTEXT } from "@/lib/community-context";
+import { CONTACTS } from "@/lib/legal";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -27,9 +28,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-const CONTACT = "adam@agentthreatrule.org";
+const CONTACT = CONTACTS.general;
 const APPLY_GITHUB = "https://github.com/Agent-Threat-Rule/agent-threat-rules/issues/new?template=join-community.yml";
-const PRIVACY_UPDATED = "2026-11-30";
+const PRIVACY_UPDATED = "2026-12-01";
 
 type B = { en: string; zh: string };
 

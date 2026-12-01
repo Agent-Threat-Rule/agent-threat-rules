@@ -1,4 +1,13 @@
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+
 const SITE_URL = "https://agentthreatrule.org";
+
+/** Pages that redirect: the one list is public/_redirects. */
+const RETIRED = readFileSync(join(__dirname, "public", "_redirects"), "utf-8")
+  .split("\n")
+  .filter((line) => line.startsWith("/"))
+  .map((line) => line.split(/\s+/)[0]);
 
 /** @type {import('next-sitemap').IConfig} */
 module.exports = {
@@ -7,7 +16,7 @@ module.exports = {
   outDir: "./out",
   generateIndexSitemap: false,
   // Retired pages that redirect (public/_redirects) stay out of the sitemap.
-  exclude: ["/icon.svg", "/favicon.ico", "/llms.txt", "/rules/index.json", "/rules/index.csv", "/en/community/membership", "/zh/community/membership", "/en/wall", "/zh/wall", "/en/partner-sync", "/zh/partner-sync"],
+  exclude: ["/icon.svg", "/favicon.ico", "/llms.txt", "/rules/index.json", "/rules/index.csv", ...RETIRED],
   robotsTxtOptions: {
     policies: [
       { userAgent: "*", allow: "/" },
@@ -32,8 +41,6 @@ module.exports = {
       "/zh/coverage": 0.8,
       "/en/research": 0.8,
       "/zh/research": 0.8,
-      "/en/wall": 0.7,
-      "/zh/wall": 0.7,
       "/en/contribute": 0.7,
       "/zh/contribute": 0.7,
     };

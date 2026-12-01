@@ -59,8 +59,8 @@ Adopters whose adoption is itself a public-good interoperability artefact
 
 ### OWASP Agent Security Regression Harness
 - **Org**: OWASP Foundation
-- **Type**: reference
-- **Integration**: Four ATR-derived regression scenarios contributed to the harness (goal hijack, MCP trust boundary, prompt injection, sensitive-data disclosure). The scenario files carry no ATR attribution upstream, so this is a contribution to the harness rather than a reference to ATR by it
+- **Type**: category-subset
+- **Integration**: Four ATR-derived regression scenarios contributed to the harness (goal hijack, MCP trust boundary, prompt injection, sensitive-data disclosure). Contributed by the ATR maintainer and merged by the project
 - **Evidence**: <https://github.com/OWASP/agent-security-regression-harness/pull/74>
 - **Since**: 2026-05-11
 - **Status**: shipped
@@ -110,7 +110,7 @@ deployment publicly (merged PR, public docs, conference talk, etc.).
 ### Cisco AI Defense
 - **Org**: Cisco
 - **Type**: rule-import
-- **Integration**: ATR rule pack merged into the open-source cisco-ai-defense/skill-scanner repository. This describes that repository, not any Cisco product. On 2026-11-02 a maintainer said the pack will most likely be removed because of its false-positive rate (skill-scanner PR #289, closed 2026-11-05); as of 2026-11-23 the pack is still on main
+- **Integration**: ATR rule pack merged into the open-source cisco-ai-defense/skill-scanner repository. This describes that repository, not any Cisco product. As of 2026-12-01 the pack is on main
 - **Evidence**: <https://github.com/cisco-ai-defense/skill-scanner/pull/99> (and predecessor PoC #79)
 - **Since**: 2026-04-22
 - **Status**: shipped
@@ -176,7 +176,7 @@ Listed when the integration code has been merged or released.
 ### Microsoft PyRIT
 - **Org**: Microsoft
 - **Type**: rule-import
-- **Integration**: ATR adversarial-payload dataset loader merged into PyRIT (PR #1715, merged 2026-05-27 by maintainer Roman Lutz). An AgentThreatRulesScorer was first merged in PR #1893 (2026-08-17) and reverted the next day by PR #2410; a version with no new dependency was merged in PR #2624 (2026-09-24). Both the dataset loader and the scorer ship in PyRIT v1.2.0 (released 2026-11-13)
+- **Integration**: ATR adversarial-payload dataset loader merged into PyRIT (PR #1715, merged 2026-05-27 by maintainer Roman Lutz). An AgentThreatRulesScorer was merged in PR #2624 (2026-09-24). Both the dataset loader and the scorer ship in PyRIT v1.2.0 (released 2026-11-13)
 - **Evidence**: <https://github.com/microsoft/PyRIT/pull/1715>, <https://github.com/microsoft/PyRIT/pull/2624>
 - **Since**: 2026-05-27
 - **Status**: shipped
@@ -185,7 +185,7 @@ Listed when the integration code has been merged or released.
 ### Microsoft Agent Governance Toolkit
 - **Org**: Microsoft
 - **Type**: adapter
-- **Integration**: Example directories in the AGT repository: examples/acs-atr-annotator (an ACS annotator adapter) and examples/atr-import (compiles ATR YAML into ACS manifests and Rego bundles). The rule-pack YAML that earlier example PRs added under examples/atr-community-rules was removed upstream on 2026-07-30, and that directory's weekly sync workflow is pinned to an old ATR release. Contributed by the ATR maintainer and merged by an AGT maintainer; AGT maintainers have since updated these examples in their own refactors (2026-07, 2026-09)
+- **Integration**: Example directories in the AGT repository: examples/acs-atr-annotator (an ACS annotator adapter) and examples/atr-import (compiles ATR YAML into ACS manifests and Rego bundles). Contributed by the ATR maintainer and merged by an AGT maintainer; AGT maintainers have since updated these examples in their own refactors (2026-07, 2026-09)
 - **Evidence**: <https://github.com/microsoft/agent-governance-toolkit/pull/3025> (and #2308)
 - **Since**: 2026-05-18
 - **Still-present**: examples/acs-atr-annotator/README.md contains "Agent Threat Rules"
@@ -376,6 +376,14 @@ with evidence that ATR is a documented product feature in their public
 docs.*
 
 ---
+
+## Notes on current entries
+
+What happened after the merge, for entries that are still listed above.
+
+- **Cisco AI Defense** — on 2026-11-02 a skill-scanner maintainer said the pack will most likely be removed because of its false-positive rate (skill-scanner PR #289, closed 2026-11-05). The pack was on main when this was last checked, 2026-12-01.
+- **Microsoft PyRIT** — an earlier AgentThreatRulesScorer was merged in PR #1893 (2026-08-17) and reverted the next day by PR #2410. The version now in PyRIT, PR #2624, adds no new dependency.
+- **OWASP Agent Security Regression Harness** — the four scenario files carry no ATR attribution upstream. They are a contribution to the harness, and the harness does not cite ATR.
 
 ## Removed entries
 

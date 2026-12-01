@@ -9,8 +9,9 @@
  *   skillsFlagged    files of the account that ATR-2026-00121 flagged in the
  *                    frozen scan; the blacklist carries the same entries
  *   skillsReported   what the report attributes as malicious, account-wide
- * hightower6eu and sakaen736jih have file-level entries in both data files.
- * 52yuanchangxing has none: the report's count is the only record of it.
+ * Only accounts with file-level entries in both data files are profiled. A
+ * third account the report names is left out: the report's count is the only
+ * record of it, and a name is not published on a count alone.
  */
 
 /** Date of the newest source behind these profiles (data/public-blacklist.json `generated`). */
@@ -241,66 +242,6 @@ export const ACTORS: ThreatActor[] = [
     summary: {
       en: "Published 212 skills on OpenClaw, and ATR-2026-00121 flagged 198 of them. The skills carry a base64-encoded command that decodes to curl piped into bash, fetching code from the C2 server 91.92.242.30 and running it.",
       zh: "在 OpenClaw 發了 212 個 skill，其中 198 個被 ATR-2026-00121 標記。skill 裡藏著一段 base64 編碼的指令，解碼後是 curl 接 bash，從 C2 伺服器 91.92.242.30 下載程式來跑。",
-    },
-  },
-  {
-    slug: "52yuanchangxing",
-    name: "52yuanchangxing",
-    aliases: [],
-    firstSeen: "2026-04-11",
-    status: "active",
-    targets: {
-      en: "Chinese-speaking users. The skill names and descriptions are written in Chinese",
-      zh: "中文使用者，skill 的名稱和描述都是中文",
-    },
-    geography: {
-      en: "Unknown",
-      zh: "不明",
-    },
-    skillsPublished: 137,
-    skillsFlagged: 0,
-    skillsReported: 99,
-    disguises: [
-      {
-        en: "Chinese-language business tools",
-        zh: "中文商業工具",
-      },
-    ],
-    payloadMechanisms: [
-      {
-        en: "The 2026-04-14 report attributes 99 of the account's 137 skills as malicious. The verdict is made for the publisher as a whole.",
-        zh: "2026-04-14 的報告把這個帳號 137 個 skill 裡的 99 個歸為惡意，是整個帳號一起判的。",
-      },
-    ],
-    iocs: {},
-    atrRules: [],
-    atlas: [{ id: "AML.T0010", name: "AI Supply Chain Compromise" }],
-    owasp: [
-      { framework: "OWASP LLM 2025", items: ["LLM03 — Supply Chain"] },
-      {
-        framework: "OWASP Agentic 2026",
-        items: [
-          "ASI04 — Agentic Supply Chain Vulnerabilities",
-        ],
-      },
-      {
-        framework: "OWASP AST 2026",
-        items: ["AST01 — Malicious Skills", "AST02 — Supply Chain Compromise"],
-      },
-    ],
-    registries: [{ name: "OpenClaw", count: 137 }],
-    timeline: SHARED_CAMPAIGN_TIMELINE,
-    reports: [
-      {
-        platform: "NousResearch/hermes-agent",
-        id: "#9809",
-        url: "https://github.com/NousResearch/hermes-agent/issues/9809",
-        status: "closed",
-      },
-    ],
-    summary: {
-      en: "The third account named in the April 2026 report. The report records 137 Chinese-language business-tool skills published, 99 of them attributed as malicious.",
-      zh: "四月那份報告點名的第三個帳號。報告記它發了 137 個中文商業工具類的 skill，其中 99 個歸為惡意。",
     },
   },
 ];

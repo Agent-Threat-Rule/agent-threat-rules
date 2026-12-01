@@ -6,10 +6,11 @@
  * without written consent. */
 
 import { SLACK_INTAKE_FORM } from "./community-links";
+import { CONTACTS } from "./legal";
 
 export type B = { en: string; zh: string };
 
-export const LAB_CONTACT = "adam@agentthreatrule.org";
+export const LAB_CONTACT = CONTACTS.general;
 const REPO = "https://github.com/Agent-Threat-Rule/agent-threat-rules";
 /** Where "Join the Slack" leads: the community intake form, whose last page gives the
  * invite. The invite itself is never put on the website. Empty would mean the workspace is closed. */
@@ -17,6 +18,8 @@ export const SLACK_INVITE: string = SLACK_INTAKE_FORM;
 export const REVIEW_ISSUE_FORM = `${REPO}/issues/new?template=review-request.yml`;
 export const NCSC_SOURCE = "https://www.ncsc.gov.uk/blog-post/prompt-injection-is-not-sql-injection";
 export const GOVERNANCE_DOC = `${REPO}/blob/main/GOVERNANCE.md`;
+/** The public test specification of ATR Eval; its own repository keeps the version. */
+export const EVAL_SPEC = "https://github.com/Agent-Threat-Rule/atr-eval/blob/main/spec/SPECIFICATION.md";
 export const LICENSE_DOC = `${REPO}/blob/main/LICENSE`;
 /** Date of the "Continuity" section in GOVERNANCE.md that the status rows quote. */
 export const GOVERNANCE_AS_OF = "2026-11-11";
@@ -354,6 +357,33 @@ export const NATIONS = {
     zh: "第一步是把規則和評測裝在自己的機器上跑。",
     en: "The first step is to run the rules and the evaluation on your own machines.",
   },
+  // The way in for a government: what it can do today, then one address. Only
+  // things that exist now are listed.
+  entry: {
+    title: { zh: "給政府、監管機關和標準組織", en: "For governments, regulators and standards bodies" },
+    items: [
+      {
+        head: { zh: "自己先測", en: "Test it yourselves" },
+        body: { zh: "規則和評測的程式碼都公開，裝在自己的機器上就能跑，不用先聯絡我們。", en: "The rules and the evaluation are public and run on your own machines. You do not need to contact us first." },
+        href: "/integrate",
+        label: { zh: "裝規則", en: "Install the rules" },
+        also: { href: "/eval", label: { zh: "看評測", en: "See the evaluation" } },
+      },
+      {
+        head: { zh: "審查方法", en: "Review the methods" },
+        body: { zh: "方法草稿定稿前會請外面的人審。現在先登記，審查包整理好就寄給你，每則意見都會書面回覆。", en: "Method drafts go to outside reviewers before they are settled. Register now and we send the pack when it is ready; every comment will get a written answer." },
+        href: "#review",
+        label: { zh: "申請審查草稿", en: "Apply to review a draft" },
+      },
+      {
+        head: { zh: "用本國的語言出題", en: "Write tests in your language" },
+        body: { zh: "告訴我們哪個機關、哪種語言、想測哪一類 agent，我們和你們一起研究題目怎麼寫。", en: "Tell us the agency, the language and the kind of agent you want to test, and we will work out the tests together." },
+        href: "mailto",
+        label: { zh: LAB_CONTACT, en: LAB_CONTACT },
+      },
+    ],
+    subject: "ATR Lab: government or public body",
+  },
 } as const;
 
 /* ── § 5: in public ─────────────────────────────────────────────────── */
@@ -376,7 +406,7 @@ export const PUBLIC = {
   title: { zh: "發表與進度", en: "Publications and progress" },
   body: {
     zh: "今天走到哪裡、接下來做什麼，任何人都看得見。",
-    en: "Where the work stands today, and what it still lacks, is visible to anyone.",
+    en: "Where the work stands today and what comes next is open for anyone to see.",
   },
   publishedTitle: { zh: "已發表與草稿", en: "Published and in draft" },
   kinds: {
@@ -458,6 +488,11 @@ export const STATUS = {
   colItem: { zh: "項目", en: "Item" },
   colToday: { zh: "今天", en: "Today" },
   colMissing: { zh: "接下來", en: "Next" },
+  evalNote: {
+    zh: "ATR Eval 有兩份文件，版本號各自計算。規格 0.9 寫的是一題測試、一次執行和一張收據必須符合的格式。方法草稿 0.4.0 寫的是第一輪實驗怎麼選題、怎麼計算結果。送審的是方法草稿，登記後才會收到。",
+    en: "ATR Eval has two documents, each with its own version number. The specification, 0.9, sets the form a test, a run and a receipt must take. The method draft, 0.4.0, sets out how the first round of experiments chooses its tests and counts the results. The method draft is the one sent out for review, to those who register.",
+  },
+  evalSpec: { zh: "讀規格 0.9", en: "Read specification 0.9" },
   source: { zh: `治理現況取自 GOVERNANCE.md（${GOVERNANCE_AS_OF}）`, en: `Governance facts are from GOVERNANCE.md, dated ${GOVERNANCE_AS_OF}` },
 } as const;
 
@@ -469,7 +504,10 @@ export const STATUS_ROWS: ReadonlyArray<StatusRow> = [
   },
   {
     item: { zh: "ATR Eval", en: "ATR Eval" },
-    today: { zh: "程式碼已公開；方法草稿 0.4.0 開放登記審查", en: "Source public; method draft 0.4.0 is open for review registration" },
+    today: {
+      zh: "程式碼和測試規格 0.9 草案已公開；方法草稿 0.4.0 開放登記審查",
+      en: "Source and the test specification, draft 0.9, are public; method draft 0.4.0 is open for review registration",
+    },
     missing: { zh: "正式實驗，然後發第一版", en: "The formal experiment, then a first release" },
   },
   {

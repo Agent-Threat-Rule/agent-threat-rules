@@ -6,8 +6,6 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Phrased from "@/components/Phrased";
 import { Sign } from "@/components/Sign";
-import { loadAllRules } from "@/lib/rules";
-import { provenanceBreakdown, shareOf } from "@/lib/provenance";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -24,7 +22,7 @@ export async function generateMetadata({
     path: "/quality-standard",
     title: "Quality Standard (RFC-001 v1.1)",
     description:
-      "An open detection-rule quality standard for the AI agent era. A maturity ladder with explicit gates, detection lanes measured separately instead of with a single figure, and a vendor-neutral validator anyone can run. MIT licensed. Effective 2026-04-14.",
+      "An open detection-rule quality standard for the AI agent era. A maturity ladder with explicit gates, three detection lanes, and a vendor-neutral validator anyone can run. MIT licensed. Effective 2026-04-14.",
   });
 }
 
@@ -119,33 +117,33 @@ const LANES = [
     lane: "enforce",
     word: "Narrowest",
     wordZh: "最窄",
-    admits: "stable + confirm only · FP rate pending re-measurement",
-    admitsZh: "僅 stable + confirm · 誤報率待重測",
+    admits: "stable only",
+    admitsZh: "僅 stable",
     detail:
-      "Admits only rules whose maturity is stable. The precision is bought by giving up recall — a deliberate tradeoff, stated openly, for anyone who blocks in production. The false-positive rate previously published for this lane is withdrawn: the benign corpus it was measured on was found to contain real jailbreak samples, so no figure is quoted until the re-measurement lands.",
+      "Admits only rules whose maturity is stable. It gives up recall for precision, and it is the lane to use when a match blocks something. Run it on your own traffic before you turn blocking on.",
     detailZh:
-      "只放行成熟度為 stable 的規則。要換到精確度，就得犧牲召回率。這是刻意的取捨，擺在明處，讓要在生產環境封鎖的人自己選。這條車道原先公布的誤報率已經撤回：量測用的良性語料後來被發現混入真實的越獄樣本，重測完成前不引用任何數字。",
+      "只放行成熟度為 stable 的規則。用召回率換精確度，命中就要擋的話用這條。打開攔截之前，先在自己的流量上跑過。",
   },
   {
     lane: "alert",
     word: "Alert",
     wordZh: "告警",
-    admits: "stable + test · no blocking",
-    admitsZh: "stable + test · 不封鎖",
+    admits: "stable + test · for alerting",
+    admitsZh: "stable + test · 用來告警",
     detail:
-      "Adds promotion-candidate test rules, surfacing more of the attack surface — but only as alerts, where a false positive costs a notification, not a blocked user.",
-    detailZh: "納入晉升候選的 test 規則，只告警、不封鎖。在誤報傷不到使用者的前提下，擴大被看見的攻擊面。",
+      "Adds promotion-candidate test rules, surfacing more of the attack surface. It is meant for alerts that a person reads.",
+    detailZh: "納入晉升候選的 test 規則，給人看告警用，看得到的攻擊面比較大。",
   },
   {
     lane: "hunt",
     word: "Widest (default)",
     wordZh: "最寬（預設）",
-    admits: "everything, advisory only · FP rate pending re-measurement",
-    admitsZh: "全部規則，純建議性 · 誤報率待重測",
+    admits: "every effective rule, advisory",
+    admitsZh: "全部生效規則，建議性",
     detail:
-      "Runs every rule as an advisory signal, giving threat hunters maximum visibility. Its false-positive rate is materially higher than the enforce lane's — that is the design, not a flaw, because this lane never blocks anything on its own. The percentage previously published here is likewise withdrawn, pending re-measurement.",
+      "Runs every rule as an advisory signal, giving threat hunters maximum visibility. It flags more than the enforce lane does. The engine and the Claude Code hook do not block in this lane by default; the Mastra, OpenShell and NemoClaw adapters block high and critical matches unless their settings are changed.",
     detailZh:
-      "把所有規則都當成建議性訊號打開，讓做威脅獵捕的人看得最多。這條車道的誤報率明顯比 enforce 車道高，這是設計如此，因為它從不自動封鎖任何東西。原先公布的百分比同樣已撤回，等重新量測。",
+      "把所有規則都當成建議性訊號打開，讓做威脅獵捕的人看得最多。標記的東西比 enforce 車道多。引擎和 Claude Code hook 在這條車道預設不封鎖；Mastra、OpenShell、NemoClaw 轉接器預設會擋 high 和 critical，可以在設定裡改。",
   },
 ];
 
@@ -297,7 +295,6 @@ function SupportWord({ v, zh }: { v: Support; zh: boolean }) {
 const EVIDENCE = [
   { stat: "101,280", statZh: "101,280", label: "Real agent skills and MCP definitions scanned across 5 registries (engine v2.0.0, as of 2026-04-13)", labelZh: "在 5 個 registry 掃描過的真實 agent skill 與 MCP 定義（engine v2.0.0，截至 2026-04-13）" },
   { stat: "1,434", statZh: "1,434", label: "Items flagged by that scan (as of 2026-04-13)", labelZh: "那次掃描標記出的項目（截至 2026-04-13）" },
-  { stat: "Withdrawn", statZh: "已撤回", label: "Per-lane false-positive rates, withdrawn pending re-measurement", labelZh: "各車道的誤報率，已撤回，等重新量測" },
 ];
 
 const RFC_URL =
@@ -328,31 +325,6 @@ export default async function QualityStandardPage({
   const locale = (locales.includes(raw as Locale) ? raw : "en") as Locale;
   const zh = locale === "zh";
   const installSpec = npmInstallSpec(await loadVersionLabels());
-  const prov = provenanceBreakdown(loadAllRules());
-
-  const provenanceRows = [
-    {
-      label: zh ? "有人工確認的對應" : "Human-checked mappings",
-      share: shareOf(prov.human, prov.total),
-      detail: zh
-        ? `${prov.human} 條規則至少有一個欄位標記為 human-reviewed 或 human-authored。`
-        : `${prov.human} rules mark at least one field human-reviewed or human-authored.`,
-    },
-    {
-      label: zh ? "有來源紀錄，沒有人工標記" : "Recorded, not marked by a person",
-      share: shareOf(prov.other, prov.total),
-      detail: zh
-        ? `${prov.other} 條規則有這個欄位，但只記了自動產生的對應、同步來源或 payload 語料，沒有欄位標記為人工確認。`
-        : `${prov.other} rules have the field, but it records only auto-generated mappings, sync feeds or payload corpora; no field is marked as checked by a person.`,
-    },
-    {
-      label: zh ? "沒有來源紀錄" : "No provenance recorded",
-      share: shareOf(prov.none, prov.total),
-      detail: zh
-        ? `${prov.none} 條規則沒有 metadata_provenance 欄位，大多早於這個欄位出現。它們的對應無從判斷由誰設定。`
-        : `${prov.none} rules have no metadata_provenance field, most of them older than the field. Who set their mappings is not recorded.`,
-    },
-  ];
 
   return (
     <Phrased>
@@ -376,12 +348,12 @@ export default async function QualityStandardPage({
         <Reveal delay={0.2}>
           <p className="text-[17px] text-graphite leading-[1.75] max-w-[720px] mb-8">
             {zh
-              ? "一個偵測標準可不可信，要看它敢不敢公開自己最差的數字。每條規則都有可以自己算的信心分數，對應的來源記在規則裡可以查核，誤報率按偵測車道分開量測，不用單一個好看的數字帶過。之前公布的各車道誤報率已經撤回，重新量測後再公開。公式公開，程式碼開源。"
-              : "A detection standard earns trust by publishing its worst figure. Every rule has a confidence score you can compute yourself, and mapping sources are recorded in the rule where you can audit them. False positives are measured per detection lane, not as one flattering number. The per-lane rates published earlier were withdrawn and will be published again once re-measured. The formula is public and the code is open source."}
+              ? "每條規則都有可以自己算的信心分數。現在規則要往上升一階，得先拿出那一階要求的證據。規則對應到哪個框架，可以在規則檔裡記下是誰標的。公式公開，程式碼開源，誰都能重算。"
+              : "Every rule has a confidence score you can compute yourself, and under the current gates a rule moves up a level only on the evidence that level asks for. A rule file can record who set each framework mapping. The formula is public and the code is open source, so anyone can recompute it."}
           </p>
         </Reveal>
         {/* DocumentStatus banner — keeps this RFC-001 page aligned with /spec,
-            /implementers, /conformance. SPEC.md's own header says "Draft". */}
+            /conformance. SPEC.md's own header says "Draft". */}
         <Reveal delay={0.25}>
           <div className="mb-8">
             <DocumentStatus locale={locale} statusOverride={zh ? "草案" : "Draft"} />
@@ -417,51 +389,6 @@ export default async function QualityStandardPage({
           })}
         </dl>
       </Reveal>
-
-      {/* ── PROVENANCE RATIO ─────────────────────────────────
-          Counted from rules/ at build time (lib/provenance.ts); no share on
-          this page is typed by hand. */}
-      <section className={SECTION}>
-        <Reveal>
-          <div className={KICKER}>{zh ? "規則來源組成" : "Rule provenance breakdown"}</div>
-          <h2 className={H2}>
-            {zh ? "哪些規則的對應經過人工確認。" : "Which rules have mappings a person checked."}
-          </h2>
-          <p className={INTRO}>
-            {zh
-              ? `規則的 metadata_provenance 欄位記錄每個對應（OWASP、MITRE、CWE 等）是誰或什麼設定的，有些規則也記下 payload 取自哪個語料。下面三個數字在建置時從 ${prov.total} 條生效規則算出。這個欄位描述的是對應，不是偵測邏輯由誰撰寫。`
-              : `A rule's metadata_provenance field records who or what set each mapping (OWASP, MITRE, CWE and so on), and for some rules which corpus a payload came from. The three figures below are counted from the ${prov.total} effective rules at build time. The field describes the mappings, not who wrote the detection logic.`}
-          </p>
-        </Reveal>
-        <Reveal delay={0.1}>
-          <dl className="border-t border-ink mb-8">
-            {provenanceRows.map((r) => (
-              <div
-                key={r.label}
-                className="grid grid-cols-[minmax(0,1fr)_72px] md:grid-cols-[260px_96px_minmax(0,1fr)] gap-x-6 gap-y-1 py-4 border-b border-fog items-baseline"
-              >
-                <dt className="text-[15px] text-ink">{r.label}</dt>
-                <dd className="font-data text-[15px] text-ink tabular-nums text-right md:text-left">{r.share}</dd>
-                <dd className={`${BODY} col-span-2 md:col-span-1`}>{r.detail}</dd>
-              </div>
-            ))}
-          </dl>
-        </Reveal>
-        <Reveal delay={0.2}>
-          <div className="max-w-[720px] space-y-4">
-            <p className="text-[15px] text-ink leading-[1.75]">
-              {zh
-                ? `這份標準要求升到 stable 的規則，來源要經過人工確認。目前 ${prov.stable} 條 stable 規則裡，只有 ${prov.stableHuman} 條有這份紀錄，多數 stable 規則早於這項檢查。採用者決定要封鎖哪些規則時，可以自己對照這個欄位。`
-                : `The standard asks that a rule reaching stable has provenance a person checked. Today ${prov.stableHuman} of the ${prov.stable} stable rules carry that record; most stable rules predate the check. Adopters deciding which rules to block on can check the field themselves.`}
-            </p>
-            <p className={BODY}>
-              {zh
-                ? "規則集透過 CVE 與安全公告掃描、benchmark 漏報挖掘與貢獻者擴張，每一條都經由維護者合併的 pull request 進入 main。"
-                : "The ruleset grows through CVE and advisory sweeps, benchmark-miss mining and contributors, and each rule reaches main through a pull request a maintainer merges."}
-            </p>
-          </div>
-        </Reveal>
-      </section>
 
       {/* ── THE FORMULA ────────────────────────────────────── */}
       <section className={SECTION}>
@@ -578,8 +505,8 @@ export default async function QualityStandardPage({
             </p>
             <p className={BODY}>
               {zh
-                ? "ATR 將這兩個維度分開。自動生成的對應可以通過 experimental 的門檻，方便快速迭代；升到 stable，也就是企業在生產環境會拿來封鎖的層級，則要求人工審查。"
-                : "ATR separates the two dimensions. Auto-generated mappings can pass the experimental gate for fast iteration. Stable promotion — the level enterprises block in production — requires human review. Fast iteration and honest trust, at the same time."}
+                ? "ATR 將這兩個維度分開。自動生成的對應可以通過 experimental 的門檻，方便快速迭代；現在要升到 stable 的規則，來源必須經過人工審查。"
+                : "ATR separates the two dimensions. Auto-generated mappings can pass the experimental gate for fast iteration. A rule promoted to stable today must have its provenance reviewed by a person."}
             </p>
           </div>
         </Reveal>
@@ -590,12 +517,12 @@ export default async function QualityStandardPage({
         <Reveal>
           <div className={KICKER}>{zh ? "成熟度階梯" : "The ladder"}</div>
           <h2 className={H2}>
-            {zh ? "每條規則都要靠證據往上爬一階" : "Every rule climbs by evidence, not by age"}
+            {zh ? "往上升一階，要靠證據" : "A rule moves up on evidence"}
           </h2>
           <p className={INTRO}>
             {zh
-              ? "階梯共五階：draft、experimental、test、stable、deprecated。每一階的晉升條件都明確，由機器檢查。規則靠累積的證據往上走，放得再久也不會自己升級。品質退化時，系統會開 PR 把規則降級，由人審查後合併。"
-              : "Five rungs: draft, experimental, test, stable, deprecated. Each gate is explicit and mechanical — a rule moves up on the evidence it has accumulated, never on how long it has sat in the repository. When quality regresses, a pull request demotes the rule, and a person reviews it before it merges."}
+              ? "階梯共五階：draft、experimental、test、stable、deprecated。每一階的晉升條件都明確，由機器檢查。現在規則靠累積的證據往上走，放得再久也不會自己升級；比這些門檻更早的 stable 規則還在補齊，進度寫在研究頁。品質退化時，系統會開 PR 把規則降級，由人審查後合併。"
+              : "Five rungs: draft, experimental, test, stable, deprecated. Each gate is explicit and mechanical — a rule now moves up on the evidence it has accumulated, never on how long it has sat in the repository. Stable rules older than these gates are being brought up to them; the research page has the progress. When quality regresses, a pull request demotes the rule, and a person reviews it before it merges."}
           </p>
         </Reveal>
 
@@ -638,8 +565,7 @@ export default async function QualityStandardPage({
       </section>
 
       {/* ── DETECTION LANES ───────────────────────────────────
-          v3.5.0: the maturity ladder above drives three lanes. FP is
-          reported lane by lane, never as one flattering figure. */}
+          v3.5.0: the maturity ladder above drives three lanes. */}
       <section className={SECTION}>
         <Reveal>
           <div className={KICKER}>{zh ? "偵測車道" : "Detection lanes"}</div>
@@ -648,8 +574,8 @@ export default async function QualityStandardPage({
           </h2>
           <p className={INTRO}>
             {zh
-              ? "階梯不只是標籤，它決定了三條偵測車道。每條車道都是一個取捨：放行哪些成熟度，能容忍多少誤報。誤報率原本逐車道公開，現在的數字已經撤回，等重新量測。"
-              : "The ladder is not just a label — it drives three detection lanes. Each lane is an explicit tradeoff between which maturities it admits and how much false positive it tolerates. Each lane publishes its own false-positive rate — and those figures are currently withdrawn, pending re-measurement."}
+              ? "階梯不只是標籤，它決定了三條偵測車道。每條車道都是一個取捨：放行哪些成熟度，能容忍多少誤報。"
+              : "The ladder is not just a label — it drives three detection lanes. Each lane is an explicit tradeoff between which maturities it admits and how much false positive it tolerates."}
           </p>
         </Reveal>
 
@@ -674,16 +600,6 @@ export default async function QualityStandardPage({
           </dl>
         </Reveal>
 
-        <Reveal>
-          <div className="max-w-[720px]">
-            <h3 className="font-title text-[22px] text-ink mb-3">{zh ? "品質即誠實" : "Quality is honesty"}</h3>
-            <p className={BODY}>
-              {zh
-                ? "這個標準對品質的要求有兩條：公開最差的數字，數字站不住時就撤掉。兩條車道的誤報率原本並排印在這裡，後來發現量測用的良性語料混入了真實的越獄樣本，就把數字撤了，等重新量測。採用者拿到的是一張可以自己驗證的取捨表，其中有一格現在是空的。"
-                : "This standard defines quality in two halves: publish your worst figure, and withdraw any figure you can no longer stand behind. Both lanes' false-positive rates used to be printed side by side here. The benign corpus they were measured on was then found to contain real jailbreak samples, so the numbers were withdrawn pending re-measurement rather than left standing because they looked good. Adopters get a tradeoff table they can verify themselves — including which cell is currently empty."}
-            </p>
-          </div>
-        </Reveal>
       </section>
 
       {/* ── THE GAUNTLET ───────────────────────────────────── */}
@@ -773,8 +689,9 @@ export default async function QualityStandardPage({
           </dl>
           <p className="text-[14px] text-stone leading-[1.7] max-w-[720px]">
             {zh
-              ? "標成「部分」的三項，是 RFC-001 寫了要求、規則還沒全部做到的地方。2026-10-15 的稽核記錄 103 條 stable 規則都還缺野外證據（data/enforce-lane-evidence-baseline.json），CI 用棘輪擋住缺口擴大；降級要開 PR 由人審，不是自動執行。"
-              : "The three marked partial are what RFC-001 requires but the rules do not yet all meet. The 2026-10-15 audit records all 103 stable rules as still lacking wild evidence (data/enforce-lane-evidence-baseline.json), and CI holds the gap from growing; demotion goes through a pull request a person reviews, not an automatic step."}
+              ? "標成「部分」的三項，是 RFC-001 寫了要求、規則還在補齊的地方。降級要開 PR，由人審過才合併。"
+              : "The three marked partial are requirements in RFC-001 that the rules are still being brought up to. Demotion goes through a pull request that a person reviews."}{" "}
+            <a href={`/${locale}/research#limits`} className="text-blue underline underline-offset-4 hover:text-blue-hover">{zh ? "看做到哪裡" : "How far that has got"}</a>
           </p>
         </Reveal>
       </section>
@@ -819,12 +736,12 @@ console.log('Issues:', gate.issues);`}
       <Reveal>
         <section className="border-t border-ink pt-8 md:pt-10">
           <h2 className={H2}>
-            {zh ? "公式公開，撤回的數字也公開。" : "The formula is public, and so are the figures we withdrew."}
+            {zh ? "公式公開，人人可以重算。" : "The formula is public, and anyone can recompute it."}
           </h2>
           <p className="text-[16px] text-graphite leading-[1.75] max-w-[720px] mb-6">
             {zh
-              ? "公式和計分函式庫都公開。各車道的誤報率之前發布過，後來發現量測方法有問題，已經撤回，重新量測後會再公開。任何掃描器都能用同一個函式庫、同樣的維度替規則計分，自己驗證結果。"
-              : "The formula and the scoring library are public. Per-lane false-positive rates were published, then withdrawn when the way they were measured turned out to be flawed; they will be published again once re-measured. Any scanner can score rules on the same axes with the same library and check the result itself."}
+              ? "公式和計分函式庫都公開。任何掃描器都能用同一個函式庫、同樣的維度替規則計分，自己驗證結果。"
+              : "The formula and the scoring library are public. Any scanner can score rules on the same axes with the same library and check the result itself."}
           </p>
           <div className="flex flex-wrap items-baseline gap-x-8 gap-y-3">
             <a href={RFC_URL} target="_blank" rel="noopener noreferrer" className={LINK}>

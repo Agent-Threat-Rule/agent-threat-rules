@@ -484,7 +484,7 @@ export default async function IntegratePage({ params }: { params: Promise<{ loca
               </div>
               <div>
                 <div className="font-display text-sm font-semibold mb-1">{locale === "zh" ? "不屬於任何廠商" : "Vendor neutral"}</div>
-                <p className="text-stone leading-[1.6]">{locale === "zh" ? "ATR 是開放標準，不歸任何一家公司。現在合併由首席維護者拍板，章程寫明之後要把決策交給 TSC。" : "ATR is an open standard, and no company owns it. The lead maintainer decides what merges today, and the charter moves those decisions to a TSC."}</p>
+                <p className="text-stone leading-[1.6]">{locale === "zh" ? "ATR 是開放標準，不歸任何一家公司。現在合併由首席維護者拍板，章程寫明之後要把決策交給技術指導委員會。" : "ATR is an open standard, and no company owns it. The lead maintainer decides what merges today, and the charter moves those decisions to a Technical Steering Committee."}</p>
                 <p className="text-stone leading-[1.6] mt-2">{locale === "zh" ? "利益揭露：維護者創辦並控制 PANGUARD AI, INC.，這家公司販售以 ATR 為基礎的 agent 資安產品。" : "Interests: the maintainer founded and controls PANGUARD AI, INC., which sells AI agent security products built on ATR."}</p>
               </div>
             </div>
