@@ -197,7 +197,7 @@ export default async function GovernancePage({
                 : "RFC issue first + 14-day public comment window (30 days for complex proposals) + 2 maintainer approvals",
               detail: zh
                 ? "spec 是所有相容引擎之間的契約。要改 spec，先開 issue 提 RFC，公開徵求意見 14 天（複雜的提案延長到 30 天），讓每個實作者都看得到，之後才收 PR。兩位核可，指的是 Adam Lin 加上另一位維護者。TSC 三席（維護者一席，加上產業和社群兩個外部席次）到齊之後，改成三席裡兩席同意，一樣要公開徵求意見 14 天。"
-                : "The spec is the contract between all conforming engines. Any spec change starts as an RFC issue with a 14-day public comment window (30 days for complex proposals), so every implementer sees it. Only then is the PR accepted. The two approvals are the lead maintainer's and one other maintainer's. Once all three TSC seats are filled (the maintainer seat plus the industry and community seats), the bar becomes two of the three seats, with the same 14-day public comment window.",
+                : "The spec is the contract between all conforming engines. Any spec change starts as an RFC issue with a 14-day public comment window (30 days for complex proposals), so every implementer sees it. Only then is the PR accepted. The two approvals are the lead maintainer's and one other maintainer's. Once all three seats on the Technical Steering Committee (TSC) are filled (the maintainer seat plus the industry and community seats), the bar becomes two of the three seats, with the same 14-day public comment window.",
             },
             {
               kind: zh ? "破壞性變更（SemVer 主版號）" : "Breaking change (SemVer major bump)",

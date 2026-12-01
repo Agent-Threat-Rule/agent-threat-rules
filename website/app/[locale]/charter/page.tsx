@@ -148,7 +148,7 @@ export default async function CharterPage({
               <li>
                 <a href="#tsc">
                   <span className="toc-section-num">§6</span>
-                  {zh ? "TSC 席次規定" : "TSC Seating Criteria"}
+                  {zh ? "技術指導委員會（TSC）的席次" : "Technical Steering Committee (TSC) Seats"}
                 </a>
               </li>
             </ol>
@@ -328,7 +328,7 @@ export default async function CharterPage({
               <a href="#tsc" className="section-anchor" aria-hidden="true">
                 §6
               </a>
-              {zh ? "TSC 席次規定" : "TSC Seating Criteria"}
+              {zh ? "技術指導委員會（TSC）的席次" : "Technical Steering Committee (TSC) Seats"}
             </h2>
             <p className="text-sm text-stone" style={{ maxWidth: "42em" }}>
               {zh

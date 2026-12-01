@@ -214,7 +214,7 @@ export default async function ConformancePage({
             <p className="text-sm text-stone mt-3" style={{ maxWidth: "42em" }}>
               {zh
                 ? "L3 授權和 §5 的查核，現在由首席維護者 Adam Lin 負責。技術指導委員會（TSC）的外部席次就任之後，這兩件事交給 TSC。"
-                : "Adam Lin, the lead maintainer, currently decides L3 authority and does the check in §5. Once an external seat on the Technical Steering Committee is taken up, both tasks move to the TSC."}
+                : "Adam Lin, the lead maintainer, currently decides L3 authority and does the check in §5. Once an external seat on the Technical Steering Committee is taken up, both tasks move to the committee."}
             </p>
           </section>
 
