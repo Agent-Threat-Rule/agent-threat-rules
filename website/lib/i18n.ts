@@ -173,7 +173,7 @@ export const messages: Record<Locale, Record<string, string>> = {
     "research.recall": "Recall",
     "research.samples": "Samples",
     "research.gap_note":
-      "In the hunt lane, precision is {precision} and recall is {recall}.",
+      "On the PINT-format corpus, hunt-lane precision is {precision} and recall is {recall}.",
     "research.gap_note_hunt_only":
       "In the hunt lane, precision is {precision} and recall is {recall}. This measurement has no enforce-lane figure.",
     "research.scan": "Ecosystem scans",
@@ -552,7 +552,7 @@ export const messages: Record<Locale, Record<string, string>> = {
     "research.recall": "Recall",
     "research.samples": "樣本數",
     "research.gap_note":
-      "hunt 車道的 precision 是 {precision}，recall 是 {recall}。",
+      "在 PINT 格式語料上，hunt 車道的 precision 是 {precision}，recall 是 {recall}。",
     "research.gap_note_hunt_only":
       "hunt 車道的 precision 是 {precision}，recall 是 {recall}。這次量測沒有 enforce 車道的數字。",
     "research.scan": "生態系掃描",

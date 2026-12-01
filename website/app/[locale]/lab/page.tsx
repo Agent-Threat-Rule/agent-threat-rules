@@ -252,7 +252,7 @@ export default async function LabPage({ params }: { params: Promise<{ locale: st
       </SheetRow>
 
       {/* Nations */}
-      <SheetRow>
+      <SheetRow id="nations" className="scroll-mt-28">
         <div className="px-6 md:px-14 py-20 md:py-24">
           <Intro n={4} label={pick(NATIONS.label)} title={title(pick(NATIONS.title))}>{pick(NATIONS.body)}</Intro>
           <div className="mt-14">

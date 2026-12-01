@@ -28,11 +28,11 @@ export const START_ROUTES: ReadonlyArray<StartRoute> = [
     key: "public-sector",
     title: { en: "I represent a government or standards body", zh: "我代表政府或標準組織" },
     body: {
-      en: "Every country can test its own agents in its own language and keep the data at home, working from one shared core. The Lab page sets out how that works, and the governance page says who decides what today.",
-      zh: "每個國家都能用自己的語言測自己的 agent，資料留在境內。核心只有一份，大家共用。做法寫在 Lab 頁，現在誰決定什麼寫在治理頁。",
+      en: "The rules and the evaluation run inside your own borders, and the data stays there. Tests in your own language are worked out together with the Lab. The Lab page has an entry for governments, and the governance page says who decides what today.",
+      zh: "規則和評測在境內就能跑，資料留在境內。本國語言的題目，和 Lab 一起研究怎麼寫。Lab 頁有給政府的入口，現在誰決定什麼寫在治理頁。",
     },
     links: [
-      { href: "/lab", label: { en: "ATR Lab", zh: "ATR Lab" } },
+      { href: "/lab#nations", label: { en: "Entry for governments", zh: "給政府的入口" } },
       { href: "/governance", label: { en: "Governance", zh: "治理" } },
     ],
   },
@@ -40,8 +40,8 @@ export const START_ROUTES: ReadonlyArray<StartRoute> = [
     key: "integrate",
     title: { en: "I want to integrate ATR", zh: "我要整合 ATR" },
     body: {
-      en: "Load the rules into your scanner, gateway or SIEM. The lane decides which maturity of rules runs: enforce runs stable rules only and is the one used for blocking, alert adds test rules, and hunt, the default, runs every effective rule.",
-      zh: "把規則放進你的掃描器、閘道或 SIEM。跑哪些規則由車道決定。enforce 只跑 stable 規則，要攔截就用這條。alert 多跑 test 規則。hunt 是預設，生效的規則全跑。",
+      en: "Load the rules into your scanner, gateway or SIEM. The lane decides which maturity of rules runs: enforce runs stable rules only and is the one used for blocking, once you have run it on your own traffic; alert adds test rules, and hunt, the default, runs every effective rule.",
+      zh: "把規則放進你的掃描器、閘道或 SIEM。跑哪些規則由車道決定。enforce 只跑 stable 規則，要攔截就用這條，打開前先在自己的流量上跑過。alert 多跑 test 規則。hunt 是預設，生效的規則全跑。",
     },
     links: [
       { href: "/integrate", label: { en: "Integration paths", zh: "整合方式" } },
@@ -61,11 +61,23 @@ export const START_ROUTES: ReadonlyArray<StartRoute> = [
     ],
   },
   {
+    key: "talk",
+    title: { en: "I want to talk to the people working on this", zh: "我想和做這件事的人聊聊" },
+    body: {
+      en: "The Slack has recent attacks, a channel to post what you have seen, and the people who write the rules. Four short questions, then the invite link. GitHub Discussions needs no sign-up with us.",
+      zh: "Slack 裡有最近的攻擊公告，有頻道可以貼你看到的樣本，寫規則的人也在。先填四題英文問卷，送出就拿到邀請連結。不想填，GitHub Discussions 直接就能發問。",
+    },
+    links: [
+      { href: "/community#slack", label: { en: "What is in the Slack", zh: "Slack 裡有什麼" } },
+      { href: "/community", label: { en: "Community", zh: "社群" } },
+    ],
+  },
+  {
     key: "audit",
     title: { en: "I am doing procurement or an audit", zh: "我在做採購或稽核" },
     body: {
-      en: "The auditor kit lists the questions to ask about a deployment and the evidence that answers each one. The mappings show how the rules line up with the frameworks you report against; ATR wrote them itself.",
-      zh: "稽核工具包列了該問哪些問題、每一題要看什麼證據。框架對應講的是規則怎麼對到你要遵循的框架，這些對應是 ATR 自己標的。",
+      en: "The auditor kit lists the questions to ask about a deployment and the evidence that answers each one. The mappings show how the rules line up with the frameworks you report against; ATR wrote them itself, so do not use them as audit evidence.",
+      zh: "稽核工具包列了該問哪些問題、每一題要看什麼證據。框架對應講的是規則怎麼對到你要遵循的框架，這些對應是 ATR 自己標的，別當成稽核證據。",
     },
     links: [
       { href: "/docs/auditor-kit", label: { en: "Auditor kit", zh: "稽核工具包" } },

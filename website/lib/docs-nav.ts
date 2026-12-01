@@ -66,7 +66,7 @@ export const DOCS_SECTIONS: ReadonlyArray<DocsSection> = [
       { path: "/docs/crosswalks/nsa-mcp", label: { en: "NSA MCP guidance", zh: "NSA MCP 指引" } },
       { path: "/coverage", label: { en: "Coverage overview", zh: "覆蓋總覽" } },
       { path: "/compliance", label: { en: "Compliance mappings", zh: "合規對應" } },
-      { path: "/compliance/nist-ai-rmf", label: { en: "NIST AI RMF", zh: "NIST AI RMF" } },
+      { path: "/compliance#nist-ai-rmf", label: { en: "NIST AI RMF", zh: "NIST AI RMF" } },
     ],
   },
   {
@@ -75,9 +75,8 @@ export const DOCS_SECTIONS: ReadonlyArray<DocsSection> = [
     label: { en: "Implement", zh: "實作" },
     links: [
       { path: "/integrate", label: { en: "Integrate", zh: "整合" } },
-      { path: "/docs/integrations", label: { en: "Integrations matrix", zh: "整合對照表" } },
       { path: "/conformance", label: { en: "Conformance", zh: "符規" } },
-      { path: "/implementers", label: { en: "Implementer report", zh: "實作者報告" } },
+      { path: "/ecosystem", label: { en: "Adopters", zh: "採用者" } },
     ],
   },
   {

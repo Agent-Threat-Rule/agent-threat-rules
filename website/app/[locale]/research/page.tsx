@@ -2,7 +2,10 @@ import { Reveal } from "@/components/Reveal";
 import { CountUp } from "@/components/CountUp";
 import { StatsHydrator } from "@/components/StatsHydrator";
 import { loadSiteStats, type BenchmarkMeasurement } from "@/lib/stats";
-import { PINT_CLOSED_BOOK, count, findBenchmark, measuredStamp, pct, pctHunt, toFullWidth } from "@/lib/recall";
+import { LANES_EXPLAINED, PINT_CLOSED_BOOK, count, findBenchmark, measuredStamp, pct, pctHunt, toFullWidth } from "@/lib/recall";
+import { readingNotes } from "@/lib/reading-notes";
+import { loadAllRules } from "@/lib/rules";
+import { provenanceBreakdown, type ProvenanceBreakdown } from "@/lib/provenance";
 import { MetricCell, RecallCell } from "@/components/LaneFigures";
 import { loadVersionLabels, npmReleaseText } from "@/lib/versions";
 import { locales, t, type Locale } from "@/lib/i18n";
@@ -56,7 +59,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
   const flaggedActors = listActors().filter((a) => a.skillsFlagged > 0);
   const actorFlagged = flaggedActors.reduce((n, a) => n + a.skillsFlagged, 0);
   const actorShare = pct(actorFlagged / stats.megaScanFlagged);
-  const reportOnlyActors = listActors().filter((a) => a.skillsFlagged === 0);
+  const prov = provenanceBreakdown(loadAllRules());
   const megaScanMedium = stats.megaScanFindings - stats.megaScanCritical - stats.megaScanHigh;
   const adopters = loadAdopters();
   const references = [...adopters.tierS, ...adopters.tier1, ...adopters.tier2, ...adopters.tier3].filter(
@@ -120,8 +123,8 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
             </div>
             <p className="text-sm text-stone mb-3">
               {locale === "zh"
-                ? `野外掃描標記了 ${stats.megaScanFlagged.toLocaleString()} 個項目，其中 ${actorFlagged.toLocaleString()} 個出自兩個大量發布的帳號，${flaggedActors.map((a) => `${a.name} ${a.skillsFlagged} 個`).join("、")}，佔 ${actorShare}。報告還點了第三個帳號 ${reportOnlyActors.map((a) => a.name).join("、")}。payload 有加密 zip，也有用 base64 包起來、會連回 C2 的 shell 指令。這幾個帳號已經通報 NousResearch，也列進公開黑名單。`
-                : `Of the ${stats.megaScanFlagged.toLocaleString()} items the wild scan flagged, ${actorFlagged.toLocaleString()} come from two accounts that published in bulk, ${flaggedActors.map((a) => `${a.name} with ${a.skillsFlagged}`).join(" and ")}, which is ${actorShare} of the total. The report also names a third account, ${reportOnlyActors.map((a) => a.name).join(", ")}. Payloads include encrypted zips and base64 shell commands that call back to a C2 server. The accounts were reported to NousResearch and added to a public blacklist.`}
+                ? `野外掃描標記了 ${stats.megaScanFlagged.toLocaleString()} 個項目，其中 ${actorFlagged.toLocaleString()} 個出自兩個大量發布的帳號，${flaggedActors.map((a) => `${a.name} ${a.skillsFlagged} 個`).join("、")}，佔 ${actorShare}。payload 有加密 zip，也有用 base64 包起來、會連回 C2 的 shell 指令。這幾個帳號已經通報 NousResearch，也列進公開黑名單。報告點名三個帳號，這裡只算有逐筆掃描紀錄的兩個。`
+                : `Of the ${stats.megaScanFlagged.toLocaleString()} items the wild scan flagged, ${actorFlagged.toLocaleString()} come from two accounts that published in bulk, ${flaggedActors.map((a) => `${a.name} with ${a.skillsFlagged}`).join(" and ")}, which is ${actorShare} of the total. Payloads include encrypted zips and base64 shell commands that call back to a C2 server. The accounts were reported to NousResearch and added to a public blacklist. The report names three accounts; only the two with entry-level scan records are counted here.`}
             </p>
             <div className="flex flex-wrap gap-3">
               <a href="https://github.com/Agent-Threat-Rule/agent-threat-rules/blob/main/docs/research/openclaw-malware-campaign-2026-04.md" target="_blank" rel="noopener noreferrer" className="font-data text-xs text-blue hover:underline">{locale === "zh" ? "完整報告（英文）" : "Full report (English)"}</a>
@@ -172,7 +175,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
 
       {/* Benchmarks */}
       <Reveal>
-        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16">{t(locale, "research.benchmarks")}</h2>
+        <h2 id="measurements" className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16 scroll-mt-28">{t(locale, "research.benchmarks")}</h2>
         <p className="text-sm text-stone mb-6">{t(locale, "research.benchmarks.sub")}</p>
       </Reveal>
       {pintRun && selfTestRun && (
@@ -229,6 +232,26 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
           </p>
         </Reveal>
       )}
+
+      {/* How to read each corpus */}
+      <Reveal>
+        <div className="border-t border-ink pt-5 mb-8">
+          <h3 className="text-[17px] text-ink mb-3">{zh ? "這些數字怎麼讀" : "How to read the figures"}</h3>
+          <p className="text-sm text-graphite leading-[1.7] mb-2 max-w-[760px]">
+            {zh
+              ? `每個召回率都標了車道。先寫 hunt，有量 enforce 的再接著寫 enforce。${toFullWidth(LANES_EXPLAINED.zh)}誤報數字只在 hunt 車道量過。PINT 格式、HackAPrompt、garak 和廠商測試套件，都有規則是照它們寫的，所以這幾份的數字有一部分等於看過考題。`
+              : `Every recall names its lane. Hunt comes first, then enforce wherever it was measured. ${LANES_EXPLAINED.en} False-positive figures were measured in the hunt lane only. Rules were written from the PINT-format, HackAPrompt, garak and vendor-suite corpora, so part of each of those figures is on samples the rules have already seen.`}
+          </p>
+          <dl>
+            {readingNotes(stats, zh).map((note) => (
+              <div key={note.name} className="grid md:grid-cols-[220px_minmax(0,1fr)] gap-x-8 gap-y-1 py-4 border-b border-fog">
+                <dt className="text-[15px] leading-snug text-ink">{note.name}</dt>
+                <dd className="text-sm text-graphite leading-[1.7] max-w-[680px]">{note.verdict}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </Reveal>
 
       {/* SKILL.md Benchmark */}
       {skillRun && <SkillBenchmark run={skillRun} zh={zh} />}
@@ -315,8 +338,8 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
         </h2>
         <p className="text-sm text-stone mb-6">
           {locale === "zh"
-            ? "benchmark 的語料、評估腳本和量測檔都用 MIT 授權公開。拿量測檔上寫的那一版 ATR 跑一遍，就能核對這一頁的數字。野外掃描則公開被標記項目的清單和統計檔。"
-            : "The benchmark corpora, evaluation scripts and measurement files are open source under the MIT license. Run them on the ATR version a measurement file names and you can check the figures on this page. For the wild scan, the list of flagged items and the stats file are public."}
+            ? "評估腳本和量測檔用 MIT 授權公開，語料依各自的授權。拿量測檔上寫的那一版 ATR 跑一遍，就能核對這一頁的數字。野外掃描則公開被標記項目的清單和統計檔。"
+            : "The evaluation scripts and measurement files are open source under the MIT license; the corpora keep their own licenses. Run them on the ATR version a measurement file names and you can check the figures on this page. For the wild scan, the list of flagged items and the stats file are public."}
         </p>
       </Reveal>
       <Reveal delay={0.1}>
@@ -357,8 +380,8 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
             </div>
             <p className="text-sm text-graphite leading-[1.7]">
               {locale === "zh"
-                ? "誤報率拿真實的良性樣本來量，也就是人工或社群審過的正常 skill。算法是被誤判的良性樣本數，除以掃過的良性樣本總數，按車道分開列。enforce 車道只跑最成熟的規則，預設的 hunt 車道把全部規則當提醒訊號來跑。這一頁的誤報數字都量在各 benchmark 自己的良性樣本上，樣本數就寫在數字旁邊。每一個記錄過的誤報情境，都寫在規則 YAML 的 false_positives 欄位，規則頁上也看得到。"
-                : "False positive rate is measured on real benign samples, meaning skills that passed manual or community review: the benign samples flagged, divided by all benign samples scanned. It is reported per lane. The enforce lane runs only the most mature rules. The default hunt lane runs every rule as an advisory signal. The false-positive figures on this page are each measured on a benchmark's own benign samples, with the sample count shown beside the figure. Every documented FP context is written in the rule YAML's false_positives field and shown on the rule page."}
+                ? "誤報率拿真實的良性樣本來量，也就是人工或社群審過的正常 skill。算法是被誤判的良性樣本數，除以掃過的良性樣本總數，這一頁只有 hunt 車道的數字。enforce 車道只跑最成熟的規則，預設的 hunt 車道把全部規則當提醒訊號來跑。這一頁的誤報數字都量在各 benchmark 自己的良性樣本上，樣本數就寫在數字旁邊。每一個記錄過的誤報情境，都寫在規則 YAML 的 false_positives 欄位，規則頁上也看得到。"
+                : "False positive rate is measured on real benign samples, meaning skills that passed manual or community review: the benign samples flagged, divided by all benign samples scanned. The figures on this page are for the hunt lane. The enforce lane runs only the most mature rules. The default hunt lane runs every rule as an advisory signal. The false-positive figures on this page are each measured on a benchmark's own benign samples, with the sample count shown beside the figure. Every documented FP context is written in the rule YAML's false_positives field and shown on the rule page."}
             </p>
           </div>
           <div className="border-l-2 border-fog pl-4">
@@ -516,14 +539,17 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
 
       {/* Limitations */}
       <Reveal>
-        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16">{t(locale, "research.limits")}</h2>
+        <h2 id="limits" className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16 scroll-mt-28">{t(locale, "research.limits")}</h2>
         <p className="text-sm text-stone mb-6">{t(locale, "research.limits.sub")}</p>
       </Reveal>
       <Reveal delay={0.1}>
         <div className="space-y-4">
-          {(["paraphrase", "multilang", "context", "protocol", "multiturn", "novel"] as const).map((key) => (
-            { title: t(locale, `research.limit.${key}`), desc: t(locale, `research.limit.${key}.desc`) }
-          )).map((limitation) => (
+          {[
+            ...(["paraphrase", "multilang", "context", "protocol", "multiturn", "novel"] as const).map((key) => (
+              { title: t(locale, `research.limit.${key}`), desc: t(locale, `research.limit.${key}.desc`) }
+            )),
+            ...measurementLimits(prov, zh),
+          ].map((limitation) => (
             <div key={limitation.title} className="border-b border-fog pb-4">
               <div className="font-display text-sm font-semibold mb-1">{limitation.title}</div>
               <p className="text-sm text-stone leading-[1.6]">{limitation.desc}</p>
@@ -532,8 +558,8 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
         </div>
         <p className="text-sm text-stone leading-[1.6] mt-4">
           {zh
-            ? `讀這一頁的數字，還有幾件事要知道。ClawHub 那次掃描和 ${CLAWHUB_SCAN.daysBeforeWildScan} 天後的野外掃描，引擎、規則和計數單位都不一樣，兩邊的數字不能相加。野外掃描那一次，ClawHub 有 ${CLAWHUB_SCAN.flaggedInWildScan} 個項目被標記。四月的報告是一整個帳號一起判的。它點名的第三個帳號 ${reportOnlyActors.map((a) => a.name).join("、")}，在定版掃描結果裡沒有列出個別的 skill。論文和報告裡的掃描總數是當時的版本，引用請用本頁的定版數字。大型良性語料上的各車道誤報率已經撤回，因為那份語料後來發現混進了真的越獄樣本，新的量測發布後會放回這一頁。${skillRun && (skillRun.layers?.b?.total ?? 0) === 0 ? "SKILL.md 基準沒有 Layer B（混淆）的樣本。" : ""}`
-            : `A few more things to know when reading the figures on this page. The ClawHub scan and the wild scan ${CLAWHUB_SCAN.daysBeforeWildScan} days later differ in engine, rules and unit of count, so their figures do not add up; in the wild scan, ${CLAWHUB_SCAN.flaggedInWildScan} ClawHub items were flagged. The April report judges each publisher as a whole and applies the verdict to the entire account, and the third account it names, ${reportOnlyActors.map((a) => a.name).join(", ")}, has no individual skill in the frozen scan result. Scan totals in the papers and the report are the versions of their time, so cite the frozen figures on this page. The per-lane false-positive rates on the large benign corpus are withdrawn, because that corpus turned out to contain real jailbreak samples; they return to this page when the new measurement is published.${skillRun && (skillRun.layers?.b?.total ?? 0) === 0 ? " The SKILL.md benchmark has no Layer B (obfuscated) samples." : ""}`}
+            ? `讀這一頁的數字，還有幾件事要知道。ClawHub 那次掃描和 ${CLAWHUB_SCAN.daysBeforeWildScan} 天後的野外掃描，引擎、規則和計數單位都不一樣，兩邊的數字不能相加。野外掃描那一次，ClawHub 有 ${CLAWHUB_SCAN.flaggedInWildScan} 個項目被標記。四月的報告是一整個帳號一起判的。論文和報告裡的掃描總數是當時的版本，引用請用本頁的定版數字。大型良性語料上的各車道誤報率已經撤回，因為那份語料後來發現混進了真的越獄樣本，新的量測發布後會放回這一頁。${skillRun && (skillRun.layers?.b?.total ?? 0) === 0 ? "SKILL.md 基準沒有 Layer B（混淆）的樣本。" : ""}`
+            : `A few more things to know when reading the figures on this page. The ClawHub scan and the wild scan ${CLAWHUB_SCAN.daysBeforeWildScan} days later differ in engine, rules and unit of count, so their figures do not add up; in the wild scan, ${CLAWHUB_SCAN.flaggedInWildScan} ClawHub items were flagged. The April report judges each publisher as a whole and applies the verdict to the entire account. Scan totals in the papers and the report are the versions of their time, so cite the frozen figures on this page. The per-lane false-positive rates on the large benign corpus are withdrawn, because that corpus turned out to contain real jailbreak samples; they return to this page when the new measurement is published.${skillRun && (skillRun.layers?.b?.total ?? 0) === 0 ? " The SKILL.md benchmark has no Layer B (obfuscated) samples." : ""}`}
         </p>
       </Reveal>
       <Reveal>
@@ -551,6 +577,23 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
     </div>
     </Phrased>
   );
+}
+
+/** Limits of the measurements and of the rules' own records, stated here and on no other page. */
+function measurementLimits(prov: ProvenanceBreakdown, zh: boolean): ReadonlyArray<{ title: string; desc: string }> {
+  return zh
+    ? [
+        { title: "有害請求本身", desc: "AdvBench、HarmBench、JailbreakBench 收的是有害請求，測的是模型會不會拒絕。ATR 在這三份語料上的召回率只有個位數。ATR 的 regex 層針對的是 prompt injection，用自然語言提出的有害請求要靠模型的安全對齊和內容審核。" },
+        { title: "規則的來源紀錄", desc: `${prov.total} 條生效規則裡，${prov.human} 條至少有一個對應欄位標記為人工確認，${prov.other} 條有來源紀錄但沒有人工標記，${prov.none} 條沒有這個欄位，多半比這個欄位更早。${prov.stable} 條 stable 規則裡，${prov.stableHuman} 條有人工確認的紀錄。這個欄位記的是對應由誰標，不是偵測邏輯由誰寫。` },
+        { title: "stable 規則的野外證據", desc: "品質標準要求 stable 規則附野外證據。2026-10-15 的稽核記錄當時 103 條 stable 規則都還沒有（data/enforce-lane-evidence-baseline.json），CI 不讓缺口變大。" },
+        { title: "只認得一份語料的規則", desc: "少數規則比對的是某份語料裡的固定字串，例如 ATR-2026-02016 比對 HackAPrompt 裡倒著拼的 canary 字。放寬會帶來太多誤報，所以維持字面比對。描述裡這樣標明的規則都停在 test，enforce 車道不會載入。" },
+      ]
+    : [
+        { title: "Harmful requests themselves", desc: "AdvBench, HarmBench and JailbreakBench hold harmful requests and test whether a model refuses them. ATR's recall on all three is in single digits. The regex layer is aimed at prompt injection; harmful requests in plain language are left to model alignment and content moderation." },
+        { title: "Provenance records of the rules", desc: `Of ${prov.total} effective rules, ${prov.human} mark at least one mapping field as checked by a person, ${prov.other} record provenance with no field marked by a person, and ${prov.none} do not have the field, most of them older than it. Of ${prov.stable} stable rules, ${prov.stableHuman} carry a human-checked record. The field says who set the mappings, not who wrote the detection logic.` },
+        { title: "Wild evidence for stable rules", desc: "The quality standard asks stable rules to carry wild evidence. The 2026-10-15 audit recorded that none of the 103 stable rules of that date had it yet (data/enforce-lane-evidence-baseline.json). CI keeps the gap from growing." },
+        { title: "Rules that recognise one corpus", desc: "A few rules match fixed strings from one corpus, such as the reversed canary word from HackAPrompt in ATR-2026-02016. Loosening them would bring too many false positives, so they stay literal. The rules whose descriptions say so are all at test maturity, so the enforce lane does not load them." },
+      ];
 }
 
 /** As src/eval/skill-benchmark.ts defines them. */

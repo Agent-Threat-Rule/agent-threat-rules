@@ -104,8 +104,8 @@ export function integrationTypeHint(
       zh: "把 ATR 規則放進自己的掃描器裡跑",
     },
     "category-subset": {
-      en: "Takes in some ATR categories, not all",
-      zh: "只匯入部分 ATR 類別",
+      en: "Uses or rewrites some ATR categories, not all",
+      zh: "採用或改寫部分 ATR 類別",
     },
     adapter: {
       en: "Converts between ATR and another rule format",

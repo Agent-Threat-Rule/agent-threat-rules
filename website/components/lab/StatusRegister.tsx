@@ -1,5 +1,5 @@
 import Phrased from "@/components/Phrased";
-import { GOVERNANCE_DOC, STATUS, STATUS_ROWS, type B } from "@/lib/lab";
+import { EVAL_SPEC, GOVERNANCE_DOC, STATUS, STATUS_ROWS, type B } from "@/lib/lab";
 
 const ROW = "grid md:grid-cols-[190px_minmax(0,1.3fr)_minmax(0,1fr)] gap-x-8 gap-y-1";
 
@@ -31,6 +31,10 @@ export function StatusRegister({ locale, ruleCount, version }: { locale: string;
           </div>
         ))}
       </dl>
+      <p className="mt-5 text-[14px] leading-[1.75] text-graphite max-w-[640px]">
+        {pick(STATUS.evalNote)}{" "}
+        <a href={EVAL_SPEC} className="underline underline-offset-4 decoration-ink/30 hover:decoration-ink hover:text-ink whitespace-nowrap" target="_blank" rel="noopener noreferrer">{pick(STATUS.evalSpec)}</a>
+      </p>
       <p className="mt-4 text-[13px] text-stone">
         <a href={GOVERNANCE_DOC} className="underline underline-offset-4 decoration-ink/30 hover:decoration-ink hover:text-ink" target="_blank" rel="noopener noreferrer">{pick(STATUS.source)}</a>
       </p>

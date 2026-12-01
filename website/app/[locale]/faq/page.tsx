@@ -6,6 +6,7 @@ import { pageMetadata } from "@/lib/seo";
 import { loadVersionLabels } from "@/lib/versions";
 import { loadSiteStats } from "@/lib/stats";
 import { CONTACTS, REPO_URL } from "@/lib/legal";
+import { SLACK_PATH } from "@/lib/slack-rooms";
 import { DocsShell } from "@/components/DocsShell";
 import Phrased from "@/components/Phrased";
 
@@ -46,8 +47,8 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
     {
       q: zh ? "要錢嗎？" : "Does it cost anything?",
       a: zh
-        ? <>不用錢。規則和規格都是 MIT 授權，誰都能拿去用、拿去實作、拿去改。機構會員目前沒開放。就算以後開放，付錢也改不了任何一條規則的判定。</>
-        : <>No. The rules and the specification are MIT licensed, so anyone may use, implement and modify them. Organization membership is not open. If it opens, paying will not change the verdict of any rule.</>,
+        ? <>不用錢。規則和規格都是 MIT 授權，誰都能拿去用、拿去實作、拿去改。付錢改不了任何一條規則的判定。</>
+        : <>No. The rules and the specification are MIT licensed, so anyone may use, implement and modify them. Paying does not change the verdict of any rule.</>,
     },
     {
       q: zh ? "誰在維護？" : "Who maintains it?",
@@ -64,8 +65,8 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
     {
       q: zh ? "車道（lane）是什麼？" : "What is a lane?",
       a: zh
-        ? <><p>車道決定哪些成熟度的規則可以觸發。enforce 只跑 maturity 為 stable 的規則，要開阻擋就用這條。alert 跑 stable 和 test。hunt 跑全部生效的規則，也是預設。</p><p className="mt-3">引擎和 Claude Code hook 的阻擋預設是關的。Mastra、OpenShell、NemoClaw 轉接器則預設會擋 high 和 critical 的命中。</p></>
-        : <><p>A lane decides which rule maturities may fire. Enforce runs maturity stable only, and it is the lane to run with blocking on. Alert runs stable and test. Hunt runs every effective rule and is the default.</p><p className="mt-3">Blocking is off by default in the engine and the Claude Code hook. The Mastra, OpenShell and NemoClaw adapters block high and critical matches by default.</p></>,
+        ? <><p>車道決定哪些成熟度的規則可以觸發。enforce 只跑 maturity 為 stable 的規則，要開阻擋就用這條，打開前先在自己的流量上跑過。alert 跑 stable 和 test。hunt 跑全部生效的規則，也是預設。</p><p className="mt-3">引擎和 Claude Code hook 的阻擋預設是關的。Mastra、OpenShell、NemoClaw 轉接器則預設會擋 high 和 critical 的命中。</p></>
+        : <><p>A lane decides which rule maturities may fire. Enforce runs maturity stable only, and it is the lane to run with blocking on, after you have run it on your own traffic. Alert runs stable and test. Hunt runs every effective rule and is the default.</p><p className="mt-3">Blocking is off by default in the engine and the Claude Code hook. The Mastra, OpenShell and NemoClaw adapters block high and critical matches by default.</p></>,
     },
     {
       q: zh ? "規則一共有幾條？" : "How many rules are there?",
@@ -108,6 +109,12 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
       a: zh
         ? <>到<a href={`/${locale}/community/join`} className={a}>入會頁</a>申請，加入免費。名錄只列本人同意公開的人。想貢獻不用先申請，誰都可以直接開 issue 和 pull request。</>
         : <>Apply on the <a href={`/${locale}/community/join`} className={a}>join page</a>. Joining is free, and the directory lists only people who agreed to be listed. You do not need to apply to contribute: anyone can open issues and pull requests.</>,
+    },
+    {
+      q: zh ? "Slack 怎麼進？裡面有什麼？" : "How do I get into the Slack, and what is in it?",
+      a: zh
+        ? <>填四題問卷，送出那一頁就是邀請連結，不審核。問卷是英文的。裡面有最近的攻擊公告、貼樣本的頻道，也能和寫規則的人討論，各頻道的用途寫在<Link href={`${p}${SLACK_PATH}`} className={a}>社群頁</Link>。不用 Slack 也能參與，在 GitHub 就可以。</>
+        : <>Answer a form of four questions. The page after you submit has the invite, and nobody screens it. Inside are recent attacks, a channel for posting samples, and the people who write the rules. The <Link href={`${p}${SLACK_PATH}`} className={a}>community page</Link> says what each channel is for. You can also take part on GitHub alone.</>,
     },
   ];
 

@@ -1,5 +1,6 @@
 import Phrased from "@/components/Phrased";
 import { Sign } from "@/components/Sign";
+import { NationsEntry } from "@/components/lab/NationsEntry";
 import { NATIONS, type B } from "@/lib/lab";
 
 const STAYS = "block w-2 h-2 bg-ink shrink-0";
@@ -77,6 +78,7 @@ export function BorderFigure({ locale }: { locale: string }) {
         <span className="flex items-center gap-2"><span className={CROSSES} aria-hidden="true" />{pick(NATIONS.keyCrosses)}</span>
       </div>
       <p className="mt-5 text-[15px] leading-[1.7] text-ink max-w-[640px]">{pick(NATIONS.firstStep)}</p>
+      <NationsEntry locale={locale} />
     </div>
     </Phrased>
   );

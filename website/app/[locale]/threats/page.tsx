@@ -122,8 +122,8 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
             <div className="font-data text-xs text-stone mt-1">{zh ? "個 skill 被標記" : "skills flagged in this file"}</div>
           </div>
           <div className="bg-paper p-4 md:p-5">
-            <div className="font-data text-2xl md:text-3xl font-bold text-critical">{bl.threat_actors.length}</div>
-            <div className="font-data text-xs text-stone mt-1">{zh ? "被點名的帳號" : "accounts named"}</div>
+            <div className="font-data text-2xl md:text-3xl font-bold text-critical">{actors.length}</div>
+            <div className="font-data text-xs text-stone mt-1">{zh ? "有檔案的帳號" : "accounts profiled"}</div>
           </div>
           <div className="bg-paper p-4 md:p-5">
             <div className="font-data text-2xl md:text-3xl font-bold text-ink">{bl.severity.critical}</div>
@@ -136,8 +136,8 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
         </div>
         <p className="text-xs text-mist mb-8 leading-[1.7] max-w-[620px]">
           {zh
-            ? `上面四個數字算的是這份黑名單檔案，${bl.generated} 的版本。有規則命中就算「標記」，是不是惡意還要人來看。帳號是整個一起算的。對外引用請用野外掃描的數字，掃 ${stats.megaScanTotal.toLocaleString()} 個、標記 ${stats.megaScanFlagged.toLocaleString()} 個（engine v2.0.0，${stats.megaScanDate}）。`
-            : `These counts describe this public blacklist file itself, as of ${bl.generated}. "Flagged" means a rule matched. A person still has to decide whether it is malicious. Accounts are judged as a whole. For outside citation, use the wild-scan figures: ${stats.megaScanTotal.toLocaleString()} items scanned and ${stats.megaScanFlagged.toLocaleString()} flagged (engine v2.0.0, ${stats.megaScanDate}).`}
+            ? `上面的標記數、CRITICAL 和 HIGH 算的是這份黑名單檔案，${bl.generated} 的版本。有規則命中就算「標記」，是不是惡意還要人來看。帳號是整個一起算的。對外引用請用野外掃描的數字，掃 ${stats.megaScanTotal.toLocaleString()} 個、標記 ${stats.megaScanFlagged.toLocaleString()} 個（engine v2.0.0，${stats.megaScanDate}）。`
+            : `The flagged, CRITICAL and HIGH counts describe this public blacklist file itself, as of ${bl.generated}. "Flagged" means a rule matched. A person still has to decide whether it is malicious. Accounts are judged as a whole. For outside citation, use the wild-scan figures: ${stats.megaScanTotal.toLocaleString()} items scanned and ${stats.megaScanFlagged.toLocaleString()} flagged (engine v2.0.0, ${stats.megaScanDate}).`}
         </p>
       </Reveal>
 
@@ -155,11 +155,11 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
             </div>
             <p className="text-sm text-graphite mt-3 max-w-[620px] leading-[1.7]">
               {zh
-                ? `下面這 ${actors.length} 個帳號，都出自 2026 年 4 月那次掃描和報告。它們把 skill 偽裝成錢包工具、圖像生成器、商業工具，放上公開的 registry。hightower6eu 的檔案附壓縮檔密碼和下載網址，sakaen736jih 的附 C2 位址和 base64 樣本，52yuanchangxing 的檔案裡只有報告記的數量。資料截止 ${ACTOR_DATA_AS_OF}。`
-                : `ATR also records the accounts that publish these skills. The ${actors.length} accounts below come from one scan and one report in April 2026. Their skills pose as wallet tools, image generators and business tools on public registries. The hightower6eu profile lists an archive password and download URLs, the sakaen736jih profile lists a C2 address and a base64 sample, and the 52yuanchangxing profile has only the counts the report recorded. Data as of ${ACTOR_DATA_AS_OF}.`}
+                ? `下面這 ${actors.length} 個帳號，都出自 2026 年 4 月那次掃描和報告。它們把 skill 偽裝成錢包工具或圖像生成器，放上公開的 registry。hightower6eu 的檔案附壓縮檔密碼和下載網址，sakaen736jih 的附 C2 位址和 base64 樣本。資料截止 ${ACTOR_DATA_AS_OF}。`
+                : `ATR also records the accounts that publish these skills. The ${actors.length} accounts below come from one scan and one report in April 2026. Their skills pose as wallet tools or image generators on public registries. The hightower6eu profile lists an archive password and download URLs, and the sakaen736jih profile lists a C2 address and a base64 sample. Data as of ${ACTOR_DATA_AS_OF}.`}
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-fog">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-fog">
             {actors.map((a) => (
               <Link
                 key={a.slug}

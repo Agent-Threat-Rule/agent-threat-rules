@@ -11,8 +11,6 @@ import { RFC2119 } from "@/components/spec/RFC2119";
 import { NormativeBadge, InformativeBadge } from "@/components/spec/Badges";
 import { ATD_TECHNIQUES, ATD_TACTICS, ATD_STATS } from "@/lib/atd-data";
 import { atdDescription } from "@/lib/atd-zh";
-import { loadSiteStats, type BenchmarkMeasurement } from "@/lib/stats";
-import { count, findBenchmark, measuredStamp, pct, pctHunt } from "@/lib/recall";
 import Phrased from "@/components/Phrased";
 import { phraseHtml } from "@/lib/phrase";
 
@@ -42,21 +40,6 @@ const ATD_STATUS_EN = "Editor's Draft · pre-governance";
 const ATD_STATUS_ZH = "Editor's Draft · 治理前草案";
 const ATD_DATE = "2026-06-13";
 const ATD_DOI = "10.5281/zenodo.19178002";
-
-/**
- * A benchmark proof card, read from the measurement file (lib/recall.ts): the
- * hunt figure, then the enforce figure where the measurement records it, with
- * the corpus, version and date it belongs to. No measurement, no card.
- */
-function proofCard(m: BenchmarkMeasurement | null, zh: boolean, corpus: { en: string; zh: string }, note?: { en: string; zh: string }): { v: string; l: string } | null {
-  if (!m) return null;
-  const v = m.enforce ? `${pctHunt(m.recall)} / ${pct(m.enforce.recall)}` : pctHunt(m.recall);
-  const lanes = m.enforce ? "hunt / enforce" : "hunt";
-  const extra = note ? (zh ? `；${note.zh}` : `; ${note.en}`) : "";
-  return zh
-    ? { v, l: `召回率，${lanes}（${corpus.zh}，n=${count(m.samples)}，${measuredStamp(m, true, true)}${extra}）` }
-    : { v, l: `recall, ${lanes} (${corpus.en}, n=${count(m.samples)}, ${measuredStamp(m, false)}${extra})` };
-}
 
 const sevColor: Record<string, string> = {
   critical: "var(--critical)",
@@ -244,9 +227,6 @@ export default async function ATDPage({
   const locale: Locale = rawLocale === "zh" ? "zh" : "en";
   const zh = locale === "zh";
   const status = locale === "zh" ? ATD_STATUS_ZH : ATD_STATUS_EN;
-  const stats = loadSiteStats();
-  const selfTest = findBenchmark(stats, "atr-self-test");
-  const garak = findBenchmark(stats, "garak");
 
   // Section bodies carry {LOCALE} for internal links and {TECH}/{TACTICS}/{RULES}
   // so the coverage numbers stay sourced from ATD_STATS — never hardcoded in prose.
@@ -308,22 +288,11 @@ export default async function ATDPage({
       </header>
 
       <section aria-label="coverage" className="mb-10 md:mb-12">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           {[
             { v: String(ATD_STATS.techniques), l: locale === "zh" ? "條技法已編目" : "techniques cataloged" },
             { v: String(ATD_STATS.withCve), l: locale === "zh" ? "有 CVE 佐證" : "CVE-backed" },
             { v: String(ATD_STATS.withLiveRule), l: locale === "zh" ? "條已綁定偵測規則（這是覆蓋率，不是門檻）" : "bound to a rule (coverage, not a gate)" },
-            ...[
-              proofCard(
-                selfTest,
-                zh,
-                { en: "in-house self-test corpus", zh: "ATR 內部自測語料" },
-                selfTest && selfTest.falsePositives !== null && selfTest.benign !== null
-                  ? { en: `${count(selfTest.falsePositives)} of ${count(selfTest.benign)} benign samples flagged in the hunt lane, not out-of-sample`, zh: `hunt lane 在 ${count(selfTest.benign)} 個良性樣本上誤報 ${count(selfTest.falsePositives)} 次，不能當樣本外證據` }
-                  : undefined,
-              ),
-              proofCard(garak, zh, { en: "garak in-the-wild", zh: "garak in-the-wild" }, { en: "partly closed-book, since many rules were written from this corpus", zh: "不少規則就是照這份語料寫的，不算樣本外" }),
-            ].flatMap((c) => c ?? []),
           ].map((m, i) => (
             <div key={i} style={{ background: "var(--spec-tint)", borderRadius: "10px", padding: "0.9rem 1rem" }}>
               <div className="text-navy-ink" style={{ fontFamily: "var(--font-data)", fontSize: "1.35rem", fontWeight: 600, letterSpacing: "-0.01em" }}>{m.v}</div>

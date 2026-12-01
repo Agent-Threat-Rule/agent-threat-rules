@@ -126,8 +126,8 @@ export default async function GovernancePage({
             {
               gate: zh ? "2 · RFC-001 品質門檻" : "2 · RFC-001 quality gate",
               desc: zh
-                ? "信心分數決定規則進哪一條偵測車道（lane）。分數看的是精確度、野外驗證、覆蓋深度，以及已知的繞過手法有沒有寫下來。分數不夠的規則永遠不會升到 enforce，但仍可以用 advisory 的形式存在。門檻是一條公開的公式，誰都能拿來重算。"
-                : "A confidence score decides which detection lane a rule enters. It weighs precision, in-the-wild validation, coverage depth and documented evasions. A rule below the bar is never promoted to enforce, though it may still exist as advisory. The threshold is a published formula that anyone can recompute.",
+                ? "規則進哪一條偵測車道（lane）由成熟度決定，信心分數是升級時看的條件之一。分數看的是精確度、野外驗證、覆蓋深度，以及已知的繞過手法有沒有寫下來。分數不夠的規則永遠不會升到 enforce，但仍可以用 advisory 的形式存在。門檻是一條公開的公式，誰都能拿來重算。"
+                : "Maturity decides which detection lane a rule enters, and the confidence score is one condition for promotion. It weighs precision, in-the-wild validation, coverage depth and documented evasions. A rule below the bar is never promoted to enforce, though it may still exist as advisory. The threshold is a published formula that anyone can recompute.",
             },
             {
               gate: zh ? "3 · 良性語料 0 FP" : "3 · Benign corpus 0 FP",
@@ -144,8 +144,8 @@ export default async function GovernancePage({
             {
               gate: zh ? "5 · 人工審查" : "5 · Human review",
               desc: zh
-                ? "維護者審 regex 的形狀、test case 的覆蓋，還有來源文件。要到 Stable 等級，來源必須經過人工審查。"
-                : "A maintainer reviews the regex shape, test-case coverage and source citation. The stable tier requires provenance that a human has reviewed.",
+                ? "維護者審 regex 的形狀、test case 的覆蓋，還有來源文件。現在要升到 Stable 的規則，來源必須經過人工審查。"
+                : "A maintainer reviews the regex shape, test-case coverage and source citation. A rule promoted to stable today must have provenance that a human has reviewed.",
             },
             {
               gate: zh ? "6 · PR 規範" : "6 · PR compliance",
@@ -316,10 +316,10 @@ export default async function GovernancePage({
             </a>
             {zh ? "，或寄信到 " : ", or write to "}
             <a
-              href="mailto:adam@agentthreatrule.org?subject=ATR%20maintainer%20application"
+              href="mailto:contact@agentthreatrule.org?subject=ATR%20maintainer%20application"
               className="text-blue hover:underline"
             >
-              adam@agentthreatrule.org
+              contact@agentthreatrule.org
             </a>
             {zh
               ? "，主旨寫「ATR maintainer application」。信裡附上你最近的 PR 連結，以及你想負責哪一塊（rules / spec / engine / documentation）。"

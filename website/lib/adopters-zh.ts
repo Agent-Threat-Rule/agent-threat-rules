@@ -19,7 +19,7 @@ export const ADOPTER_INTEGRATION_ZH: Readonly<Record<string, string>> = {
   "MISP / CIRCL":
     "ATR 規則 ID 分類（taxonomy）與威脅情資 galaxy 已合併進 MISP 的核心發行版。",
   "OWASP Agent Security Regression Harness":
-    "貢獻給這套 harness 的四個回歸測試情境，改寫自 ATR（目標劫持、MCP 信任邊界、提示注入、敏感資料外洩）。",
+    "貢獻給這套 harness 的四個回歸測試情境，改寫自 ATR（目標劫持、MCP 信任邊界、提示注入、敏感資料外洩）。由 ATR 維護者貢獻，該專案合併。",
   "OpenTelemetry — semantic-conventions-genai":
     "提案新增 `agent.threat.detection.*` 語意慣例屬性（ATR 會把這些屬性寫進 agent span），審查中。",
   "FINOS Common Cloud Controls":
@@ -31,7 +31,7 @@ export const ADOPTER_INTEGRATION_ZH: Readonly<Record<string, string>> = {
 
   // Tier 1
   "Cisco AI Defense":
-    "ATR 規則包在開源的 cisco-ai-defense/skill-scanner repo 裡，截至 2026-11-23 在 main 上。這裡說的是那個 repo，不是任何 Cisco 產品。",
+    "ATR 規則包在開源的 cisco-ai-defense/skill-scanner repo 裡，截至 2026-12-01 在 main 上。這裡說的是那個 repo，不是任何 Cisco 產品。",
   "Gen Digital Sage":
     "改寫自 ATR 的 agent 層威脅模式，貢獻給 Sage 的 agentic AI 風險評分層。",
   "NVIDIA NeMo Agent Toolkit":

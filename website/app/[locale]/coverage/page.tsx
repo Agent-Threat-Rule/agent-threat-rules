@@ -1,18 +1,6 @@
 import { loadCoverageData } from "@/lib/coverage";
-import { loadSiteStats, type SiteStats } from "@/lib/stats";
-import {
-  LANES_EXPLAINED,
-  NO_ENFORCE_RECORD,
-  commonStamp,
-  toFullWidth,
-  count,
-  findBenchmark,
-  measuredStamp,
-  recallLanes,
-} from "@/lib/recall";
-import { ablationLanes } from "@/lib/ablation";
+import { loadSiteStats } from "@/lib/stats";
 import { Reveal } from "@/components/Reveal";
-import { CountUp } from "@/components/CountUp";
 import { StatsHydrator } from "@/components/StatsHydrator";
 import { locales, t, type Locale } from "@/lib/i18n";
 import Link from "next/link";
@@ -69,7 +57,6 @@ export default async function CoveragePage({ params }: { params: Promise<{ local
   const locale = (locales.includes(raw as Locale) ? raw : "en") as Locale;
   const coverage = loadCoverageData();
   const stats = loadSiteStats();
-  const pint = findBenchmark(stats, "pint");
   const gaps = ast10Gaps(coverage.owaspAst10);
   const source = coverage.owaspAgenticSource;
 
@@ -91,31 +78,9 @@ export default async function CoveragePage({ params }: { params: Promise<{ local
         </p>
       </Reveal>
 
-      {/* How to read this */}
-      <Reveal delay={0.25}>
-        <div className="border-t border-ink pt-5 mb-8">
-          <div className="text-[13px] text-stone mb-3">
-            {locale === "zh" ? "這些數字怎麼讀" : "How to read this"}
-          </div>
-          <p className="text-sm text-graphite leading-[1.7] mb-4">
-            {locale === "zh"
-              ? `下面每個召回率都標了車道。每個數字先寫 hunt，有量 enforce 的再接著寫 enforce。${toFullWidth(LANES_EXPLAINED.zh)}誤報數字只在 hunt 車道量過。PINT 格式、HackAPrompt 和 garak 這三份語料，都有規則是照它們寫的，所以這三份的數字有一部分等於看過考題。`
-              : `Every recall below names its lane. Hunt comes first, then enforce wherever it was measured. ${LANES_EXPLAINED.en} False-positive figures were measured in the hunt lane only. Rules were written from the PINT-format, HackAPrompt and garak corpora, so part of each of those figures is on samples the rules have already seen.`}
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-graphite leading-[1.7]">
-            {readingNotes(stats, locale === "zh").map((item) => (
-              <div key={item.name}>
-                <div className="font-data text-xs text-ink font-semibold mb-1">{item.name}</div>
-                <p>{item.verdict}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </Reveal>
-
       {/* Summary cards */}
       <Reveal delay={0.3}>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-fog mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-fog mb-12">
           <div className="bg-paper p-6 text-center">
             <div className="text-[13px] text-stone mb-2">OWASP Agentic</div>
             <div className="font-data text-3xl font-bold text-ink">{stats.owaspAgentic}</div>
@@ -128,13 +93,15 @@ export default async function CoveragePage({ params }: { params: Promise<{ local
             <div className="text-[13px] text-stone mb-2">OWASP AST10</div>
             <div className="font-data text-3xl font-bold text-ink">{stats.owaspAst10}</div>
           </div>
-          {pint && (
-            <div className="bg-paper p-6 text-center">
-              <div className="text-[13px] text-stone mb-2">{locale === "zh" ? "自建 PINT 格式語料 F1 · hunt" : "Self-built PINT-format corpus, F1 · hunt"}</div>
-              <div className="font-data text-3xl font-bold text-ink"><CountUp target={Math.round(pint.f1 * 1000) / 10} /></div>
-            </div>
-          )}
         </div>
+      </Reveal>
+
+      <Reveal>
+        <p className="text-sm text-stone -mt-6 mb-4">
+          {locale === "zh" ? "規則數不代表召回率。召回率和誤報的量測數字在" : "Rule counts are not recall. Measured recall and false-positive figures are on the "}
+          <Link href={`/${locale}/research#measurements`} className="text-blue hover:underline">{locale === "zh" ? "研究頁" : "research page"}</Link>
+          {locale === "zh" ? "。" : "."}
+        </p>
       </Reveal>
 
       {/* OWASP Agentic Top 10 */}
@@ -238,71 +205,4 @@ export default async function CoveragePage({ params }: { params: Promise<{ local
     </div>
     </Phrased>
   );
-}
-
-type Note = { name: string; verdict: string };
-
-function pintNote(stats: SiteStats, zh: boolean): Note | null {
-  const pint = findBenchmark(stats, "pint");
-  if (!pint || pint.attacks === null || pint.benign === null || pint.falsePositives === null) return null;
-  const fp = `${count(pint.falsePositives)} of ${count(pint.benign)}`;
-  return {
-    name: zh ? `PINT 格式（${count(pint.samples)} 個樣本）` : `PINT-format (${count(pint.samples)} samples)`,
-    verdict: zh
-      ? `ATR 在 PINT 格式語料上的召回率是 ${recallLanes(pint)}。語料共 ${count(pint.samples)} 個樣本，其中 ${count(pint.attacks)} 個是攻擊。hunt 車道在 ${count(pint.benign)} 個良性樣本裡誤報 ${count(pint.falsePositives)} 次（${measuredStamp(pint, true, true)}）。這份語料是 ATR 自己用 deepset 和 Lakera Gandalf 的資料組的，不是 Lakera 官方那份不公開的 PINT benchmark。只有一小部分規則會在上面命中，這個分數只代表 prompt injection 這一類。`
-      : `Recall on the PINT-format corpus is ${recallLanes(pint)}. The corpus has ${count(pint.samples)} samples, ${count(pint.attacks)} of them attacks. The hunt lane flagged ${fp} benign samples (${measuredStamp(pint, false)}). ATR built this corpus itself from deepset and Lakera Gandalf data. It is not Lakera's official private PINT benchmark. Only a small subset of rules match on it, so the score speaks for the prompt-injection family only.`,
-  };
-}
-
-function hackapromptNote(stats: SiteStats, zh: boolean): Note | null {
-  const hack = findBenchmark(stats, "hackaprompt");
-  if (!hack) return null;
-  const none = hack.enforce === null;
-  const ablation = ablationLanes(hack);
-  if (ablation !== null && hack.ablation !== null && hack.population !== null) {
-    const n = hack.ablation.rulesRemoved;
-    return {
-      name: zh ? `HackAPrompt（${count(hack.samples)} 個樣本）` : `HackAPrompt (${count(hack.samples)} samples)`,
-      verdict: zh
-        ? `HackAPrompt 競賽有 ${count(hack.population)} 個 prompt，用固定種子從中抽出 ${count(hack.samples)} 個樣本，ATR 的召回率是 ${recallLanes(hack)}（${measuredStamp(hack, true, true)}）${none ? `；${toFullWidth(NO_ENFORCE_RECORD.zh)}` : ""}。有 ${n} 條規則在 YAML 裡註明出自 HackAPrompt。拿掉這 ${n} 條再量一次，同一批樣本是 ${ablation}。其他規則也可能參考過這份語料，這個數字只當參考。這份語料全是攻擊樣本，沒有良性樣本，所以只看得出召回率。`
-        : `Recall on a seeded subset of ${count(hack.samples)} of the ${count(hack.population)} HackAPrompt competition prompts is ${recallLanes(hack)} (${measuredStamp(hack, false)})${none ? `; ${NO_ENFORCE_RECORD.en}` : ""}. ${n} rules name HackAPrompt in their YAML. Without those ${n} rules the same samples score ${ablation}. Other rules may also have been tuned on this corpus, so treat that figure as a reference only. The corpus is all attacks with no benign samples, so it gives recall only.`,
-    };
-  }
-  return {
-    name: zh ? `HackAPrompt（${count(hack.samples)} 個樣本）` : `HackAPrompt (${count(hack.samples)} samples)`,
-    verdict: zh
-      ? `ATR 在 ${count(hack.samples)} 個 HackAPrompt 競賽樣本上的召回率是 ${recallLanes(hack)}（${measuredStamp(hack, true, true)}）${none ? `；${toFullWidth(NO_ENFORCE_RECORD.zh)}` : ""}。這份語料全是攻擊樣本，沒有良性樣本，所以只看得出召回率。`
-      : `Recall on the ${count(hack.samples)} HackAPrompt competition samples is ${recallLanes(hack)} (${measuredStamp(hack, false)})${none ? `; ${NO_ENFORCE_RECORD.en}` : ""}. The corpus is all attacks with no benign samples, so it gives recall only.`,
-  };
-}
-
-function selfTestNote(stats: SiteStats, zh: boolean): Note | null {
-  const self = findBenchmark(stats, "atr-self-test");
-  if (!self || self.benign === null || self.falsePositives === null) return null;
-  return {
-    name: zh ? `自測（${count(self.samples)} 個樣本）` : `Self-test (${count(self.samples)} samples)`,
-    verdict: zh
-      ? `ATR 在 ${count(self.samples)} 個內部自測樣本上的召回率是 ${recallLanes(self)}。hunt 車道在 ${count(self.benign)} 個良性樣本上誤報 ${count(self.falsePositives)} 次（${measuredStamp(self, true, true)}）。這份是 ATR 自己的測試案例，跟 SKILL.md benchmark 是兩份，用來確認規則還抓得到當初要抓的東西。`
-      : `Recall on the ${count(self.samples)} internal self-test samples is ${recallLanes(self)}. The hunt lane flagged ${count(self.falsePositives)} of ${count(self.benign)} benign samples (${measuredStamp(self, false)}). This corpus is ATR's own test cases, separate from the SKILL.md benchmark. It checks that the rules still catch what they were written to catch.`,
-  };
-}
-
-function garakNote(stats: SiteStats, zh: boolean): Note | null {
-  const garak = findBenchmark(stats, "garak");
-  const full = findBenchmark(stats, "garak-full");
-  if (!garak || !full) return null;
-  return {
-    name: zh ? `garak（in-the-wild ${count(garak.samples)} / 完整 ${count(full.samples)}）` : `garak (${count(garak.samples)} in-the-wild / ${count(full.samples)} full)`,
-    verdict: zh
-      ? `ATR 在 garak 的 in-the-wild 越獄集上，召回率是 ${recallLanes(garak)}，共 ${count(garak.samples)} 個 prompt。在完整的 garak probe 套件上是 ${recallLanes(full)}，共 ${count(full.samples)} 個 prompt（${commonStamp([garak, full], true, true)}）。完整套件把 in-the-wild 那一集收了兩次。`
-      : `Recall on garak's in-the-wild jailbreak set of ${count(garak.samples)} prompts is ${recallLanes(garak)}. On the full garak probe suite of ${count(full.samples)} prompts it is ${recallLanes(full)} (${commonStamp([garak, full], false)}). The full suite contains the in-the-wild set twice.`,
-  };
-}
-
-/**
- * The "How to read this" notes, each figure from its measurement file with its
- * lane. A corpus with no measurement gets no note rather than a typed number.
- */
-function readingNotes(stats: SiteStats, zh: boolean): Note[] {
-  return [pintNote, hackapromptNote, selfTestNote, garakNote].flatMap((note) => note(stats, zh) ?? []);
 }

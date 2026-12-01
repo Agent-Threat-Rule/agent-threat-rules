@@ -26,8 +26,8 @@ export function Nav({ locale, meta }: { locale: Locale; meta: HeaderMeta }) {
   const zh = locale === "zh";
   const otherLocale = locale === "en" ? "zh" : "en";
   const isActive = (path: string) => pathname === `${prefix}${path}` || pathname.startsWith(`${prefix}${path}/`);
-  // One active group: the one whose matching link path is longest, so
-  // /docs/integrations marks Adopt (exact link) rather than Standard (/docs).
+  // One active group: the one whose matching link path is longest, so a page
+  // listed in two places marks the group with the exact link.
   const matchLength = (path: string) => (isActive(path) ? path.length : -1);
   const activeGroupKey = NAV_GROUPS.map((g) => ({ key: g.key, len: Math.max(...g.links.map((l) => matchLength(l.path))) }))
     .filter((g) => g.len >= 0)

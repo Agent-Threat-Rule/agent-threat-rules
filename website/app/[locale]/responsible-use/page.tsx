@@ -228,10 +228,10 @@ export default async function ResponsibleUsePage({
                 {zh ? "濫用回報" : "Abuse reports"}
               </div>
               <a
-                href="mailto:adam@agentthreatrule.org"
+                href="mailto:contact@agentthreatrule.org"
                 className="font-data text-sm text-blue hover:underline"
               >
-                adam@agentthreatrule.org
+                contact@agentthreatrule.org
               </a>
             </div>
             <div>

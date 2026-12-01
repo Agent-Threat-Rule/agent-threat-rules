@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { locales, type Locale } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/seo";
 import { loadVersionLabels } from "@/lib/versions";
-import { LEGAL_DRAFT } from "@/lib/legal";
+import { CONTACTS, LEGAL_DRAFT } from "@/lib/legal";
 import { DocsShell, Callout } from "@/components/DocsShell";
 import Phrased from "@/components/Phrased";
 
@@ -23,12 +23,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-// The date of the last substantive change to this notice (2026-11-30: the
-// sections on applications to review a draft and on the Slack intake form).
+// The date of the last change to this notice (2026-12-01: one contact address
+// for every page; 2026-11-30: the sections on applications to review a draft
+// and on the Slack intake form).
 // lib/legal.ts LEGAL_ADOPTED stays the date the Terms were adopted.
-const PRIVACY_IN_EFFECT = "2026-11-30";
+const PRIVACY_IN_EFFECT = "2026-12-01";
 // The same address the join page (community/join) gives for data requests.
-const DATA_CONTACT = "adam@agentthreatrule.org";
+const DATA_CONTACT = CONTACTS.general;
 
 type B = { en: string; zh: string };
 
@@ -57,8 +58,8 @@ const SECTIONS: ReadonlyArray<{ h: B; body: B }> = [
   {
     h: { en: "Applications to join", zh: "加入社群的申請" },
     body: {
-      en: `How applicant data is handled is set out on the join page, under "How your data is handled" (last updated 2026-11-30); that notice governs applications. In short: an application through the GitHub form is a public issue on GitHub. An application by email is used only to reply and to draft your directory entry, and nothing is published until you confirm it. To have an application deleted or a listing removed, write to ${DATA_CONTACT}.`,
-      zh: `申請資料怎麼處理，以入會頁「你的資料怎麼處理」那一節為準（最後更新 2026-11-30）。簡單說，用 GitHub 表單申請，內容會是 GitHub 上一則公開的 issue。用 email 申請，內容只用來回覆你、草擬你的名錄文字，你確認之前不會公開。想刪除申請或撤下列名，請寫信到 ${DATA_CONTACT}。`,
+      en: `How applicant data is handled is set out on the join page, under "How your data is handled" (last updated 2026-12-01); that notice governs applications. In short: an application through the GitHub form is a public issue on GitHub. An application by email is used only to reply and to draft your directory entry, and nothing is published until you confirm it. To have an application deleted or a listing removed, write to ${DATA_CONTACT}.`,
+      zh: `申請資料怎麼處理，以入會頁「你的資料怎麼處理」那一節為準（最後更新 2026-12-01）。簡單說，用 GitHub 表單申請，內容會是 GitHub 上一則公開的 issue。用 email 申請，內容只用來回覆你、草擬你的名錄文字，你確認之前不會公開。想刪除申請或撤下列名，請寫信到 ${DATA_CONTACT}。`,
     },
   },
   {

@@ -125,7 +125,7 @@ const SECTIONS: Section[] = [
   <li>Include <code>test_cases.true_positives</code> and <code>test_cases.true_negatives</code> (minimum 1 each at <code>maturity: experimental</code>, ≥5 each at <code>maturity: stable</code>).</li>
   <li>Declare a <code>severity</code> from the set <code>{informational, low, medium, high, critical}</code>.</li>
 </ol>
-<p>See <a href="/en/conformance">/conformance</a> for the L1/L2/L3 conformance levels and the test-suite-based self-certification process.</p>`,
+<p>See <a href="/en/conformance">/conformance</a> for the L1/L2/L3 conformance levels and the test-suite-based self-declaration process.</p>`,
     },
     zh: {
       title: "符規等級",
@@ -255,12 +255,12 @@ test_cases:
     status: "informative",
     en: {
       title: "Adoption",
-      body: `<p>The full Implementer Report — including conformance level, spec version, integration date, and public reference per organization — is published at <a href="/en/implementers">/implementers</a>. Implementations as of the date of this document include Microsoft Agent Governance Toolkit (example directories), Cisco AI Defense&apos;s open-source skill-scanner, MISP / CIRCL (galaxy + taxonomies), OWASP A-S-R-H Project, and Gen Digital Sage (Norton / Avast / AVG parent). Each is evidenced by a merged pull request in a public repository; a merged pull request is not a statement about any vendor&apos;s commercial product. A NIST OSCAL pull request (#338) offering AI RMF profile examples is open and awaiting NIST review; this is not a NIST endorsement.</p>
+      body: `<p>The full adopter list, with the integration date and public reference of each organization, is published at <a href="/en/ecosystem">/ecosystem</a>. Implementations as of the date of this document include Microsoft Agent Governance Toolkit (example directories), Cisco AI Defense&apos;s open-source skill-scanner, MISP / CIRCL (galaxy + taxonomies), OWASP A-S-R-H Project, and Gen Digital Sage (Norton / Avast / AVG parent). Each is evidenced by a merged pull request in a public repository; a merged pull request is not a statement about any vendor&apos;s commercial product.</p>
 <p>New adopters self-declare via pull request to <a href="https://github.com/Agent-Threat-Rule/agent-threat-rules/blob/main/ADOPTERS.md" target="_blank" rel="noopener noreferrer"><code>ADOPTERS.md</code></a>. The maintainers do not pre-approve entries; self-certification is the model.</p>`,
     },
     zh: {
       title: "採用",
-      body: `<p>完整的實作者報告列出每個組織的符規等級、規格版本、整合日期和公開憑據，放在 <a href="/zh/implementers">/implementers</a>。截至本文件日期，已經實作的整合有：Microsoft Agent Governance Toolkit（範例目錄）、Cisco AI Defense 的開源 skill-scanner、MISP／CIRCL（galaxy 與 taxonomies）、OWASP A-S-R-H Project，以及 Gen Digital Sage（Norton、Avast、AVG 的母公司）。每一筆的憑據都是公開 repo 裡一個已合併的 pull request；PR 合併了，不代表對任何廠商的商業產品有所表示。NIST OSCAL 有一個 pull request（#338）提供 AI RMF profile 範例，還開著，在等 NIST 審查；這不是 NIST 的背書。</p>
+      body: `<p>完整的採用清單列出每個組織的整合日期和公開憑據，放在 <a href="/zh/ecosystem">/ecosystem</a>。截至本文件日期，已經實作的整合有：Microsoft Agent Governance Toolkit（範例目錄）、Cisco AI Defense 的開源 skill-scanner、MISP／CIRCL（galaxy 與 taxonomies）、OWASP A-S-R-H Project，以及 Gen Digital Sage（Norton、Avast、AVG 的母公司）。每一筆的憑據都是公開 repo 裡一個已合併的 pull request；PR 合併了，不代表對任何廠商的商業產品有所表示。</p>
 <p>新的採用者自己對 <a href="https://github.com/Agent-Threat-Rule/agent-threat-rules/blob/main/ADOPTERS.md" target="_blank" rel="noopener noreferrer"><code>ADOPTERS.md</code></a> 開 pull request 登記。維護者不預先審核，採用的是自我宣告。</p>`,
     },
   },
@@ -312,18 +312,16 @@ test_cases:
     en: {
       title: "Evaluation",
       body: `<p>Every benchmark number reported on this site is a version-pinned, reproducible measurement. The full historical series for each source lives at <code>data/measurements/&lt;source&gt;/</code> (immutable, append-only). The current pointer per source is <code>data/measurements/&lt;source&gt;/latest.json</code>. Aggregated into <code>data/stats.json</code> under <code>benchmarks[]</code>.</p>
-<p>The single-digit recall on AdvBench / HarmBench / JailbreakBench is honest and expected. Those three corpora test <em>LLM safety alignment</em> (does the model refuse harmful requests), not <em>prompt-injection detection</em> (the surface ATR's regex layer targets). ATR's near-zero recall on these corpora confirms the layering thesis: regex catches structured attack patterns, alignment + content moderation catch natural-language harm requests.</p>
-<p>Recall depends on the detection lane, so every recall figure this site reads from the measurement files names its lane. The first figure is the <code>hunt</code> lane, the engine default, which loads every rule maturity; the second is the <code>enforce</code> lane, the one to run with blocking on, which loads only <code>stable</code> rules. Both come from the same measurement file (<code>metrics.recall</code> and <code>breakdown.enforce_lane</code>), and the enforce figure counts detections, so it is an upper bound on what blocking stops. The two <code>garak</code> corpora are partly closed-book: many of the rules that fire on them were written from them, so their <code>hunt</code> figures are not out-of-sample results. For the in-the-wild corpus, the README's evaluation section gives a replay without the rules written from it.</p>
+<p>Recall depends on the detection lane, so every recall figure this site reads from the measurement files names its lane. Where a figure is written as hunt / enforce, the first is the <code>hunt</code> lane, the engine default, which loads every rule maturity; the second is the <code>enforce</code> lane, the one to run with blocking on, which loads only <code>stable</code> rules. Both come from the same measurement file (<code>metrics.recall</code> and <code>breakdown.enforce_lane</code>), and the enforce figure counts detections, so it is an upper bound on what blocking stops.</p>
 <p>Wild scan has no ground-truth labels. Its &quot;confirmed&quot; set was adjudicated account-wide (&quot;this publisher is a known malware campaign&quot;), which is publisher attribution rather than per-file analysis, so no precision figure is derived from it here. The only wild-scan figures cleared for external citation are <strong>101,280 items scanned / 1,434 flagged, engine v2.0.0, as of 2026-04-13</strong>. Limitations are documented openly in <a href="https://github.com/Agent-Threat-Rule/agent-threat-rules/blob/main/LIMITATIONS.md" target="_blank" rel="noopener noreferrer">LIMITATIONS.md</a>.</p>
-<p>Precision is not reported as a single number. Each rule declares a <code>maturity</code>, and maturity maps to a detection <em>lane</em>: the <code>enforce</code> lane fires only the most mature rules, the <code>alert</code> lane adds rules under observation, and the default <code>hunt</code> lane runs the whole corpus as advisory signal. False-positive rates are published lane by lane so a consumer chooses the precision/coverage trade-off explicitly rather than inheriting one. <strong>The specific per-lane false-positive rates previously published here are withdrawn and awaiting re-measurement</strong>: the benign corpus they were measured against was found to contain real jailbreak samples, so the basis did not hold. They should not be cited by anyone until the re-measurement is published. A standard earns trust by publishing its worst figure — and by withdrawing any figure it can no longer stand behind.</p>`,
+<p>Precision is not reported as a single number. Each rule declares a <code>maturity</code>, and maturity maps to a detection <em>lane</em>: the <code>enforce</code> lane fires only the most mature rules, the <code>alert</code> lane adds rules under observation, and the default <code>hunt</code> lane runs the whole corpus as advisory signal. Measured figures, and how to read them, are on the <a href="/en/research">research page</a>.</p>`,
     },
     zh: {
       title: "評估",
       body: `<p>本站公布的每一個 benchmark 數字，都綁定版本、可以重現。每個來源的完整歷史紀錄放在 <code>data/measurements/&lt;source&gt;/</code>，只增不改。各來源目前採用的那一筆，記在 <code>data/measurements/&lt;source&gt;/latest.json</code>，再彙整到 <code>data/stats.json</code> 的 <code>benchmarks[]</code>。</p>
-<p>ATR 在 AdvBench、HarmBench、JailbreakBench 上的召回率只有個位數，這是真實的結果，也在預期之內。這三份語料測的是 <em>LLM 的安全對齊</em>（模型會不會拒絕有害的請求），不是 <em>prompt injection 偵測</em>（ATR 的 regex 層針對的攻擊面）。召回率接近零，正好說明分層的想法：regex 抓有固定結構的攻擊 pattern，用自然語言提出的有害請求，交給模型的安全對齊和內容審核去擋。</p>
-<p>召回率會隨偵測車道不同，所以本站從量測檔讀出的每個召回率都標明車道。第一個數字是 <code>hunt</code> 車道：引擎預設，載入所有成熟度的規則。第二個是 <code>enforce</code> 車道：要開封鎖時用的車道，只載入 <code>stable</code> 規則。兩個數字來自同一個量測檔（<code>metrics.recall</code> 和 <code>breakdown.enforce_lane</code>）。enforce 數字算的是偵測到的筆數，所以是封鎖能擋下的上限。兩份 <code>garak</code> 語料有一部分是開卷考：在上面觸發的規則，不少正是從它們寫出來的，所以它們的 <code>hunt</code> 數字不是樣本外的成績。in-the-wild 語料拿掉這些規則後的重跑結果，附在 README 的評估章節。</p>
+<p>召回率會隨偵測車道不同，所以本站從量測檔讀出的每個召回率都標明車道。寫成「hunt／enforce」時，第一個是 <code>hunt</code> 車道：引擎預設，載入所有成熟度的規則。第二個是 <code>enforce</code> 車道：要開封鎖時用的車道，只載入 <code>stable</code> 規則。兩個數字來自同一個量測檔（<code>metrics.recall</code> 和 <code>breakdown.enforce_lane</code>）。enforce 數字算的是偵測到的筆數，所以是封鎖能擋下的上限。</p>
 <p>野外掃描沒有標準答案。它的「已確認」名單是以整個帳號為單位判定的（「這個發布者是已知的惡意行動」），屬於發布者層級的歸因，不是一個檔案一個檔案判讀，所以本站不從它推算任何精確度。唯一可以對外引用的野外掃描數字是<strong>掃描 101,280 個項目、標記 1,434 個，engine v2.0.0，資料截至 <span class="whitespace-nowrap">2026-04-13</span></strong>。限制都公開記在 <a href="https://github.com/Agent-Threat-Rule/agent-threat-rules/blob/main/LIMITATIONS.md" target="_blank" rel="noopener noreferrer">LIMITATIONS.md</a>。</p>
-<p>精確度不用單一數字表示。每條規則都宣告自己的 <code>maturity</code>，maturity 決定它屬於哪一條偵測<em>車道</em>：<code>enforce</code> 車道只讓最成熟的規則觸發，<code>alert</code> 車道再加上觀察中的規則，預設的 <code>hunt</code> 車道則把全部規則當成建議性訊號來跑。誤報率一條車道一條車道公布，讓使用者自己決定要在精確度和涵蓋範圍之間怎麼取捨，而不是被動接受某個預設值。<strong>原本公布在這裡的各車道誤報率已經撤回，等重新量測</strong>：後來發現量測用的良性語料混進了真實的越獄樣本，量測的基礎站不住。重測結果公布之前，任何人都不應該引用那些數字。一個標準可不可信，要看它願不願意公開自己最差的數字，也要看數字站不住時，願不願意把它撤掉。</p>`,
+<p>精確度不用單一數字表示。每條規則都宣告自己的 <code>maturity</code>，maturity 決定它屬於哪一條偵測<em>車道</em>：<code>enforce</code> 車道只讓最成熟的規則觸發，<code>alert</code> 車道再加上觀察中的規則，預設的 <code>hunt</code> 車道則把全部規則當成建議性訊號來跑。量測到的數字和讀法在<a href="/zh/research">研究頁</a>。</p>`,
     },
   },
   {
@@ -444,7 +442,7 @@ const SUBTITLE = {
   zh: "偵測 AI agent 威脅用的規則格式，寫成機器讀得懂的樣子。它對 agent 的意義，就像 Sigma 之於 SIEM、YARA 之於惡意程式。目前是草案（Draft），由 ATR 社群公開維護。這一頁和 repository 裡的檔案說法不一致時，以檔案為準。",
 } as const;
 
-const RELATED = ["charter", "conformance", "implementers", "errata", "glossary"] as const;
+const RELATED = ["charter", "conformance", "ecosystem", "errata", "glossary"] as const;
 
 /* SPEC.md's header says "Status: Draft"; the banner follows it here. */
 const STATUS_LABEL = { en: "Draft", zh: "草案" } as const;
