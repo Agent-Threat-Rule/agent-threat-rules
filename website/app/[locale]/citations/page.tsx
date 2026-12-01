@@ -79,7 +79,7 @@ export default async function CitationsPage({
           {t(locale, "citations.title")}
         </h1>
         <p
-          className="text-base md:text-xl text-graphite leading-snug mb-6"
+          className="text-base md:text-[18px] text-graphite leading-[1.7] mb-6"
           style={{ fontFamily: "var(--font-body)", maxWidth: "42em" }}
         >
           {t(locale, "citations.subtitle")}
@@ -147,8 +147,8 @@ export default async function CitationsPage({
             </h2>
             <p>
               {zh
-                ? "網址會搬，專案會改名，網頁會 404。引用是把一個會變的東西，釘成一個不會變的錨點。所以在下面這些場合，請引用這份規格，不要只貼網址。引用的版本，以撰寫當下 /spec 上的最新版為準，並在引用裡寫出版本號。版本會往前走，你引用的那一版永遠找得回來。"
-                : "URLs move, projects get renamed, pages 404. A citation pins something that changes to an anchor that does not. So in the contexts below, cite this specification instead of only linking to a URL. Cite the latest version on /spec at the time you write, and include its version number. Versions move forward. The one you cited stays reachable."}
+                ? "網址會搬，專案會改名，網頁會 404，所以下面這些場合請用正式引用，不要只貼網址。版本以你寫的當下 /spec 上的最新版為準，引用裡把版本號寫出來。之後版本再往前走，你引的那一版還是找得到。"
+                : "URLs move, projects get renamed and pages go missing. So in the contexts below, cite this specification formally instead of only linking to a URL. Cite the latest version on /spec at the time you write, and include its version number. Versions move forward. The one you cited stays reachable."}
             </p>
             <ul>
               <li>
@@ -164,7 +164,7 @@ export default async function CitationsPage({
                   {zh ? "安全研究與技術報告" : "Security research and technical reports"}.
                 </strong>{" "}
                 {zh
-                  ? "外部報告重用 ATR 規則、引用 ATR 的偵測覆蓋數字，或在威脅情報文件裡用 ATR-YYYY-NNNNN 識別碼指稱某個威脅。"
+                  ? "外部報告重用 ATR 規則、引用 ATR 的偵測覆蓋數字，或在威脅情資文件裡用 ATR-YYYY-NNNNN 編號指某一個威脅。"
                   : "External reports that reuse ATR rules, cite ATR coverage figures, or reference specific threats by their ATR-YYYY-NNNNN identifier in threat-intelligence documents."}
               </li>
               <li>
@@ -177,11 +177,11 @@ export default async function CitationsPage({
               </li>
               <li>
                 <strong>
-                  {zh ? "主權 AI 的合規與符規申報" : "Sovereign-AI compliance and conformance filings"}.
+                  {zh ? "主權 AI 的合規申報與符合規格（符規）宣告" : "Sovereign-AI compliance and conformance filings"}.
                 </strong>{" "}
                 {zh
-                  ? "交給主管機關的 AI 風險管理或 agent 安全文件，引用 ATR 作為偵測規則層的依據，或用 L1、L2、L3 符規等級，宣告組織把 ATR 整合到哪一層。"
-                  : "AI risk-management and agent-security filings to regulators that cite ATR as the basis for the detection-rule layer, or declare an organization's ATR integration level as L1, L2 or L3 conformance."}
+                  ? "交給主管機關的 AI 風險管理或 agent 安全文件，把 ATR 當成偵測規則層的依據來引用，或宣告組織的符規等級。L1 是實作引擎，L2 是用自己的前綴發布規則，L3 是管理一段主權前綴的編號。"
+                  : "AI risk-management and agent-security filings to regulators that cite ATR as the basis for the detection-rule layer, or declare an organization's conformance level. L1 is implementing an engine, L2 is publishing rules under the organization's own prefix, and L3 is administering a sovereign-prefix sub-range."}
               </li>
             </ul>
           </section>
@@ -196,8 +196,8 @@ export default async function CitationsPage({
             </h2>
             <p>
               {zh
-                ? "寫工程論文的、寫政策白皮書的、寫合規申報的，碰到的是同一層 agent 威脅。所以同一個標準，要在四種引用體例裡都讀得通。BibTeX 是 LaTeX 原生的格式，APA 是社會科學的標準，IEEE 是工程學科的標準，Chicago 常見於人文學科。照目標期刊或機構的要求選一種。四種指向的都是同一份規格、同一個 DOI。"
-                : "An engineer writing a paper, an analyst writing a policy white paper and an officer filing for compliance are all describing the same layer of agent threats. So the same standard has to read cleanly in four citation styles. BibTeX is native to LaTeX. APA is the social-sciences standard. IEEE is the engineering standard. Chicago is common in the humanities. Pick the one your target journal or institution asks for. All four point to the same specification and the same DOI."}
+                ? "寫工程論文、政策白皮書、合規文件的人，各有各的引用格式，所以這裡四種都給。BibTeX 是 LaTeX 原生的格式，APA 用在社會科學，IEEE 用在工程，Chicago 常見於人文學科。照目標期刊或機構的要求選一種，四種引的是同一份規格、同一個網址。"
+                : "Engineering papers, policy white papers and compliance filings each use their own citation style, so all four are given here. BibTeX is native to LaTeX. APA is the social-sciences standard. IEEE is the engineering standard. Chicago is common in the humanities. Pick the one your target journal or institution asks for. All four cite the same specification at the same URL."}
             </p>
             <CitationBlock
               locale={locale}
@@ -225,8 +225,8 @@ export default async function CitationsPage({
             </h2>
             <p>
               {zh
-                ? "一個標準有很多對外的入口，但錨點只有一個。下面這些識別碼，指向這份規格的等效或衍生發布物。DOI 就是那個錨點，也是學術引用的規範性錨點。npm 每出一版、GitHub 每個分支都在動，DOI 指向的那份 snapshot 不會變。其他的，像 GitHub、npm、PyPI、Zenodo、canonical URL，是給實作者用的散佈形式。它們是錨點周圍的鷹架，不是錨點本身。"
-                : "A standard has many doors facing the world but only one anchor. The identifiers below point to equivalent or derived distributions of this specification. The DOI is the anchor, the normative one for academic citation. Every npm version and every GitHub branch keeps moving. The snapshot the DOI points at never changes. The rest, GitHub, npm, PyPI, Zenodo and the canonical URL, are distribution forms for implementers. They are scaffolding around the anchor, not the anchor itself."}
+                ? "ATR 有好幾個對外的入口。引用規格，用上面的格式和 canonical URL。引用論文，用下面的 DOI，它指向存在 Zenodo 的那篇預印本，內容不會再變。GitHub、npm 和 PyPI 是給實作者拿東西用的，每一版都在動。"
+                : "ATR can be reached several ways. To cite the specification, use the formats above and the canonical URL. To cite the paper, use the DOI below. It resolves to the preprint archived on Zenodo, which does not change. GitHub, npm and PyPI are where implementers get the code, and they move with every release."}
             </p>
 
             <div className="hidden md:block overflow-x-auto -mx-2 my-5">
@@ -240,7 +240,7 @@ export default async function CitationsPage({
                 </thead>
                 <tbody>
                   <tr>
-                    <td className="font-data text-xs tnum">DOI</td>
+                    <td className="font-data text-xs tnum">{zh ? "論文 DOI" : "Paper DOI"}</td>
                     <td className="font-data text-xs tnum">{meta.doi}</td>
                     <td>
                       <a
@@ -335,7 +335,7 @@ export default async function CitationsPage({
             <div className="md:hidden my-5 space-y-3">
               {[
                 {
-                  label: "DOI",
+                  label: zh ? "論文 DOI" : "Paper DOI",
                   value: meta.doi,
                   url: doiUrl,
                 },
@@ -395,8 +395,8 @@ export default async function CitationsPage({
 
             <p className="text-sm text-stone mt-4" style={{ maxWidth: "42em" }}>
               {zh
-                ? "引用的規範性錨點是 DOI。Zenodo 替每個發布版本存一份獨立、不會變的 snapshot。GitHub repository 是持續演進的原始碼。npm 和 PyPI 套件是給實作者用的散佈形式。到了規格底下、單條規則這一層，用的是 CVE、CWE 風格的 ATR-YYYY-NNNNN 識別碼。發布後 ID 不會改。規則內容可以修訂，識別碼不動，所以論文、威脅情報和 CI 腳本都能放心指向某一條規則，而不是整份標準。識別碼穩定，標準才能被當成基礎建設來依賴。"
-                : "The DOI is the normative anchor for citation. Zenodo holds an immutable snapshot of each release. The GitHub repository tracks ongoing changes. The npm and PyPI packages are distribution artifacts for implementers. Below the specification, at the level of a single rule, threats are referenced by CVE- and CWE-style ATR-YYYY-NNNNN identifiers. An ID never changes after publication. A rule's content may be revised while its identifier stays put, so a paper, a threat-intel feed or a CI script can safely point at one specific rule instead of the whole standard. A standard can be depended on as infrastructure only if its identifiers are stable."}
+                ? "要指到單一條規則，用 ATR-YYYY-NNNNN 編號，寫法跟 CVE、CWE 類似。編號發布後不會改，規則內容修訂了編號也不動，所以論文、威脅情資和 CI 腳本都可以放心指向某一條規則。"
+                : "To point at a single rule, use its ATR-YYYY-NNNNN identifier, written the way CVE and CWE identifiers are. An ID never changes after publication. A rule's content may be revised while its identifier stays put, so a paper, a threat-intel feed or a CI script can safely point at one specific rule instead of the whole standard."}
             </p>
           </section>
 
@@ -411,7 +411,7 @@ export default async function CitationsPage({
             >
               {meta.editors[0].email}
             </a>
-            {">"} · DOI{" "}
+            {">"} · {zh ? "論文 DOI" : "Paper DOI"}{" "}
             <a
               href={`https://doi.org/${meta.doi}`}
               target="_blank"

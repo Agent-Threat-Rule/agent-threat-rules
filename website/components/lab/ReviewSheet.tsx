@@ -12,7 +12,7 @@ function Sheet({ zh }: { zh: boolean }) {
     <div className="border border-ink bg-white">
       <div className="flex items-center justify-between gap-3 px-4 h-10 border-b border-fog">
         <span className="text-[13px] text-ink">{pick(REVIEW.sheetName)}</span>
-        <span className="text-[12.5px] text-stone">{pick(REVIEW.example)}</span>
+        <span className="text-[13px] text-stone">{pick(REVIEW.example)}</span>
       </div>
       <div className="px-4 pb-1">
         <div className={`hidden md:grid ${COLS} py-2.5 border-b border-ink text-[13px] text-stone`}>
@@ -22,12 +22,12 @@ function Sheet({ zh }: { zh: boolean }) {
         </div>
         {REVIEW.exampleRows.map((row, r) => (
           <div key={row[0].en} className={r < last ? "border-b border-fog" : ""}>
-            <div className={`hidden md:grid ${COLS} py-4 text-[13.5px] leading-[1.6] text-graphite`}>
+            <div className={`hidden md:grid ${COLS} py-4 text-[14px] leading-[1.6] text-graphite`}>
               {row.map((cell, i) => (
                 <span key={cell.en} className={i === 0 ? "font-data text-[12px] text-ink" : i === row.length - 1 ? "text-ink" : ""} data-nophrase={i === 0 ? "" : undefined}>{pick(cell)}</span>
               ))}
             </div>
-            <dl className="md:hidden grid grid-cols-[84px_minmax(0,1fr)] gap-x-3 gap-y-1.5 py-4 text-[13.5px] leading-[1.6]">
+            <dl className="md:hidden grid grid-cols-[84px_minmax(0,1fr)] gap-x-3 gap-y-1.5 py-4 text-[14px] leading-[1.6]">
               {row.map((cell, i) => (
                 <div key={cell.en} className="contents">
                   <dt className="text-stone">{pick(REVIEW.columns[i])}</dt>
@@ -59,7 +59,7 @@ export function ReviewSheet({ locale }: { locale: string }) {
             <span className="font-title text-[16px] text-stone pt-0.5" aria-hidden="true">{i + 1}</span>
             <div>
               <h3 className="font-title text-[20px] leading-snug text-ink">{pick(step.head)}</h3>
-              <p className="mt-1.5 text-[14.5px] leading-[1.7] text-graphite">{pick(step.body)}</p>
+              <p className="mt-1.5 text-[15px] leading-[1.7] text-graphite">{pick(step.body)}</p>
             </div>
           </li>
         ))}

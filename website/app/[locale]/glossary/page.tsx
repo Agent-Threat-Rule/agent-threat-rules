@@ -42,117 +42,117 @@ const ENTRIES: GlossaryEntry[] = [
   {
     term: "agent runtime",
     en: "An execution environment that hosts one or more AI agents and mediates their access to tools, model APIs, and external resources.",
-    zh: "承載一個或多個 AI agent,並仲介其對工具、模型 API 及外部資源存取的執行環境。",
+    zh: "跑 AI agent 的環境。agent 要用工具、呼叫模型 API、碰外部資源，都得經過它。",
   },
   {
     term: "ATR engine",
     en: "An implementation that consumes ATR rules and emits matches. A conforming engine MUST satisfy the requirements in /conformance §1.",
-    zh: "消費 ATR 規則並產出 match 的實作。符規引擎 MUST 滿足 /conformance §1 中列出的要求。",
+    zh: "讀 ATR 規則、拿輸入去比對、回報命中結果的程式。引擎要說自己符合 ATR 規格，MUST 符合 /conformance §1 的要求。",
   },
   {
     term: "ATR rule",
     en: "A single YAML document declaring an attack pattern, the field it inspects, its test cases, and its cross-framework mappings.",
-    zh: "單一 YAML 文件,宣告攻擊模式、檢測欄位、test cases 與跨框架對應。",
+    zh: "一份 YAML 文件，寫明一種攻擊模式、要檢查哪個欄位、測試案例，以及它對到各框架的哪些條目。",
   },
   {
     term: "canary",
-    en: "A 24-hour observation window during which a newly generated rule runs in shadow mode before being eligible for production status.",
-    zh: "新產生的規則進入 production status 前,先在 shadow 模式下執行的 24 小時觀察窗。",
+    en: "The observation period a rule goes through before it can move to test maturity. Wild false positives are measured during it, and a rule with an unresolved false-positive report does not advance. The promotion criteria are listed on /quality-standard.",
+    zh: "規則升到 test 成熟度之前的觀察期，這段時間量野外誤報。誤報回報還沒解決的規則不能升級，條件列在 /quality-standard。",
   },
   {
     term: "confirm",
-    en: "An optional rule field requesting a second-stage check before the rule may fire in the enforce or alert lane. The only defined method is confirm: embedding, which re-evaluates a pattern hit against attack-content similarity and keeps the match only when similarity meets the configured threshold. The confirm gate is narrowing only: it may remove a match but never create one. A rule declaring confirm MUST have maturity stable or test, and a detection method of pattern, signature, or semantic — trace and behavioral signals are structural, not content, so content-similarity confirmation does not apply.",
-    zh: "選用的規則欄位,要求規則在 enforce 或 alert 車道開火前先通過第二階段檢查。目前唯一定義的方法是 confirm: embedding——將 pattern 命中重新對攻擊內容相似度評估,僅當相似度達到設定門檻時才保留該 match。confirm 閘只會收窄:它可以移除 match,但永不創造 match。宣告 confirm 的規則 MUST 為 stable 或 test 成熟度,且 detection method 為 pattern、signature 或 semantic——trace 與 behavioral 的訊號是結構性的,非內容,故內容相似度確認不適用。",
+    en: "An optional rule field requesting a second-stage check before the rule may fire in the enforce or alert lane. The only defined method is confirm: embedding, which re-evaluates a pattern hit against attack-content similarity and keeps the match only when similarity meets the configured threshold. The confirm gate is narrowing only: it may remove a match but never create one. A rule declaring confirm MUST have maturity stable or test, and a detection method of pattern, signature, or semantic. Trace and behavioral rules match on structure and have no content to compare, so confirm does not apply to them.",
+    zh: "選用的規則欄位，讓規則在 enforce 或 alert 車道命中前多過一道檢查。目前只有 confirm: embedding 一種，拿命中的內容跟攻擊內容比相似度，過了門檻才算數，所以它只會讓命中變少。要用 confirm 的規則，maturity MUST 是 stable 或 test，detection method MUST 是 pattern、signature 或 semantic。",
   },
   {
     term: "conformance level",
     en: "One of L1 (Engine), L2 (Publisher), or L3 (Sub-range Authority). Defined normatively in /conformance.",
-    zh: "L1 (Engine)、L2 (Publisher) 或 L3 (Sub-range Authority) 三者之一。於 /conformance 中規範性定義。",
+    zh: "符合規格的等級，分 L1（引擎）、L2（發布者）、L3（管理一段編號的單位）三級，定義在 /conformance。",
   },
   {
     term: "crystallization",
     en: "The process that turns an observed attack into a candidate ATR rule and sends it to review. It is not part of the normative standard.",
-    zh: "把觀察到的攻擊轉成 ATR 候選規則、再送去審查的流程。它不屬於規範標準。",
+    zh: "把觀察到的攻擊寫成 ATR 候選規則、再送去審查的流程。規格的規範性內容不包含這個流程。",
   },
   {
     term: "detection.conditions",
     en: "The array of field/operator/value triples in a rule body that determine whether the rule matches.",
-    zh: "規則內容中由 field/operator/value 三元組構成的陣列,決定規則是否 match。",
+    zh: "規則裡的一個陣列，每一項是 field、operator、value 三個值，規則命不命中就看它。",
   },
   {
     term: "detection lane",
-    en: "A consumer-selected gate that decides which rule maturities are allowed to fire, traded against false-positive tolerance. Three lanes are defined. enforce fires stable rules only — the auto-block lane. alert fires stable and test rules — the analyst / correlation lane. hunt fires every non-deprecated rule as advisory signal — the default, and the eval lane. Deprecated rules fire in no lane. The lane is chosen by the engine consumer, not declared on the rule: the same rule corpus yields a different firing set per lane, so false-positive rates have to be measured lane by lane rather than as a single figure. The per-lane rates ATR published were withdrawn on 2026-09-19 and are pending re-measurement.",
-    zh: "由消費者選定的閘,決定哪些成熟度的規則允許開火,以此換取對誤報的容忍度。共定義三條車道。enforce 只讓 stable 規則開火——自動封鎖車道。alert 讓 stable 與 test 規則開火——分析師 / 關聯車道。hunt 讓所有未廢棄的規則以建議性訊號開火——預設車道,也是評估車道。deprecated 規則在任何車道皆不開火。車道由引擎消費者選擇,而非宣告於規則上:同一份規則語料在不同車道下產出不同的開火集合,所以誤報率必須逐車道量測,不能用單一數字概括。ATR 先前公布的各車道誤報率已於 2026-09-19 撤回,等待重新量測。",
+    en: "A setting that decides which rule maturities are allowed to fire. Whoever runs the engine chooses it, according to how many false positives they can tolerate. It is not declared on the rule. Three lanes are defined. enforce fires stable rules only and is the auto-block lane. alert fires stable and test rules and is the analyst / correlation lane. hunt fires every non-deprecated rule as an advisory signal; it is the default and the eval lane. Deprecated rules fire in no lane. The same rule corpus fires a different set of rules in each lane, so false-positive rates have to be measured per lane.",
+    zh: "使用引擎的人選的一道閘，決定哪些成熟度的規則可以命中，放得越寬誤報越多。enforce 只放 stable，用來自動封鎖。alert 放 stable 和 test，給分析師看。hunt 放所有還沒棄用的規則當提醒訊號，是預設車道。誤報率要一條車道一條車道量。",
   },
   {
     term: "fixture",
-    en: "A YAML file under spec/conformance/ pairing a rule with its expected evaluation outcome on a fixed event.",
-    zh: "位於 spec/conformance/ 下的 YAML,將規則與其在固定 event 上的預期評估結果配對。",
+    en: "A set of test files pairing a rule with a fixed input and the expected evaluation outcome. The fixtures you can run today are under conformance/v1.0/fixtures/, each case an input.yaml with an expect.json.",
+    zh: "一組測試檔，把一條規則、一個固定輸入和預期結果配在一起。現在能跑的放在 conformance/v1.0/fixtures/，每個案例是一份 input.yaml 加一份 expect.json。",
   },
   {
     term: "Implementer Report",
     en: "A self-declared public record of an organization's ATR integration, listed on /implementers.",
-    zh: "組織對其 ATR 整合的自我宣告公開紀錄,列於 /implementers。",
+    zh: "組織自己宣告、公開登記的 ATR 整合紀錄，列在 /implementers。",
   },
   {
     term: "MCP exchange",
     en: "A single request/response pair between an MCP client and an MCP server. ATR rules with scan_target: mcp_exchange evaluate against this shape.",
-    zh: "MCP client 與 MCP server 之間的單次 request/response。scan_target: mcp_exchange 的 ATR 規則對此形狀進行評估。",
+    zh: "MCP client 和 MCP server 之間的一次請求加回應。scan_target: mcp_exchange 的規則，比對的就是這種事件。",
   },
   {
     term: "maturity",
     en: "The promotion stage of a rule, drawn from a fixed ladder: draft → experimental → test → stable → deprecated. A rule advances on evidence (false-positive rate, sample volume, confidence), not on age. Maturity is what each detection lane gates on: enforce admits stable only, alert admits stable and test, hunt admits everything non-deprecated. An unrecognized maturity value normalizes to experimental — a typo never silently reaches the enforce lane. Promotion and demotion rules are defined in RFC-001.",
-    zh: "規則的晉升階段,取自固定階梯:draft → experimental → test → stable → deprecated。規則靠證據(誤報率、樣本量、信心分數)晉升,而非靠年資。成熟度正是各偵測車道據以設閘的依據:enforce 只收 stable、alert 收 stable 與 test、hunt 收所有未廢棄規則。無法辨識的成熟度值會正規化為 experimental——一個拼寫錯誤永遠不會默默抵達 enforce 車道。晉升與降級規則由 RFC-001 定義。",
+    zh: "規則的成熟度，照 draft → experimental → test → stable → deprecated 這道階梯走，各車道依它放行。升級看證據（誤報率、樣本量、信心分數），跟放了多久無關。引擎認不得的值一律當 experimental，所以打錯字的規則進不了 enforce 車道。升降級的規則定義在 RFC-001。",
   },
   {
     term: "normative",
     en: "Content that defines requirements for conformance. Engines and rules MUST follow normative sections.",
-    zh: "定義符規要求的內容。引擎與規則 MUST 遵守 normative 章節。",
+    zh: "規範性內容，寫的是怎樣才算符合規格。引擎和規則 MUST 遵守。",
   },
   {
     term: "informative",
     en: "Content that provides context but does not define conformance requirements.",
-    zh: "提供脈絡但不定義符規要求的內容。",
+    zh: "說明用的內容，只給背景，不照做也不影響符不符合規格。",
   },
   {
     term: "provenance",
-    en: "Metadata on a rule describing who authored it, from what source (e.g., garak probe, CVE), and when.",
-    zh: "規則上的 metadata,描述其作者、來源 (例如 garak probe、CVE) 與時間。",
+    en: "Metadata on a rule recording who authored it and where it came from, such as a garak probe or a CVE. Every rule has an author field, and some rules also record their source in metadata_provenance.",
+    zh: "規則上記作者和來源的 metadata，來源可能是 garak probe 或某個 CVE。每條規則都有 author 欄位，部分規則另外用 metadata_provenance 記來源。",
   },
   {
     term: "RFC-001",
     en: "The internal numbering of ATR's quality standard for rule promotion. See /quality-standard.",
-    zh: "ATR 規則晉升品質標準的內部編號。見 /quality-standard。",
+    zh: "規則升級要過的品質標準，內部編號叫 RFC-001，內容在 /quality-standard。",
   },
   {
     term: "scan_target",
     en: "A required field on every rule declaring what shape of event the rule expects: skill, mcp_exchange, agent_config, etc.",
-    zh: "每條規則必填欄位,宣告規則預期的 event 形狀:skill、mcp_exchange、agent_config 等。",
+    zh: "每條規則必填的欄位，宣告這條規則要比對哪一種事件，例如 skill、mcp_exchange、agent_config。",
   },
   {
     term: "severity",
     en: "One of {informational, low, medium, high, critical} declared on every rule.",
-    zh: "{informational, low, medium, high, critical} 之一,每條規則皆需宣告。",
+    zh: "每條規則都要標的嚴重程度，從 informational、low、medium、high、critical 裡選一個。",
   },
   {
     term: "SKILL.md",
     en: "A Markdown manifest format used by some MCP skill ecosystems (OpenClaw, Skills.sh, ClawHub) to declare an agent skill's tools, prompts, and metadata.",
-    zh: "部分 MCP skill 生態系 (OpenClaw、Skills.sh、ClawHub) 使用的 Markdown 清單格式,宣告 agent skill 的工具、prompt 與 metadata。",
+    zh: "OpenClaw、Skills.sh、ClawHub 這些 MCP skill 生態系用的 Markdown 格式，用來宣告一個 agent skill 的工具、prompt 和 metadata。",
   },
   {
     term: "status",
     en: "A required field gating whether a rule loads into production matching at all. Rules with status: draft or status: deprecated MUST NOT participate in production matching without explicit opt-in. Status is the coarse load-time gate; maturity is the finer per-lane gate applied to the rules that do load. The two are distinct fields and may differ — a rule may be status: stable yet maturity: experimental, in which case it loads but only fires in the hunt lane.",
-    zh: "決定規則是否載入生產環境 match 的必填欄位。status: draft 或 status: deprecated 的規則 MUST NOT 在未明示 opt-in 的情況下參與生產環境 match。status 是載入時的粗閘;maturity 是套用於已載入規則的細閘(逐車道)。兩者是不同欄位,可能不一致——一條規則可以 status: stable 卻 maturity: experimental,此時它會載入但只在 hunt 車道開火。",
+    zh: "必填欄位，決定規則會不會被載入正式環境。status: draft 或 status: deprecated 的規則，除非使用者明確選擇載入，MUST NOT 參與正式環境的比對。status 管載不載入，maturity 管載入後在哪條車道命中，兩個欄位的值可以不同。",
   },
   {
     term: "sub-range",
     en: "A contiguous segment of the ATR-YYYY-NNNNN identifier space reserved for a specific publisher (e.g., ATR-TW-2026-NNNNN for Taiwan).",
-    zh: "ATR-YYYY-NNNNN 識別碼空間中保留給特定 publisher 的連續區段 (例如台灣的 ATR-TW-2026-NNNNN)。",
+    zh: "ATR-YYYY-NNNNN 編號空間裡保留給特定發布者的一段連續編號，例如台灣的 ATR-TW-2026-NNNNN。",
   },
   {
     term: "Technical Steering Committee (TSC)",
-    en: "The body that governs ATR's evolution. Currently in BDFL transition; see /charter.",
-    zh: "治理 ATR 演化的機構。目前處於 BDFL 過渡階段;見 /charter。",
+    en: "The body that governs ATR's evolution. It has two members, both ATR maintainers. See /charter.",
+    zh: "技術指導委員會，負責 ATR 往哪裡走。現在有兩位成員，都是 ATR 維護者。詳見 /charter。",
   },
 ];
 
@@ -216,7 +216,7 @@ export default async function GlossaryPage({
           {t(locale, "glossary.title")}
         </h1>
         <p
-          className="text-base md:text-xl text-graphite leading-snug mb-6"
+          className="text-base md:text-[18px] text-graphite leading-[1.7] mb-6"
           style={{ fontFamily: "var(--font-body)", maxWidth: "42em" }}
         >
           {t(locale, "glossary.subtitle")}
@@ -235,7 +235,7 @@ export default async function GlossaryPage({
             >
               {zh ? "字母索引" : "Alphabetical Index"}
             </p>
-            <ol className="not-prose">
+            <ol className="not-prose flex flex-wrap gap-x-4 lg:block">
               {letters.map((ch) => (
                 <li key={ch}>
                   <a href={`#letter-${ch.toLowerCase()}`}>

@@ -21,7 +21,8 @@ export const LICENSE_DOC = `${REPO}/blob/main/LICENSE`;
 /** Date of the "Continuity" section in GOVERNANCE.md that the status rows quote. */
 export const GOVERNANCE_AS_OF = "2026-11-11";
 export const MCP_COMMAND = "npx -y agent-threat-rules mcp";
-/** DOI of the paper that sets out why ATR exists; the one to cite for the project. */
+/** DOI of the preprint "The Collapse of Trust", which sets out why ATR exists. It is the
+ * paper's DOI, not the specification's: the specification is cited by version and date. */
 export const PROJECT_DOI = "10.5281/zenodo.19178002";
 
 /* ── Page description (search results and link previews) ────────────── */
@@ -198,7 +199,7 @@ export const INSTRUMENTS_TEXT = {
   frequency: { zh: "發生頻率", en: "frequency" },
   severity: { zh: "一次的損失", en: "loss per incident" },
   expected: { zh: "一年的預期損失", en: "expected loss per year" },
-  merged: { zh: "這些組織的維護者審過之後，合併了 ATR", en: "Maintainers at these organisations reviewed ATR and merged it" },
+  merged: { zh: "我們把 ATR 送進這些組織的開源專案，對方維護者看過以後合併了", en: "We sent ATR to these organisations' open-source projects, and each project's own maintainers reviewed and merged it" },
   mergedLink: { zh: "每一筆的合併紀錄", en: "Every merge, with evidence" },
 } as const;
 
@@ -315,7 +316,7 @@ export const COMMITMENTS: ReadonlyArray<Commitment> = [
       zh: "治理將移交給一個不屬於任何單一公司、也不屬於任何單一國家的中立組織。",
       en: "Governance will pass to a neutral organisation that belongs to no single company and no single nation.",
     },
-    keeper: { zh: "還沒完成，列在「今天走到哪裡」", en: "Not done yet; progress is in the status table below" },
+    keeper: { zh: "進度列在「今天走到哪裡」", en: "Progress is in the status table below" },
   },
 ];
 
@@ -357,7 +358,7 @@ export const NATIONS = {
 
 /* ── § 5: in public ─────────────────────────────────────────────────── */
 
-export type PublicationKind = "release" | "paper" | "spec" | "draft";
+export type PublicationKind = "release" | "preprint" | "spec" | "draft";
 
 export interface Publication {
   /** YYYY-MM or YYYY-MM-DD; empty for a draft that has not been published. */
@@ -374,13 +375,13 @@ export const PUBLIC = {
   label: { zh: "公開進行", en: "In public" },
   title: { zh: "發表與進度", en: "Publications and progress" },
   body: {
-    zh: "今天走到哪裡、還缺什麼，任何人都看得見。",
+    zh: "今天走到哪裡、接下來做什麼，任何人都看得見。",
     en: "Where the work stands today, and what it still lacks, is visible to anyone.",
   },
   publishedTitle: { zh: "已發表與草稿", en: "Published and in draft" },
   kinds: {
     release: { zh: "發版", en: "Release" },
-    paper: { zh: "論文", en: "Paper" },
+    preprint: { zh: "預印本", en: "Preprint" },
     spec: { zh: "規格", en: "Specification" },
     draft: { zh: "草稿", en: "Draft" },
   },
@@ -390,12 +391,12 @@ export const PUBLIC = {
   allResearch: { zh: "全部研究與數字", en: "All research and figures" },
 } as const;
 
-// The three papers are described in full on the research page; this register
-// lists them with their identifiers. Dates are the Zenodo publication months.
+// The three preprints are described in full on the research page; this register
+// lists them with the titles, type and identifiers Zenodo records (checked 2026-11-30).
 export const PAPERS: ReadonlyArray<Publication> = [
   {
     date: "2026-04",
-    kind: "paper",
+    kind: "preprint",
     title: {
       zh: "信任的崩塌：自主 AI Agent 時代的安全架構",
       en: "The Collapse of Trust: Security Architecture for the Age of Autonomous AI Agents",
@@ -405,17 +406,17 @@ export const PAPERS: ReadonlyArray<Publication> = [
   },
   {
     date: "2026-04",
-    kind: "paper",
+    kind: "preprint",
     title: {
-      zh: "A Large-Scale Security Audit of the AI Agent Ecosystem",
-      en: "A Large-Scale Security Audit of the AI Agent Ecosystem",
+      zh: "96,096 Skills, 751 Malware: A Large-Scale Security Audit of the AI Agent Ecosystem",
+      en: "96,096 Skills, 751 Malware: A Large-Scale Security Audit of the AI Agent Ecosystem",
     },
     href: "https://doi.org/10.5281/zenodo.19476480",
     doi: "10.5281/zenodo.19476480",
   },
   {
     date: "2026-04",
-    kind: "paper",
+    kind: "preprint",
     title: {
       zh: "30 CVEs in 60 Days: The Model Context Protocol Attack Surface",
       en: "30 CVEs in 60 Days: The Model Context Protocol Attack Surface",
@@ -456,7 +457,7 @@ export const STATUS = {
   title: { zh: "今天走到哪裡", en: "Where it stands" },
   colItem: { zh: "項目", en: "Item" },
   colToday: { zh: "今天", en: "Today" },
-  colMissing: { zh: "還缺", en: "Still missing" },
+  colMissing: { zh: "接下來", en: "Next" },
   source: { zh: `治理現況取自 GOVERNANCE.md（${GOVERNANCE_AS_OF}）`, en: `Governance facts are from GOVERNANCE.md, dated ${GOVERNANCE_AS_OF}` },
 } as const;
 
@@ -464,30 +465,30 @@ export const STATUS_ROWS: ReadonlyArray<StatusRow> = [
   {
     item: { zh: "ATR Rules", en: "ATR Rules" },
     today: { zh: "{n} 條生效規則，版本 {v}，MIT 授權", en: "{n} effective rules, version {v}, MIT licensed" },
-    missing: { zh: "正確的框架對照（現有的有已知錯誤，正在重做）", en: "Some framework mappings have known errors and are being redone" },
+    missing: { zh: "重做框架對應", en: "Redo the framework mappings" },
   },
   {
     item: { zh: "ATR Eval", en: "ATR Eval" },
-    today: { zh: "程式碼已公開，還沒發版；方法草稿 0.4.0，正式實驗還沒跑", en: "Source public, no release yet; method draft 0.4.0, and the formal experiment has not been run" },
-    missing: { zh: "第一個正式版本", en: "A first release" },
+    today: { zh: "程式碼已公開；方法草稿 0.4.0 開放登記審查", en: "Source public; method draft 0.4.0 is open for review registration" },
+    missing: { zh: "正式實驗，然後發第一版", en: "The formal experiment, then a first release" },
   },
   {
     item: { zh: "ATR Pricing Model", en: "ATR Pricing Model" },
-    today: { zh: "方法草稿，只估預期損失，不算保費", en: "Method draft; it estimates expected loss and does not set premiums" },
-    missing: { zh: "公開全文", en: "Publication of the full text" },
+    today: { zh: "方法草稿，估一年的預期損失", en: "Method draft; it estimates one year's expected loss" },
+    missing: { zh: "外部審查，然後公開全文", en: "Outside review, then publication of the full text" },
   },
   {
     item: { zh: "研究團隊", en: "The lab" },
     today: {
-      zh: "由 ATR 的維護者和研究人員組成；ATR 不是法人，經費由 Open Source Collective 保管",
-      en: "Made up of ATR's maintainers and researchers; ATR is not a legal entity, and its funds are held by Open Source Collective",
+      zh: "由 ATR 的維護者和研究人員組成，經費由 Open Source Collective 保管",
+      en: "Made up of ATR's maintainers and researchers, with funds held by Open Source Collective",
     },
-    missing: { zh: "自己的法人身分", en: "A legal entity of its own" },
+    missing: { zh: "第一輪外部審查", en: "A first round of outside review" },
   },
   {
     item: { zh: "治理", en: "Governance" },
-    today: { zh: "維護者三人；技術指導委員會兩人，都是維護者", en: "Three maintainers; a technical steering committee of two, both maintainers" },
-    missing: { zh: "委員會的外部席次；移交給中立的組織", en: "The committee's external seats; the handover to a neutral body" },
+    today: { zh: "維護者三人，技術指導委員會兩人", en: "Three maintainers and a technical steering committee of two" },
+    missing: { zh: "補上委員會的外部席次，再移交給中立的組織", en: "Fill the committee's external seats, then hand over to a neutral body" },
   },
 ];
 
@@ -584,7 +585,7 @@ export const FORM = {
   submit: { zh: "寄出申請", en: "Send application" },
   github: { zh: "改用 GitHub 申請（公開）", en: "Apply on GitHub instead (public)" },
   note: {
-    zh: "申請會寄到 ATR 主要維護者的信箱，你填的資料只用來處理這次申請。沒通過的，六個月內刪除。改用 GitHub 申請的話，內容是公開的。",
+    zh: "申請會寄到 ATR 首席維護者的信箱，你填的資料只用來處理這次申請。沒通過的，六個月內刪除。改用 GitHub 申請的話，內容是公開的。",
     en: "Your application goes by email to ATR's lead maintainer, and your details are used only to handle it. Applications that are not accepted are deleted within six months. If you apply on GitHub instead, the application is a public issue.",
   },
   privacy: { zh: "資料怎麼處理", en: "How data is handled" },
@@ -664,7 +665,7 @@ export const DOORS: ReadonlyArray<Door> = [
     key: "slack",
     who: { zh: "所有人", en: "Everyone" },
     action: { zh: "加入 Slack", en: "Join the Slack" },
-    body: { zh: "有問題、發現誤判，都可以在這裡講。", en: "Ask a question or report a false positive here." },
+    body: { zh: "看最近的攻擊公告，貼你看到的樣本，和寫規則的人討論。先填四題就拿到邀請連結。", en: "Read about recent attacks, post what you have seen and talk with the people who write the rules. Four questions first, then the invite link." },
     linkLabel: { zh: "加入", en: "Join" },
   },
 ];

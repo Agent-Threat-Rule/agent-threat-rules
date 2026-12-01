@@ -23,8 +23,8 @@ export function StatusRegister({ locale, ruleCount, version }: { locale: string;
         {STATUS_ROWS.map((row) => (
           <div key={row.item.en} className={`${ROW} py-4 border-b border-fog`}>
             <dt className="text-[16px] text-ink">{pick(row.item)}</dt>
-            <dd className="text-[14.5px] leading-[1.65] text-graphite">{fill(pick(row.today))}</dd>
-            <dd className="text-[14.5px] leading-[1.65] text-stone">
+            <dd className="text-[15px] leading-[1.65] text-graphite">{fill(pick(row.today))}</dd>
+            <dd className="text-[15px] leading-[1.65] text-stone">
               <span className="md:hidden text-mist mr-2">{pick(STATUS.colMissing)}</span>
               {pick(row.missing)}
             </dd>

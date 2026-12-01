@@ -79,14 +79,14 @@ export default async function TermsPage({ params }: { params: Promise<{ locale: 
         </Callout>
       )}
       {!LEGAL_DRAFT && (
-        <p className="mt-6 font-data text-[11.5px] text-stone">{zh ? `生效日 ${LEGAL_ADOPTED}` : `In effect from ${LEGAL_ADOPTED}`}</p>
+        <p className="mt-6 font-data text-[12px] text-stone">{zh ? `生效日 ${LEGAL_ADOPTED}` : `In effect from ${LEGAL_ADOPTED}`}</p>
       )}
       <div className="mt-8 max-w-[720px]">
         {SECTIONS.map((s) => (
           <section key={s.h.en} className="py-5 border-t border-fog">
             <h2 className="text-[17px] text-ink">{pick(s.h)}</h2>
-            <p className="mt-2 text-[14.5px] leading-[1.75] text-graphite">{pick(s.body)}</p>
-            {s.link && <a href={s.link.href} className="mt-2 inline-block font-data text-[11.5px] text-blue hover:underline underline-offset-4">{s.link.label}<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" /></a>}
+            <p className="mt-2 text-[15px] leading-[1.75] text-graphite">{pick(s.body)}</p>
+            {s.link && <a href={s.link.href} className="mt-2 inline-block font-data text-[12px] text-blue hover:underline underline-offset-4">{s.link.label}<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" /></a>}
           </section>
         ))}
       </div>

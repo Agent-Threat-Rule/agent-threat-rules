@@ -12,7 +12,7 @@ import { locales, type Locale } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/seo";
 import { loadSiteStats } from "@/lib/stats";
 import { getSpecMeta } from "@/lib/spec-meta";
-import { loadAdopters, mergedOrganisations } from "@/lib/adopters";
+import { loadAdopters, mergedProjects, mergedProjectsByOrg } from "@/lib/adopters";
 import { loadChangelog } from "@/lib/changelog";
 import { loadRuleDetail } from "@/lib/rules";
 import { readCoreSpec, readPackageVersion } from "@/lib/versions";
@@ -121,7 +121,9 @@ export default async function LabPage({ params }: { params: Promise<{ locale: st
   const stats = loadSiteStats();
   const version = readPackageVersion();
   const specVersion = getSpecMeta().specVersion;
-  const orgs = mergedOrganisations(loadAdopters());
+  const adopters = loadAdopters();
+  const merged = mergedProjects(adopters);
+  const mergedByOrg = mergedProjectsByOrg(adopters);
   const detail = loadRuleDetail(SPECIMEN_RULE);
   const rule: SpecimenRule | null = detail
     ? { id: detail.id, title: detail.title, severity: detail.severity, truePositives: detail.truePositives.length, trueNegatives: detail.trueNegatives.length }
@@ -134,7 +136,7 @@ export default async function LabPage({ params }: { params: Promise<{ locale: st
   const figures: ReadonlyArray<[string, string]> = [
     [String(stats.ruleCount), zh ? "生效規則" : "Effective rules"],
     [String(stats.categoryCount), zh ? "威脅類別" : "Threat categories"],
-    [String(orgs.length), zh ? "合併過的組織" : "Organisations that merged it"],
+    [String(merged.length), zh ? "合併了 ATR 的開源專案" : "Open-source projects that merged ATR"],
     [String(REVIEW_DRAFTS.length), zh ? "待審查的方法草稿" : "Method drafts awaiting review"],
   ];
 
@@ -150,7 +152,7 @@ export default async function LabPage({ params }: { params: Promise<{ locale: st
                 <LabMark size={44} />
                 <div>
                   <div className="font-title text-[24px] leading-none">{HERO.name}</div>
-                  <div className="mt-1.5 text-[12.5px] text-stone">{pick(HERO.descriptor)}</div>
+                  <div className="mt-1.5 text-[13px] text-stone">{pick(HERO.descriptor)}</div>
                 </div>
               </div>
               <h1 className="mt-6 text-[42px] sm:text-[56px] lg:text-[64px] leading-[1.06] tracking-[-0.01em] text-ink">
@@ -167,7 +169,7 @@ export default async function LabPage({ params }: { params: Promise<{ locale: st
             </div>
             <div className="max-w-[500px]">
               <div className={KICKER}>{pick(HERO.purposeLabel)}</div>
-              <p className="mt-6 font-title text-[19px] md:text-[21px] leading-[1.65] text-ink">{title(pick(HERO.purpose))}</p>
+              <p className="mt-6 font-title text-[20px] md:text-[22px] leading-[1.65] text-ink">{title(pick(HERO.purpose))}</p>
               <p className="mt-5 text-[15px] leading-[1.8] text-graphite text-pretty">{pick(HERO.identity)}</p>
             </div>
           </div>
@@ -222,8 +224,18 @@ export default async function LabPage({ params }: { params: Promise<{ locale: st
             <Link href={`${prefix}/ecosystem`} className="text-[13px] text-ink hover:underline underline-offset-4">{pick(INSTRUMENTS_TEXT.mergedLink)} →</Link>
           </div>
           <ul className="mt-6 flex flex-wrap items-center gap-x-10 gap-y-4">
-            {orgs.map((org) => (
-              <li key={org} className="text-[19px] md:text-[21px] tracking-[-0.01em] text-ink/70 whitespace-nowrap">{org}</li>
+            {mergedByOrg.map((g) => (
+              <li key={g.org} className="flex flex-wrap items-baseline gap-x-2.5">
+                <span className="text-[20px] md:text-[22px] tracking-[-0.01em] text-ink/70 whitespace-nowrap">{g.org}</span>
+                <span className="font-data text-[12px] text-stone">
+                  {g.projects.map((p, i) => (
+                    <span key={p.repo}>
+                      {i > 0 && " · "}
+                      <a href={p.evidence} target="_blank" rel="noopener noreferrer" className="hover:text-ink hover:underline underline-offset-4">{p.repo.split("/")[1]}</a>
+                    </span>
+                  ))}
+                </span>
+              </li>
             ))}
           </ul>
         </div>
@@ -280,7 +292,7 @@ export default async function LabPage({ params }: { params: Promise<{ locale: st
               <div className="mt-6 text-[13px] text-stone">{pick(REVIEW.audienceTitle)}</div>
               <ul className="mt-3 border-t border-fog">
                 {REVIEW.audience.map((who) => (
-                  <li key={who.en} className="py-2.5 border-b border-fog text-[14.5px] leading-[1.6] text-graphite">{pick(who)}</li>
+                  <li key={who.en} className="py-2.5 border-b border-fog text-[15px] leading-[1.6] text-graphite">{pick(who)}</li>
                 ))}
               </ul>
               <p className="mt-6 text-[13px] leading-[1.7] text-stone">
@@ -314,7 +326,7 @@ export default async function LabPage({ params }: { params: Promise<{ locale: st
             ))}
           </p>
           <p className="mt-6 font-data text-[12px] text-stone" data-nophrase="">
-            ATR Lab · {pick(JOIN.specification)} {specVersion} · <span className="whitespace-nowrap">DOI {PROJECT_DOI}</span> · MIT
+            ATR Lab · {pick(JOIN.specification)} {specVersion} · <span className="whitespace-nowrap">{zh ? "論文 DOI" : "Paper DOI"} {PROJECT_DOI}</span> · MIT
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
             <a href="#review" className={SOLID}>{pick(HERO.apply)}<Sign name="diple" size={12} /></a>

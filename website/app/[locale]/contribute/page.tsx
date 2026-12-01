@@ -37,14 +37,14 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
         </div>
       </Reveal>
       <Reveal delay={0.1}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.12] tracking-[-0.01em] font-medium mb-2 max-w-[600px]">
+        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium mb-5 max-w-[600px]">
           {zh
             ? "你找到的攻擊，可以變成所有人的規則。"
             : "The attack you found can become everyone's rule."}
         </h1>
       </Reveal>
       <Reveal delay={0.2}>
-        <p className="text-base text-stone font-light mb-10 max-w-[560px]">
+        <p className="text-base text-stone mb-10 max-w-[560px]">
           {zh
             ? "ATR 是公共財，任何人都能提規則。規則通過公開的 PR 審查和安全閘，就會收進這套防守方共用的標準。MIT 授權，不需要專屬工具，也不用簽 CLA。可以先從回報一個繞過手法開始，只要 15 分鐘。"
             : "ATR is a public good. Anyone can propose a rule. Once it clears a public PR and the safety gate, it is part of a standard every defender shares. MIT licensed, with no proprietary tooling and no CLA. Start by reporting an evasion. It takes fifteen minutes."}
@@ -68,7 +68,7 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
             </h3>
             <p className="text-sm text-stone leading-relaxed mb-3">
               {zh
-                ? "任何引擎都可以實作這個標準，這條路是給正在實作的人。表單是結構化的，5 分鐘填完。需要 spec 導讀、設計審查、你那個語言的範例程式碼，或合規框架對照，就走這條。維護者七天內回覆。"
+                ? "任何引擎都可以實作這個標準，這條路是給正在實作的人。表單是結構化的，5 分鐘填完。需要 spec 導讀、設計審查、你那個語言的範例程式碼，或合規框架對應，就走這條。維護者七天內回覆。"
                 : "Any engine may implement the standard. This path is for the people building one. The intake form is structured and takes five minutes. Use it when you need a spec walkthrough, a design review, sample code for your language, or a mapping to compliance frameworks. Maintainers respond within seven days."}
             </p>
             <a
@@ -163,7 +163,7 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
             },
           ].map((item) => (
               <li key={item.title} className="grid md:grid-cols-[260px_1fr] gap-x-8 gap-y-2 py-6 border-b border-fog">
-                <h2 className="font-title text-[19px] leading-snug text-ink">{item.title}</h2>
+                <h2 className="font-title text-[20px] leading-snug text-ink">{item.title}</h2>
                 <div>
                   <p className="text-[15px] text-graphite leading-[1.7]">{item.desc}</p>
                   <a

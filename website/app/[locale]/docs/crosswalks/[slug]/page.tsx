@@ -41,7 +41,7 @@ export default async function CrosswalkPage({ params }: { params: Promise<{ loca
     <DocsShell
       locale={locale}
       path={`/docs/crosswalks/${slug}`}
-      eyebrow={zh ? "III. 框架對照" : "III. Crosswalks"}
+      eyebrow={zh ? "III. 框架對應" : "III. Crosswalks"}
       title={`ATR × ${doc.framework}`}
       generatedAt={versions.generatedAt}
     >

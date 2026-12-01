@@ -38,8 +38,8 @@ export const STAGES: ReadonlyArray<Stage> = [
     key: "contributor",
     name: { en: "Contributor or expert", zh: "貢獻者或專家" },
     entry: { en: "Apply to be listed, on GitHub or by email.", zh: "申請列名，用 GitHub 或 email。" },
-    work: { en: "Contributors write and review rules. Experts set priorities and review the crosswalks.", zh: "貢獻者寫規則、審規則。專家排優先順序、審框架對照。" },
-    decides: { en: "The lead maintainer reads every application.", zh: "主要維護者看每一份申請。" },
+    work: { en: "Contributors write and review rules. Experts set priorities and review the crosswalks.", zh: "貢獻者寫規則、審規則。專家排優先順序、審框架對應。" },
+    decides: { en: "The lead maintainer reads every application.", zh: "首席維護者看每一份申請。" },
     href: "/community/join",
   },
   {

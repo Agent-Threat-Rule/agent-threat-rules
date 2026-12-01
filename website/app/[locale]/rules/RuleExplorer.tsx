@@ -192,27 +192,27 @@ export function RuleExplorer({ rules, categories, locale }: Props) {
             <div key={rule.id}>
               <button
                 onClick={() => setExpandedRule(expandedRule === rule.id ? null : rule.id)}
-                className="w-full text-left grid grid-cols-1 lg:grid-cols-[150px_1fr_130px_90px_100px_90px_160px] border-b border-fog hover:bg-ash/60 transition-colors"
+                className="w-full text-left flex flex-wrap items-baseline gap-x-4 gap-y-1 py-4 lg:py-0 lg:grid lg:items-stretch lg:gap-0 lg:grid-cols-[150px_1fr_130px_90px_100px_90px_160px] border-b border-fog hover:bg-ash/60 transition-colors"
               >
-                <div className="px-4 py-3 font-data text-sm text-blue">{rule.id}</div>
-                <div className="px-4 py-3 text-sm text-ink">{rule.title}</div>
-                <div className="px-4 py-3 text-[13px] text-stone"><span className="font-spec text-[15px] text-ink mr-2">{categoryLetter(rule.category)}</span>{categoryDisplayName(rule.category, locale)}</div>
-                <div className="px-4 py-3">
+                <div className="w-full lg:w-auto lg:px-4 lg:py-3 font-data text-sm text-blue">{rule.id}</div>
+                <div className="w-full lg:w-auto lg:px-4 lg:py-3 text-[15px] lg:text-sm text-ink">{rule.title}</div>
+                <div className="lg:px-4 lg:py-3 text-[13px] text-stone"><span className="font-spec text-[15px] text-ink mr-2">{categoryLetter(rule.category)}</span>{categoryDisplayName(rule.category, locale)}</div>
+                <div className="lg:px-4 lg:py-3">
                   <span className={`font-data text-xs uppercase tracking-wide ${SEVERITY_COLORS[rule.severity] ?? "text-stone"}`}>
                     {rule.severity}
                   </span>
                 </div>
-                <div className="px-4 py-3 font-data text-xs text-stone">
+                <div className="lg:px-4 lg:py-3 font-data text-xs text-stone">
                   <span className="lg:hidden text-mist">maturity: </span>
                   {normalizeMaturity(rule.maturity) !== "stable" && <Sign name="stigme" size={10} className="mr-1.5 align-middle text-ink" />}
                   {normalizeMaturity(rule.maturity)}
                   {(lanesById.get(rule.id) ?? []).length === 0 && <span className="ml-1 text-stone">(inert)</span>}
                 </div>
-                <div className="px-4 py-3 font-data text-xs text-stone">
+                <div className="lg:px-4 lg:py-3 font-data text-xs text-stone">
                   <span className="lg:hidden text-mist">{zh ? "掃描目標：" : "scan target: "}</span>
                   {rule.scanTarget ?? "--"}
                 </div>
-                <div className="px-4 py-3 font-data text-xs text-stone">
+                <div className="lg:px-4 lg:py-3 font-data text-xs text-stone">
                   {rule.cves.length > 0 ? `${rule.cves[0]}${rule.cves.length > 1 ? ` +${rule.cves.length - 1}` : ""}` : "--"}
                 </div>
               </button>

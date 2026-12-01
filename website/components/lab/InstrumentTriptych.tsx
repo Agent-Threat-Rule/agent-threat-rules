@@ -36,7 +36,7 @@ function RuleSpecimen({ rule, zh }: { rule: SpecimenRule | null; zh: boolean }) 
       <div className="flex items-center gap-2 flex-wrap">
         <Sign name="obelos" size={12} className="text-ink" />
         <span className="font-data text-[13px] text-ink">{rule.id}</span>
-        <span className="font-data text-[10.5px] text-stone uppercase">{rule.severity}</span>
+        <span className="font-data text-[11px] text-stone uppercase">{rule.severity}</span>
       </div>
       <div className="mt-1.5 pl-5 text-[14px] leading-snug text-ink">{rule.title}</div>
       <dl className="mt-3 pl-5 flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
@@ -102,8 +102,8 @@ function Column({ item, index, zh, prefix, children }: { item: Instrument; index
         <div className="text-[17px] text-ink" data-nophrase="">{item.name}</div>
         <div className="mt-1 text-[13px] text-stone">{pick(item.state)}</div>
       </div>
-      <p className="mt-3 text-[14.5px] leading-[1.7] text-graphite">{pick(item.body)}</p>
-      <p className="mt-4 text-[13.5px] leading-[1.65] text-stone flex-1">
+      <p className="mt-3 text-[15px] leading-[1.7] text-graphite">{pick(item.body)}</p>
+      <p className="mt-4 text-[14px] leading-[1.65] text-stone flex-1">
         <span className="text-ink mr-2">{pick(INSTRUMENTS_TEXT.precedentLabel)}</span>
         {pick(item.precedent)}
       </p>

@@ -20,7 +20,7 @@ export function AdoptGuide({ locale }: { locale: string }) {
           <h3 className="font-title text-[21px] leading-snug text-ink">{pick(a.who)}</h3>
           <div className="max-w-[680px]">
             <p className="text-[16px] leading-[1.6] text-ink text-pretty">{pick(a.need)}</p>
-            <p className="mt-2 text-[14.5px] leading-[1.7] text-graphite text-pretty">{pick(a.how)}</p>
+            <p className="mt-2 text-[15px] leading-[1.7] text-graphite text-pretty">{pick(a.how)}</p>
             <div className="mt-3">
               <Link href={`${prefix}${a.first.href}`} className="text-[15px] text-ink underline underline-offset-[6px] decoration-ink/30 hover:decoration-ink">
                 {pick(a.first.label)}

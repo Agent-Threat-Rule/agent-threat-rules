@@ -67,7 +67,7 @@ export async function Footer({ locale }: { locale: Locale }) {
             <div className="flex flex-wrap gap-x-4 gap-y-1">
               <Link href={`${prefix}/spec`} className="hover:text-ink">{zh ? "ATR 規格" : "ATR specification"} {specVersion}</Link>
               <a href={NPM_PACKAGE_URL} className="hover:text-ink">{versions.npmVerified ? "npm" : "package.json"} {versions.npm}</a>
-              <Link href={`${prefix}/citations`} className="hover:text-ink">DOI 10.5281/zenodo.19178002</Link>
+              <Link href={`${prefix}/citations`} className="hover:text-ink">{zh ? "論文 DOI" : "Paper DOI"} 10.5281/zenodo.19178002</Link>
               <span>{zh ? "頁面產生於" : "Page generated"} {versions.generatedAt}</span>
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1">

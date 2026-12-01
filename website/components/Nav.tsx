@@ -50,7 +50,7 @@ export function Nav({ locale, meta }: { locale: Locale; meta: HeaderMeta }) {
             </div>
             <div className={cell}>
               <span className="text-[11px] text-stone leading-tight">{zh ? "維護者" : "Maintained by"}</span>
-              <span className="text-[13px] text-ink leading-tight mt-1 whitespace-nowrap">{zh ? "ATR 維護者，TSC 籌組中" : "ATR maintainers, TSC forming"}</span>
+              <span className="text-[13px] text-ink leading-tight mt-1 whitespace-nowrap">{zh ? "三位維護者，TSC 兩人" : "3 maintainers, TSC of 2"}</span>
             </div>
             <Link
               href={`/${otherLocale}${pathname.replace(/^\/(en|zh)/, "")}`}

@@ -36,31 +36,31 @@ type B = { en: string; zh: string };
 const ROWS: ReadonlyArray<{ label: B; expert: B; contributor: B }> = [
   {
     label: { en: "Who", zh: "誰" },
-    expert: { en: "CISOs, heads of AI security, auditors, policy and insurance specialists who decide how agents are deployed or assessed.", zh: "決定 AI 代理怎麼部署或怎麼被評估的人：CISO、AI 安全主管、稽核、政策與保險專家。" },
-    contributor: { en: "Practitioners: detection engineers, red-teamers, researchers, engine and integration developers.", zh: "動手做的人：偵測工程師、紅隊、研究人員、寫引擎和整合的開發者。" },
+    expert: { en: "CISOs, heads of AI security, auditors, policy and insurance specialists who decide how agents are deployed or assessed.", zh: "決定 AI agent 怎麼部署、怎麼被評估的人，像 CISO、AI 安全主管、稽核、政策與保險專家。" },
+    contributor: { en: "Practitioners: detection engineers, red-teamers, researchers, engine and integration developers.", zh: "動手做的人，像偵測工程師、紅隊、研究人員，還有寫引擎和整合的開發者。" },
   },
   {
     label: { en: "What you do", zh: "做什麼" },
-    expert: { en: "Set the quarterly coverage priorities and review the framework crosswalks. The role is advisory, with no merge or veto rights.", zh: "排定每季該優先覆蓋什麼，審查框架對照。只提供建議，沒有合併權，也沒有否決權。" },
+    expert: { en: "Set the quarterly coverage priorities and review the framework crosswalks. The role is advisory, with no merge or veto rights.", zh: "排定每季該優先覆蓋什麼，審查框架對應。只提供建議，沒有合併權，也沒有否決權。" },
     contributor: { en: "Write, test and review rules; report evasions and false positives; join a working group.", zh: "寫規則、測規則、審規則，回報繞過和誤判，也可以加入工作組。" },
   },
   {
     label: { en: "Rights", zh: "權利" },
-    expert: { en: "Open issues and pull requests like anyone. Merging is limited to maintainers with repository permission.", zh: "跟所有人一樣，可以提 issue 和 pull request。只有握有 repo 權限的維護者能合併。" },
+    expert: { en: "Open issues and pull requests like anyone. Merging is limited to maintainers with repository permission.", zh: "跟所有人一樣，可以提 issue 和 pull request。合併由有 repo 權限的維護者來做。" },
     contributor: { en: "Open issues and pull requests, as experts do. Contributors with a record of review work can apply to become maintainers.", zh: "跟專家一樣，可以提 issue 和 pull request。有審查紀錄的貢獻者可以申請成為維護者。" },
   },
   {
-    label: { en: "Intake", zh: "收件" },
+    label: { en: "Intake", zh: "申請時間" },
     expert: { en: "Rolling.", zh: "隨時。" },
-    contributor: { en: "Rolling; listings are batched once a month.", zh: "隨時；名錄每月更新一次。" },
+    contributor: { en: "Rolling; listings are batched once a month.", zh: "隨時，名錄每月更新一次。" },
   },
 ];
 
 const STEPS: ReadonlyArray<B> = [
-  { en: "You apply through the GitHub form, or by email if you would rather apply privately. You do not need to apply to contribute: anyone can open issues and pull requests.", zh: "用 GitHub 表單申請；想私下申請就用 email。貢獻不需要先申請，任何人都可以直接開 issue 和 pull request。" },
-  { en: "Adam Lin, the maintainer, reads every application and invites people personally.", zh: "維護者 Adam Lin 會看每一份申請，親自邀請。" },
-  { en: "Once invited, we draft your directory entry for you to confirm.", zh: "受邀後，名錄文字由我們草擬、你確認。" },
-  { en: "Your merged work is recorded in the public community ledger under your GitHub name, and your tier follows from it.", zh: "你被合併的貢獻會以 GitHub 名稱記進公開的社群帳本，階別依帳本計算。" },
+  { en: "You apply through the GitHub form, or by email if you would rather apply privately. You do not need to apply to contribute: anyone can open issues and pull requests.", zh: "用 GitHub 表單申請，想私下申請就寄 email。要貢獻不必等申請通過，issue 和 pull request 隨時可以開。" },
+  { en: "Adam Lin, the lead maintainer, reads every application and invites people personally.", zh: "每一份申請 Adam Lin 都會自己看，再親自邀請。" },
+  { en: "Once you are invited, we draft your directory entry and you confirm it.", zh: "受邀之後，名錄上的文字我們先擬，你看過確認。" },
+  { en: "Your merged work is recorded in the public community ledger under your GitHub name, and your tier follows from it.", zh: "你合併進來的貢獻，會用你的 GitHub 名稱記在公開的貢獻紀錄（社群帳本）上，你在社群裡的階別就照這份紀錄算。" },
 ];
 
 // What the criteria are is stated once, on the governance page; this table links to it
@@ -70,17 +70,17 @@ const MAINTAINER: ReadonlyArray<{ head: B; body: B; link?: { path: string; label
     head: { en: "Who can apply", zh: "誰可以申請" },
     body: {
       en: "Anyone whose merged work and reviews in the repository meet the candidate criteria. You also state your interests in public and turn on two-factor authentication.",
-      zh: "在 repo 裡合併過的貢獻和審查紀錄達到候選條件的人。另外要公開自己的利益關係，帳號要開兩步驟驗證。",
+      zh: "在 repo 裡有合併過的貢獻、有審查紀錄，達到候選條件就可以申請。另外要公開自己的利益關係，帳號要開兩步驟驗證。",
     },
     link: { path: "/governance", label: { en: "Candidate criteria", zh: "候選條件" } },
   },
   {
     head: { en: "1. You apply", zh: "1. 提出申請" },
-    body: { en: "Through the public form, or by email if you would rather apply privately.", zh: "用公開的表單；想私下申請就用 email。" },
+    body: { en: "Through the public form, or by email if you would rather apply privately.", zh: "用公開的表單，想私下申請就寄 email。" },
   },
   {
     head: { en: "2. A written reply", zh: "2. 書面回覆" },
-    body: { en: "The current maintainers reply in writing within 30 days, with the reason if the answer is no.", zh: "現任維護者 30 天內書面回覆；不通過會說明理由。" },
+    body: { en: "The current maintainers reply in writing within 30 days, with the reason if the answer is no.", zh: "現任維護者 30 天內書面回覆，沒通過會說明理由。" },
   },
   {
     head: { en: "3. Review permission first", zh: "3. 先給審查權限" },
@@ -96,8 +96,8 @@ const PRIVACY: ReadonlyArray<{ head: B; body: B }> = [
   {
     head: { en: "Who is responsible", zh: "誰負責" },
     body: {
-      en: `Adam Lin, the maintainer of ATR, is responsible for the data you send with an application. The ATR Project is not a legal entity, so he is responsible personally. Contact: ${CONTACT}.`,
-      zh: `你隨申請送出的資料，由 ATR 維護者 Adam Lin 負責。ATR Project 不是法人，所以由他個人負責。聯絡：${CONTACT}。`,
+      en: `Adam Lin, the lead maintainer of ATR, is responsible for the data you send with an application. The ATR Project is not a legal entity, so he is responsible personally. Contact: ${CONTACT}.`,
+      zh: `你隨申請送出的資料，由 ATR 首席維護者 Adam Lin 負責。ATR Project 不是法人，所以由他個人負責。聯絡：${CONTACT}。`,
     },
   },
   {
@@ -118,7 +118,7 @@ const PRIVACY: ReadonlyArray<{ head: B; body: B }> = [
     head: { en: "Where it is kept and who sees it", zh: "存在哪裡、誰看得到" },
     body: {
       en: "A GitHub application is a public issue. Answers to the Slack intake form are kept in Google Forms, in the maintainer's Google Workspace account. Email applications and member records are kept privately by the maintainer, not in any public repository. Only the maintainer, and maintainers he names to review applications, can see them. They are never sold and never shared with any company, including PANGUARD AI, INC., the maintainer's company.",
-      zh: "用 GitHub 申請是一則公開的 issue。Slack 入群問卷的回覆存在 Google 表單裡，屬於維護者的 Google Workspace 帳號。email 申請與成員資料由維護者私下保存，不放在任何公開的 repository。只有維護者，以及他指定審閱申請的維護者看得到。絕不出售，也不提供給任何公司，包括維護者的公司 PANGUARD AI, INC.。",
+      zh: "用 GitHub 申請是一則公開的 issue。Slack 入群問卷的回覆存在 Google 表單裡，屬於維護者的 Google Workspace 帳號。email 申請與成員資料由維護者私下保存，不放在任何公開的 repository。只有 Adam Lin 和他指定來看申請的維護者看得到。絕不出售，也不提供給任何公司，包括維護者的公司 PANGUARD AI, INC.。",
     },
   },
   {
@@ -132,14 +132,14 @@ const PRIVACY: ReadonlyArray<{ head: B; body: B }> = [
     head: { en: "Your choices", zh: "你可以要求" },
     body: {
       en: `Write to ${CONTACT} to see what we hold about you, correct it, have it deleted, or be removed from the directory. No reason needed; we reply within 30 days. Your organization is listed only if you allow it, and a listing is not an endorsement by your organization.`,
-      zh: `寫信到 ${CONTACT}，可以查看我們保存了你哪些資料、更正、刪除，或從名錄移除。不需要說明理由，我們 30 天內回覆。所屬單位只有你同意才列，列名不代表該單位背書。`,
+      zh: `寫信到 ${CONTACT}，可以查看我們保存了你哪些資料、更正、刪除，或從名錄移除。不需要說明理由，我們 30 天內回覆。所屬單位只有你同意才列。列了名，不代表那個單位背書。`,
     },
   },
   {
     head: { en: "What stays public", zh: "哪些會一直公開" },
     body: {
       en: "Issues, pull requests and commits on GitHub are public and stay in the project's history, and the community ledger records them under your GitHub name. Leaving the directory does not remove that history.",
-      zh: "GitHub 上的 issue、pull request 與 commit 是公開的，會留在專案歷史裡；社群帳本也以你的 GitHub 名稱記錄它們。從名錄移除，不會刪掉這些歷史。",
+      zh: "GitHub 上的 issue、pull request 和 commit 本來就公開，會一直留在專案歷史裡，社群帳本上也用你的 GitHub 名稱記著。從名錄移除，不會刪掉這些歷史。",
     },
   },
 ];
@@ -154,37 +154,43 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
   return (
     <Phrased>
     <>
-      <SheetRow grid>
+      <SheetRow>
       <div className="max-w-[972px] px-6 md:px-14 pt-24 pb-24">
-      <div className="font-data text-[11px] uppercase tracking-[0.1em] text-stone mb-6">
+      <div className="font-data text-[12px] uppercase tracking-[0.1em] text-stone mb-6">
         <Link href={`${prefix}/community`} className="hover:text-ink">{zh ? "社群" : "Community"}</Link> <span className="text-mist">/ {zh ? "加入" : "Join"}</span>
       </div>
-      <h1 className="text-[32px] md:text-[48px] leading-[1.1] tracking-[-0.01em] font-medium text-ink text-balance">
+      <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink text-balance">
         {zh ? "加入 ATR 社群" : "Join the ATR community"}
       </h1>
-      <p className="mt-5 font-title text-[19px] md:text-[21px] leading-[1.6] text-ink max-w-[680px]">
+      <p className="mt-5 font-title text-[20px] md:text-[22px] leading-[1.6] text-ink max-w-[680px]">
         {pick(CONTEXT.seed)}{" "}
         <Link href={`${prefix}/community`} className="font-body text-[14px] text-blue hover:underline underline-offset-4 whitespace-nowrap">{zh ? "為什麼是現在" : "Why now"}</Link>
       </p>
       <p className="mt-5 text-[17px] leading-[1.6] text-graphite max-w-[620px] text-pretty">
         {zh
-          ? "ATR 是一份開放標準，由寫規則的人與用規則做決策的人一起維護。加入免費。機構會員是另一回事，目前還沒開放。"
-          : "ATR is an open standard kept by the people who write rules and the people who make decisions with them. Joining is free. Organization membership is separate and not open yet."}
+          ? "ATR 是一份開放標準。寫規則的人、用規則做決定的人，都可以加入，不用錢。"
+          : "ATR is an open standard. People who write rules and people who make decisions with them can both join, and joining is free."}
       </p>
 
       <section className="mt-12" aria-labelledby="tiers-heading">
-        <h2 id="tiers-heading" className="font-data text-[11px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "兩種身分" : "Two ways to take part"}</h2>
+        <h2 id="tiers-heading" className="font-data text-[12px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "兩種身分" : "Two ways to take part"}</h2>
         <div className="border-t border-fog">
-          <div className="grid grid-cols-[100px_1fr_1fr] gap-4 py-3 border-b border-fog text-[14px] text-ink">
+          <div className="hidden md:grid grid-cols-[100px_1fr_1fr] gap-4 py-3 border-b border-fog text-[14px] text-ink">
             <span />
             <span>{zh ? "專家" : "Expert"}</span>
             <span>{zh ? "貢獻者" : "Contributor"}</span>
           </div>
           {ROWS.map((row) => (
-            <div key={row.label.en} className="grid grid-cols-[100px_1fr_1fr] gap-4 py-4 border-b border-fog">
-              <span className="font-data text-[11px] uppercase tracking-[0.08em] text-stone pt-0.5">{pick(row.label)}</span>
-              <span className="text-[13.5px] leading-[1.6] text-graphite">{pick(row.expert)}</span>
-              <span className="text-[13.5px] leading-[1.6] text-graphite">{pick(row.contributor)}</span>
+            <div key={row.label.en} className="grid md:grid-cols-[100px_1fr_1fr] gap-x-4 gap-y-3 py-5 md:py-4 border-b border-fog">
+              <span className="font-data text-[12px] uppercase tracking-[0.08em] text-stone pt-0.5">{pick(row.label)}</span>
+              <span className="text-[14px] leading-[1.6] text-graphite">
+                <span className="md:hidden block text-[12px] text-stone mb-0.5">{zh ? "專家" : "Expert"}</span>
+                {pick(row.expert)}
+              </span>
+              <span className="text-[14px] leading-[1.6] text-graphite">
+                <span className="md:hidden block text-[12px] text-stone mb-0.5">{zh ? "貢獻者" : "Contributor"}</span>
+                {pick(row.contributor)}
+              </span>
             </div>
           ))}
         </div>
@@ -194,7 +200,7 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
       </section>
 
       <section className="mt-14 border-t border-ink pt-6" aria-labelledby="apply-heading">
-        <h2 id="apply-heading" className="font-data text-[11px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "申請" : "Apply"}</h2>
+        <h2 id="apply-heading" className="font-data text-[12px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "申請" : "Apply"}</h2>
         <div className="flex flex-wrap gap-3">
           <a href={APPLY_GITHUB} className="inline-flex items-center px-5 py-2.5 bg-ink text-paper text-[14px] hover:opacity-90">
             {zh ? "用 GitHub 申請（公開）" : "Apply on GitHub (public)"}
@@ -209,9 +215,9 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
       </section>
 
       <section id="slack" className="mt-14 border-t border-ink pt-6 scroll-mt-24" aria-labelledby="slack-heading">
-        <h2 id="slack-heading" className="font-data text-[11px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "只想先加入 Slack" : "Just joining the Slack"}</h2>
+        <h2 id="slack-heading" className="font-data text-[12px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "只想先加入 Slack" : "Just joining the Slack"}</h2>
         <p className="text-[14px] leading-[1.6] text-graphite max-w-[620px]">
-          {zh ? "不用申請列名。填入群問卷，最後一頁就是邀請連結。問卷是英文的，四題必填。" : "You do not need to apply to be listed. Fill in the intake form and its last page gives you the invite. Four questions are required."}
+          {zh ? "不用申請列名。填入群問卷，最後一頁就是邀請連結。問卷是英文的，四題必填。" : "To join the Slack you do not need to apply for a listing. Fill in the intake form; its last page gives you the invite. Four questions are required."}
         </p>
         <div className="mt-4">
           <a href={SLACK_INTAKE_FORM} target="_blank" rel="noopener noreferrer" className="inline-flex items-center px-5 py-2.5 border border-ink text-[14px] text-ink hover:bg-white">
@@ -225,7 +231,7 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
           mark="§1"
           label={zh ? "維護者" : "Maintainers"}
           title={zh ? "申請成為維護者" : "Apply to become a maintainer"}
-          body={zh ? "維護者可以審查和合併 pull request。合併權集中在少數人手上，是 ATR 目前已知最大的結構風險，所以這條路是開著的。" : "Maintainers review and merge pull requests. Merge rights resting with a few people is the largest known structural risk to ATR, which is why this route is open."}
+          body={zh ? "維護者負責審查和合併 pull request。我們希望做這件事的人更多，所以開放申請。" : "Maintainers review and merge pull requests. We want more people doing that work, which is why applications are open."}
         />
         <dl className="border-t border-fog">
           {MAINTAINER.map((row) => (
@@ -255,16 +261,16 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
       </section>
 
       <p id="lab" className="mt-14 border-t border-ink pt-6 text-[14px] leading-[1.6] text-graphite max-w-[620px] scroll-mt-24">
-        {zh ? "研究團隊 ATR Lab 不屬於社群的階段，有自己的一頁。" : "ATR Lab, the research team, is not a stage of the community and has its own page."}{" "}
+        {zh ? "研究團隊 ATR Lab 不在這兩種身分裡，有自己的一頁。" : "ATR Lab is the research team. It is separate from these two roles and has its own page."}{" "}
         <Link href={`${prefix}/lab`} className="text-blue hover:underline underline-offset-4">{zh ? "看 ATR Lab" : "See ATR Lab"}</Link>
       </p>
 
       <section className="mt-14">
-        <SectionHead mark="§2" label={zh ? "接下來" : "What happens next"} title={zh ? "申請列名之後的四個步驟" : "Four steps after you apply to be listed"} />
+        <SectionHead mark="§2" label={zh ? "接下來" : "What happens next"} title={zh ? "申請列名的四個步驟" : "The four steps of applying to be listed"} />
         <ol className="border-t border-fog">
           {STEPS.map((step, i) => (
             <li key={step.en} className="grid grid-cols-[40px_1fr] gap-3 py-4 border-b border-fog">
-              <span className="font-data text-[11px] text-mist pt-0.5">{String(i + 1).padStart(2, "0")}</span>
+              <span className="font-data text-[12px] text-mist pt-0.5">{String(i + 1).padStart(2, "0")}</span>
               <span className="text-[14px] leading-[1.6] text-graphite">{pick(step)}</span>
             </li>
           ))}
@@ -281,7 +287,7 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
             </div>
           ))}
         </dl>
-        <p className="mt-3 font-data text-[11.5px] text-stone">{zh ? `最後更新 ${PRIVACY_UPDATED}` : `Last updated ${PRIVACY_UPDATED}`}</p>
+        <p className="mt-3 font-data text-[12px] text-stone">{zh ? `最後更新 ${PRIVACY_UPDATED}` : `Last updated ${PRIVACY_UPDATED}`}</p>
       </section>
       </div>
       </SheetRow>

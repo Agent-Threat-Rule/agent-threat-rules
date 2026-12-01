@@ -42,9 +42,9 @@ function Row({ p, zh, thisYear }: { p: Precedent; zh: boolean; thisYear: number 
       <div className="md:py-5 md:self-center">
         <div className={`font-title text-[21px] leading-tight ${colour}`}>{pick(p.field)}</div>
         <dl className="mt-2 grid grid-cols-[40px_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-[13px] leading-[1.55]">
-          <dt className="font-data text-[12.5px] text-ink tabular-nums">{p.from}</dt>
+          <dt className="font-data text-[13px] text-ink tabular-nums">{p.from}</dt>
           <dd className="text-stone">{pick(p.start)}</dd>
-          <dt className="font-data text-[12.5px] text-ink tabular-nums">{open ? pick(TIMELINE_TEXT.today) : p.to}</dt>
+          <dt className="font-data text-[13px] text-ink tabular-nums">{open ? pick(TIMELINE_TEXT.today) : p.to}</dt>
           <dd className="text-stone">{pick(p.end)}</dd>
         </dl>
       </div>
@@ -57,8 +57,10 @@ function Row({ p, zh, thisYear }: { p: Precedent; zh: boolean; thisYear: number 
           {end - p.from}
           <span className={`ml-1.5 font-body text-[13px] ${open ? "text-brand-ink" : "text-stone"}`}>{pick(TIMELINE_TEXT.years)}</span>
         </div>
-        {open && <div className="mt-1.5 text-[13px] leading-snug text-brand-ink">{pick(TIMELINE_TEXT.open)}</div>}
+        {open && <div className="hidden md:block mt-1.5 text-[13px] leading-snug text-brand-ink">{pick(TIMELINE_TEXT.open)}</div>}
       </div>
+      {/* Phones: the note gets its own line, so the dates keep their column. */}
+      {open && <div className="order-4 col-span-2 md:hidden text-[13px] leading-snug text-brand-ink text-right">{pick(TIMELINE_TEXT.open)}</div>}
     </li>
     </Phrased>
   );

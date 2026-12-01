@@ -102,8 +102,8 @@ const MATURITY_LEVELS = [
     label: "stable",
     gate: "Wild-validated (1,000+ samples) · FP rate ≤ 0.5% · human-verified provenance · ≥3 evasion tests",
     gateZh: "通過野外驗證（1,000 筆以上樣本）· 誤報率 ≤ 0.5% · 來源經人工確認 · 至少 3 個繞過測試",
-    deploy: "Block in production",
-    deployZh: "可在正式環境封鎖",
+    deploy: "Candidate for blocking; run it on your own traffic first",
+    deployZh: "可以考慮拿來擋，先在自己的流量上跑過",
   },
   {
     label: "deprecated",
@@ -122,9 +122,9 @@ const LANES = [
     admits: "stable + confirm only · FP rate pending re-measurement",
     admitsZh: "僅 stable + confirm · 誤報率待重測",
     detail:
-      "Admits only the most mature, human-confirmed rules. The precision is bought by giving up recall — a deliberate tradeoff, stated openly, for anyone who blocks in production. The false-positive rate previously published for this lane is withdrawn: the benign corpus it was measured on was found to contain real jailbreak samples, so no figure is quoted until the re-measurement lands.",
+      "Admits only rules whose maturity is stable. The precision is bought by giving up recall — a deliberate tradeoff, stated openly, for anyone who blocks in production. The false-positive rate previously published for this lane is withdrawn: the benign corpus it was measured on was found to contain real jailbreak samples, so no figure is quoted until the re-measurement lands.",
     detailZh:
-      "只放行最成熟、經人工確認的規則。要換到精確度，就得犧牲召回率。這是刻意的取捨，擺在明處，讓要在生產環境封鎖的人自己選。這條車道原先公布的誤報率已經撤回：量測用的良性語料後來被發現混入真實的越獄樣本，重測完成前不引用任何數字。",
+      "只放行成熟度為 stable 的規則。要換到精確度，就得犧牲召回率。這是刻意的取捨，擺在明處，讓要在生產環境封鎖的人自己選。這條車道原先公布的誤報率已經撤回：量測用的良性語料後來被發現混入真實的越獄樣本，重測完成前不引用任何數字。",
   },
   {
     lane: "alert",
@@ -295,7 +295,6 @@ function SupportWord({ v, zh }: { v: Support; zh: boolean }) {
 // figure carries an explicit "as of" date. Re-verify against data/stats.json
 // before citing externally — rule/scan counts move.
 const EVIDENCE = [
-  { stat: "Merged", statZh: "已合併", label: "ATR rule pack merged into cisco-ai-defense/skill-scanner (PR #99, 2026-04-22)", labelZh: "ATR 規則包已合併進 cisco-ai-defense/skill-scanner（PR #99，2026-04-22）" },
   { stat: "101,280", statZh: "101,280", label: "Real agent skills and MCP definitions scanned across 5 registries (engine v2.0.0, as of 2026-04-13)", labelZh: "在 5 個 registry 掃描過的真實 agent skill 與 MCP 定義（engine v2.0.0，截至 2026-04-13）" },
   { stat: "1,434", statZh: "1,434", label: "Items flagged by that scan (as of 2026-04-13)", labelZh: "那次掃描標記出的項目（截至 2026-04-13）" },
   { stat: "Withdrawn", statZh: "已撤回", label: "Per-lane false-positive rates, withdrawn pending re-measurement", labelZh: "各車道的誤報率，已撤回，等重新量測" },

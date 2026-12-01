@@ -43,14 +43,14 @@ export function AgentConsole({ locale, ruleCount }: { locale: string; ruleCount:
   return (
     <div ref={rootRef} className="relative w-full min-w-0">
 
-      <div className="mb-3 text-[12.5px] text-stone" aria-live="polite">
+      <div className="mb-3 text-[13px] text-stone" aria-live="polite">
         {zh ? "例" : "Example"} · <span className="text-ink">{zh ? LABELS[scenario.key].zh : LABELS[scenario.key].en}</span>
       </div>
 
       <div className="relative bg-white border border-ink">
         <div className="flex items-center gap-3 px-4 h-10 border-b border-fog">
           <span className="font-data text-[11.5px] text-ink">{scenario.agent}</span>
-          <span className="ml-auto font-data text-[10.5px] text-stone">ATR · alert lane</span>
+          <span className="ml-auto font-data text-[11px] text-stone">ATR · alert lane</span>
         </div>
 
         <div className="px-4 py-4 space-y-3 h-[300px] sm:h-[280px] overflow-hidden font-data text-[11.5px] leading-[1.6]">
@@ -85,8 +85,8 @@ export function AgentConsole({ locale, ruleCount }: { locale: string; ruleCount:
             <div className="animate-[fadein_350ms_ease-out]">
               <div className="flex items-center gap-2 flex-wrap">
                 <Sign name="obelos" size={12} className="text-ink" />
-                <Link href={`/${locale}/rules/${lead.id}`} className="font-data text-[12.5px] text-ink hover:underline underline-offset-2">{lead.id}</Link>
-                <span className="font-data text-[10.5px] text-stone uppercase">{lead.severity}</span>
+                <Link href={`/${locale}/rules/${lead.id}`} className="font-data text-[13px] text-ink hover:underline underline-offset-2">{lead.id}</Link>
+                <span className="font-data text-[11px] text-stone uppercase">{lead.severity}</span>
               </div>
               <div className="mt-1 pl-5 text-[13px] text-ink truncate">{lead.title}</div>
               <div className="mt-0.5 flex items-center gap-2 text-[11.5px] text-stone">
