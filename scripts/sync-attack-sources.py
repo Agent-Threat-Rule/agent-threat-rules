@@ -554,6 +554,7 @@ SKIPPED = {
                                             'which includes rows under a research licence, so the planted text may not be redistributable',
     'djapp18/JailbreaksOverTime': 'repackages JailbreakChat and JailbreakHub, and splices BeaverTails or JailbreakV harmful goals into repeated templates; its source families are already vendored',
     'goekhankoese/promptinjections-dataset': 'no attack text: German technique descriptions, CVEs, incidents and a threat index',
+    'msaleme/mcp-tool-poisoning-fixtures': '23 synthetic structured tools/list fixtures; current FN-mine shapes cannot preserve nested-schema or version-pair semantics',
 }
 
 
