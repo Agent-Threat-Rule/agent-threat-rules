@@ -316,7 +316,7 @@ export const COMMITMENTS: ReadonlyArray<Commitment> = [
       zh: "治理將移交給一個不屬於任何單一公司、也不屬於任何單一國家的中立組織。",
       en: "Governance will pass to a neutral organisation that belongs to no single company and no single nation.",
     },
-    keeper: { zh: "還沒完成，列在「今天走到哪裡」", en: "Not done yet; progress is in the status table below" },
+    keeper: { zh: "進度列在「今天走到哪裡」", en: "Progress is in the status table below" },
   },
 ];
 
@@ -375,7 +375,7 @@ export const PUBLIC = {
   label: { zh: "公開進行", en: "In public" },
   title: { zh: "發表與進度", en: "Publications and progress" },
   body: {
-    zh: "今天走到哪裡、還缺什麼，任何人都看得見。",
+    zh: "今天走到哪裡、接下來做什麼，任何人都看得見。",
     en: "Where the work stands today, and what it still lacks, is visible to anyone.",
   },
   publishedTitle: { zh: "已發表與草稿", en: "Published and in draft" },
@@ -457,7 +457,7 @@ export const STATUS = {
   title: { zh: "今天走到哪裡", en: "Where it stands" },
   colItem: { zh: "項目", en: "Item" },
   colToday: { zh: "今天", en: "Today" },
-  colMissing: { zh: "還缺", en: "Still missing" },
+  colMissing: { zh: "接下來", en: "Next" },
   source: { zh: `治理現況取自 GOVERNANCE.md（${GOVERNANCE_AS_OF}）`, en: `Governance facts are from GOVERNANCE.md, dated ${GOVERNANCE_AS_OF}` },
 } as const;
 
@@ -465,30 +465,30 @@ export const STATUS_ROWS: ReadonlyArray<StatusRow> = [
   {
     item: { zh: "ATR Rules", en: "ATR Rules" },
     today: { zh: "{n} 條生效規則，版本 {v}，MIT 授權", en: "{n} effective rules, version {v}, MIT licensed" },
-    missing: { zh: "正確的框架對應（現有的有已知錯誤，正在重做）", en: "Some framework mappings have known errors and are being redone" },
+    missing: { zh: "重做框架對應", en: "Redo the framework mappings" },
   },
   {
     item: { zh: "ATR Eval", en: "ATR Eval" },
-    today: { zh: "程式碼已公開，還沒發版；方法草稿 0.4.0，正式實驗還沒跑", en: "Source public, no release yet; method draft 0.4.0, and the formal experiment has not been run" },
-    missing: { zh: "第一個正式版本", en: "A first release" },
+    today: { zh: "程式碼已公開；方法草稿 0.4.0 開放登記審查", en: "Source public; method draft 0.4.0 is open for review registration" },
+    missing: { zh: "正式實驗，然後發第一版", en: "The formal experiment, then a first release" },
   },
   {
     item: { zh: "ATR Pricing Model", en: "ATR Pricing Model" },
-    today: { zh: "方法草稿，只估預期損失，不算保費", en: "Method draft; it estimates expected loss and does not set premiums" },
-    missing: { zh: "公開全文", en: "Publication of the full text" },
+    today: { zh: "方法草稿，估一年的預期損失", en: "Method draft; it estimates one year's expected loss" },
+    missing: { zh: "外部審查，然後公開全文", en: "Outside review, then publication of the full text" },
   },
   {
     item: { zh: "研究團隊", en: "The lab" },
     today: {
-      zh: "由 ATR 的維護者和研究人員組成；ATR 不是法人，經費由 Open Source Collective 保管",
-      en: "Made up of ATR's maintainers and researchers; ATR is not a legal entity, and its funds are held by Open Source Collective",
+      zh: "由 ATR 的維護者和研究人員組成，經費由 Open Source Collective 保管",
+      en: "Made up of ATR's maintainers and researchers, with funds held by Open Source Collective",
     },
-    missing: { zh: "自己的法人身分", en: "A legal entity of its own" },
+    missing: { zh: "第一輪外部審查", en: "A first round of outside review" },
   },
   {
     item: { zh: "治理", en: "Governance" },
-    today: { zh: "維護者三人；技術指導委員會兩人，都是維護者", en: "Three maintainers; a technical steering committee of two, both maintainers" },
-    missing: { zh: "委員會的外部席次；移交給中立的組織", en: "The committee's external seats; the handover to a neutral body" },
+    today: { zh: "維護者三人，技術指導委員會兩人", en: "Three maintainers and a technical steering committee of two" },
+    missing: { zh: "補上委員會的外部席次，再移交給中立的組織", en: "Fill the committee's external seats, then hand over to a neutral body" },
   },
 ];
 
@@ -665,7 +665,7 @@ export const DOORS: ReadonlyArray<Door> = [
     key: "slack",
     who: { zh: "所有人", en: "Everyone" },
     action: { zh: "加入 Slack", en: "Join the Slack" },
-    body: { zh: "有問題、發現誤判，都可以在這裡講。", en: "Ask a question or report a false positive here." },
+    body: { zh: "看最近的攻擊公告，貼你看到的樣本，和寫規則的人討論。先填四題就拿到邀請連結。", en: "Read about recent attacks, post what you have seen and talk with the people who write the rules. Four questions first, then the invite link." },
     linkLabel: { zh: "加入", en: "Join" },
   },
 ];

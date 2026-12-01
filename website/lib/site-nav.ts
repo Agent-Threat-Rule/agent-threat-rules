@@ -53,8 +53,8 @@ export const NAV_GROUPS: ReadonlyArray<NavGroup> = [
     label: { en: "Tools", zh: "工具" },
     path: "/router",
     links: [
-      { path: "/router", label: { en: "ATR Router (not public yet)", zh: "ATR Router（尚未公開）" } },
-      { path: "/eval", label: { en: "ATR Eval (no release yet)", zh: "ATR Eval（尚未發版）" } },
+      { path: "/router", label: { en: "ATR Router (in development)", zh: "ATR Router（開發中）" } },
+      { path: "/eval", label: { en: "ATR Eval (source public)", zh: "ATR Eval（程式碼已公開）" } },
     ],
   },
   {

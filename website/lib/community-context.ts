@@ -16,8 +16,8 @@ export const CONTEXT = {
     en: "This time there is no shared standard yet. Agent Threat Rules is a seed that is already running. What comes next is making it belong to all of humanity. Nations, institutions, researchers, and their agents discuss, publish, and build here together.",
   },
   status: {
-    zh: "ATR 今天還不是標準組織。治理現況和還缺什麼，寫在治理頁。",
-    en: "ATR is not a standards body today. Where its governance stands, and what it still lacks, is on the governance page.",
+    zh: "誰決定什麼、怎麼參與，寫在治理頁。",
+    en: "Who decides what, and how to take part, is on the governance page.",
   },
   lab: { zh: "研究在 ATR Lab 做", en: "The research is done in ATR Lab" },
 } as const;

@@ -168,8 +168,8 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
       </p>
       <p className="mt-5 text-[17px] leading-[1.6] text-graphite max-w-[620px] text-pretty">
         {zh
-          ? "ATR 是一份開放標準。寫規則的人、用規則做決定的人，都可以加入，不用錢。機構會員是另一回事，目前還沒開放。"
-          : "ATR is an open standard. People who write rules and people who make decisions with them can both join, and joining is free. Organization membership is separate and not open yet."}
+          ? "ATR 是一份開放標準。寫規則的人、用規則做決定的人，都可以加入，不用錢。"
+          : "ATR is an open standard. People who write rules and people who make decisions with them can both join, and joining is free."}
       </p>
 
       <section className="mt-12" aria-labelledby="tiers-heading">

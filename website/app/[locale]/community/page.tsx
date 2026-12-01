@@ -9,6 +9,7 @@ import Phrased from "@/components/Phrased";
 import { Sign } from "@/components/Sign";
 import workgroups from "@/data/workgroups.json";
 import { SLACK_INTAKE_FORM } from "@/lib/community-links";
+import { SLACK_HINT, SLACK_ROOMS } from "@/lib/slack-rooms";
 import { STAGES } from "@/lib/community-path";
 import { BUILDERS, CONTEXT, INVITATION } from "@/lib/community-context";
 import { PrecedentTimeline } from "@/components/lab/PrecedentTimeline";
@@ -92,8 +93,6 @@ const WORKING_GROUPS: ReadonlyArray<{ name: { en: string; zh: string }; scope: {
 ];
 
 const CADENCE: ReadonlyArray<{ when: { en: string; zh: string }; what: { en: string; zh: string } }> = [
-  { when: { en: "Monthly", zh: "每月" }, what: { en: "A written community update in GitHub Discussions (planned).", zh: "一則書面社群更新，發在 GitHub Discussions（規劃中）。" } },
-  { when: { en: "Quarterly", zh: "每季" }, what: { en: "A survey on what to cover next, with the results published (planned).", zh: "一份問卷，問接下來該優先覆蓋什麼，結果公開（規劃中）。" } },
   { when: { en: "Every release", zh: "每次發版" }, what: { en: "Contributors are named in the author field of the rules they wrote and in CONTRIBUTORS.md.", zh: "貢獻者的名字寫在他們規則的 author 欄位，也列在 CONTRIBUTORS.md。" } },
   { when: { en: "Optional", zh: "選擇性" }, what: { en: "An open call when there is something to decide live. Decisions are written back to GitHub.", zh: "有需要即時討論的事才開線上會議；決定一律寫回 GitHub。" } },
 ];
@@ -131,6 +130,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
               <Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
             </a>
           </div>
+          <p className="mt-4 text-[13px] text-stone">{pick(SLACK_HINT)}</p>
         </div>
         <div className="self-end border-t border-fog pt-4 font-data text-[12px] leading-[1.7] text-stone">
           <div className="text-ink mb-2">{zh ? "名錄 · 2026 年 11 月開放" : "Directory · opened November 2026"}</div>
@@ -196,10 +196,11 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
           title={zh ? "照你有的時間，挑第一件事" : "Pick a first thing for the time you have"}
           body={
             zh
-              ? "Slack 用來討論，訊息 90 天後就搜不到，所以決定和功勞記在 GitHub。不用 Slack 也能參與。任何人都可以直接開 issue 或 PR；動手前在 issue 留言說一聲，避免兩個人做同一件事。"
-              : "Slack is for talking. Its messages stop being searchable after 90 days, so decisions and credit are recorded on GitHub, and you can take part without Slack. Anyone can open an issue or a pull request; say so on the issue before you start, so two people don't do the same work."
+              ? "Slack 用來討論，決定和功勞記在 GitHub。不用 Slack 也能參與。任何人都可以直接開 issue 或 PR；動手前在 issue 留言說一聲，避免兩個人做同一件事。"
+              : "Slack is for talking. Decisions and credit are recorded on GitHub, and you can take part without Slack. Anyone can open an issue or a pull request; say so on the issue before you start, so two people don't do the same work."
           }
         />
+        <div className="space-y-12">
         <dl className="border-t border-fog">
           {FIRST_STEPS.map((step) => (
             <div key={step.time.en} className="border-b border-fog py-4 grid grid-cols-[72px_minmax(0,1fr)] md:grid-cols-[96px_minmax(0,1fr)] gap-4">
@@ -216,6 +217,21 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
             </div>
           ))}
         </dl>
+        <div>
+          <h3 className="text-[17px] text-ink">{zh ? "Slack 裡有什麼" : "What is in the Slack"}</h3>
+          <dl className="mt-4 border-t border-fog">
+            {SLACK_ROOMS.map((room) => (
+              <div key={room.channel} className="border-b border-fog py-3 grid sm:grid-cols-[150px_minmax(0,1fr)] gap-x-4 gap-y-1">
+                <dt className="font-data text-[13px] text-ink">#{room.channel}</dt>
+                <dd className="text-[14px] leading-[1.6] text-graphite">{pick(room.what)}</dd>
+              </div>
+            ))}
+          </dl>
+          <a href={SLACK_INTAKE_FORM} target="_blank" rel="noopener noreferrer" className="mt-5 inline-block border border-ink text-ink px-5 py-2.5 text-[14px] hover:bg-ash transition-colors">
+            {zh ? "加入 Slack" : "Join the Slack"}
+          </a>
+        </div>
+        </div>
       </section>
       </SheetRow>
 
@@ -253,11 +269,11 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
         <SectionHead
           mark="§4"
           label={zh ? "現在在做什麼" : "Being worked on now"}
-          title={zh ? "各區的進行中與缺人的工作" : "What is in progress, and where help is needed"}
+          title={zh ? "各區正在做的事" : "What each area is working on"}
           body={
             zh
-              ? `只列專案名稱，細節在各自的 issue 與 Slack 頻道。這些是目前工作所在的區域，不是治理頁說的正式工作組。最後更新 ${workgroups.updated}。`
-              : `Project names only; the details live in each issue and Slack channel. These are the areas where work happens today, not the formal working groups described on the governance page. Last updated ${workgroups.updated}.`
+              ? `只列專案名稱，細節在各自的 issue 與 Slack 頻道。最後更新 ${workgroups.updated}。`
+              : `Project names only; the details live in each issue and Slack channel. Last updated ${workgroups.updated}.`
           }
         />
         <div className="grid md:grid-cols-2 border-t border-fog">
@@ -269,7 +285,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
                 <div className="flex items-baseline justify-between gap-4">
                   <div className="text-[15px] text-ink">{pick(area.name)}</div>
                   <div className="font-data text-[12px] text-stone">
-                    {area.channel ? `#${area.channel}` : zh ? "尚無頻道" : "No channel yet"}
+                    {area.channel ? `#${area.channel}` : ""}
                   </div>
                 </div>
                 <p className="mt-1 text-[13px] leading-[1.6] text-stone">
@@ -332,8 +348,8 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
                 ? `GitHub 列為貢獻者的 ${contributors.length} 人，不算機器人，也不算維護者的次要帳號。這是公開紀錄，跟上面的名錄分開計算。`
                 : `The ${contributors.length} people GitHub lists as contributors, not counting bots or maintainers' secondary accounts. This is the public record, counted separately from the directory above.`
               : zh
-                ? "這次建置沒有讀到 GitHub 的貢獻者清單。"
-                : "The GitHub contributor list could not be read when this page was built."
+                ? "完整名單在 GitHub 上。"
+                : "The full list is on GitHub."
           }
         />
         {contributors && contributors.length > 0 && (
@@ -360,8 +376,8 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
         <SectionHead
           mark="§6"
           label={zh ? "工作組" : "Working groups"}
-          title={zh ? "三個規劃中的工作組，都還沒成立" : "Three planned working groups, none formed yet"}
-          body={zh ? "這三組是規劃，目前都還沒成立，也沒有負責人。成立的條件寫在治理頁：三個以上彼此獨立的實作者提出同樣的需求。在那之前，相關的工作都在 GitHub 上非同步進行。" : "These are planned, not running: none has formed and none has a lead. The governance page sets the condition for starting one, three or more independent implementers asking for the same thing. Until then the work happens asynchronously on GitHub."}
+          title={zh ? "三個準備成立的工作組" : "Three working groups to form"}
+          body={zh ? "三個以上彼此獨立的實作者提出同樣的需求，工作組就成立，條件寫在治理頁。在那之前，相關的工作在 GitHub 上進行。想帶其中一組，在 Slack 的 proposals 頻道提出來。" : "A group forms when three or more independent implementers ask for the same thing; the governance page sets that out. Until then the work happens on GitHub. If you want to lead one, say so in the proposals channel in Slack."}
         />
         <ul className="border-t border-fog">
           {WORKING_GROUPS.map((wg) => (
@@ -383,7 +399,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
         <SectionHead
           mark="§7"
           label={zh ? "成員會收到什麼" : "What members get"}
-          title={zh ? "固定會做的，和還在規劃的" : "What happens regularly, and what is planned"}
+          title={zh ? "固定會做的" : "What happens regularly"}
         />
         <dl className="border-t border-fog">
           {CADENCE.map((c) => (

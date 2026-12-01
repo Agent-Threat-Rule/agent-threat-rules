@@ -175,8 +175,8 @@ const MILESTONES: Milestone[] = [
       zh: "v3.5.0 · 偵測車道上線",
     },
     detail: {
-      en: "v3.5.0 (652 rules at release) introduced detection lanes: enforce, alert and hunt. Precision follows rule maturity, and false-positive rates are reported per lane.",
-      zh: "v3.5.0（發布時 652 條規則）加入 enforce、alert、hunt 三條偵測車道。規則愈成熟，能進的車道愈嚴，誤報率也改成一條車道一條車道看。",
+      en: "v3.5.0 (652 rules at release) introduced detection lanes: enforce, alert and hunt. The more mature a rule is, the stricter the lane it can enter.",
+      zh: "v3.5.0（發布時 652 條規則）加入 enforce、alert、hunt 三條偵測車道。規則愈成熟，能進的車道愈嚴。",
     },
   },
   {
@@ -249,7 +249,7 @@ export default async function AboutPage({
         </p>
         <p className="text-sm md:text-base text-graphite leading-[1.8] mt-4">
           {zh
-            ? "v3.5.0 加了偵測車道（lane），每條規則都標上成熟度，用的人自己決定信到什麼程度。enforce 車道只讓最成熟的規則觸發。預設的 hunt 車道跑全部生效的規則，結果只當建議。誤報率也一條車道一條車道報。"
+            ? "v3.5.0 加了偵測車道（lane），每條規則都標上成熟度，用的人自己決定信到什麼程度。enforce 車道只讓最成熟的規則觸發。預設的 hunt 車道跑全部生效的規則，結果只當建議。"
             : "The v3.5.0 release introduced detection lanes: every rule declares a maturity, and whoever runs the rules decides how far to trust them. The enforce lane fires only the most mature rules. The default hunt lane runs every effective rule, as advisory. False-positive rates are reported per lane."}
         </p>
       </Section>

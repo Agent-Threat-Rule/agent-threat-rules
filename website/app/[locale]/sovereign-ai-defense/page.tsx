@@ -155,12 +155,6 @@ export default async function SovereignAIDefensePage({
               }
             />
           )}
-          <StatCell
-            label="FALSE POSITIVE"
-            value={zh ? "分車道" : "per lane"}
-            unit=""
-            note={zh ? "誤報率一條車道一條車道量" : "FP rates are measured lane by lane"}
-          />
         </div>
       </Reveal>
 
@@ -407,7 +401,7 @@ atr convert splunk --output ./atr-rules.spl`}</code>
               每條規則都走同一條公開、查得到的流程，
               <strong className="text-ink"> pull request → 自動安全閘 → 維護者審查 → 合併 → 發到 npm</strong>。
               PR 誰都能開，合不合併由維護者審過決定。
-              治理怎麼運作寫在 GOVERNANCE.md，每條規則都記了來源。
+              治理怎麼運作寫在 GOVERNANCE.md，每條規則都是公開的 YAML，有作者欄位和修訂紀錄。
               分類有問題，貢獻者都可以質疑、修正或擴充。
             </>
           ) : (
@@ -416,7 +410,7 @@ atr convert splunk --output ./atr-rules.spl`}</code>
               public process,
               <strong className="text-ink"> pull request → automated safety gate → maintainer review → merge → npm publish</strong>.
               Anyone can open a pull request, and the maintainers review and merge it.
-              How governance works is written in GOVERNANCE.md, and every rule records where it came from.
+              How governance works is written in GOVERNANCE.md, and every rule is public YAML with an author field and a revision history.
               Any contributor can challenge, correct or extend the taxonomy.
             </>
           )}
@@ -497,8 +491,8 @@ atr convert splunk --output ./atr-rules.spl`}</code>
             num="PROPERTY 01"
             head={zh ? "可稽核" : "Auditable"}
             body={zh
-              ? "每條規則都是公開的 YAML，記了來源。採用者可以逐條檢視偵測邏輯，不用信任任何黑盒。"
-              : "Every rule is public YAML with provenance metadata. Adopters can inspect the detection logic rule by rule, with no black box to trust."}
+              ? "每條規則都是公開的 YAML，有作者欄位和修訂紀錄。採用者可以逐條檢視偵測邏輯，不用信任任何黑盒。"
+              : "Every rule is public YAML with an author field and a revision history. Adopters can inspect the detection logic rule by rule, with no black box to trust."}
           />
           <ConditionCard
             num="PROPERTY 02"

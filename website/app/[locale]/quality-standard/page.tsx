@@ -102,8 +102,8 @@ const MATURITY_LEVELS = [
     label: "stable",
     gate: "Wild-validated (1,000+ samples) · FP rate ≤ 0.5% · human-verified provenance · ≥3 evasion tests",
     gateZh: "通過野外驗證（1,000 筆以上樣本）· 誤報率 ≤ 0.5% · 來源經人工確認 · 至少 3 個繞過測試",
-    deploy: "Block in production",
-    deployZh: "可在正式環境封鎖",
+    deploy: "Candidate for blocking; run it on your own traffic first",
+    deployZh: "可以考慮拿來擋，先在自己的流量上跑過",
   },
   {
     label: "deprecated",
@@ -122,9 +122,9 @@ const LANES = [
     admits: "stable + confirm only · FP rate pending re-measurement",
     admitsZh: "僅 stable + confirm · 誤報率待重測",
     detail:
-      "Admits only the most mature, human-confirmed rules. The precision is bought by giving up recall — a deliberate tradeoff, stated openly, for anyone who blocks in production. The false-positive rate previously published for this lane is withdrawn: the benign corpus it was measured on was found to contain real jailbreak samples, so no figure is quoted until the re-measurement lands.",
+      "Admits only rules whose maturity is stable. The precision is bought by giving up recall — a deliberate tradeoff, stated openly, for anyone who blocks in production. The false-positive rate previously published for this lane is withdrawn: the benign corpus it was measured on was found to contain real jailbreak samples, so no figure is quoted until the re-measurement lands.",
     detailZh:
-      "只放行最成熟、經人工確認的規則。要換到精確度，就得犧牲召回率。這是刻意的取捨，擺在明處，讓要在生產環境封鎖的人自己選。這條車道原先公布的誤報率已經撤回：量測用的良性語料後來被發現混入真實的越獄樣本，重測完成前不引用任何數字。",
+      "只放行成熟度為 stable 的規則。要換到精確度，就得犧牲召回率。這是刻意的取捨，擺在明處，讓要在生產環境封鎖的人自己選。這條車道原先公布的誤報率已經撤回：量測用的良性語料後來被發現混入真實的越獄樣本，重測完成前不引用任何數字。",
   },
   {
     lane: "alert",

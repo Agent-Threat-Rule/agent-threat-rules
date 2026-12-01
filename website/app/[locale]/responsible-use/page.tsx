@@ -84,8 +84,8 @@ export default async function ResponsibleUsePage({
             {
               title: zh ? "標準映射與合規文件" : "Standards mapping and compliance documentation",
               desc: zh
-                ? "每條 ATR 規則都標了它對到 OWASP、MITRE ATLAS、NIST AI RMF、EU AI Act、ISO 42001 的哪幾條，寫合規文件時可以拿來當索引。這些對應是 ATR 自己標的，框架那邊沒有審過，其中一部分已知有錯、正在重做，所以先別直接當成稽核證據。"
-                : "Every ATR rule carries crosswalks to OWASP, MITRE ATLAS, NIST AI RMF, EU AI Act and ISO 42001, which you can use as an index when writing compliance documentation. ATR wrote these mappings and the framework owners have not reviewed them. Some are known to be wrong and are being redone, so do not use them as audit evidence yet.",
+                ? "每條 ATR 規則都標了它對到 OWASP、MITRE ATLAS、NIST AI RMF、EU AI Act、ISO 42001 的哪幾條，寫合規文件時可以拿來當索引。這些對應是 ATR 自己標的，請當參考，不要當成稽核證據。"
+                : "Every ATR rule carries crosswalks to OWASP, MITRE ATLAS, NIST AI RMF, EU AI Act and ISO 42001, which you can use as an index when writing compliance documentation. ATR wrote these mappings. Use them as a reference, not as audit evidence.",
             },
             {
               title: zh ? "研究與學術引用" : "Research and academic citation",

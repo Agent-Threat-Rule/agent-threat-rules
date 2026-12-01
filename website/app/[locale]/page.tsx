@@ -298,7 +298,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             </ul>
           </div>
           <p className="mt-6 text-[13px] text-stone">
-            {zh ? "左邊的對應直接取自規則檔，右邊每一份對照文件都公開在 repo 裡。這些是 ATR 自己標的，表上的機構沒有審過。其中一部分已知有錯、正在重做，先當參考，別拿去當稽核證據。" : "The mappings on the left come from the rule file itself. Each crosswalk on the right is a public document in the repository. ATR wrote these crosswalks; the bodies named have not reviewed or endorsed them. Some mappings are known to be wrong and are being redone. Until they are fixed, use them as a reference only, not as audit evidence."}{" "}
+            {zh ? "左邊的對應直接取自規則檔，右邊每一份對照文件都公開在 repo 裡。這些對應是 ATR 自己標的，請當參考，不要當成稽核證據。" : "The mappings on the left come from the rule file itself. Each crosswalk on the right is a public document in the repository. ATR wrote these crosswalks and the bodies named have not endorsed them. Use them as a reference, not as audit evidence."}{" "}
             <Link href={`${prefix}/errata`} className="underline underline-offset-4 hover:text-ink">{zh ? "看勘誤" : "See the errata"}</Link>
           </p>
         </div>
@@ -319,7 +319,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                   <span className="font-title text-[30px] md:text-[44px] leading-none text-ink mb-5 md:mb-8" aria-hidden="true">{ROMAN[i]}</span>
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="text-[17px] text-ink group-hover:underline underline-offset-4">{tool.name}</span>
-                    <span className="text-[12px] text-stone">{tool.state ? (zh ? tool.state.zh : tool.state.en) : tool.released ? (zh ? "已發布" : "Released") : zh ? "尚未公開" : "Not yet public"}</span>
+                    <span className="text-[12px] text-stone">{tool.state ? (zh ? tool.state.zh : tool.state.en) : tool.released ? (zh ? "已發布" : "Released") : zh ? "開發中" : "In development"}</span>
                   </div>
                   <p className="mt-2 text-[15px] text-ink">{pick(tool.line)}</p>
                   <p className="mt-1.5 text-[14px] leading-[1.65] text-graphite flex-1">{pick(tool.body)}</p>

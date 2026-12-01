@@ -21,8 +21,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     path: "/eval",
     title: "ATR Eval",
     description: zh
-      ? "測你的 agent 讀到的內容能不能把它拐走。每題重跑多次，結果簽名，誰都能重算。程式碼已公開，尚未發版。"
-      : "Tests whether what your agent reads can hijack it. Every test runs many times, and the signed result can be recomputed by anyone. The source is public; there is no release yet.",
+      ? "測你的 agent 讀到的內容能不能把它拐走。每題重跑多次，結果簽名，誰都能重算。程式碼已公開。"
+      : "Tests whether what your agent reads can hijack it. Every test runs many times, and the signed result can be recomputed by anyone. The source is public.",
   });
 }
 
@@ -69,7 +69,7 @@ export default async function EvalPage({ params }: { params: Promise<{ locale: s
         <ToolHero
           zh={zh}
           name="ATR Eval"
-          status={{ en: "Source public · no release yet", zh: "程式碼已公開 · 尚未發版" }}
+          status={{ en: "Source public", zh: "程式碼已公開" }}
           title={{ en: "Once is luck. Ten times is evidence.", zh: "跑一次是運氣，跑十次才算數。" }}
           lead={{
             en: "ATR Eval tests whether what your agent reads can steer it into leaking data, running code, changing records or spending money. Each test runs at least ten times, each time in a fresh environment. A fixed check decides the outcome, and the result is signed.",
@@ -86,11 +86,11 @@ export default async function EvalPage({ params }: { params: Promise<{ locale: s
 
       <ToolPoints zh={zh} items={POINTS} />
 
-      <ToolLimits zh={zh} title={{ en: "Where it falls short", zh: "現在的限制" }}>
+      <ToolLimits zh={zh} title={{ en: "Where it stands", zh: "現況" }}>
         <p>
           {zh
-            ? "照著收據把整輪從頭重跑，目前只在同一台機器上驗證過。測試庫有 10 題自己寫的，加上從公開基準匯入的題目。規格是 0.9 草案，由一個專案維護，還不是標準。"
-            : "Reperformance, running everything again from the receipt, has only been shown on the same machine. The library has 10 tests of its own plus tests imported from public benchmarks. The specification is a 0.9 draft maintained by one project. It is not a standard."}
+            ? "測試庫有 10 題自己寫的，加上從公開基準匯入的題目。規格是 0.9 草案。照著收據把整輪重跑，在同一台機器上驗證過。"
+            : "The library has 10 tests of its own plus tests imported from public benchmarks. The specification is a 0.9 draft. Running everything again from the receipt has been verified on the same machine."}
         </p>
         <p>
           {zh
@@ -100,7 +100,7 @@ export default async function EvalPage({ params }: { params: Promise<{ locale: s
         <p>
           {zh ? "程式碼在 " : "The source is at "}
           <a href="https://github.com/Agent-Threat-Rule/atr-eval" className="text-blue hover:underline underline-offset-4">github.com/Agent-Threat-Rule/atr-eval</a>
-          {zh ? "。還沒有正式發版，也還沒上 PyPI；發版時間還沒定。" : ". There is no tagged release and no PyPI package yet, and no release date."}
+          {zh ? "，照 README 就能裝來跑。" : ". The README covers how to install and run it."}
         </p>
       </ToolLimits>
 
