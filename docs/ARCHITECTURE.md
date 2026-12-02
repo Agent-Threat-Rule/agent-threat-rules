@@ -168,7 +168,11 @@ many rules it left out; `atr scan --json` prints that count, so a rule that did
 not run is not read as a clean result. A definition defines a tool and calls
 none: on 710 benign definitions from 45 MCP servers, rules written to judge a
 call (its name and arguments) were behind 54 of the 58 hunt-lane flags
-(`data/measurements/mcp-tools-list-benign/`). ATR-SPEC-v1
+(`data/measurements/mcp-tools-list-benign/`). One signal does need the whole
+document: `atr scan` also flags a description that calls a tool absent from
+that document's tool names (`src/cli/undefined-tool-calls.ts`). It is attached
+to the tool event as a synthetic match, and is limited to the hunt and alert
+lanes until it has been measured on more real servers (#862). ATR-SPEC-v1
 §5.1 maps an `mcp_exchange` event to `mcp_exchange` rules only; the reference
 engine admits every rule on it, and this scope narrows that for tool
 definitions, as §5.2's scan-target filtering does for SKILL.md and runtime

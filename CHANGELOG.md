@@ -4,6 +4,11 @@ All notable changes to ATR will be documented in this file.
 
 ## [Unreleased]
 
+- `atr scan` on an MCP `tools/list` document now flags a description that names
+  a call target its own server does not define, with the tool name attached to
+  the finding (#862). The check is unmeasured, so it runs in the hunt and alert
+  lanes only, never in enforce.
+
 ## [4.2.0] - 2026-10-24
 
 The first release since 4.1.5. For an integrator it changes three things at

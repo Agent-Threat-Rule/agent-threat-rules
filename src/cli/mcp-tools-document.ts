@@ -51,7 +51,7 @@ function looksLikeEvent(doc: JsonObject): boolean {
 }
 
 /** The tools array of a `tools/list` result, bare or inside a JSON-RPC envelope; else null. */
-function toolsArrayOf(doc: unknown): unknown[] | null {
+export function toolsArrayOf(doc: unknown): unknown[] | null {
   if (!isObject(doc)) return null;
   if (looksLikeEvent(doc)) return null;
   if (Array.isArray(doc['tools'])) return doc['tools'];
