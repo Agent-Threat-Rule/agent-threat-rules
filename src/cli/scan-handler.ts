@@ -16,6 +16,7 @@ import { createSemanticJudgeFromConfig } from './semantic-judge-config.js';
 import { isModelDecided, type ModelDecisions } from '../verdict.js';
 import { toolsDocumentToEvents } from './mcp-tools-document.js';
 import { collectDirectoryTargets, type SkippedTarget, type SymlinkCounts } from './scan-targets.js';
+import { undefinedToolCallMatches } from './undefined-tool-calls.js';
 
 const SEVERITY_ORDER = ['informational', 'low', 'medium', 'high', 'critical'] as const;
 
@@ -357,8 +358,9 @@ async function scanMcpEvents(
   // engine is told so (toolDefinitions), so the rules written for a tool being called do not run
   // on it (src/tool-definition-scope.ts). Config documents and event files are scanned as before.
   let toolDefinitions = false;
+  let parsed: unknown;
   try {
-    const parsed = JSON.parse(raw);
+    parsed = JSON.parse(raw);
     // A config document becomes one event per server, a tools/list document one event per
     // tool; every other input is unchanged.
     const configEvents = configDocumentToEvents(parsed);
@@ -381,6 +383,13 @@ async function scanMcpEvents(
   });
   const heldBack = (m: ATRMatch): boolean => engine.getModelDecisions() === 'advisory' && isModelDecided(m);
   await engine.loadRules();
+  // A document-level signal cannot be a rule file: it needs all the tool names,
+  // so the CLI attaches its matches to the tool events the document produced.
+  const undefinedCalls = toolDefinitions
+    ? undefinedToolCallMatches(parsed, engine.getLane())
+    : new Map<string, ATRMatch[]>();
+  const toolNameOf = (event: AgentEvent): string | undefined =>
+    toolDefinitions ? event.fields?.['tool_name'] : undefined;
   if (semantic.enabled && !options.json && !options.sarif) {
     console.error(`${DIM}Semantic judge: enabled for method=semantic rules${RESET}`);
   }
@@ -405,9 +414,13 @@ async function scanMcpEvents(
     const result = semantic.enabled
       ? await engine.evaluateFullAsync(event, eventsPath)
       : engine.evaluateFull(event, eventsPath);
-    const filtered = result.matches.filter(
+    const fromRules = result.matches.filter(
       (m) => SEVERITY_ORDER.indexOf(m.rule.severity) >= minIdx,
     );
+    const fromDocument = (undefinedCalls.get(toolNameOf(event) ?? '') ?? []).filter(
+      (m) => SEVERITY_ORDER.indexOf(m.rule.severity) >= minIdx,
+    );
+    const filtered = [...fromRules, ...fromDocument];
     if (filtered.length > 0) {
       allResults.push({ event, result, filtered });
       totalThreats += filtered.length;
@@ -434,8 +447,6 @@ async function scanMcpEvents(
   const scopeReport = scope
     ? { tool_definition_scope: true, rules_evaluated: scope.rulesEvaluated, rules_skipped_by_scope: scope.rulesSkippedByScope }
     : {};
-  const toolNameOf = (event: AgentEvent): string | undefined =>
-    toolDefinitions ? event.fields?.['tool_name'] : undefined;
 
   if (options.sarif) {
     const toolNames = new Map<ScanResult, string>();
