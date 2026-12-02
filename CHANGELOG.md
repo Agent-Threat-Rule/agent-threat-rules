@@ -23,6 +23,11 @@ All notable changes to ATR will be documented in this file.
 
 ### Added
 
+- `atr scan` on an MCP `tools/list` document now flags a description that names
+  a call target its own server does not define, with the tool name attached to
+  the finding (#862). The check is unmeasured, so it runs in the hunt and alert
+  lanes only, never in enforce.
+
 - **Two rules from agent-related CVEs published after 2026-10-22** (#869).
   ATR-2026-02877 matches a PostScript or EPS payload inside an image data URL
   labelled as a raster type (CVE-2026-115915, vLLM). ATR-2026-02878 matches an
