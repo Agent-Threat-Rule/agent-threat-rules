@@ -255,7 +255,6 @@ export function resolveGuardFlow(
       hostName: 'claude-code',
       enforcing: blocking,
       recordWithoutRules: always,
-      // The guard's own memory: a call that touches these is a call against the guard.
       // The guard's own memory and program: a call that touches these is a call against the guard.
       context: {
         guard: { stateDirs: [store.dir, dirname(decisionLog.path), store.fallbackJournalDir], programPaths: programPaths.flatMap(symlinkChain), readFile: readSmallFile },
