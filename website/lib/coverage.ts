@@ -7,8 +7,15 @@ export interface OwaspMapping {
   category: string;
   id: string;
   ruleCount: number;
-  status: "STRONG" | "MODERATE" | "PARTIAL" | "GAP";
+  status: "STRONG" | "MODERATE" | "LIMITED" | "PARTIAL" | "GAP";
   rules: string[];
+}
+
+/** When and from what the OWASP Agentic counts were generated, as the mapping file records it. */
+export interface AgenticSource {
+  generatedAt: string;
+  atrVersion: string;
+  ruleFiles: number;
 }
 
 export interface SafeMcpMapping {
@@ -17,35 +24,43 @@ export interface SafeMcpMapping {
   ruleIds: string[];
 }
 
-function parseOwaspAgentic(): OwaspMapping[] {
+interface AgenticMappingFile {
+  generated_at?: string;
+  atr_version?: string;
+  total_rules_in_repo?: number;
+  categories?: ReadonlyArray<{
+    key?: string;
+    title?: string;
+    rule_count?: number;
+    strength?: string;
+    rules?: ReadonlyArray<{ id?: string }>;
+  }>;
+}
+
+/**
+ * OWASP Agentic Top 10 counts, read from docs/owasp-agentic-mapping.json.
+ * scripts/generate-owasp-mapping.ts writes that file and
+ * docs/OWASP-AGENTIC-MAPPING.md in one run from the tags in rules/**\/*.yaml,
+ * so this table and the crosswalk page at /docs/crosswalks/owasp-agentic-top-10
+ * always show the same numbers. docs/OWASP-MAPPING.md is the superseded
+ * v1.0.0 snapshot (108 rules) and is no longer read.
+ */
+function parseOwaspAgentic(): { rows: OwaspMapping[]; source: AgenticSource | null } {
   try {
-    const content = readFileSync(join(DOCS_DIR, "OWASP-MAPPING.md"), "utf-8");
-    const results: OwaspMapping[] = [];
-
-    const sectionRegex = /### (ASI\d+): (.+?) \((\d+) rules?\) — (\w+)/g;
-    let match;
-    while ((match = sectionRegex.exec(content)) !== null) {
-      const id = match[1];
-      const category = match[2];
-      const ruleCount = parseInt(match[3], 10);
-      const status = match[4] as OwaspMapping["status"];
-
-      const ruleIds: string[] = [];
-      const ruleRegex = /\| (ATR-2026-\d+) \|/g;
-      const sectionStart = match.index;
-      const nextSection = content.indexOf("### ", sectionStart + 1);
-      const sectionText = content.slice(sectionStart, nextSection === -1 ? undefined : nextSection);
-      let ruleMatch;
-      while ((ruleMatch = ruleRegex.exec(sectionText)) !== null) {
-        ruleIds.push(ruleMatch[1]);
-      }
-
-      results.push({ category, id, ruleCount, status, rules: ruleIds });
-    }
-
-    return results;
-  } catch {
-    return [];
+    const parsed = JSON.parse(readFileSync(join(DOCS_DIR, "owasp-agentic-mapping.json"), "utf-8")) as AgenticMappingFile;
+    const rows = (parsed.categories ?? []).flatMap((c) => {
+      if (typeof c.key !== "string" || typeof c.title !== "string" || typeof c.rule_count !== "number") return [];
+      const rules = (c.rules ?? []).flatMap((r) => (typeof r.id === "string" ? [r.id] : []));
+      return [{ category: c.title, id: c.key, ruleCount: c.rule_count, status: (c.strength ?? "GAP") as OwaspMapping["status"], rules }];
+    });
+    const source =
+      typeof parsed.generated_at === "string" && typeof parsed.atr_version === "string" && typeof parsed.total_rules_in_repo === "number"
+        ? { generatedAt: parsed.generated_at, atrVersion: parsed.atr_version, ruleFiles: parsed.total_rules_in_repo }
+        : null;
+    return { rows, source };
+  } catch (err) {
+    console.error("[coverage] could not read docs/owasp-agentic-mapping.json:", err);
+    return { rows: [], source: null };
   }
 }
 
@@ -74,6 +89,7 @@ function parseOwaspAst10(): OwaspMapping[] {
 
 export interface CoverageData {
   owaspAgentic: OwaspMapping[];
+  owaspAgenticSource: AgenticSource | null;
   owaspAst10: OwaspMapping[];
   owaspAgenticTotal: number;
   owaspAgenticCovered: number;
@@ -82,11 +98,12 @@ export interface CoverageData {
 }
 
 export function loadCoverageData(): CoverageData {
-  const owaspAgentic = parseOwaspAgentic();
+  const { rows: owaspAgentic, source: owaspAgenticSource } = parseOwaspAgentic();
   const owaspAst10 = parseOwaspAst10();
 
   return {
     owaspAgentic,
+    owaspAgenticSource,
     owaspAst10,
     owaspAgenticTotal: 10,
     owaspAgenticCovered: owaspAgentic.filter((m) => m.ruleCount > 0).length || 10,

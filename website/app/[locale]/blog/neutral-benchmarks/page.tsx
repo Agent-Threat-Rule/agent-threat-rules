@@ -60,62 +60,47 @@ export default async function NeutralBenchmarksPostPage({
       {zh ? (
         <article className="text-[15px] text-graphite leading-[1.9] space-y-5">
           <p>
-            一個偵測標準,可信度就等於它背後那些數字——而自己發布的數字,是最容易灌水的一種。
-            所以我們反過來做:拿 Agent Threat Rules(ATR)去跑兩個我們沒有參與製作的獨立開放
-            benchmark,用它們自己的 harness,把結果原樣公開——包括 ATR 表現差的地方。
-          </p>
-          <p>
-            用兩個 benchmark,是因為它們量的是兩件不同的事。
+            自己量自己，數字很容易往好看的方向偏。比較站得住的做法，是拿別人做的 benchmark、
+            用對方的 harness 來量。agent 安全現在有兩個開放的 benchmark，OpenGuardrails 和
+            OASB，都不是 ATR 做的。兩個量的東西不一樣，這篇講差在哪。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">OpenGuardrails:runtime 偵測</h2>
+          <h2 className="font-display text-xl font-bold text-ink pt-4">OpenGuardrails 量 runtime 偵測</h2>
           <p>
-            OpenGuardrails 的 benchmark 用一批共用的 agent runtime 事件語料——prompt injection、
-            惡意命令、資料外洩、憑證洩漏——替偵測器打分,以 macro-F1 排名並帶 p95 延遲預算。這是
-            ATR 的主場:它是一套偵測 agent 即時輸入、輸出、工具呼叫與 MCP 交換中攻擊的規則標準。
-          </p>
-          <p>
-            把現行 ATR 規則集丟進 OpenGuardrails 的 harness,ATR 在 seed suite 的七個參考偵測器裡
-            <strong className="text-ink">排第一</strong>——贏過 config 加 LLM 的組合偵測器——而且對
-            benign 語料<strong className="text-ink">零誤報</strong>。它在惡意命令與資料外洩最強;
-            最弱的一條是改寫過的自然語言注入,那正是純 pattern 層的已知極限,也正是語意層能補的地方。
+            OpenGuardrails 準備了一批 agent 在 runtime 會遇到的事件，有 prompt injection、
+            惡意命令、資料外洩和憑證洩漏，讓各家偵測器去判。排名看 macro-F1，另外有 p95
+            延遲的預算，太慢也不行。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">OASB:靜態 skill 與套件掃描</h2>
+          <h2 className="font-display text-xl font-bold text-ink pt-4">OASB 量靜態的 skill 與套件掃描</h2>
           <p>
-            Open Agent Security Benchmark(OASB)量的是另一件事:對一批標記過的 skill 與套件
-            工件——agent 會安裝的靜態原始碼——做偵測,裡面有三千八百多個良性樣本、數百個惡意樣本。
-          </p>
-          <p>
-            這裡的結果是兩面的,值得直說。對全部 3,881 個良性 skill,ATR 觸發了
-            <strong className="text-ink">零誤報</strong>——是那張榜上所有掃描器裡誤報率最低的,
-            比專門做靜態掃描的工具還低。但它的 recall 很低:惡意 skill 工件大約每五個抓到一個。
-          </p>
-          <p>
-            這個落差不是 bug,我們也不會替它擦脂抹粉。ATR 偵測的是 runtime 的 agent 行為,它不是
-            原始碼掃描器或套件掃描器,而 OASB 裡多數惡意工件是靜態的供應鏈 pattern——寫死在
-            manifest 裡的持久化、埋在程式碼中稍後才執行的外洩邏輯——這些是一個 runtime 偵測器在
-            執行前本來就看不到的。在這個語料上,AST 型的靜態掃描器 recall 贏 ATR 是應該的,因為那
-            就是它們生來要做的。
+            Open Agent Security Benchmark（OASB）測的是 agent 會裝進來的東西，也就是 skill
+            和套件的原始碼。語料裡每一份都標好了良性或惡意。惡意的那些，很多是寫在程式碼裡的
+            供應鏈手法，像寫死在 manifest 裡的持久化，或是埋在程式裡、晚一點才執行的外洩邏輯。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">我們的結論</h2>
+          <h2 className="font-display text-xl font-bold text-ink pt-4">ATR 落在哪一邊</h2>
           <p>
-            ATR 是一個精準的 runtime 偵測層,不是靜態套件掃描器,而這兩個 benchmark 從相反方向
-            都這麼說。它被設計來運作的地方——即時 agent 流量——它領先;它不擅長的地方——靜態供應鏈
-            原始碼——它誠實、安靜、覆蓋低。貫穿兩者的那條線是精準度:跨兩個 benchmark、數千個
-            良性輸入,它一次都沒亂叫。
+            ATR 的規則幾乎都是 regex，比對的是文字，像 prompt、工具回應、SKILL.md 和 MCP
+            工具說明。攻擊指令只要寫在文字裡，規則就抓得到。要把程式碼讀懂、追資料怎麼流才
+            看得出來的行為，是 AST 型靜態掃描器的工作。
           </p>
           <p>
-            對任何在做 agent 安全的人,實務上的讀法是:runtime 發生的事,用一個 runtime 偵測標準;
-            供應鏈裡出貨的東西,配一個原始碼與套件掃描器;不要相信任何宣稱一個層就把兩件事都做掉
-            的東西。縱深防禦在這裡不是口號,是 benchmark 量得出來的。
+            所以 OpenGuardrails 量的正是 ATR 設計來做的事。OASB 量的大半是另一層的工作，
+            那一層該交給原始碼和套件掃描器。
           </p>
+
+          <h2 className="font-display text-xl font-bold text-ink pt-4">想看數字</h2>
           <p>
-            我們公開的是我們跑到的數字,不是我們希望看到的數字。只有這種數字,值得站在後面。
+            ATR 有量測檔的數字都放在 research 頁，每一個都標了語料、ATR 版本、量測日期和
+            車道。hunt 車道是引擎預設，載入所有成熟度的規則。enforce 車道只載入 stable
+            規則，要開封鎖就用這一條。
           </p>
-          <p className="text-sm text-stone">
-            {"附註(2026-10-16):這兩次都是一次性的執行,沒有記錄在 data/measurements/ 裡,所以當時用的是哪個偵測 lane 沒有紀錄,也無法從這個 repo 重現。本站其他的召回率都標明 lane:hunt lane 是引擎預設、載入所有成熟度的規則;enforce lane 只載入 stable 規則,是開封鎖時用的 lane。"}
+
+          <h2 className="font-display text-xl font-bold text-ink pt-4">實務上怎麼搭</h2>
+          <p>
+            runtime 發生的事，用 runtime 的偵測規則去看。供應鏈送進來的原始碼和套件，再配一個
+            原始碼與套件掃描器。兩層看的東西不同，少一層就少看一半。
           </p>
 
           <h2 className="font-display text-xl font-bold text-ink pt-4">來源</h2>
@@ -126,82 +111,60 @@ export default async function NeutralBenchmarksPostPage({
             <li>
               <a href="https://github.com/opena2a-org/oasb" target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-mist hover:decoration-ink">Open Agent Security Benchmark (OASB)</a>
             </li>
+            <li>
+              <Link href={`/${locale}/research`} className="text-ink underline decoration-mist hover:decoration-ink">research 頁的 benchmark 數字</Link>
+            </li>
           </ul>
         </article>
       ) : (
         <article className="text-[15px] text-graphite leading-[1.9] space-y-5">
           <p>
-            A detection standard is only as trustworthy as the numbers behind it — and self-published
-            numbers are the easiest kind to game. So we did the opposite: we ran Agent Threat Rules
-            (ATR) through two independent, open agent-security benchmarks we did not build, using their
-            own harnesses, and we&apos;re publishing the results as they came out — including where ATR
-            is weak.
-          </p>
-          <p>Two benchmarks, because they measure two different things.</p>
-
-          <h2 className="font-display text-xl font-bold text-ink pt-4">OpenGuardrails: runtime detection</h2>
-          <p>
-            The OpenGuardrails benchmark scores detectors on a shared corpus of agent runtime events —
-            prompt injection, malicious commands, data exfiltration, secret leakage — and ranks them by
-            macro-F1 with a p95-latency budget. This is ATR&apos;s home turf: it is a rule standard for
-            detecting attacks in an agent&apos;s live input, output, tool calls, and MCP exchanges.
-          </p>
-          <p>
-            Running the current ATR rule set through the OpenGuardrails harness, ATR placed{" "}
-            <strong className="text-ink">first</strong> among the seven reference detectors in the seed
-            suite — ahead of the composed config-plus-LLM detector — with{" "}
-            <strong className="text-ink">zero false positives</strong> on the benign set. It was
-            strongest on malicious-command and data-exfiltration detection, and its weakest lane,
-            paraphrased natural-language injection, is exactly where a pure pattern layer has known
-            limits and where a semantic layer helps.
+            Numbers a project measures on itself tend to flatter it. It is sounder to measure with
+            a benchmark someone else built, using its harness.
+            Agent security has two open benchmarks that ATR did not build, OpenGuardrails and OASB.
+            They measure two different things, and this post lays out the difference.
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">OASB: static skill and package scanning</h2>
+          <h2 className="font-display text-xl font-bold text-ink pt-4">OpenGuardrails measures runtime detection</h2>
           <p>
-            The Open Agent Security Benchmark (OASB) measures something different: detection over a
-            labeled corpus of skill and package artifacts — the static source an agent would install —
-            with over 3,800 benign samples and a few hundred malicious ones.
-          </p>
-          <p>
-            Here the result is two-sided, and worth stating plainly. Across every one of the 3,881
-            benign skills, ATR raised <strong className="text-ink">zero false positives</strong> — the
-            lowest false-positive rate of any scanner on that board, better than the purpose-built
-            static scanners. But its recall was low: it caught roughly one in five of the malicious
-            skill artifacts.
-          </p>
-          <p>
-            That gap is not a bug, and we are not going to dress it up. ATR detects agent behavior at
-            runtime. It is not a source-code or package scanner, and most of the malicious artifacts in
-            OASB are static supply-chain patterns — persistence baked into a manifest, exfiltration
-            logic in code that only runs later — that a runtime detector is not designed to find before
-            execution. On this corpus the AST-based static scanners rightly beat ATR on recall, because
-            that is what they are built for.
+            The OpenGuardrails benchmark scores detectors on a shared corpus of agent runtime events,
+            covering prompt injection, malicious commands, data exfiltration and secret leakage. It
+            ranks them by macro-F1 and sets a p95-latency budget, so a slow detector loses too.
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">What we take from it</h2>
+          <h2 className="font-display text-xl font-bold text-ink pt-4">OASB measures static skill and package scanning</h2>
           <p>
-            ATR is a precise runtime detection layer, not a static package scanner, and the two
-            benchmarks say so in opposite directions. Where ATR is designed to work — live agent
-            traffic — it leads. Where it isn&apos;t — static supply-chain source — it is honest, quiet,
-            and low-coverage. The through-line across both is precision: on thousands of benign inputs
-            across both benchmarks, it did not cry wolf once.
+            The Open Agent Security Benchmark (OASB) tests what an agent installs: the source of
+            skills and packages, each labeled benign or malicious. Many of the malicious samples are
+            supply-chain techniques written in source code, such as persistence baked into a manifest
+            or exfiltration logic that only runs later.
+          </p>
+
+          <h2 className="font-display text-xl font-bold text-ink pt-4">Where ATR sits</h2>
+          <p>
+            Almost all ATR rules are regex. They match text: prompts, tool responses, SKILL.md files
+            and MCP tool descriptions. A rule catches an attack instruction written in text. Behavior
+            you can only see by reading the code and following its data flow is the job of an
+            AST-based static scanner.
           </p>
           <p>
-            The practical read for anyone building agent security: use a runtime detection standard for
-            what happens at runtime, pair it with a source and package scanner for what ships in the
-            supply chain, and don&apos;t trust any single layer that claims to do both. Defense in depth
-            is not a slogan here; the benchmarks make it measurable.
+            So OpenGuardrails measures what ATR is designed to do. OASB mostly measures the work of
+            another layer, the one that belongs to source and package scanners.
           </p>
+
+          <h2 className="font-display text-xl font-bold text-ink pt-4">Where the numbers are</h2>
           <p>
-            We&apos;re publishing the numbers we got, not the numbers we wish we had. That is the only
-            kind worth standing behind.
+            Every ATR figure that has a measurement file is on the research page, each with its
+            corpus, ATR version, measurement date and lane. The hunt lane is the engine default and
+            loads rules of every maturity. The enforce lane loads stable rules only and is the one to
+            run with blocking on.
           </p>
-          <p className="text-sm text-stone">
-            Note (2026-10-16): both runs were one-off and are not recorded in data/measurements/, so the
-            detection lane they used is not on record and they cannot be reproduced from this
-            repository. Every other recall on this site names its lane: the hunt lane is the engine
-            default and loads every rule maturity; the enforce lane, the one to run with blocking on,
-            loads only stable rules.
+
+          <h2 className="font-display text-xl font-bold text-ink pt-4">How to combine them</h2>
+          <p>
+            Use runtime detection rules for what happens at runtime. Pair them with a source and
+            package scanner for the code and packages that arrive through the supply chain. The two
+            layers look at different things. If you run only one, you miss what the other sees.
           </p>
 
           <h2 className="font-display text-xl font-bold text-ink pt-4">Sources</h2>
@@ -211,6 +174,9 @@ export default async function NeutralBenchmarksPostPage({
             </li>
             <li>
               <a href="https://github.com/opena2a-org/oasb" target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-mist hover:decoration-ink">Open Agent Security Benchmark (OASB)</a>
+            </li>
+            <li>
+              <Link href={`/${locale}/research`} className="text-ink underline decoration-mist hover:decoration-ink">ATR benchmark figures on the research page</Link>
             </li>
           </ul>
         </article>

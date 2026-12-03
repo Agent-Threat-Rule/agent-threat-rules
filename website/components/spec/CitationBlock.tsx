@@ -45,13 +45,12 @@ export function CitationBlock({ locale, meta }: CitationBlockProps) {
   author = {Lin, Kuan-Hsin and {ATR Community}},
   year   = {${year}},
   version = {${meta.specVersion}},
-  doi    = {${meta.doi}},
   url    = {${meta.canonicalUrl}},
   note   = {Specification version ${meta.specVersion}. Reference implementation: agent-threat-rules ${meta.packageVersion} (${meta.packageSource}). MIT license}
 }`,
-    APA: `Lin, K.-H., & ATR Community. (${year}). ${title} (${versions}) [Computer software]. ${meta.canonicalUrl}. https://doi.org/${meta.doi}`,
-    IEEE: `K.-H. Lin and ATR Community, "${title}," ${versions}, ${year}. [Online]. Available: ${meta.canonicalUrl}. DOI: ${meta.doi}.`,
-    Chicago: `Lin, Kuan-Hsin, and ATR Community. ${year}. "${title}." ${versions}. Accessed via ${meta.canonicalUrl}. https://doi.org/${meta.doi}.`,
+    APA: `Lin, K.-H., & ATR Community. (${year}). ${title} (${versions}) [Computer software]. ${meta.canonicalUrl}`,
+    IEEE: `K.-H. Lin and ATR Community, "${title}," ${versions}, ${year}. [Online]. Available: ${meta.canonicalUrl}.`,
+    Chicago: `Lin, Kuan-Hsin, and ATR Community. ${year}. "${title}." ${versions}. Accessed via ${meta.canonicalUrl}.`,
   };
 
   return (
@@ -84,7 +83,7 @@ export function CitationBlock({ locale, meta }: CitationBlockProps) {
         {citations[tab]}
       </pre>
       <p className="spec-meta mt-3">
-        DOI:{" "}
+        {locale === "zh" ? "論文 DOI：" : "Paper DOI: "}
         <a
           href={`https://doi.org/${meta.doi}`}
           target="_blank"

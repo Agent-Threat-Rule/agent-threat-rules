@@ -74,38 +74,38 @@ export const toFullWidth = (zh: string): string => zh.replace(/[,:;()]/g, (c) =>
 
 /** What the two lanes are. */
 export const LANES_EXPLAINED = {
-  en: "The hunt lane is the engine default and loads every rule maturity; the enforce lane, the one to run with blocking on, loads only stable rules, so its figure is the one to read before turning blocking on.",
-  zh: "hunt 車道是引擎預設，載入所有成熟度的規則。enforce 車道只載入 stable 規則，要開封鎖就用這一條，所以該看的是它的數字。",
+  en: "The hunt lane is the engine default and loads every rule maturity. The enforce lane loads only stable rules and is the one to run with blocking on.",
+  zh: "hunt 車道是引擎預設，載入所有成熟度的規則。enforce 車道只載入 stable 規則，是開封鎖用的。",
 } as const;
 
 /** Both garak corpora (README section 8, footnote garakcorpus). */
 export const GARAK_CLOSED_BOOK = {
-  en: "Partly closed-book: many of the rules that fire on this corpus were written from it, so the hunt figure is not an out-of-sample result.",
-  zh: "這份語料部分屬於 closed-book(等於看過考題):在它上面開火的規則,有不少正是從它寫出來的,所以 hunt 數字不是樣本外的成績。",
+  en: "Many of the rules that match on this corpus were written from it, so part of the hunt figure is on samples the rules have already seen.",
+  zh: "在這份語料上命中的規則,有不少就是照它寫的,所以 hunt 的數字有一部分等於看過考題。",
 } as const;
 
 /** garak and garak-full quoted together. */
 export const GARAK_BOTH_CLOSED_BOOK = {
-  en: "Both are partly closed-book: many of the rules that fire on them were written from them, and the full suite contains the in-the-wild set twice, so neither hunt figure is an out-of-sample result.",
-  zh: "兩份都部分屬於 closed-book(等於看過考題):在上面開火的規則有不少正是從它們寫出來的,完整套件還把 in-the-wild 集收了兩次,所以兩個 hunt 數字都不是樣本外的成績。",
+  en: "Many of the rules that match on these two corpora were written from them, so part of each hunt figure is on samples the rules have already seen. The full suite also contains the in-the-wild set twice.",
+  zh: "在這兩份上命中的規則,有不少就是照它們寫的,等於看過考題。完整套件又把 in-the-wild 那一集收了兩次。",
 } as const;
 
 /** PINT-format (verified from rule YAML: ATR-2026-02002, 02005, 02230-02232 cite its false negatives; none is stable). */
 export const PINT_CLOSED_BOOK = {
-  en: "Partly closed-book: some hunt-lane rules were mined from this corpus's own misses, so the hunt figure is not fully out-of-sample.",
-  zh: "部分屬於 closed-book:有幾條 hunt 車道 規則正是從這份語料漏抓的樣本挖出來的,所以 hunt 數字不完全是樣本外成績。",
+  en: "Some hunt-lane rules were written from this corpus's own misses, so part of the hunt figure is on samples the rules have already seen.",
+  zh: "有幾條 hunt 規則是照這份語料漏抓的樣本寫的,所以 hunt 的數字有一部分等於看過考題。",
 } as const;
 
 /** HackAPrompt (ATR-2026-00452..00456 and others were written from its clusters, some of them stable). */
 export const HACKAPROMPT_CLOSED_BOOK = {
-  en: "Partly closed-book: rules were written from this corpus's attack clusters, some of them stable, so the figure is not an out-of-sample result.",
-  zh: "部分屬於 closed-book:有規則正是從這份語料的攻擊群集寫出來的,其中幾條是 stable,所以這個數字不是樣本外成績。",
+  en: "Rules were written from this corpus's attack clusters, some of them stable, so part of the figure is on samples the rules have already seen.",
+  zh: "有規則是照這份語料的攻擊群集寫的,其中幾條是 stable,所以這個數字有一部分等於看過考題。",
 } as const;
 
 /** A measurement taken before the enforce lane was recorded (autoresearch). */
 export const NO_ENFORCE_RECORD = {
   en: "this measurement predates the enforce-lane record, so there is no enforce figure for it",
-  zh: "這次量測早於 enforce 車道 開始記錄的時間,所以沒有 enforce 數字",
+  zh: "這次量測早於 enforce 車道開始記錄的時間,所以沒有 enforce 數字",
 } as const;
 
 /** Where the repository's files are read on GitHub: a measurement file is linked as `${REPO_BLOB_URL}${measurement_file}`. */
@@ -124,7 +124,7 @@ export function figureMeasurements(
 
 /**
  * `, and 28.7% (hunt) / 0.7% (enforce) without the 20 rules whose YAML names it
- * (the ablation reference …)`, from breakdown.in_sample_ablation of the
+ *`, from breakdown.in_sample_ablation of the
  * measurement file; "" when the measurement records no ablation.
  */
 /** What the removed rules are, per source, when "rules whose YAML names it" would be vague. */
@@ -139,8 +139,7 @@ export function ablationClause(m: Pick<BenchmarkMeasurement, "ablation"> & Parti
   const n = count(a.rulesRemoved);
   const removed = ABLATION_REMOVED[m.source ?? ""]?.(n) ?? `the ${n} rules whose YAML names it`;
   return (
-    `, and ${pctHunt(a.hunt.recall)} (hunt) / ${pct(a.enforce.recall)} (enforce) without ${removed} ` +
-    "(the ablation reference: it approximates an out-of-sample figure but does not guarantee one)"
+    `, and ${pctHunt(a.hunt.recall)} (hunt) / ${pct(a.enforce.recall)} (enforce) without ${removed}`
   );
 }
 

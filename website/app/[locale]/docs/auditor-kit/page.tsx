@@ -121,7 +121,7 @@ export default async function AuditorKitPage({ params }: { params: Promise<{ loc
             <span className="font-data text-[12px] text-mist">{String(i + 1).padStart(2, "0")}</span>
             <div>
               <h2 className="text-[17px] text-ink">{pick(x.q)}</h2>
-              <dl className="mt-3 grid sm:grid-cols-[110px_1fr] gap-x-4 gap-y-2 text-[13.5px] leading-[1.6]">
+              <dl className="mt-3 grid sm:grid-cols-[110px_1fr] gap-x-4 gap-y-2 text-[14px] leading-[1.6]">
                 <dt className="text-stone">{zh ? "索取" : "Request"}</dt>
                 <dd className="text-graphite">{pick(x.request)}</dd>
                 <dt className="text-stone">{zh ? "驗證" : "Verify"}</dt>

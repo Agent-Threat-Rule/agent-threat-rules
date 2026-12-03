@@ -43,15 +43,15 @@ export default async function GovernancePage({
         </div>
       </Reveal>
       <Reveal delay={0.05}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.12] tracking-[-0.01em] font-medium text-ink mb-4">
+        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink mb-5">
           {zh ? "ATR 怎麼治理，都寫在公開紀錄裡。" : "Governance is on the public record."}
         </h1>
       </Reveal>
       <Reveal delay={0.1}>
-        <p className="text-base text-stone font-light max-w-[640px] leading-[1.8] mb-12">
+        <p className="text-base text-stone max-w-[640px] leading-[1.8] mb-12">
           {zh
-            ? "誰在維護、規則怎麼進來、spec 怎麼改、首席維護者有什麼利益衝突，全部寫在這一頁，也都能在 GitHub 上查。ATR 是 MIT 授權的開放標準，不隸屬任何公司。任何人都能檢查流程，標準才站得住腳，不用靠哪個權威背書。"
-            : "Who maintains ATR, how a rule gets in, how the spec changes, what conflicts the lead maintainer has: all of it is on this page, and all of it can be audited on GitHub. ATR is an MIT-licensed open standard, and no company owns it. A standard earns trust when anyone can audit its process. No authority has to vouch for it."}
+            ? "誰在維護、規則怎麼進來、spec 怎麼改、首席維護者有什麼利益衝突，全部寫在這一頁，也都能在 GitHub 上查。ATR 是 MIT 授權的開放標準，不隸屬任何公司。"
+            : "This page says who maintains ATR, how a rule gets in, how the spec changes and what conflicts the lead maintainer has. All of it can be checked on GitHub. ATR is an MIT-licensed open standard, and no company owns it."}
         </p>
       </Reveal>
 
@@ -76,8 +76,8 @@ export default async function GovernancePage({
               <div>
                 <p className="text-sm text-graphite leading-[1.7] mb-3">
                   {zh
-                    ? "ATR 的創辦人和主要維護者。負責設計規則品質門檻（RFC-001）、對外聯繫社群，也審查外部整合。GitHub：eeee2345（Adamthereal）。"
-                    : "Founder and main maintainer of ATR. Owns the RFC-001 quality bar, community outreach and the review of ecosystem integrations. GitHub: eeee2345 (Adamthereal)."}
+                    ? "ATR 的發起人，也是最後拍板的人。規則品質門檻（RFC-001）是他定的，對外聯繫和外部整合的審查也由他負責。GitHub：eeee2345（Adamthereal）。"
+                    : "Founder and lead maintainer of ATR. Owns the RFC-001 quality bar, community outreach and the review of ecosystem integrations. GitHub: eeee2345 (Adamthereal)."}
                 </p>
                 <a
                   href="mailto:adam@agentthreatrule.org"
@@ -91,8 +91,8 @@ export default async function GovernancePage({
           <div className="py-6 border-b border-fog">
             <p className="text-sm text-stone leading-[1.7]">
               {zh
-                ? "除了首席維護者，GitHub 上另有兩位維護者有寫入權限，還有一位協作者負責整理 issue。不過到目前為止，PR 的合併仍集中在首席維護者手上，這是接下來要分散的部分。招募更多維護者的條件寫在下面。路線圖上有一項是評估把標準託管給中立基金會，例如 Linux Foundation、OpenSSF 或同等級的組織；最終目標是成立技術指導委員會（TSC）。"
-                : "Besides the lead maintainer, two more maintainers have write access on GitHub, and one collaborator triages issues. Merging pull requests still rests with the lead maintainer, and spreading that out comes next. The criteria for more maintainers are below. Evaluating a transfer to a neutral foundation, such as the Linux Foundation, OpenSSF or an equivalent, is on the roadmap. The goal is a Technical Steering Committee."}
+                ? "現在有三個人在維護。Adam Lin 之外的兩位，也能在 GitHub 上審查和合併 PR。發版和安全通報由 Adam Lin 負責，每一項決定最後也由他拍板。技術指導委員會（TSC）目前兩位，都是維護者，章程另外留了產業和社群兩個外部席次。ATR 不是法人，經費放在財務託管機構 Open Source Collective。"
+                : "Three people maintain ATR. Besides Adam Lin, two others can review and merge pull requests on GitHub. Adam Lin handles releases and security reports, and he makes the final call on every decision. The Technical Steering Committee has two members today, both maintainers, and its charter also provides for an industry seat and a community seat. ATR is not a legal entity, and its funds are held by its fiscal host, Open Source Collective."}
             </p>
           </div>
         </div>
@@ -110,8 +110,8 @@ export default async function GovernancePage({
       <Reveal delay={0.05}>
         <p className="text-sm text-graphite leading-[1.7] max-w-[640px] mb-5">
           {zh
-            ? "第 5 道是人工審查，其餘五道由機器執行，每一道都在公開的 CI log 留下紀錄。一條規則為什麼通過、為什麼被擋，誰都看得到。品質不只靠維護者的眼光，還有任何人都能重跑的測試。"
-            : "Gate 5 is a human review. Machines enforce the other five, and each leaves a trace in a public CI log. Anyone can see why a rule passed or why it was blocked. Quality does not rest on a maintainer's judgment alone. It also rests on tests anyone can re-run."}
+            ? "第 5 道是人工審查，其餘五道由機器執行，每一道都在公開的 CI log 留下紀錄。一條規則為什麼通過、為什麼被擋，誰都看得到。品質除了靠維護者的眼光，也靠誰都能重跑的測試。"
+            : "Gate 5 is a human review. Machines enforce the other five, and each leaves a trace in a public CI log. Anyone can see why a rule passed or why it was blocked. Quality rests on a maintainer's judgment and on tests anyone can re-run."}
         </p>
       </Reveal>
       <Reveal delay={0.1}>
@@ -126,14 +126,14 @@ export default async function GovernancePage({
             {
               gate: zh ? "2 · RFC-001 品質門檻" : "2 · RFC-001 quality gate",
               desc: zh
-                ? "信心分數決定規則進哪一條偵測車道。分數看的是精確度、野外驗證、覆蓋深度，以及已知的繞過手法有沒有寫下來。分數不夠的規則永遠不會升到 enforce，但仍可以用 advisory 的形式存在。門檻是一條公開的公式，誰都能拿來重算。"
-                : "A confidence score decides which detection lane a rule enters. It weighs precision, in-the-wild validation, coverage depth and documented evasions. A rule below the bar is never promoted to enforce, though it may still exist as advisory. The threshold is a published formula that anyone can recompute.",
+                ? "規則進哪一條偵測車道（lane）由成熟度決定，信心分數是升級時看的條件之一。分數看的是精確度、野外驗證、覆蓋深度，以及已知的繞過手法有沒有寫下來。分數不夠的規則永遠不會升到 enforce，但仍可以用 advisory 的形式存在。門檻是一條公開的公式，誰都能拿來重算。"
+                : "Maturity decides which detection lane a rule enters, and the confidence score is one condition for promotion. It weighs precision, in-the-wild validation, coverage depth and documented evasions. A rule below the bar is never promoted to enforce, though it may still exist as advisory. The threshold is a published formula that anyone can recompute.",
             },
             {
               gate: zh ? "3 · 良性語料 0 FP" : "3 · Benign corpus 0 FP",
               desc: zh
-                ? "每個 PR 都會跑良性語料閘，新規則在上面必須是 0 誤報。這是合併時的最低門檻。發布之後，誤報率要在更大的良性語料上逐車道量測，不用單一數字概括。先前公布的各車道誤報率已在 2026-09-19 撤回，正在等重新量測。"
-                : "A new rule must record zero false positives on the benign corpus gate that runs on every PR. That is the floor at merge time. After release, false-positive rates are to be measured lane by lane on a larger benign corpus, never as a single figure. The per-lane rates published earlier were withdrawn on 2026-09-19 and are pending re-measurement.",
+                ? "每個 PR 都會跑良性語料閘，新規則在上面一筆誤報都不能有。這是合併時的最低門檻。發布之後，誤報率要拿更大的良性語料、一條車道一條車道量。"
+                : "A new rule must record zero false positives on the benign corpus gate that runs on every PR. That is the floor at merge time. After release, false-positive rates are to be measured per lane on a larger benign corpus.",
             },
             {
               gate: zh ? "4 · 跨規則衝突檢查" : "4 · Cross-rule conflict check",
@@ -144,8 +144,8 @@ export default async function GovernancePage({
             {
               gate: zh ? "5 · 人工審查" : "5 · Human review",
               desc: zh
-                ? "維護者審 regex 的形狀、test case 的覆蓋，還有來源文件。要到 Stable 等級，來源必須經過人工審查。"
-                : "A maintainer reviews the regex shape, test-case coverage and source citation. The stable tier requires provenance that a human has reviewed.",
+                ? "維護者審 regex 的形狀、test case 的覆蓋，還有來源文件。現在要升到 Stable 的規則，來源必須經過人工審查。"
+                : "A maintainer reviews the regex shape, test-case coverage and source citation. A rule promoted to stable today must have provenance that a human has reviewed.",
             },
             {
               gate: zh ? "6 · PR 規範" : "6 · PR compliance",
@@ -174,8 +174,8 @@ export default async function GovernancePage({
       <Reveal delay={0.05}>
         <p className="text-sm text-graphite leading-[1.7] max-w-[640px] mb-5">
           {zh
-            ? "改一條規則跟改 spec 是兩回事。規則錯了，可以撤下，也可以修正。spec 是每一個符規引擎都依賴的契約，要改，就得讓所有實作者都看得到，也來得及反應。門檻多高，看這個改動會牽動多少人。"
-            : "Changing a rule and changing the spec are different acts. A wrong rule can be deprecated or revised. The spec is the contract every conforming engine relies on, so a change to it has to reach every implementer with time to react. The bar rises with the number of people a change affects."}
+            ? "規則錯了，可以撤下，也可以修正。spec 是每一個符合規格（符規）的引擎都依賴的契約，要改，就得讓所有實作者都看得到，也來得及反應。門檻多高，看這個改動會牽動多少人。"
+            : "A wrong rule can be deprecated or revised. The spec is the contract every conforming engine relies on, so a change to it has to reach every implementer with time to react. The more people a change affects, the higher the bar."}
         </p>
       </Reveal>
       <Reveal delay={0.1}>
@@ -187,8 +187,8 @@ export default async function GovernancePage({
                 ? "1 位維護者核可，加上自動安全閘通過"
                 : "1 maintainer approval + automated safety-gate pass",
               detail: zh
-                ? "規則 PR 先跑六道安全閘（見上面的合併政策）。通過之後，一位維護者人工審過就能合併。不要求兩人核可，因為規則的客觀品質已經由安全閘把關。"
-                : "Rule PRs run through the six safety gates (see Merge policy above). Once they pass, one maintainer's review is enough to merge. A second reviewer is not required, because the gates already cover objective quality.",
+                ? "規則 PR 要過上面那六道關，其中人工審查那一道，一位維護者看過就算數。不用兩個人核可，因為規則好不好，前面的安全閘已經測過了。"
+                : "Rule PRs go through the six gates above. For the human-review gate, one maintainer's review is enough. A second reviewer is not required, because the automated gates have already tested the rule.",
             },
             {
               kind: zh ? "修改 spec（SPEC.md）" : "Spec amendment (SPEC.md)",
@@ -196,8 +196,8 @@ export default async function GovernancePage({
                 ? "先開 RFC issue，公開徵求意見 14 天（複雜提案延長到 30 天），再由 2 位維護者核可"
                 : "RFC issue first + 14-day public comment window (30 days for complex proposals) + 2 maintainer approvals",
               detail: zh
-                ? "spec 是所有相容引擎之間的契約。任何 spec 變動，都要先用 issue 提出 RFC，公開徵求意見 14 天（複雜提案延長到 30 天），讓每個實作者都看到，之後才收 PR。現在是 BDFL 階段，「2 位核可」是首席維護者加上另一位維護者。TSC 成立之後，改成 TSC 過半數核可。"
-                : "The spec is the contract between all conforming engines. Any spec change starts as an RFC issue with a 14-day public comment window (30 days for complex proposals), so every implementer sees it. Only then is the PR accepted. In the current BDFL phase, the two approvals are the lead maintainer's and one other maintainer's. When the TSC is formed, the bar becomes a TSC majority.",
+                ? "spec 是所有相容引擎之間的契約。要改 spec，先開 issue 提 RFC，公開徵求意見 14 天（複雜的提案延長到 30 天），讓每個實作者都看得到，之後才收 PR。兩位核可，指的是 Adam Lin 加上另一位維護者。TSC 三席（維護者一席，加上產業和社群兩個外部席次）到齊之後，改成三席裡兩席同意，一樣要公開徵求意見 14 天。"
+                : "The spec is the contract between all conforming engines. Any spec change starts as an RFC issue with a 14-day public comment window (30 days for complex proposals), so every implementer sees it. Only then is the PR accepted. The two approvals are the lead maintainer's and one other maintainer's. Once all three seats on the Technical Steering Committee (TSC) are filled (the maintainer seat plus the industry and community seats), the bar becomes two of the three seats, with the same 14-day public comment window.",
             },
             {
               kind: zh ? "破壞性變更（SemVer 主版號）" : "Breaking change (SemVer major bump)",
@@ -214,17 +214,17 @@ export default async function GovernancePage({
                 ? "所有現任維護者核可，加上受邀者書面同意"
                 : "All current maintainers approve + the invited person agrees in writing",
               detail: zh
-                ? "新增要所有現任維護者核可。撤換要 2/3 多數，BDFL 階段不適用。"
-                : "Adding a maintainer needs every current maintainer's approval. Removal needs a 2/3 majority, which does not apply under BDFL.",
+                ? "新增要所有現任維護者核可。撤換要三分之二同意。現在還是發起人最後拍板的階段，這一條先不適用。"
+                : "Adding a maintainer needs every current maintainer's approval. Removal needs a two-thirds majority. That rule does not apply while the founder still makes the final call.",
             },
             {
               kind: zh ? "把規則標為 deprecated" : "Deprecate a rule",
               quorum: zh
-                ? "1 位維護者核可，另有 30 天緩衝期"
-                : "1 maintainer approval, with a 30-day grace period",
+                ? "1 位維護者核可，用 PR 把 status 改成 deprecated"
+                : "1 maintainer approval, through a PR that sets status: deprecated",
               detail: zh
-                ? "deprecated 的規則仍留在規則庫裡，但引擎 MUST NOT 預設啟用。30 天後可以從規則庫移除。已經在用的下游，可以釘在 deprecated 的版本。"
-                : "A deprecated rule stays in the corpus, but engines MUST NOT enable it by default. After 30 days it may be removed from the corpus. Downstream adopters who depended on it can pin to a deprecated version.",
+                ? "deprecated 的規則留在規則庫裡，標上 status: deprecated，並用 replaced_by 指向接替它的規則。哪個車道都不再載入它。編號永遠不會重複使用，舊報告和舊告警裡的編號，一直查得到原本那條規則。"
+                : "A deprecated rule stays in the corpus with status: deprecated and a replaced_by field pointing to its successor. No lane loads it any more. Its ID is never reused, so an ID in an old report or alert always traces back to the original rule.",
             },
           ].map((row) => (
             <div key={row.kind} className="py-5 border-b border-fog">
@@ -250,20 +250,20 @@ export default async function GovernancePage({
           {zh ? "工作小組" : "Working group"}
         </div>
         <h2 className="font-display text-xl font-medium tracking-[-0.5px] mb-4">
-          {zh ? "目前還沒有。成立的條件寫在下面。" : "There isn't one yet. The conditions for starting one are written below."}
+          {zh ? "三個實作者開口，就開始固定開會。" : "When three implementers ask, regular meetings start."}
         </h2>
       </Reveal>
       <Reveal delay={0.1}>
         <div className="border-t border-ink pt-6 mb-12 text-sm text-graphite leading-[1.7]">
           <p className="mb-3">
             {zh
-              ? "OASIS CTI、OpenTelemetry SIG、OWASP 工作小組都有固定會議。ATR 還沒到需要固定開會的規模。現在所有討論都在 GitHub Issues 和 PR 上非同步進行，公開，也都留下紀錄。實作者才幾個，沒人提出需求就先設委員會，沒有必要。"
-              : "OASIS CTI, the OpenTelemetry SIGs and OWASP working groups all hold scheduled meetings. ATR is not yet big enough for standing meetings to be worth their cost. For now every discussion happens asynchronously and in the open, on the record in GitHub Issues and PRs. A standard with a handful of implementers should not set up a committee before anyone asks for one."}
+              ? "現在所有討論都在 GitHub Issues 和 PR 上進行，公開、不用約時間，也都留下紀錄。OASIS CTI、OpenTelemetry SIG、OWASP 工作小組那種固定會議，ATR 等有人需要再開。"
+              : "Every discussion happens asynchronously and in the open, on the record in GitHub Issues and PRs. Scheduled meetings of the kind OASIS CTI, the OpenTelemetry SIGs and OWASP working groups hold will start when implementers ask for them."}
           </p>
           <p className="mb-3">
             {zh
-              ? "要不要成立，看需求。你如果手上有實際在做的整合、想把 spec 往某個方向推，或代表一個實作者，想在標準化過程裡有固定的發言管道，就開一個標題以 [WG-proposal] 開頭的 issue。只要有 3 個以上彼此獨立的實作者提出同樣的需求，維護者就會開始每兩週一次的工作小組會議。條件就寫在這裡，誰都可以拿來用。"
-              : "Whether one forms depends on demand. If you have integration work under way, want to push the spec in a particular direction, or represent an implementer that wants a structured voice in the process, open an issue whose title starts with [WG-proposal]. When three or more independent implementers ask for the same thing, the maintainers will schedule a recurring working-group meeting every two weeks. The trigger is written here, and anyone may invoke it."}
+              ? "什麼時候開，看需求。你如果手上有實際在做的整合、想把 spec 往某個方向推，或代表一個實作者，想在標準化過程裡有固定的發言管道，就開一個標題以 [WG-proposal] 開頭的 issue。只要有 3 個以上彼此獨立的實作者提出同樣的需求，維護者就會開始每兩週一次的工作小組會議。條件就寫在這裡，誰都可以拿來用。"
+              : "When it starts depends on demand. If you have integration work under way, want to push the spec in a particular direction, or represent an implementer that wants a structured voice in the process, open an issue whose title starts with [WG-proposal]. When three or more independent implementers ask for the same thing, the maintainers will schedule a recurring working-group meeting every two weeks. The trigger is written here, and anyone may invoke it."}
           </p>
         </div>
       </Reveal>
@@ -274,15 +274,15 @@ export default async function GovernancePage({
           {zh ? "想成為維護者" : "Become a maintainer"}
         </div>
         <h2 className="font-display text-xl font-medium tracking-[-0.5px] mb-4">
-          {zh ? "正在積極招募。" : "Actively recruiting."}
+          {zh ? "我們在找維護者。" : "We are looking for maintainers."}
         </h2>
       </Reveal>
       <Reveal delay={0.1}>
         <div className="border-t border-ink pt-6 mb-12 text-sm text-graphite leading-[1.7]">
           <p className="mb-3">
             {zh
-              ? "合併權集中在一個人手上，是 ATR 目前已知最大的結構風險。要分散出去，得等貢獻者合併過足夠多的 PR，夠資格拿到 commit 權限。更多維護者正在招募。"
-              : "Merge rights resting with one person is the largest known structural risk to ATR. They spread out once contributors have merged enough pull requests to earn commit rights. More maintainers are being recruited."}
+              ? "我們希望有更多維護者來分擔審查、發版和決定。"
+              : "We want more maintainers to share review, releases and decisions."}
           </p>
           <p className="mb-3 font-semibold text-ink">
             {zh ? "候選條件：" : "Candidate criteria:"}
@@ -300,8 +300,8 @@ export default async function GovernancePage({
             </li>
             <li>
               {zh
-                ? "能配合非同步審查。不需要即時回應，但 PR 平均應在 7 天內收到第一次審查回覆"
-                : "Can review asynchronously. There is no real-time requirement, but PRs should get a first review response within 7 days on average"}
+                ? "能配合非同步審查。不用即時回，但你負責審的 PR，平均要在 7 天內給第一次回覆"
+                : "Can review asynchronously. You do not need to reply in real time, but the PRs you review should get a first response within 7 days on average"}
             </li>
             <li>
               {zh
@@ -311,12 +311,15 @@ export default async function GovernancePage({
           </ul>
           <p>
             {zh ? "申請方式：" : "How to apply: "}
-            {zh ? "寄信到 " : "write to "}
+            <a href="https://github.com/Agent-Threat-Rule/agent-threat-rules/issues/new?template=maintainer-application.yml" className="text-blue hover:underline">
+              {zh ? "用公開的申請表單" : "use the public application form"}
+            </a>
+            {zh ? "，或寄信到 " : ", or write to "}
             <a
-              href="mailto:adam@agentthreatrule.org?subject=ATR%20maintainer%20application"
+              href="mailto:contact@agentthreatrule.org?subject=ATR%20maintainer%20application"
               className="text-blue hover:underline"
             >
-              adam@agentthreatrule.org
+              contact@agentthreatrule.org
             </a>
             {zh
               ? "，主旨寫「ATR maintainer application」。信裡附上你最近的 PR 連結，以及你想負責哪一塊（rules / spec / engine / documentation）。"
@@ -328,10 +331,10 @@ export default async function GovernancePage({
       {/* Succession plan */}
       <Reveal>
         <div className="text-[13px] text-stone mb-3">
-          {zh ? "繼承計畫" : "Succession plan"}
+          {zh ? "延續" : "Continuity"}
         </div>
         <h2 className="font-display text-xl font-medium tracking-[-0.5px] mb-4">
-          {zh ? "如果首席維護者沒辦法繼續。" : "If the lead maintainer becomes unavailable."}
+          {zh ? "已經發布的東西，不會因為一個人不在就消失。" : "What is published does not disappear when one person is away."}
         </h2>
       </Reveal>
       <Reveal delay={0.1}>
@@ -339,18 +342,27 @@ export default async function GovernancePage({
           <div className="space-y-4 text-sm text-graphite leading-[1.7]">
             <p>
               {zh
-                ? "短期（30 天內）：GitHub 上的 CODEOWNERS 檔和 CI 照常運作，PR 照樣能審查、合併。但發新的 npm 版本，要有發布權限的維護者用 2FA 核准，CI 只能先 stage。ATR 不依賴任何單一伺服器或封閉系統。規則是純文字 YAML，誰都可以 fork。"
-                : "Short term (within 30 days): the CODEOWNERS file and CI keep running on GitHub, and pull requests can still be reviewed and merged. A new npm release, though, needs a maintainer with publish rights to approve it with 2FA; CI can only stage it. ATR does not depend on a single server or a closed system. The rules are plain-text YAML, and anyone can fork them."}
+                ? "規則、引擎、規格和測試定義都是 MIT 授權，全部公開。已經發布的套件版本照樣裝得起來，誰都可以 fork 之後接著做。依賴 ATR 的組織，建議自己留一份完整的 repo，連同用到的測試題庫和驗證金鑰。"
+                : "The rules, engine, specifications and test definitions are MIT-licensed and public, and published package versions remain installable. Anyone may continue the work from a fork. Organizations that depend on ATR are encouraged to keep their own complete copy of the repository and of any test bank and verification keys they rely on."}
             </p>
             <p>
               {zh
-                ? "中期：由其他現任維護者接手 PR 審查和合併。人手不夠時，會從外部貢獻者裡找臨時維護者，條件是：過去六個月內合併過至少三個有實質內容的 PR、實際熟悉 schema 的實作，而且能配合非同步審查。邀請發出、對方也同意之前，不會公布人選。"
-                : "Medium term: the other current maintainers take over PR review and merging. If that is not enough, interim maintainers will be sought among external contributors who have merged at least three substantive PRs in the past six months, have shown hands-on familiarity with the schema implementation, and can review asynchronously. No candidate is named before the invitation has been sent and accepted."}
+                ? "Adam Lin 不在的時候，另外兩位維護者照樣在 repo 裡審查和合併。接手的人需要知道的操作細節，記在 HANDOVER.md。發版和安全通報信箱怎麼交接，看 "
+                : "When Adam Lin is away, the other two maintainers keep reviewing and merging in the repository. HANDOVER.md records the operational knowledge a successor would need. How releases and the security contact are handed over is covered in "}
+              <a
+                href="https://github.com/Agent-Threat-Rule/agent-threat-rules/blob/main/GOVERNANCE.md#continuity"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue hover:underline"
+              >
+                {zh ? "GOVERNANCE.md 的 Continuity 一節" : "the Continuity section of GOVERNANCE.md"}
+              </a>
+              {zh ? "。" : "."}
             </p>
             <p>
               {zh
-                ? "長期：ATR 的路線圖包括評估把標準移交給中立基金會（Linux Foundation 或 OpenSSF）。移交的條件是：有兩位以上的外部維護者，以及至少一個組織願意提供資源支持治理。"
-                : "Long term: the ATR roadmap includes evaluating a transfer to a neutral foundation (Linux Foundation or OpenSSF). A transfer requires two or more external maintainers, and at least one organization willing to fund the overhead of governance."}
+                ? "往後的路線圖有兩步。先把 TSC 擴為五席，加上學術與研究席次和政府與標準組織席次，目標是 2027 年第一季。再把 ATR Spec v1.0 送進標準組織，候選是 IETF 的 Internet-Draft 或 OASIS Technical Committee。"
+                : "The roadmap from here has two steps. The TSC expands to five seats, adding an academic and research seat and a government and standards-body seat, with a target of the first quarter of 2027. After that, ATR Spec v1.0 is submitted to a standards body, as an IETF Internet-Draft or an OASIS Technical Committee contribution."}
             </p>
           </div>
         </div>
@@ -375,13 +387,13 @@ export default async function GovernancePage({
             </p>
             <p>
               {zh
-                ? "ATR（Agent Threat Rules）是 MIT 授權的開放標準，在 Agent-Threat-Rule 這個 GitHub 組織底下維護。上面這件事不藏，直接寫下來，揭露本身就是治理的一部分。維護者確實有利益，所以 ATR 把決策過程公開，讓任何人都能檢查這些利益有沒有影響決定。"
-                : "ATR (Agent Threat Rules) is an MIT-licensed open standard maintained under the Agent-Threat-Rule GitHub organization. The interest above is not hidden. Writing it down is part of the governance. The lead maintainer does have interests. So the decision process is open, and anyone can check whether those interests bent a decision."}
+                ? "ATR（Agent Threat Rules）是 MIT 授權的開放標準，在 Agent-Threat-Rule 這個 GitHub 組織底下維護。這件事我們直接寫出來。維護者確實有利益，所以 ATR 把決策過程公開，讓任何人都能檢查這些利益有沒有影響決定。"
+                : "ATR (Agent Threat Rules) is an MIT-licensed open standard maintained under the Agent-Threat-Rule GitHub organization. We state the interest above plainly. The lead maintainer has interests, so the decision process is open and anyone can check whether they bent a decision."}
             </p>
             <p>
               {zh
-                ? "界線是：ATR 的規則、CHANGELOG、benchmark 資料和文件，都不得被任何商業利益左右。ATR 的 issue tracker 和 PR 審查對所有人開放，包括這個商業利益的競爭對手。他們可以提規則、審 PR，也可以把整套標準 fork 走。GOVERNANCE.md 在 GitHub 上公開，誰都能查。"
-                : "The boundary: ATR's rules, CHANGELOG, benchmark data and documentation must not be distorted by any commercial interest. ATR's issue tracker and PR review are open to everyone, including competitors of that commercial interest. They may propose rules, review pull requests and fork the entire standard. GOVERNANCE.md is public on GitHub for anyone to audit."}
+                ? "界線很簡單，ATR 的規則、CHANGELOG、benchmark 資料和文件，都不能被任何商業利益左右。issue 和 PR 審查誰都能參加，這家公司的競爭對手也一樣。他們可以提規則、審 PR，也可以把整套標準 fork 走。GOVERNANCE.md 在 GitHub 上公開，誰都能查。"
+                : "The boundary: ATR's rules, CHANGELOG, benchmark data and documentation must not be distorted by any commercial interest. ATR's issue tracker and PR review are open to everyone, including competitors of that company. They may propose rules, review pull requests and fork the entire standard. GOVERNANCE.md is public on GitHub for anyone to audit."}
             </p>
             <p>
               {zh
@@ -402,8 +414,8 @@ export default async function GovernancePage({
         <div className="border-t border-ink pt-6 mb-12 text-sm text-graphite leading-[1.7]">
           <p className="mb-3">
             {zh
-              ? "所有貢獻都以 MIT 授權發布。你的攻擊研究，你保留以任何形式使用的全部權利。ATR 只取用其中的偵測規則，研究本身仍歸你。"
-              : "All contributions are published under the MIT license. Contributors keep every right to use their attack research in any form. ATR carries the detection, not ownership of the research."}
+              ? "所有貢獻都以 MIT 授權發布。你的攻擊研究還是你的，想怎麼用都可以。ATR 只收裡面的偵測規則。"
+              : "All contributions are published under the MIT license. Your attack research stays yours, to use any way you like. ATR takes only the detection rules from it."}
           </p>
           <p>
             {zh

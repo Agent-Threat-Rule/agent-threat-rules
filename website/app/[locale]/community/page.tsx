@@ -8,6 +8,11 @@ import { MemberDirectory } from "./MemberDirectory";
 import Phrased from "@/components/Phrased";
 import { Sign } from "@/components/Sign";
 import workgroups from "@/data/workgroups.json";
+import { SLACK_INTAKE_FORM } from "@/lib/community-links";
+import { SLACK_HINT, SLACK_ROOMS } from "@/lib/slack-rooms";
+import { STAGES } from "@/lib/community-path";
+import { BUILDERS, CONTEXT, INVITATION } from "@/lib/community-context";
+import { PrecedentTimeline } from "@/components/lab/PrecedentTimeline";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -19,20 +24,18 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     locale,
     path: "/community",
     title: locale === "zh" ? "社群" : "Community",
-    description:
-      locale === "zh"
-        ? "維護 ATR 的人：維護者和貢獻者，還有 GitHub 上的貢獻紀錄。TSC 籌組中。"
-        : "The people who maintain ATR: maintainers and contributors, and the contributions GitHub records. The TSC is being formed.",
+    description: locale === "zh" ? `${CONTEXT.title.zh}。${CONTEXT.seed.zh}` : `${CONTEXT.title.en}. ${CONTEXT.seed.en}`,
   });
 }
 
 const REPO = "https://github.com/Agent-Threat-Rule/agent-threat-rules";
 const DISCUSSIONS = `${REPO}/discussions`;
-/** Permanent invite made for the website, tracked apart from the other invites. */
-const DISCORD = "https://discord.gg/UQrujeDYU3";
 const GOOD_FIRST = 'is:open label:"good first issue"';
 
-const FIRST_STEPS: ReadonlyArray<{ time: { en: string; zh: string }; what: { en: string; zh: string }; href: string }> = [
+/** Run on a file of your own; the same command is in the pinned Slack welcome. */
+const SCAN_COMMAND = "npx -y agent-threat-rules@latest scan yourfile";
+
+const FIRST_STEPS: ReadonlyArray<{ time: { en: string; zh: string }; what: { en: string; zh: string }; href: string; command?: string }> = [
   {
     time: { en: "5 min", zh: "5 分鐘" },
     what: { en: "Report something ATR flagged by mistake. A confirmed report counts as a contribution.", zh: "回報 ATR 誤判的正常內容。確認成立就算一次貢獻。" },
@@ -40,6 +43,12 @@ const FIRST_STEPS: ReadonlyArray<{ time: { en: string; zh: string }; what: { en:
   },
   {
     time: { en: "10 min", zh: "10 分鐘" },
+    what: { en: "Scan an MCP config or a SKILL.md of your own, and tell us what it got wrong.", zh: "掃一份你自己的 MCP 設定或 SKILL.md，告訴我們它哪裡判錯了。" },
+    href: `${REPO}/issues/new/choose`,
+    command: SCAN_COMMAND,
+  },
+  {
+    time: { en: "15 min", zh: "15 分鐘" },
     what: { en: "Submit an attack sample with a harmless look-alike. No setup needed.", zh: "交一個攻擊樣本，附一段長得像但無害的對照。不用裝任何東西。" },
     href: `${REPO}/issues/new?template=red-team-probe.yml`,
   },
@@ -50,7 +59,7 @@ const FIRST_STEPS: ReadonlyArray<{ time: { en: string; zh: string }; what: { en:
   },
   {
     time: { en: "Any time", zh: "隨時" },
-    what: { en: "Ask a question in GitHub Discussions, no Discord needed. In Discord, /start lists these steps and /now what each area needs.", zh: "在 GitHub Discussions 發問，不需要 Discord。在 Discord 裡，/start 會列出這些步驟，/now 會列出各區現在需要什麼。" },
+    what: { en: "Ask a question in GitHub Discussions. You do not need Slack for that.", zh: "在 GitHub Discussions 發問，不需要 Slack。" },
     href: DISCUSSIONS,
   },
 ];
@@ -74,7 +83,7 @@ const WORKING_GROUPS: ReadonlyArray<{ name: { en: string; zh: string }; scope: {
     scope: { en: "Red-team the rules, report bypasses and false positives, and tighten the rules that cause them.", zh: "拿規則做紅隊測試，回報繞過和誤判，把造成誤判的規則收窄。" },
   },
   {
-    name: { en: "Framework crosswalks", zh: "框架對照" },
+    name: { en: "Framework crosswalks", zh: "框架對應" },
     scope: { en: "Map OWASP, MITRE ATLAS, NIST AI RMF, EU AI Act and ISO/IEC 42001 item by item, with a gap column.", zh: "逐條對照 OWASP、MITRE ATLAS、NIST AI RMF、EU AI Act 與 ISO/IEC 42001，附缺口欄。" },
   },
   {
@@ -84,8 +93,6 @@ const WORKING_GROUPS: ReadonlyArray<{ name: { en: string; zh: string }; scope: {
 ];
 
 const CADENCE: ReadonlyArray<{ when: { en: string; zh: string }; what: { en: string; zh: string } }> = [
-  { when: { en: "Monthly", zh: "每月" }, what: { en: "A written community update in GitHub Discussions (planned).", zh: "一則書面社群更新，發在 GitHub Discussions（規劃中）。" } },
-  { when: { en: "Quarterly", zh: "每季" }, what: { en: "A survey on what to cover next, with the results published (planned).", zh: "一份問卷，問接下來該優先覆蓋什麼，結果公開（規劃中）。" } },
   { when: { en: "Every release", zh: "每次發版" }, what: { en: "Contributors are named in the author field of the rules they wrote and in CONTRIBUTORS.md.", zh: "貢獻者的名字寫在他們規則的 author 欄位，也列在 CONTRIBUTORS.md。" } },
   { when: { en: "Optional", zh: "選擇性" }, what: { en: "An open call when there is something to decide live. Decisions are written back to GitHub.", zh: "有需要即時討論的事才開線上會議；決定一律寫回 GitHub。" } },
 ];
@@ -104,39 +111,28 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       <SheetRow grid>
       <section className="grid lg:grid-cols-[1.3fr_1fr] gap-12 px-6 md:px-14 pt-24 pb-20">
         <div>
-          <div className="font-data text-[11px] uppercase tracking-[0.1em] text-stone mb-6">{zh ? "社群" : "Community"}</div>
-          <h1 className="text-[32px] md:text-[48px] leading-[1.1] tracking-[-0.01em] font-medium text-ink max-w-[620px] text-balance">
-            {zh ? "維護 ATR 的人" : "The people who maintain ATR"}
+          <div className="font-data text-[12px] uppercase tracking-[0.1em] text-stone mb-6">{pick(CONTEXT.kicker)}</div>
+          <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink max-w-[620px] text-balance">
+            {pick(CONTEXT.title)}
           </h1>
           <p className="mt-6 text-[17px] leading-[1.6] text-graphite max-w-[560px] text-pretty">
-            {zh
-              ? "貢獻者寫規則，也審規則。誰都可以提 issue 和 pull request，但只有握有 repo 權限的維護者能合併。專家要在書面同意後才會列在這裡，目前還沒有。"
-              : "Contributors write and review rules. Anyone may open issues and pull requests; only maintainers with repository permission can merge. Experts will be listed here once they agree in writing; none are listed yet."}
+            {pick(CONTEXT.premise)}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <a href={DISCORD} target="_blank" rel="noopener noreferrer" className="bg-ink text-paper px-5 py-2.5 text-[14px] hover:opacity-90 transition-opacity">
-              {zh ? "加入 Discord" : "Join the Discord"}
+            <a href={SLACK_INTAKE_FORM} target="_blank" rel="noopener noreferrer" className="bg-ink text-paper px-5 py-2.5 text-[14px] hover:opacity-90 transition-opacity">
+              {zh ? "加入 Slack" : "Join the Slack"}
             </a>
             <a href={`/${locale}/community/join`} className="border border-ink text-ink px-5 py-2.5 text-[14px] hover:bg-white transition-colors">
               {zh ? "申請加入" : "Apply to join"}
             </a>
-            <a href="#start" className="text-[14px] text-blue hover:underline underline-offset-4">
-              {zh ? "從哪裡開始" : "Where to start"}
+            <a href="#invitation" className="text-[14px] text-blue hover:underline underline-offset-4">
+              {pick(INVITATION.label)}
               <Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
             </a>
           </div>
-          <p className="mt-4 text-[13px] text-stone max-w-[560px]">
-            {zh
-              ? "下面是目前可以做的題目，任何人都可以直接開 issue 或 PR。做完的題目會自動從清單消失。想列在名錄裡，再申請加入。"
-              : "Below are problems you can work on now. Anyone can open an issue or a pull request. Solved problems drop off the list automatically. To be listed in the directory, apply to join."}
-          </p>
-          <p className="mt-3 text-[13px] text-stone max-w-[560px]">
-            {zh ? "利益揭露：ATR 首席維護者林冠辛創辦並控制 PANGUARD AI, INC.，這家公司販售以 ATR 為基礎的 AI agent 資安產品。在這裡貢獻的成果以 MIT 授權釋出，任何人都能使用，包括這家公司。兩者如何區隔，寫在" : "Interests: ATR's lead maintainer, Adam Lin, founded and controls PANGUARD AI, INC., which sells AI agent security products built on ATR. Work contributed here is MIT-licensed and anyone may use it, including that company. How the two are kept apart is on the "}
-            <a href={`/${locale}/governance`} className="text-blue hover:underline underline-offset-4">{zh ? "治理頁" : "governance page"}</a>
-            {zh ? "。" : "."}
-          </p>
+          <p className="mt-4 text-[13px] text-stone">{pick(SLACK_HINT)}</p>
         </div>
-        <div className="self-end border-t border-fog pt-4 font-data text-[11.5px] leading-[1.7] text-stone">
+        <div className="self-end border-t border-fog pt-4 font-data text-[12px] leading-[1.7] text-stone">
           <div className="text-ink mb-2">{zh ? "名錄 · 2026 年 11 月開放" : "Directory · opened November 2026"}</div>
           {zh
             ? "名錄只列本人同意公開的人，文字也經過本人確認。列出所屬單位，不代表該單位背書。要求移除，不問理由。"
@@ -146,43 +142,138 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       </SheetRow>
 
       <SheetRow>
-      <section id="start" className="px-6 md:px-14 py-20 grid lg:grid-cols-[1fr_1.4fr] gap-12 scroll-mt-24">
+      <section className="px-6 md:px-14 py-16 md:py-20">
+        <PrecedentTimeline locale={locale} thisYear={new Date().getUTCFullYear()} />
+        <div className="mt-12 grid lg:grid-cols-[1.3fr_1fr] gap-8 lg:gap-12">
+          <p className="font-title text-[20px] md:text-[24px] leading-[1.6] text-ink max-w-[680px]">{pick(CONTEXT.seed)}</p>
+          <div className="self-end text-[14px] leading-[1.7] text-stone">
+            <p>
+              {pick(CONTEXT.status)}{" "}
+              <a href={`/${locale}/governance`} className="text-blue hover:underline underline-offset-4">{zh ? "治理頁" : "Governance"}</a>
+            </p>
+            <p className="mt-2">
+              <a href={`/${locale}/lab`} className="text-blue hover:underline underline-offset-4">
+                {pick(CONTEXT.lab)}
+                <Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
+              </a>
+            </p>
+          </div>
+        </div>
+      </section>
+      </SheetRow>
+
+      <SheetRow>
+      <section id="invitation" className="px-6 md:px-14 py-20 scroll-mt-24">
+        <SectionHead mark="§1" label={pick(INVITATION.label)} title={pick(INVITATION.title)} body={pick(INVITATION.body)} />
+        <div className="grid lg:grid-cols-[1.25fr_1fr] gap-12 lg:gap-16">
+          <dl className="border-t border-ink">
+            {INVITATION.to.map((row) => (
+              <div key={row.who.en} className="border-b border-fog py-5">
+                <dt className="text-[13px] text-stone">{pick(row.who)}</dt>
+                <dd className="mt-1.5 font-title text-[20px] md:text-[22px] leading-[1.5] text-ink">{pick(row.ask)}</dd>
+              </div>
+            ))}
+          </dl>
+          <ul className="self-start border-t border-ink">
+            {INVITATION.ways.map((way) => (
+              <li key={way.path} className="border-b border-fog py-4">
+                <a href={`/${locale}${way.path}`} className="text-[16px] text-ink hover:underline underline-offset-4">
+                  {pick(way.what)}
+                  <Sign name="diple" size={10} className="ml-1.5 align-[-1px] text-blue" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      </SheetRow>
+
+      <SheetRow>
+      <section id="start" className="px-6 md:px-14 py-20 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-12 scroll-mt-24">
         <SectionHead
-          mark="§1"
-          label={zh ? "從哪裡開始" : "Where to start"}
+          mark="§2"
+          label={pick(BUILDERS.label)}
           title={zh ? "照你有的時間，挑第一件事" : "Pick a first thing for the time you have"}
           body={
             zh
-              ? "Discord 用來討論，決定和功勞記在 GitHub，不用 Discord 也能參與。任何人都可以直接開 issue 或 PR；動手前在 issue 留言說一聲，避免兩個人做同一件事。"
-              : "Discord is for talking; decisions and credit are recorded on GitHub, and you can take part without Discord. Anyone can open an issue or a pull request; say so on the issue before you start, so two people don't do the same work."
+              ? "Slack 用來討論，決定和功勞記在 GitHub。不用 Slack 也能參與。任何人都可以直接開 issue 或 PR；動手前在 issue 留言說一聲，避免兩個人做同一件事。"
+              : "Slack is for talking. Decisions and credit are recorded on GitHub, and you can take part without Slack. Anyone can open an issue or a pull request; say so on the issue before you start, so two people don't do the same work."
           }
         />
+        <div className="space-y-12">
         <dl className="border-t border-fog">
           {FIRST_STEPS.map((step) => (
-            <div key={step.time.en} className="border-b border-fog py-4 grid grid-cols-[96px_1fr] gap-4">
-              <dt className="font-data text-[11px] uppercase tracking-[0.08em] text-stone pt-0.5">{pick(step.time)}</dt>
+            <div key={step.time.en} className="border-b border-fog py-4 grid grid-cols-[72px_minmax(0,1fr)] md:grid-cols-[96px_minmax(0,1fr)] gap-4">
+              <dt className="font-data text-[12px] uppercase tracking-[0.08em] text-stone pt-0.5">{pick(step.time)}</dt>
               <dd className="text-[14px] leading-[1.6] text-graphite">
                 <a href={step.href} target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-4">
                   {pick(step.what)}
                   <Sign name="diple" size={10} className="ml-1.5 align-[-1px] text-blue" />
                 </a>
+                {step.command && (
+                  <code className="mt-2 block w-fit max-w-full border border-fog bg-white px-2.5 py-1.5 font-data text-[12px] text-ink [overflow-wrap:anywhere]" data-nophrase="">{step.command}</code>
+                )}
               </dd>
             </div>
           ))}
         </dl>
+        <div id="slack" className="scroll-mt-28">
+          <h3 className="text-[17px] text-ink">{zh ? "Slack 裡有什麼" : "What is in the Slack"}</h3>
+          <dl className="mt-4 border-t border-fog">
+            {SLACK_ROOMS.map((room) => (
+              <div key={room.channel} className="border-b border-fog py-3 grid sm:grid-cols-[150px_minmax(0,1fr)] gap-x-4 gap-y-1">
+                <dt className="font-data text-[13px] text-ink">#{room.channel}</dt>
+                <dd className="text-[14px] leading-[1.6] text-graphite">{pick(room.what)}</dd>
+              </div>
+            ))}
+          </dl>
+          <a href={SLACK_INTAKE_FORM} target="_blank" rel="noopener noreferrer" className="mt-5 inline-block border border-ink text-ink px-5 py-2.5 text-[14px] hover:bg-ash transition-colors">
+            {zh ? "加入 Slack" : "Join the Slack"}
+          </a>
+        </div>
+        </div>
+      </section>
+      </SheetRow>
+
+      <SheetRow>
+      <section id="path" className="px-6 md:px-14 py-20 scroll-mt-24">
+        <SectionHead
+          mark="§3"
+          label={zh ? "參與的路" : "The path"}
+          title={zh ? "從訪客到維護者，四個階段" : "Four stages, from visitor to maintainer"}
+          body={zh ? "每一階寫了怎麼進來、做什麼、誰決定。不必照順序走完，停在哪一階都可以。來審查方法或談合作的專家不用照這張表走，直接看上面的邀請。" : "Each stage says how you get in, what you do there and who decides. You do not have to go through all of them; stopping at any stage is fine. Experts who come to review the methods or to discuss working together need not follow this table: see the invitation above."}
+        />
+        <div className="border-t border-ink">
+          <div className="hidden md:grid grid-cols-[40px_190px_1fr_1fr_1fr] gap-x-6 py-2.5 border-b border-fog text-[13px] text-stone">
+            <span />
+            <span>{zh ? "階段" : "Stage"}</span>
+            <span>{zh ? "怎麼進來" : "How you get in"}</span>
+            <span>{zh ? "做什麼" : "What you do"}</span>
+            <span>{zh ? "誰決定" : "Who decides"}</span>
+          </div>
+          {STAGES.map((stage, i) => (
+            <div key={stage.key} className="grid md:grid-cols-[40px_190px_1fr_1fr_1fr] gap-x-6 gap-y-1 py-4 border-b border-fog text-[14px] leading-[1.6]">
+              <span className="font-data text-[12px] text-mist pt-0.5">{i + 1}</span>
+              <a href={stage.href.startsWith("#") ? stage.href : `/${locale}${stage.href}`} className="text-[15px] text-ink hover:underline underline-offset-4">{pick(stage.name)}</a>
+              <span className="text-graphite">{pick(stage.entry)}</span>
+              <span className="text-graphite">{pick(stage.work)}</span>
+              <span className="text-stone">{pick(stage.decides)}</span>
+            </div>
+          ))}
+        </div>
       </section>
       </SheetRow>
 
       <SheetRow>
       <section className="px-6 md:px-14 py-20">
         <SectionHead
-          mark="§2"
+          mark="§4"
           label={zh ? "現在在做什麼" : "Being worked on now"}
-          title={zh ? "各區的進行中與缺人的工作" : "What is in progress, and where help is needed"}
+          title={zh ? "各區正在做的事" : "What each area is working on"}
           body={
             zh
-              ? `只列專案名稱，細節在各自的 issue 與 Discord 頻道。這些是目前工作所在的區域，不是治理頁說的正式工作組。最後更新 ${workgroups.updated}。`
-              : `Project names only; the details live in each issue and Discord channel. These are the areas where work happens today, not the formal working groups described on the governance page. Last updated ${workgroups.updated}.`
+              ? `只列專案名稱，細節在各自的 issue 與 Slack 頻道。最後更新 ${workgroups.updated}。`
+              : `Project names only; the details live in each issue and Slack channel. Last updated ${workgroups.updated}.`
           }
         />
         <div className="grid md:grid-cols-2 border-t border-fog">
@@ -193,8 +284,8 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
               <div key={area.id} className="border-b border-fog py-6 md:pr-10">
                 <div className="flex items-baseline justify-between gap-4">
                   <div className="text-[15px] text-ink">{pick(area.name)}</div>
-                  <div className="font-data text-[11px] text-stone">
-                    {area.discord ? `#${area.discord}` : zh ? "尚無頻道" : "No channel yet"}
+                  <div className="font-data text-[12px] text-stone">
+                    {area.channel ? `#${area.channel}` : ""}
                   </div>
                 </div>
                 <p className="mt-1 text-[13px] leading-[1.6] text-stone">
@@ -211,7 +302,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
                 <ul className="mt-4 flex flex-col gap-1.5">
                   {area.now.map((item) => (
                     <li key={item.en} className="grid grid-cols-[96px_1fr] gap-3 text-[13px] leading-[1.6]">
-                      <span className={`font-data text-[11px] pt-0.5 ${item.state === "needs-help" ? "text-blue" : "text-stone"}`}>
+                      <span className={`font-data text-[12px] pt-0.5 ${item.state === "needs-help" ? "text-blue" : "text-stone"}`}>
                         {pick(states[item.state])}
                       </span>
                       <span className="text-graphite">{pick(item)}</span>
@@ -221,7 +312,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
                 <div className="mt-4 text-[13px]">
                   {issues ? (
                     <a href={issues} target="_blank" rel="noopener noreferrer" className="text-blue hover:underline underline-offset-4">
-                      {zh ? "這一區的新手任務" : "First issues in this area"}
+                      {zh ? "這一區開著的題目" : "Open issues in this area"}
                       <Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
                     </a>
                   ) : (
@@ -248,7 +339,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       <SheetRow>
       <section className="px-6 md:px-14 py-20">
         <SectionHead
-          mark="§3"
+          mark="§5"
           label={zh ? "GitHub 貢獻紀錄" : "On GitHub"}
           title={zh ? "在 repo 裡留下貢獻的人" : "People with contributions in the repository"}
           body={
@@ -257,8 +348,8 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
                 ? `GitHub 列為貢獻者的 ${contributors.length} 人，不算機器人，也不算維護者的次要帳號。這是公開紀錄，跟上面的名錄分開計算。`
                 : `The ${contributors.length} people GitHub lists as contributors, not counting bots or maintainers' secondary accounts. This is the public record, counted separately from the directory above.`
               : zh
-                ? "這次建置沒有讀到 GitHub 的貢獻者清單。"
-                : "The GitHub contributor list could not be read when this page was built."
+                ? "完整名單在 GitHub 上。"
+                : "The full list is on GitHub."
           }
         />
         {contributors && contributors.length > 0 && (
@@ -269,7 +360,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
                   {c.avatar && <img src={`${c.avatar}&s=80`} alt="" className="w-9 h-9 rounded-full grayscale" loading="lazy" />}
                   <span>
                     <span className="block text-[13px] text-ink group-hover:underline underline-offset-4">{c.login}</span>
-                    <span className="block font-data text-[10.5px] text-stone">{c.contributions} {zh ? "次提交" : c.contributions === 1 ? "commit" : "commits"}</span>
+                    <span className="block font-data text-[12px] text-stone">{c.contributions} {zh ? "次提交" : c.contributions === 1 ? "commit" : "commits"}</span>
                   </span>
                 </a>
               </li>
@@ -281,12 +372,12 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       </SheetRow>
 
       <SheetRow>
-      <section className="px-6 md:px-14 py-20 grid lg:grid-cols-[1fr_1.4fr] gap-12">
+      <section className="px-6 md:px-14 py-20 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-12">
         <SectionHead
-          mark="§4"
+          mark="§6"
           label={zh ? "工作組" : "Working groups"}
-          title={zh ? "三個規劃中的工作組，都還沒成立" : "Three planned working groups, none formed yet"}
-          body={zh ? "這三組是規劃，目前都還沒成立，也沒有負責人。成立的條件寫在治理頁：三個以上彼此獨立的實作者提出同樣的需求。在那之前，相關的工作都在 GitHub 上非同步進行。" : "These are planned, not running: none has formed and none has a lead. The governance page sets the condition for starting one, three or more independent implementers asking for the same thing. Until then the work happens asynchronously on GitHub."}
+          title={zh ? "三個準備成立的工作組" : "Three working groups to form"}
+          body={zh ? "三個以上彼此獨立的實作者提出同樣的需求，工作組就成立，條件寫在治理頁。在那之前，相關的工作在 GitHub 上進行。想帶其中一組，在 Slack 的 proposals 頻道提出來。" : "A group forms when three or more independent implementers ask for the same thing; the governance page sets that out. Until then the work happens on GitHub. If you want to lead one, say so in the proposals channel in Slack."}
         />
         <ul className="border-t border-fog">
           {WORKING_GROUPS.map((wg) => (
@@ -295,7 +386,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
                 <div className="text-[15px] text-ink">{pick(wg.name)}</div>
                 <p className="mt-1 text-[13px] leading-[1.6] text-stone">{pick(wg.scope)}</p>
               </div>
-              <div className="font-data text-[11px] text-high sm:text-right">{zh ? "規劃中" : "Planned"}</div>
+              <div className="font-data text-[12px] text-high sm:text-right">{zh ? "規劃中" : "Planned"}</div>
             </li>
           ))}
         </ul>
@@ -304,16 +395,16 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       </SheetRow>
 
       <SheetRow>
-      <section className="px-6 md:px-14 py-20 grid lg:grid-cols-[1fr_1.4fr] gap-12">
+      <section className="px-6 md:px-14 py-20 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-12">
         <SectionHead
-          mark="§5"
+          mark="§7"
           label={zh ? "成員會收到什麼" : "What members get"}
-          title={zh ? "只承諾做得到的事" : "Only promises that can be kept"}
+          title={zh ? "固定會做的" : "What happens regularly"}
         />
         <dl className="border-t border-fog">
           {CADENCE.map((c) => (
             <div key={c.when.en} className="border-b border-fog py-4 grid grid-cols-[120px_1fr] gap-4">
-              <dt className="font-data text-[11px] uppercase tracking-[0.08em] text-stone pt-0.5">{pick(c.when)}</dt>
+              <dt className="font-data text-[12px] uppercase tracking-[0.08em] text-stone pt-0.5">{pick(c.when)}</dt>
               <dd className="text-[14px] leading-[1.6] text-graphite">{pick(c.what)}</dd>
             </div>
           ))}

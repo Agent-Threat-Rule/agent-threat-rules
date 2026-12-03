@@ -71,7 +71,7 @@ export function CategoryRing({
           <rect x={cx - 60} y="456" width="120" height="22" fill="#FFFFFF" stroke="#C4C4C4" strokeWidth="0.8" />
           <text x={cx} y="470.5" textAnchor="middle" fontSize="8" fill="#1A1A1A" style={{ fontFamily: "var(--font-geist-mono)", letterSpacing: "0.1em" }}>REF. STANDARDS</text>
         </svg>
-        <div className="border-t border-fog pt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 font-data text-[10px] tracking-[0.1em] text-stone uppercase">
+        <div className="border-t border-fog pt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 font-data text-[11px] tracking-[0.1em] text-stone uppercase">
           {references.map((ref) => <span key={ref}>{ref}</span>)}
         </div>
       </div>

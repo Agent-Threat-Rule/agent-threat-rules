@@ -22,8 +22,8 @@ export async function generateMetadata({
     title: locale === "zh" ? "從這裡開始" : "Start here",
     description:
       locale === "zh"
-        ? "依你的來意，找到 ATR 裡對應的頁面：整合、寫規則、回報誤判、採購與稽核、引用、治理，也有給政府和標準組織的入口。"
-        : "Find the part of ATR you came for: integrating it, writing rules, reporting false positives, procurement and audit, citing it, governance, or representing a government or standards body.",
+        ? "看你為什麼來，直接到對應的頁面。審查方法或一起做研究、代表政府或標準組織、整合、寫規則、採購與稽核、引用、治理，各有一個入口。"
+        : "Find the part of ATR you came for: reviewing the methods or doing research together, representing a government or standards body, integrating it, writing rules, procurement and audit, citing it, or governance.",
   });
 }
 
@@ -41,10 +41,10 @@ export default async function StartPage({ params }: { params: Promise<{ locale: 
           <div className="text-[13px] text-stone mb-3">
             {zh ? "從這裡開始" : "Start here"}
           </div>
-          <h1 className="text-[32px] md:text-[48px] leading-[1.12] tracking-[-0.01em] font-medium mb-2 text-balance">
+          <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium mb-5 text-balance">
             {zh ? "你是為了什麼來的？" : "What brings you to ATR?"}
           </h1>
-          <p className="text-base text-stone font-light max-w-[640px]">
+          <p className="text-base text-stone max-w-[640px]">
             {zh
               ? "找最像你的一列，每一列只連到兩頁。"
               : "Find the row closest to why you are here. Each one links to two pages."}

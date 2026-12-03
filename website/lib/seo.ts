@@ -68,9 +68,11 @@ interface PageMetadataInput {
   description?: string;
   /** Open Graph overrides, for a page whose share card should differ from its title and description. */
   openGraph?: { title?: string; description?: string };
+  /** A share image of this page's own (1200 × 630, a path under /public); the site-wide one is used otherwise. */
+  image?: { path: string; alt: string };
 }
 
-export function pageMetadata({ locale, path, title, description, openGraph }: PageMetadataInput): Metadata {
+export function pageMetadata({ locale, path, title, description, openGraph, image }: PageMetadataInput): Metadata {
   const lang = toLocale(locale);
   const ogTitle = openGraph?.title ?? (title ? `${title} | ATR` : undefined);
   const ogDescription = openGraph?.description ?? description;
@@ -80,6 +82,7 @@ export function pageMetadata({ locale, path, title, description, openGraph }: Pa
     alternates: pageAlternates(lang, path),
     openGraph: {
       ...BASE_OPEN_GRAPH,
+      ...(image ? { images: [{ url: `${SITE_URL}${image.path}`, width: 1200, height: 630, alt: image.alt }] } : {}),
       url: localeUrl(lang, path),
       locale: OG_LOCALE[lang],
       alternateLocale: locales.filter((l) => l !== lang).map((l) => OG_LOCALE[l]),

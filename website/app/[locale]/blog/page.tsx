@@ -39,19 +39,19 @@ export default async function BlogIndexPage({
     <div className="pt-20 pb-20 px-6 md:px-14 max-w-[972px]">
       <Reveal>
         <div className="text-[13px] text-stone mb-3">
-          Blog
+          {zh ? "文章" : "Writing"}
         </div>
       </Reveal>
       <Reveal delay={0.05}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.06] tracking-[-0.01em] font-medium text-ink">
-          {zh ? "判斷，都留日期。" : "Calls, with dates."}
+        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink">
+          {zh ? "部落格" : "Blog"}
         </h1>
       </Reveal>
       <Reveal delay={0.1}>
         <p className="text-sm md:text-base text-graphite max-w-[640px] mt-5 md:mt-6 leading-[1.8]">
           {zh
-            ? "新規則、攻擊活動分析，還有對 agent 安全走向的公開判斷。每一篇都標日期、附證據，隨時可以被檢驗。"
-            : "New rules, campaign analysis, and public calls on where agent security is heading. Each one is dated, backed by evidence, and open to scrutiny."}
+            ? "寫新規則是從哪裡來的，也分析看到的攻擊活動。目前的文章都是 2026 年 6 月和 7 月寫的。"
+            : "Where new rules come from, and what we see in attack campaigns. The posts so far date from June and July 2026."}
         </p>
       </Reveal>
 
@@ -73,7 +73,7 @@ export default async function BlogIndexPage({
                 {post.atrRules.map((rule) => (
                   <span
                     key={rule}
-                    className="font-data text-[11px] text-stone bg-ash px-1.5 py-0.5"
+                    className="font-data text-[12px] text-stone bg-ash px-1.5 py-0.5"
                   >
                     {rule}
                   </span>

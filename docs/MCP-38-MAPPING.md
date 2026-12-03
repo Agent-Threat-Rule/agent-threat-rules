@@ -1,9 +1,9 @@
 # ATR → MCP-38 Threat Taxonomy Mapping
 
-Last updated: 2026-07-12 (corpus re-stamp to v3.5.8; cited rule IDs
-spot-checked as still resolving; the 7-gap authoring roadmap is carried forward
+Last updated: 2026-07-12 (cited rule IDs spot-checked as still resolving at
+v3.5.8, a 747-rule corpus; the 7-gap authoring roadmap is carried forward
 and re-validated as those dedicated rules are written)
-ATR corpus: v3.5.8, 844 rules (10 categories)
+ATR corpus today: 847 rules (10 categories) (kept in step with `data/stats.json`)
 Source taxonomy: **MCP-38 — A Comprehensive Threat Taxonomy for Model Context
 Protocol Systems (v1.0)**, Shen, Toyoda & Leung, arXiv:2603.18063. 38 protocol-
 specific threat categories (MCP-01 … MCP-38) grouped into 5 tactic categories

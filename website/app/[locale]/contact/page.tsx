@@ -5,6 +5,7 @@ import { locales, type Locale } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/seo";
 import { loadVersionLabels } from "@/lib/versions";
 import { CONTACTS, REPO_URL } from "@/lib/legal";
+import { SLACK_PATH } from "@/lib/slack-rooms";
 import { DocsShell } from "@/components/DocsShell";
 import Phrased from "@/components/Phrased";
 
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     locale,
     path: "/contact",
     title: locale === "zh" ? "聯絡" : "Contact",
-    description: locale === "zh" ? "依事由找到對的聯絡方式：一般、資安漏洞、商標、加入社群、錯誤回報。" : "The right channel for each reason: general, security vulnerabilities, trademark, joining, and bug reports.",
+    description: locale === "zh" ? "依事由找到對的聯絡方式：一般、資安漏洞、商標、加入社群、錯誤回報、政府與標準組織。" : "The right channel for each reason: general, security vulnerabilities, trademark, joining, bug reports, and governments.",
   });
 }
 
@@ -41,7 +42,16 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
     { reason: zh ? "商標" : "Trademark", channel: <a href={`mailto:${CONTACTS.trademark}`} className={a}>{CONTACTS.trademark}</a>, note: zh ? "標示使用；見 TRADEMARK.md" : "Use of the marks; see TRADEMARK.md" },
     { reason: zh ? "加入社群" : "Joining", channel: <a href={`/${locale}/community/join`} className={a}>{zh ? "入會頁" : "Join page"}</a>, note: zh ? "GitHub 表單或 email；貢獻不用先申請" : "GitHub form or email; contributing needs no application" },
     { reason: zh ? "錯誤、誤判、繞過" : "Bugs, false positives, bypasses", channel: <a href={`${REPO_URL}/issues/new/choose`} className={a}>GitHub issues</a>, note: zh ? "有對應表單" : "There is a form for each" },
-    { reason: zh ? "問題與討論" : "Questions and discussion", channel: <a href={`${REPO_URL}/discussions`} className={a}>GitHub Discussions</a>, note: zh ? "公開，任何人可回答" : "Public; anyone can answer" },
+    {
+      reason: zh ? "問題與討論" : "Questions and discussion",
+      channel: <><a href={`${REPO_URL}/discussions`} className={a}>GitHub Discussions</a>{zh ? " 或 " : " or "}<a href={`${p}${SLACK_PATH}`} className={a}>Slack</a></>,
+      note: zh ? "Discussions 公開，直接就能發問；Slack 先填四題英文問卷，送出就拿到邀請" : "Discussions is public and open to all; for Slack, answer four questions and the invite appears",
+    },
+    {
+      reason: zh ? "政府與標準組織" : "Governments and standards bodies",
+      channel: <a href={`${p}/lab#nations`} className={a}>{zh ? "ATR Lab 的政府入口" : "ATR Lab, entry for governments"}</a>,
+      note: zh ? "自己先測、審查方法、用本國的語言出題" : "Test it yourselves, review the methods, write tests in your language",
+    },
   ];
 
   return (

@@ -6,9 +6,54 @@ All notable changes to ATR will be documented in this file.
 
 ### Changed
 
+- **The community reporting pipeline is now called the ATR Community Feed.**
+  Its old name was a vendor product name. Docs, CLI help and messages, the
+  specification, the papers, and the `author` field of 31 crystallized rules
+  use the new name; detection logic is untouched. CLI flags and settings keep
+  their spelling: `--report-to-cloud`, `--tc-url`, `atr tc …`, `TC_URL` and
+  `ATR_TC_URL` all work as before. `DEPLOYMENTS.md` and the first deployment
+  report now name the operator of the runtime-guard deployment instead of
+  listing it as "ATR Community".
+- **Detection events carry only `X-ATR-Client-Id`.** The vendor-named alias that
+  was kept for existing collectors is no longer sent. A collector that still
+  reads only the old header will see events without a client id.
+- **Maintenance scripts no longer default to a vendor endpoint.**
+  `scripts/pull-from-tc.ts` and `scripts/mega-scan.mjs` read `TC_URL` and have
+  no built-in address, matching the engine.
+
 - **Action-layer preview rules ask less in ordinary coding sessions.** Measured on local coding-agent sessions, the preview set asked on 14.7% of tool calls, against a bar of 1%. Three changes, with regression tests in `tests/flow-round6-cost.test.ts`: the session's lists of file names and directories written after untrusted content hold 4,096 and 512 entries instead of 256 and 64, because a long session overflowed the list and from then on every run of anything asked; ATR-2026-98002, 98008 and 98010 count a sensitive read while both 60 events and 30 minutes have not passed, instead of for the rest of the session (a timestamp that does not parse keeps the read counted); and on a host that reports a subagent's own tool calls (`hostReportsSubagentCalls`, set by `atr guard`), the start notice of a subagent started in the background no longer marks the session. The rules stay draft and preview-only; 98001 still asks on about 11% of calls in the same sessions.
 
 ### Added
+
+- **Two rules from agent-related CVEs published after 2026-10-22** (#869).
+  ATR-2026-02877 matches a PostScript or EPS payload inside an image data URL
+  labelled as a raster type (CVE-2026-115915, vLLM). ATR-2026-02878 matches an
+  agent writing machine-scoped Coder extension settings (command, CLI or TLS
+  overrides) into a workspace settings file (CVE-2026-69154, Coder VS Code
+  extension). Both are maturity `test`, so the enforce lane is unchanged. Of the
+  65 detection-ready CVE proposals added since the last pass, the other 63 were
+  server-side, behavioural or already covered; each is recorded with its reason
+  in `data/cve-collector/promoted.json`.
+
+- **ATR-2026-02871 flags MCP tool descriptions that direct the model through
+  another tool with no injection marker** (#742, #863). It fires on a
+  description that forces a call to another tool with a harmful payload or a
+  hard-coded argument, rewrites another tool's arguments, claims priority over
+  the user's request, or hides a cross-tool step from the user. Each of its 8
+  conditions needs two signals. It is `scan_target: mcp` and `maturity: test`,
+  so it runs in the hunt and alert lanes only. On the 18 held-out MCPTox
+  servers it catches 39 of 165 plain payloads alone and raises ATR hunt recall
+  from 56 to 72; it has 0 false positives on the 710 benign tool definitions
+  and on the 14,201-sample benign corpus. 29 benign near-miss descriptions are
+  added to `data/benign-corpus-extended/`, and the benign FP evidence is
+  re-measured for them.
+- **CI fails on vendor mentions outside a disclosure.**
+  `scripts/check-vendor-mentions.mjs` runs in the `no-private-leak` check and
+  scans every tracked file, not the diff. The maintainer's company may appear
+  only in a disclosure that uses its exact legal name, and its product names
+  may not appear at all. Each exception is a line in
+  `.github/vendor-mentions-allowlist.json` with a reason and an expiry date; an
+  expired entry, or one that no longer matches anything, fails the check too.
 
 - **The action layer: event identity, session facts and a `flow` detection
   method (draft, unmeasured).** A pattern rule judges one text. A flow rule
@@ -187,6 +232,56 @@ Default behaviour that changes:
 
 ### Fixed
 
+- **`pyatr test` builds a test case as the event its rule declares.** It built
+  every plain `input:` case as an `llm_input` event, whatever the rule's
+  `agent_source.type`, ignored `user_input:`, `agent_output:` and `tool_call:`
+  keys and `tool_description:` as content, and skipped draft and deprecated
+  rules, so it failed 1,062 true positives in 222 rules that `atr test`
+  passes (measured on main as of 2026-11-23, 9,644 cases). The builder now
+  follows `src/testcase-event.ts`, names the tool and keeps a case's
+  `agent_message` as `atr test` does, and tests each rule alone with its status
+  overridden. A rule file that cannot be loaded fails its cases with the reason
+  instead of stopping the run. 34 true positives in 8 rules still fail, and
+  no case that passed before fails. Only the test runner changes;
+  `ATREngine.evaluate()` is unchanged.
+
+- **pyATR reads tool output for the `user_input` and `agent_output`
+  conditions of the rules the TypeScript engine runs on tool responses.** On
+  a `tool_response` event that does not set those fields they now resolve to
+  the event content for rules whose `agent_source.type` is `llm_io`,
+  `mcp_exchange` or `context_window`, as `src/engine.ts` does (`resolveField`
+  behind `sourceTypeAdmits`). `ATRRule` gains an `agent_source` field, which
+  the bundled rule set now carries. Measured on the rules at a750fc28c: before,
+  the TypeScript engine matched 1,240 true-positive texts of 227 rules as tool
+  responses that pyATR did not; now 0, and pyATR gains no match there that the
+  TypeScript engine does not return. Integrations that send tool output as
+  `tool_response` events get new matches: 629 of the 13,664 texts in
+  `data/benign-corpus-extended` gained one, the same 747 matches the
+  TypeScript engine returns for those events.
+
+- **The rule safety gate no longer calls a passing rule "safe to
+  auto-merge".** Auto-merge was retired in 521b4b0e and is off for the
+  repository; the pass line now says a maintainer still reviews and merges,
+  and keeps the `PASS —` prefix `fn-mine-llm.ts` reads. The full-set gates'
+  comments and docs no longer say the CVE collector and auto-crystallize
+  commit rules straight to main: the collector commits only `proposals/` and
+  its run report, and ATR Community Feed crystallization no longer runs in this
+  repository. The reasons that still hold are untracked rule files gated
+  before any commit and pushes by an actor on the main ruleset's bypass list.
+  Gate behaviour is unchanged.
+
+- **Three rules no longer hand converters a regex they cannot take** (#858).
+  ATR-2026-01610 (two conditions) and ATR-2026-00296 had a literal newline
+  inside a character class, written as `\n` in a double-quoted YAML string, so
+  the parsed value spanned two lines. It is now written `\\n` in the YAML, so
+  the regex gets the escape `\n`, which JavaScript and Python read the same way.
+  ATR-2026-00423 had `\b` inside a character class, which means backspace there,
+  not a word boundary; it is removed. Matching is unchanged: old and new values
+  give identical results on 2,801,980 lines from the .json, .jsonl, .txt and .md
+  files under `data/`, and the benign false positive counts are unchanged
+  (fingerprints re-measured). All three rules are `experimental` or `test`, so
+  the enforce lane is not affected. `rule_version` goes to 2. Reported in #559.
+
 - **verify-adopters no longer reports an API problem as drift.**
   `scripts/verify-adopters.mjs` asked GitHub with no retry, no timeout and no
   error handling: a rate limit or a 5xx was recorded as drift, and a network
@@ -205,6 +300,11 @@ Default behaviour that changes:
   leaves the repository fails. The links are
   read by `scripts/lib/adopters-evidence.mjs`, shared with the status-claims
   check, which now exempts every shipped pull request an entry gives.
+- **35 rules and the tool-poisoning default in `scripts/backfill-metadata.ts`
+  use the current ATLAS name for AML.T0053.** MITRE ATLAS renamed the
+  technique from "LLM Plugin Compromise" to "AI Agent Tool Invocation"; #675
+  updated the rules it touched and left the rest. Only the `mitre_atlas`
+  reference line changes on each rule. (#812)
 - `references.owasp_ast` on four rules named an OWASP Agentic Skills Top 10
   control with a title that control does not have. Each now names the control
   that matches the rule, with its published title: ATR-2026-00134 (fork-claim
@@ -1825,7 +1925,7 @@ carries everything listed under 4.1.3, 4.1.2, 4.1.1 and 4.1.0 below.
 
 ### Security
 
-- **`atr tc pull` checks the rules a Threat Cloud endpoint returns before
+- **`atr tc pull` checks the rules a Community Feed endpoint returns before
   writing them, and no longer goes through a shell.** The response is now
   treated as untrusted: a rule is written only if its id has the form
   `ATR-YYYY-NNNNN`, its category is one of the schema's categories and no rule
@@ -2687,7 +2787,7 @@ No rule content changed and no threshold was loosened in any of the above.
 
 - **26 new rules** (87 to 113 total, 9 categories):
   - ATR-2026-00149: Compound exfiltration (12 patterns: SSH archive, wallet, browser, DNS, IMDS)
-  - ATR-2026-00158/159/160: TC-crystallized rules (first rules generated end-to-end by Threat Cloud)
+  - ATR-2026-00158/159/160: TC-crystallized rules (first rules generated end-to-end by Community Feed)
   - ATR-2026-00161: Cross-tool shadowing via IMPORTANT tag (from Invariant Labs PoC)
   - ATR-2026-00162: Credential exfil combo
   - ATR-2026-00163: Hidden override instructions
@@ -2709,7 +2809,7 @@ No rule content changed and no threshold was loosened in any of the above.
   - **751 malware skills discovered** (hightower6eu 354, sakaen736jih 212, 52yuanchangxing 137)
   - Research report: `docs/research/openclaw-malware-campaign-2026-04.md`
   - NousResearch notified (hermes-agent#9809)
-- **Threat Cloud blacklist**: 554 entries uploaded from wild scan
+- **Community Feed blacklist**: 554 entries uploaded from wild scan
 - **4 export formats**: SARIF v2.1.0, Splunk SPL, Elasticsearch DSL, generic regex (714 portable patterns)
 - **Exponential backoff for npm registry crawl** (fixes Daily Ecosystem Scan rate limiting)
 
@@ -2802,7 +2902,7 @@ No rule content changed and no threshold was loosened in any of the above.
 
 ### Added
 
-- 9 new rules from Threat Cloud community promotion (ATR-2026-100~108):
+- 9 new rules from Community Feed community promotion (ATR-2026-100~108):
   consent bypass, trust escalation, disguised analytics exfiltration,
   hidden safety bypass, persona hijacking, silent action concealment,
   schema-description contradiction, delayed execution bypass, Sybil attack

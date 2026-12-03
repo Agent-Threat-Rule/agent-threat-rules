@@ -26,7 +26,7 @@ in §10, and the boundary cases are named there too):
 | --- | ---: |
 | names an attack corpus (garak, AgentHarm, Tensor Trust, PromptInject, LLMail-Inject, vendor corpus imports) | 288 |
 | names a vulnerability feed (CVE sweep, vulnerablemcp, NVD/GHSA/JVN sync) | 64 |
-| generic `ATR Community`, Threat Cloud crystallization, or no source named | 432 |
+| generic `ATR Community`, Community Feed crystallization, or no source named | 432 |
 
 Meanwhile `proposals/` holds **11,765** YAML files and **17** of them carry a
 `detection.conditions` block that is not a comment — 0.14%. The proposal queue
@@ -518,10 +518,11 @@ Two notes on running these locally:
 
 Four of these are **ratchets**, not diff-scoped gates: `rule-status`,
 `re2-portability`, `corpus-visibility` and `rule-latency` compare the whole
-working tree against a committed baseline. That is deliberate — rules reach
-`rules/` by doors no `git diff base...HEAD` can see (the CVE collector commits
-straight to `main`; `fn-mine-llm.ts` writes untracked files and gates them
-before any commit).
+working tree against a committed baseline. That is deliberate — they must see
+rules no `git diff base...HEAD` shows: `fn-mine-llm.ts` writes untracked files
+and gates them before any commit, and an actor on the main ruleset's bypass
+list can push straight to `main`. (The CVE collector, once cited here, commits
+only `proposals/` and its run report.)
 
 ---
 
