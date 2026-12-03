@@ -94,12 +94,25 @@ MUST NOT set `user` on content the user did not type: the destinations in a
 Claude Code sends a subagent's own tool calls and results to the same hooks,
 under the parent's `session_id` and with an `agent_id` field. If it does, the
 pages a subagent reads mark the session as they arrive, and the subagent's
-final result adds nothing. The reference implementation therefore records the
-hashes of agent ids it sees, and counts a subagent tool's result (`Task`,
-`Agent`) as `agent_message` only while it has seen none (§5.2). If the
-assumption is wrong for some host or version, that host's subagent results
-are still marked, because no agent id ever arrives. It has not been checked
-against a running Claude Code (§11.17).
+final result adds nothing. The assumption has not been checked against a
+running Claude Code (§11.21). The reference implementation acts on it in two
+places:
+
+- **A subagent run in the foreground.** The implementation records the hashes
+  of the agent ids it sees, and counts the result of a subagent tool (`Task`,
+  `Agent`) as `agent_message` only while it has seen none (§5.2). On a host
+  that sends no subagent events no agent id arrives, so each result still
+  marks the session.
+- **A subagent started in the background** (`run_in_background: true`). The
+  host answers the call at once with a notice that the subagent started. An
+  engine told that its host reports subagent calls
+  (`hostReportsSubagentCalls`, default false) does not count that notice as
+  untrusted content. `atr guard` sets the option, so under the guard the
+  notice never marks the session, whether or not a subagent event arrives.
+
+If the assumption is false, the foreground case is unaffected and the
+background case is not: what a background subagent read can reach the main
+conversation with no mark on the session.
 
 The guard never holds back a user's own prompt. On `UserPromptSubmit` it
 prints its findings under `atr_*` keys and no `decision`, whether blocking is
