@@ -1374,3 +1374,13 @@ gain the missing events and the absolute path on the next run.
     exists. A wrapper at a fixed per-user location that `atr init` maintains
     would also survive an upgrade that moves the package or an nvm version
     being removed.
+21. **How a host reports subagents.** §3.1 assumes a subagent's own tool
+    calls reach the hooks under the parent's session. To settle it, record
+    the hook payloads of a running host while a foreground and a background
+    subagent each make a tool call, and observe: whether the subagent's own
+    tool calls and results reach `PreToolUse` and `PostToolUse` at all; which
+    `session_id` they carry; whether `agent_id` is present; and whether a
+    background subagent's result passes any hook on its way back to the main
+    conversation. The host and version tested must be recorded in §3.1. If
+    the calls do not arrive, `atr guard` must stop setting
+    `hostReportsSubagentCalls`.
