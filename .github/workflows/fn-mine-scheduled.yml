@@ -189,11 +189,11 @@ jobs:
           echo "Resuming $BRANCH for open PR #$OPEN."
           git checkout -B "$BRANCH" "origin/$BRANCH"
           if ! git merge --no-edit origin/main; then
-            # The two count caches and the two crosswalk documents are all generated
-            # from rules/, and main's rule PRs and reconcile-stats bot rewrite them, so
+            # The two count caches, the two crosswalk documents and the AST10 mapping
+            # are all generated from rules/, and main's rule PRs and the reconcile-stats bot rewrite them, so
             # they collide on most merges. Clear the markers with main's copy, then
             # regenerate from the merged tree. A conflict anywhere else needs a human.
-            DERIVED='stats\.json|data/stats\.json|docs/crosswalks/atr-(attack|ast)-crosswalk\.md'
+            DERIVED='stats\.json|data/stats\.json|docs/crosswalks/atr-(attack|ast)-crosswalk\.md|docs/OWASP-AST10-MAPPING\.md'
             CONFLICTED=$(git diff --name-only --diff-filter=U)
             OTHER=$(printf '%s\n' "$CONFLICTED" | grep -vxE "$DERIVED" || true)
             if [ -n "$OTHER" ]; then

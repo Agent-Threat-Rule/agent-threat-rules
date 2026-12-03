@@ -82,7 +82,7 @@ export function RuleBirth({ locale, rule }: { locale: string; rule: BirthRule })
           <li key={s.key} className="grid md:grid-cols-[48px_1fr_260px] gap-x-8 gap-y-3 py-7 border-b border-fog">
             <span className="font-title text-[18px] text-stone" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
             <div className="max-w-[620px]">
-              <div className="text-[12.5px] text-stone">{pick(s.label)}</div>
+              <div className="text-[13px] text-stone">{pick(s.label)}</div>
               <h3 className="mt-1 font-title text-[22px] leading-snug text-ink">{pick(s.head)}</h3>
               <p className="mt-3 text-[15px] leading-[1.75] text-graphite text-pretty">{pick(s.body)}</p>
             </div>

@@ -53,9 +53,9 @@ export function AdopterTabs({ items, locale }: { items: AdopterItem[]; locale: s
         </div>
         <div className="p-8 flex flex-col">
           <div className="text-[20px] leading-snug text-ink">{current.name}</div>
-          <p className="mt-3 text-[14.5px] leading-[1.7] text-graphite max-w-[640px]">{current.integration}</p>
+          <p className="mt-3 text-[15px] leading-[1.7] text-graphite max-w-[640px]">{current.integration}</p>
           <div className="mt-6">
-            <a href={current.evidence} target="_blank" rel="noopener noreferrer" className="inline-flex items-stretch bg-ink text-white text-[12.5px] leading-none hover:bg-black transition-colors">
+            <a href={current.evidence} target="_blank" rel="noopener noreferrer" className="inline-flex items-stretch bg-ink text-white text-[13px] leading-none hover:bg-black transition-colors">
               <span className="px-3 py-2">{zh ? "公開證據" : "Public evidence"}</span>
               <span className="px-2 py-2 border-l border-white/20" aria-hidden="true">↗</span>
             </a>

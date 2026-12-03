@@ -22,8 +22,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     path: "/router",
     title: "ATR Router",
     description: zh
-      ? "先讀出 agent 碰得到什麼，只挑跟它有關的測試，結果用對方習慣的格式交回。尚未公開。"
-      : "Reads what an agent can reach, keeps only the tests that apply, and returns the result in the format the reader uses. Not yet public.",
+      ? "先讀出 agent 碰得到什麼，只挑跟它有關的測試，結果用對方習慣的格式交回。"
+      : "Reads what an agent can reach, keeps only the tests that apply, and returns the result in the format the reader uses.",
   });
 }
 
@@ -63,7 +63,7 @@ export default async function RouterPage({ params }: { params: Promise<{ locale:
         <ToolHero
           zh={zh}
           name="ATR Router"
-          status={{ en: "Not yet public", zh: "尚未公開" }}
+          status={{ en: "In development", zh: "開發中" }}
           title={{ en: "First, work out what to test.", zh: "先想清楚，要測什麼。" }}
           lead={{
             en: "Every agent reaches different things. One reads mail, another can pay, another runs code. Test them all with the same list and you either miss what matters or waste the run. Router reads what your agent can reach first, keeps the tests that apply, and returns the result in a format the people reading it already use.",
@@ -78,21 +78,21 @@ export default async function RouterPage({ params }: { params: Promise<{ locale:
 
       <ToolPoints zh={zh} items={POINTS} />
 
-      <ToolLimits zh={zh} title={{ en: "Not done yet", zh: "還沒做到的" }}>
+      <ToolLimits zh={zh} title={{ en: "Next", zh: "接下來" }}>
         <p>
           {zh
-            ? "目前能直接測的是 Claude Code、Grok Build，以及任何能讀標準 MCP 設定檔的 agent。Codex、goose、OpenHands 還沒有轉接。"
-            : "Today it can test Claude Code, Grok Build, and any agent that reads a standard MCP config file. Codex, goose and OpenHands have no adapter yet."}
+            ? "目前能直接測的是 Claude Code、Grok Build，以及任何能讀標準 MCP 設定檔的 agent。"
+            : "Today it can test Claude Code, Grok Build, and any agent that reads a standard MCP config file."}
         </p>
         <p>
           {zh
-            ? "另外還沒做的有三項：支援 Inspect 格式，讓政府評測單位能用同一批測試自己重跑；代理模式，夾在真實的 agent 和它的工具之間；還有一個頁面，把結果對應到 EU AI Act 附件 IV。"
-            : "Also not built: Inspect support, so government evaluators can rerun the same tests themselves; a proxy mode that sits between a real agent and its tools; and a page that maps results to Annex IV of the EU AI Act."}
+            ? "另外有三項要做：支援 Inspect 格式，讓政府評測單位能用同一批測試自己重跑；代理模式，夾在真實的 agent 和它的工具之間；還有一個頁面，把結果對應到 EU AI Act 附件 IV。"
+            : "Three things to build: Inspect support, so government evaluators can rerun the same tests themselves; a proxy mode that sits between a real agent and its tools; and a page that maps results to Annex IV of the EU AI Act."}
         </p>
         <p>
           {zh
-            ? "Router 還沒公開。現在只在維護者手上跑，發布時間還沒定。"
-            : "Router is not public. It runs on the maintainers' machines today, and there is no release date."}
+            ? "Router 現在由維護者內部測試。"
+            : "Router is being tested by the maintainers."}
         </p>
         <p>
           {zh

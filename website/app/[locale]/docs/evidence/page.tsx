@@ -74,7 +74,7 @@ const EVIDENCE: ReadonlyArray<Evidence> = [
   {
     id: "EV-06", type: "Measurement",
     title: { en: "Published measurements", zh: "公開量測" },
-    shows: { en: "Recall and false-positive figures for each lane, tied to the ATR version that was measured, with their caveats. The per-lane false-positive rates were withdrawn on 2026-09-19 and are pending re-measurement.", zh: "每個 lane 的召回率和誤報數字，綁定量測時的 ATR 版本，附上注意事項。各 lane 的誤報率已在 2026-09-19 撤回，等重新量測。" },
+    shows: { en: "Recall and false-positive figures, each naming its lane and tied to the ATR version that was measured, with notes on how to read them.", zh: "召回率和誤報數字，標明 lane，綁定量測時的 ATR 版本，附上讀法。" },
     produce: "data/measurements/<source>/latest.json",
     location: { en: "ATR repository", zh: "ATR repository" },
   },
@@ -122,9 +122,9 @@ export default async function EvidencePage({ params }: { params: Promise<{ local
       </Callout>
 
       <div className="mt-8 overflow-x-auto">
-        <table className="w-full text-left border-t border-fog min-w-[720px]">
+        <table className="table-stack w-full text-left border-t border-fog md:min-w-[720px]">
           <thead>
-            <tr className="border-b border-fog font-data text-[10px] uppercase tracking-[0.08em] text-mist">
+            <tr className="border-b border-fog font-data text-[12px] uppercase tracking-[0.08em] text-mist">
               <th className="py-2.5 pr-4 font-normal">ID</th>
               <th className="py-2.5 pr-4 font-normal">{zh ? "證據" : "Evidence"}</th>
               <th className="py-2.5 pr-4 font-normal">{zh ? "參考引擎的指令" : "Reference engine command"}</th>
@@ -135,15 +135,15 @@ export default async function EvidencePage({ params }: { params: Promise<{ local
             {EVIDENCE.map((e) => (
               <tr key={e.id} className="border-b border-fog align-top">
                 <td className="py-4 pr-4 whitespace-nowrap">
-                  <div className="font-data text-[11.5px] text-ink">{e.id}</div>
+                  <div className="font-data text-[12px] text-ink">{e.id}</div>
                   <div className="text-[13px] text-stone mt-1">{e.type}</div>
                 </td>
                 <td className="py-4 pr-4">
                   <div className="text-[14px] text-ink">{pick(e.title)}</div>
-                  <p className="mt-1 text-[12.5px] leading-[1.6] text-stone">{pick(e.shows)}</p>
+                  <p className="mt-1 text-[13px] leading-[1.6] text-stone">{pick(e.shows)}</p>
                 </td>
-                <td className="py-4 pr-4"><code className="font-data text-[11.5px] text-graphite bg-ash px-1.5 py-0.5 rounded-[2px] break-words">{e.produce}</code></td>
-                <td className="py-4 text-[12.5px] text-graphite">{pick(e.location)}</td>
+                <td className="py-4 pr-4"><code className="font-data text-[12px] text-graphite bg-ash px-1.5 py-0.5 rounded-[2px] break-words">{e.produce}</code></td>
+                <td className="py-4 text-[13px] text-graphite">{pick(e.location)}</td>
               </tr>
             ))}
           </tbody>

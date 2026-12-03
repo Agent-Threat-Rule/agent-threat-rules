@@ -16,7 +16,7 @@ export function Plate({ specVersion, ruleCount }: { specVersion: string; ruleCou
         <span className="plate-screw left-3.5 bottom-3.5" />
         <span className="plate-screw right-3.5 bottom-3.5" />
 
-        <div className="flex justify-between font-data text-[10px] tracking-[0.18em] plate-engrave">
+        <div className="flex justify-between font-data text-[11px] tracking-[0.18em] plate-engrave">
           <span>OPEN STANDARD</span>
           <span>SPEC {specVersion}</span>
         </div>
@@ -42,7 +42,7 @@ export function Plate({ specVersion, ruleCount }: { specVersion: string; ruleCou
           </div>
         </div>
 
-        <div className="flex justify-between font-data text-[9.5px] tracking-[0.16em] plate-engrave">
+        <div className="flex justify-between font-data text-[11px] tracking-[0.16em] plate-engrave">
           <span>MIT LICENSED</span>
           <span>{ruleCount} EFFECTIVE RULES</span>
         </div>

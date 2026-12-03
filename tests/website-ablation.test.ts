@@ -48,8 +48,8 @@ describe("website ablation reference", () => {
     expect(populationOf({})).toBeNull();
   });
 
-  it("the coverage page takes the HackAPrompt figures from the measurement, not typed numbers", () => {
-    const page = readFileSync(join(REPO, "website", "app", "[locale]", "coverage", "page.tsx"), "utf-8");
+  it("the reading notes take the HackAPrompt figures from the measurement, not typed numbers", () => {
+    const page = readFileSync(join(REPO, "website", "lib", "reading-notes.ts"), "utf-8");
     expect(page).toContain("ablationLanes(hack)");
     expect(page).toContain("count(hack.population)");
     expect(page).not.toMatch(/28\.7%|601,757|4,780/);

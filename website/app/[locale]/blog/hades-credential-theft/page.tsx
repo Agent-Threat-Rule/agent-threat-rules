@@ -113,7 +113,7 @@ export default async function HadesPostPage({
 
           <h2 className="font-display text-xl font-bold text-ink pt-4">跑起來</h2>
           <pre className="bg-ink text-paper font-data text-[13px] p-4 overflow-x-auto">
-            <code>npm install -g agent-threat-rules@3.5.0{"\n"}npx agent-threat-rules scan .</code>
+            <code>npm install -g agent-threat-rules{"\n"}npx agent-threat-rules scan .</code>
           </pre>
           <p>
             如果它標記了一個你沒寫的套件或檔案，把整個 checkout 當成已被入侵。
@@ -129,7 +129,7 @@ export default async function HadesPostPage({
                 href="https://socket.dev/blog/mini-shai-hulud-miasma-and-hades-worms-target-bioinformatics-and-mcp-developers-via-malicious"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 Socket: Mini-Shai-Hulud, Miasma and Hades worms target MCP developers
               </a>
@@ -139,7 +139,7 @@ export default async function HadesPostPage({
                 href="https://thehackernews.com/2026/06/hades-pypi-attack-19-packages-poisoned.html"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 The Hacker News: Hades PyPI attack — 19 packages poisoned
               </a>
@@ -202,7 +202,7 @@ export default async function HadesPostPage({
 
           <h2 className="font-display text-xl font-bold text-ink pt-4">Run it</h2>
           <pre className="bg-ink text-paper font-data text-[13px] p-4 overflow-x-auto">
-            <code>npm install -g agent-threat-rules@3.5.0{"\n"}npx agent-threat-rules scan .</code>
+            <code>npm install -g agent-threat-rules{"\n"}npx agent-threat-rules scan .</code>
           </pre>
           <p>
             If it flags a package or a file you did not write, treat the checkout as compromised.
@@ -219,7 +219,7 @@ export default async function HadesPostPage({
                 href="https://socket.dev/blog/mini-shai-hulud-miasma-and-hades-worms-target-bioinformatics-and-mcp-developers-via-malicious"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 Socket: Mini-Shai-Hulud, Miasma and Hades worms target MCP developers
               </a>
@@ -229,7 +229,7 @@ export default async function HadesPostPage({
                 href="https://thehackernews.com/2026/06/hades-pypi-attack-19-packages-poisoned.html"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-data text-xs text-blue hover:underline break-all"
+                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 The Hacker News: Hades PyPI attack — 19 packages poisoned
               </a>

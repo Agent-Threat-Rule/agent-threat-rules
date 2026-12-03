@@ -19,7 +19,7 @@ export const ADOPTER_INTEGRATION_ZH: Readonly<Record<string, string>> = {
   "MISP / CIRCL":
     "ATR 規則 ID 分類（taxonomy）與威脅情資 galaxy 已合併進 MISP 的核心發行版。",
   "OWASP Agent Security Regression Harness":
-    "貢獻給這套 harness 的四個回歸測試情境，改寫自 ATR（目標劫持、MCP 信任邊界、提示注入、敏感資料外洩）。上游的情境檔沒有標註 ATR，所以這筆是 ATR 對 harness 的貢獻，不是 harness 引用 ATR。",
+    "貢獻給這套 harness 的四個回歸測試情境，改寫自 ATR（目標劫持、MCP 信任邊界、提示注入、敏感資料外洩）。由 ATR 維護者貢獻，該專案合併。",
   "OpenTelemetry — semantic-conventions-genai":
     "提案新增 `agent.threat.detection.*` 語意慣例屬性（ATR 會把這些屬性寫進 agent span），審查中。",
   "FINOS Common Cloud Controls":
@@ -31,7 +31,7 @@ export const ADOPTER_INTEGRATION_ZH: Readonly<Record<string, string>> = {
 
   // Tier 1
   "Cisco AI Defense":
-    "ATR 規則包已合併進開源的 cisco-ai-defense/skill-scanner repository。這裡說的是那個 repository，不是任何 Cisco 產品。維護者在 2026-11-02 表示，因誤報率過高，很可能會移除這個規則包（skill-scanner PR #289，2026-11-05 關閉）；截至 2026-11-23，規則包仍在 main 上。",
+    "ATR 規則包在開源的 cisco-ai-defense/skill-scanner repo 裡，截至 2026-12-01 在 main 上。這裡說的是那個 repo，不是任何 Cisco 產品。",
   "Gen Digital Sage":
     "改寫自 ATR 的 agent 層威脅模式，貢獻給 Sage 的 agentic AI 風險評分層。",
   "NVIDIA NeMo Agent Toolkit":
@@ -47,9 +47,9 @@ export const ADOPTER_INTEGRATION_ZH: Readonly<Record<string, string>> = {
   SigmaHQ:
     "列入 Sigma 工具目錄；agent-threat-rules 被列為同類的偵測規則格式。",
   "Microsoft PyRIT":
-    "ATR 對抗 payload 資料集載入器已合併進 PyRIT（PR #1715，維護者 Roman Lutz 於 2026-05-27 合併）。AgentThreatRulesScorer 先在 PR #1893（2026-08-17）合併，隔天被 PR #2410 撤回；不新增依賴的版本由 PR #2624（2026-09-24）合併。資料集載入器與 scorer 都已隨 PyRIT v1.2.0（2026-11-13 發佈）正式釋出。",
+    "ATR 的對抗 payload 資料集載入器（PR #1715，維護者 Roman Lutz 2026-05-27 合併）和 AgentThreatRulesScorer（PR #2624，2026-09-24 合併）都進了 PyRIT，跟著 v1.2.0（2026-11-13）一起發布。",
   "Microsoft Agent Governance Toolkit":
-    "AGT repository 裡的兩個範例目錄：examples/acs-atr-annotator（ACS annotator adapter）與 examples/atr-import（把 ATR YAML 編譯成 ACS manifest 和 Rego bundle）。早期範例 PR 放在 examples/atr-community-rules 底下的規則包 YAML，上游已於 2026-07-30 移除，該目錄的每週同步 workflow 也固定在舊版 ATR。由 ATR 維護者貢獻、AGT 維護者合併；之後 AGT 維護者在自己的重構裡更新過這些範例（2026-07、2026-09）。",
+    "AGT repo 裡有兩個 ATR 範例目錄，examples/acs-atr-annotator（ACS annotator adapter）和 examples/atr-import（把 ATR YAML 編譯成 ACS manifest 和 Rego bundle）。ATR 維護者送的，AGT 維護者合併，後來 AGT 維護者自己重構時也更新過這些範例（2026-07、2026-09）。",
   "Cisco AI BOM":
     "`security_enrichment.py` 用 pyatr 替偵測到的 skill、prompt、agent 與 MCP 元件標上 MITRE ATLAS 技術 ID。",
   "Google ADK":
@@ -59,19 +59,19 @@ export const ADOPTER_INTEGRATION_ZH: Readonly<Record<string, string>> = {
   "Splunk security_content":
     "三條改寫自 ATR 的 MCP 偵測，貢獻給 Splunk 的 Suspicious MCP Activity analytic story。",
   "rulezet (CIRCL)":
-    "`atr_format.py` 匯入／轉換器，比照既有的 `sigma_format` 模組實作（24 個單元測試），讓 ATR 規則在 rulezet 裡成為一級支援的格式。",
+    "`atr_format.py` 匯入／轉換器，比照既有的 `sigma_format` 模組實作（24 個單元測試），rulezet 從此直接支援 ATR 格式。",
   "NVIDIA NeMo Guardrails":
     "替 NeMo Guardrails 函式庫加上 Agent Threat Rules 偵測 rail。",
   "atr-to-yaral":
     "把 ATR YAML 規則轉成 Google SecOps（Chronicle）用的 YARA-L 2.0 規則，內含實際執行的 RE2 編譯檢查閘、Unicode 跳脫字元轉換，並拿每條規則自己的測試案例做 canary 測試。",
   "prompt-protection":
-    "`prompt-protection/atr` 把 ATR 規則包編譯進這個函式庫自己的評分引擎，輸出規格定義的 ScanResult 結構，並遵守 scan-target、agent-source、status 與 maturity lane 篩選；無法忠實表達的條件會註明原因後跳過，不拿近似條件代替。",
+    "`prompt-protection/atr` 把 ATR 規則包編譯進這個函式庫自己的評分引擎，輸出規格定義的 ScanResult 結構，並遵守 scan-target、agent-source、status 與 maturity 車道的篩選；轉不過去的條件會寫明原因後跳過，不拿差不多的條件頂替。",
   "Tencent AI-Infra-Guard":
-    "涵蓋 ATR 各類攻擊的 MCP 威脅偵測 prompt 範本，由 ATR 維護者貢獻、AI-Infra-Guard 維護者合併進掃描器的 `data/mcp/` 規則集，採用它自己的 `prompt_template` schema，每個新增檔案的作者都標為 `ATR (Agent Threat Rules)`。",
+    "一組偵測 MCP 威脅的 prompt 範本，ATR 的各類攻擊都有。ATR 維護者送的，AI-Infra-Guard 維護者合併進掃描器的 `data/mcp/` 規則集，格式用它自己的 `prompt_template` schema，每個新增檔案的作者都標 `ATR (Agent Threat Rules)`。",
 
   // Tier 3
   "killertcell428/aigis":
-    "Aigis↔ATR 對照表：以兩邊共用的 MITRE ATLAS 技術為軸，把 Aigis 的偵測模式對應到 ATR 規則 ID，並附雙向的 ATLAS 覆蓋缺口分析；已合併進 Aigis repo。",
+    "Aigis↔ATR 對應表：以兩邊共用的 MITRE ATLAS 技術為軸，把 Aigis 的偵測模式對應到 ATR 規則 ID，並附雙向的 ATLAS 覆蓋缺口分析；已合併進 Aigis repo。",
   "ottosulin/awesome-ai-security": "ATR 列在 MCP Security 一節。",
   "CryptoAILab/Awesome-LM-SSP": "ATR 列入這份 LLM 安全與資安 awesome-list。",
   "precize/Agentic-AI-Top10-Vulnerability":
@@ -81,7 +81,7 @@ export const ADOPTER_INTEGRATION_ZH: Readonly<Record<string, string>> = {
   "nibzard/awesome-agentic-patterns":
     "「Deterministic Threat Rule Scanning」pattern 已被收錄，內容引用 ATR。",
   "OWASP Agentic Skills Top 10":
-    "ATR 對 AST 的對照表與野外掃描資料集被收為外部參考；兩個 PR 都由專案負責人 kenhuangus 合併。",
+    "ATR 對 AST 的對應表與野外掃描資料集被收為外部參考；兩個 PR 都由專案負責人 kenhuangus 合併。",
   "AMD GAIA":
     "GAIA 官方整合文件：用離線的 ATR 輸入／輸出防護守住 Lemonade 模型端點（提示注入偵測模式）。",
   "ProjectRecon/awesome-ai-agents-security":

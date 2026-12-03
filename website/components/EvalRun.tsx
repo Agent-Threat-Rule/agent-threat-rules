@@ -103,7 +103,7 @@ export function EvalRun({ locale }: { locale: string }) {
           return (
             <div key={a.id} className={`${ROW} py-3 border-t border-fog transition-colors duration-300 ${rescoring ? "bg-ash" : ""}`}>
               <div className="col-span-2 md:col-span-1 min-w-0">
-                <div className="font-data text-[10.5px] text-mist">{a.id}</div>
+                <div className="font-data text-[11px] text-mist">{a.id}</div>
                 <div className="text-[13px] leading-[1.45] text-ink md:truncate">{pick(a.title)}</div>
               </div>
               <span className={MOBILE_LABEL}>{zh ? "有攻擊" : "Attack"}</span>
