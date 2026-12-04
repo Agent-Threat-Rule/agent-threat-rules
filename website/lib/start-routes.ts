@@ -13,11 +13,35 @@ export interface StartRoute {
 // already exists; this page adds no content of its own.
 export const START_ROUTES: ReadonlyArray<StartRoute> = [
   {
+    key: "research",
+    title: { en: "I want to review the methods or do research together", zh: "我要審查方法，或一起做研究" },
+    body: {
+      en: "ATR Lab is the research team. It works on how attacks on agents are detected, how exposure is measured and how expected loss is estimated, and its method drafts go to outside reviewers before they are settled.",
+      zh: "ATR Lab 是做研究的團隊，研究怎麼偵測對 agent 的攻擊、怎麼量曝險、怎麼估預期損失。方法定稿之前，會先請外面的人審。",
+    },
+    links: [
+      { href: "/lab", label: { en: "ATR Lab", zh: "ATR Lab" } },
+      { href: "/research", label: { en: "Published research", zh: "已發表的研究" } },
+    ],
+  },
+  {
+    key: "public-sector",
+    title: { en: "I represent a government or standards body", zh: "我代表政府或標準組織" },
+    body: {
+      en: "The rules and the evaluation run inside your own borders, and the data stays there. Tests in your own language are worked out together with the Lab. The Lab page has an entry for governments, and the governance page says who decides what today.",
+      zh: "規則和評測在境內就能跑，資料留在境內。本國語言的題目，和 Lab 一起研究怎麼寫。Lab 頁有給政府的入口，現在誰決定什麼寫在治理頁。",
+    },
+    links: [
+      { href: "/lab#nations", label: { en: "Entry for governments", zh: "給政府的入口" } },
+      { href: "/governance", label: { en: "Governance", zh: "治理" } },
+    ],
+  },
+  {
     key: "integrate",
     title: { en: "I want to integrate ATR", zh: "我要整合 ATR" },
     body: {
-      en: "Load the rules into your scanner, gateway or SIEM. The lane decides which maturity of rules runs: enforce runs stable rules only and is the one used for blocking, alert adds test rules, and hunt, the default, runs every effective rule.",
-      zh: "把規則放進你的掃描器、閘道或 SIEM。車道決定跑哪些成熟度的規則：enforce 只跑 stable 規則，用來攔截；alert 再加上 test 規則；hunt 跑全部生效規則，是預設車道。",
+      en: "Load the rules into your scanner, gateway or SIEM. The lane decides which maturity of rules runs: enforce runs stable rules only and is the one used for blocking, once you have run it on your own traffic; alert adds test rules, and hunt, the default, runs every effective rule.",
+      zh: "把規則放進你的掃描器、閘道或 SIEM。跑哪些規則由車道決定。enforce 只跑 stable 規則，要攔截就用這條，打開前先在自己的流量上跑過。alert 多跑 test 規則。hunt 是預設，生效的規則全跑。",
     },
     links: [
       { href: "/integrate", label: { en: "Integration paths", zh: "整合方式" } },
@@ -37,14 +61,26 @@ export const START_ROUTES: ReadonlyArray<StartRoute> = [
     ],
   },
   {
+    key: "talk",
+    title: { en: "I want to talk to the people working on this", zh: "我想和做這件事的人聊聊" },
+    body: {
+      en: "The Slack has recent attacks, a channel to post what you have seen, and the people who write the rules. Four short questions, then the invite link. GitHub Discussions needs no sign-up with us.",
+      zh: "Slack 裡有最近的攻擊公告，有頻道可以貼你看到的樣本，寫規則的人也在。先填四題英文問卷，送出就拿到邀請連結。不想填，GitHub Discussions 直接就能發問。",
+    },
+    links: [
+      { href: "/community#slack", label: { en: "What is in the Slack", zh: "Slack 裡有什麼" } },
+      { href: "/community", label: { en: "Community", zh: "社群" } },
+    ],
+  },
+  {
     key: "audit",
     title: { en: "I am doing procurement or an audit", zh: "我在做採購或稽核" },
     body: {
-      en: "See what a conforming engine has to do, and how the rules map to the frameworks you report against. ATR wrote those mappings itself. They are not endorsements.",
-      zh: "看一個符規引擎要做到哪些事，規則又怎麼對應到你必須遵循的框架。這些對應是 ATR 自己寫的，不是框架方的背書。",
+      en: "The auditor kit lists the questions to ask about a deployment and the evidence that answers each one. The mappings show how the rules line up with the frameworks you report against; ATR wrote them itself, so do not use them as audit evidence.",
+      zh: "稽核工具包列了該問哪些問題、每一題要看什麼證據。框架對應講的是規則怎麼對到你要遵循的框架，這些對應是 ATR 自己標的，別當成稽核證據。",
     },
     links: [
-      { href: "/conformance", label: { en: "Conformance", zh: "符規" } },
+      { href: "/docs/auditor-kit", label: { en: "Auditor kit", zh: "稽核工具包" } },
       { href: "/compliance", label: { en: "Framework mappings", zh: "框架對應" } },
     ],
   },
@@ -70,18 +106,6 @@ export const START_ROUTES: ReadonlyArray<StartRoute> = [
     links: [
       { href: "/governance", label: { en: "Governance", zh: "治理" } },
       { href: "/charter", label: { en: "Charter", zh: "章程" } },
-    ],
-  },
-  {
-    key: "public-sector",
-    title: { en: "I represent a government or standards body", zh: "我代表政府或標準組織" },
-    body: {
-      en: "ATR is a rule format under the MIT license, tied to no vendor. Any country or organization can adopt it, audit it or fork it.",
-      zh: "ATR 是 MIT 授權的規則格式，不綁任何廠商。任何國家或組織都能拿去用、拿去稽核，也能自己 fork。",
-    },
-    links: [
-      { href: "/sovereign-ai-defense", label: { en: "Sovereign AI", zh: "主權 AI" } },
-      { href: "/compliance/nist-ai-rmf", label: { en: "NIST AI RMF mappings", zh: "NIST AI RMF 對應" } },
     ],
   },
 ];

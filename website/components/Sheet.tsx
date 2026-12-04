@@ -32,7 +32,7 @@ export function SheetRow({
 /** "FIG. 02 — TITLE" label for drawings and diagrams. */
 export function FigureLabel({ fig, title }: { fig: string; title: string }) {
   return (
-    <div className="font-data text-[10.5px] uppercase tracking-[0.12em] text-stone leading-tight">
+    <div className="font-data text-[11px] uppercase tracking-[0.12em] text-stone leading-tight">
       <div>FIG. {fig}</div>
       <div className="text-ink">{title}</div>
     </div>
@@ -51,7 +51,7 @@ export function Eyebrow({ children }: { children: ReactNode }) {
 
 /** Small solid button with an arrow box, for "view" actions. */
 export function ArrowButton({ href, children, external = false }: { href: string; children: ReactNode; external?: boolean }) {
-  const cls = "inline-flex items-stretch bg-ink text-white text-[12.5px] leading-none hover:bg-black transition-colors";
+  const cls = "inline-flex items-stretch bg-ink text-white text-[13px] leading-none hover:bg-black transition-colors";
   const inner = (
     <>
       <span className="px-3 py-2">{children}</span>

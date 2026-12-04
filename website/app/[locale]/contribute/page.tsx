@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Phrased from "@/components/Phrased";
 import { Sign } from "@/components/Sign";
+import { SLACK_PATH } from "@/lib/slack-rooms";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -37,14 +38,14 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
         </div>
       </Reveal>
       <Reveal delay={0.1}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.12] tracking-[-0.01em] font-medium mb-2 max-w-[600px]">
+        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium mb-5 max-w-[600px]">
           {zh
             ? "你找到的攻擊，可以變成所有人的規則。"
             : "The attack you found can become everyone's rule."}
         </h1>
       </Reveal>
       <Reveal delay={0.2}>
-        <p className="text-base text-stone font-light mb-10 max-w-[560px]">
+        <p className="text-base text-stone mb-10 max-w-[560px]">
           {zh
             ? "ATR 是公共財，任何人都能提規則。規則通過公開的 PR 審查和安全閘，就會收進這套防守方共用的標準。MIT 授權，不需要專屬工具，也不用簽 CLA。可以先從回報一個繞過手法開始，只要 15 分鐘。"
             : "ATR is a public good. Anyone can propose a rule. Once it clears a public PR and the safety gate, it is part of a standard every defender shares. MIT licensed, with no proprietary tooling and no CLA. Start by reporting an evasion. It takes fifteen minutes."}
@@ -68,7 +69,7 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
             </h3>
             <p className="text-sm text-stone leading-relaxed mb-3">
               {zh
-                ? "任何引擎都可以實作這個標準，這條路是給正在實作的人。表單是結構化的，5 分鐘填完。需要 spec 導讀、設計審查、你那個語言的範例程式碼，或合規框架對照，就走這條。維護者七天內回覆。"
+                ? "任何引擎都可以實作這個標準，這條路是給正在實作的人。表單是結構化的，5 分鐘填完。需要 spec 導讀、設計審查、你那個語言的範例程式碼，或合規框架對應，就走這條。維護者七天內回覆。"
                 : "Any engine may implement the standard. This path is for the people building one. The intake form is structured and takes five minutes. Use it when you need a spec walkthrough, a design review, sample code for your language, or a mapping to compliance frameworks. Maintainers respond within seven days."}
             </p>
             <a
@@ -140,8 +141,8 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
             {
               title: zh ? "回報誤判" : "Report a false positive",
               desc: zh
-                ? "規則把正常內容當成攻擊？回報誤判，規則才修得準。各車道的誤報率已在 2026-09-19 撤回，正在等重新量測。"
-                : "A rule fired on legitimate content? Report it so the rule can be fixed. The per-lane false-positive rates were withdrawn on 2026-09-19 and are pending re-measurement.",
+                ? "規則把正常內容當成攻擊？回報誤判，規則才修得準。"
+                : "A rule fired on legitimate content? Report it so the rule can be fixed.",
               href: "https://github.com/Agent-Threat-Rule/agent-threat-rules/issues/new?template=false-positive.yml",
               cta: zh ? "開一個 issue" : "Open an issue",
             },
@@ -163,7 +164,7 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
             },
           ].map((item) => (
               <li key={item.title} className="grid md:grid-cols-[260px_1fr] gap-x-8 gap-y-2 py-6 border-b border-fog">
-                <h2 className="font-title text-[19px] leading-snug text-ink">{item.title}</h2>
+                <h2 className="font-title text-[20px] leading-snug text-ink">{item.title}</h2>
                 <div>
                   <p className="text-[15px] text-graphite leading-[1.7]">{item.desc}</p>
                   <a
@@ -283,8 +284,8 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
         <div className="border-t border-ink pt-6 mb-12 text-sm text-graphite leading-relaxed space-y-3">
           <p>
             {zh
-              ? "想幫忙，但不知道從哪裡下手？有兩個門檻低的入口："
-              : "Want to help but not sure where to start? Two easy ways in:"}
+              ? "想幫忙，但不知道從哪裡下手？有三個門檻低的入口："
+              : "Want to help but not sure where to start? Three easy ways in:"}
           </p>
           <ul className="list-disc pl-6 space-y-2">
             <li>
@@ -299,6 +300,14 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
               {zh
                 ? "：維護者標過、範圍清楚的入門任務。"
                 : ": starter tasks a maintainer has tagged, each with a clear scope."}
+            </li>
+            <li>
+              <a href={`/${locale}${SLACK_PATH}`} className="text-blue hover:underline">
+                {zh ? "先到 Slack 問" : "Ask on Slack first"}
+              </a>
+              {zh
+                ? "：不確定看到的算不算攻擊，或現有的規則抓不抓得到，填四題英文問卷拿到邀請，再到 threat-intake 頻道問。"
+                : ": if you are not sure whether what you saw is an attack, or whether a rule already catches it, answer four questions to get the invite, then ask in the threat-intake channel."}
             </li>
             <li>
               {zh
@@ -319,8 +328,8 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
         <div className="border-t border-ink pt-6 mb-12 text-sm text-graphite leading-relaxed">
           <p className="mb-3">
             {zh
-              ? "ATR 有多位維護者，但合併目前集中在首席維護者手上，所以還在招募更多人。候選條件、決策結構和申請方式，都寫在治理頁。"
-              : "ATR has several maintainers, but merging is still concentrated with the lead maintainer, so more are being recruited. The candidate criteria, how decisions are made and how to apply are all on the governance page."}
+              ? "候選條件、決策結構和申請方式，都寫在治理頁。"
+              : "The candidate criteria, how decisions are made and how to apply are all on the governance page."}
           </p>
           <a href={`/${locale}/governance`} className="font-data text-xs text-blue hover:underline">
             {zh ? "看治理頁的「想成為維護者」" : "See 'Become a maintainer' on the governance page"}<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />

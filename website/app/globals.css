@@ -102,6 +102,21 @@ body {
   }
   /* In Chinese pages the Latin words inside a title take the Chinese serif's
      own Latin, so "AI agent" and the characters around it carry one weight. */
+  /* Running text: a comfortable measure, and no lone word on the last line.
+     Utilities such as max-w-[560px] still win. */
+  main p,
+  main li:not([class]) {
+    max-width: 60ch;
+    text-wrap: pretty;
+  }
+  main dd,
+  main li {
+    text-wrap: pretty;
+  }
+  :lang(zh) main p,
+  :lang(zh) main li:not([class]) {
+    max-width: 42em;
+  }
   :lang(zh) h1,
   :lang(zh) h2,
   :lang(zh) .font-title {
@@ -236,7 +251,7 @@ html:not(.js-ready) .speed-line {
 @media (max-width: 640px) {
   .spec-document {
     font-size: 16px;
-    line-height: 1.7;
+    line-height: 1.75;
   }
 }
 
@@ -296,6 +311,10 @@ html:not(.js-ready) .speed-line {
   padding: 0.1em 0.4em;
   border-radius: 3px;
   border: 1px solid var(--fog);
+}
+
+.spec-document code {
+  overflow-wrap: anywhere;
 }
 
 .spec-document pre {
@@ -404,7 +423,7 @@ html:not(.js-ready) .speed-line {
 /* Section anchor */
 .section-anchor {
   font-family: var(--font-data), ui-monospace, monospace;
-  font-size: 0.78em;
+  font-size: 0.9em;
   color: var(--mist);
   margin-right: 0.5em;
   text-decoration: none;
@@ -536,7 +555,7 @@ html:not(.js-ready) .speed-line {
 
 .spec-toc .toc-section-num {
   font-family: var(--font-data), ui-monospace, monospace;
-  font-size: 0.78em;
+  font-size: 0.9em;
   color: var(--mist);
   margin-right: 0.4em;
 }
@@ -599,11 +618,11 @@ html:not(.js-ready) .speed-line {
   max-width: 44ch;
 }
 .atd-masthead h1 {
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-size: clamp(2.3rem, 6vw, 3.6rem);
-  line-height: 1.04;
-  font-weight: 800;
-  letter-spacing: -0.022em;
+  font-family: var(--font-spec), var(--font-spec-tc), Georgia, serif;
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  line-height: 1.12;
+  font-weight: 400;
+  letter-spacing: -0.01em;
   color: var(--navy-ink);
   margin: 0 0 1rem;
   text-wrap: balance;
@@ -732,6 +751,17 @@ main h3.font-display {
   font-weight: 500 !important;
   letter-spacing: -0.01em !important;
 }
+/* Specification pages (charter, citations, errata ...) set their own face
+   inline; their titles read in the site's title face like every other page. */
+main h1[style] {
+  font-family: var(--font-spec), var(--font-spec-tc), Georgia, serif !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.01em !important;
+}
+:lang(zh) main h1[style],
+:lang(zh) .atd-masthead h1 {
+  font-family: var(--font-spec-tc), "Songti TC", var(--font-spec), Georgia, serif !important;
+}
 main h1.text-3xl.font-bold {
   font-size: clamp(30px, 3.4vw, 40px);
   font-weight: 400;
@@ -791,6 +821,26 @@ body {
 .phr {
   word-break: keep-all;
   overflow-wrap: break-word;
+}
+
+/* A table that becomes a list of records on a phone instead of scrolling
+   sideways: the first two cells lead, the rest follow on one small line. */
+@media (max-width: 767px) {
+  .table-stack,
+  .table-stack tbody { display: block; }
+  .table-stack thead { display: none; }
+  .table-stack tr { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; padding: 1rem 0; }
+  .table-stack td { display: block; padding: 0; white-space: normal; text-align: left; min-width: 0; }
+  .table-stack td:nth-child(-n+2) { width: 100%; }
+  .table-stack td code { overflow-wrap: anywhere; }
+  /* Grid paper behind running text gets in the way at this width. */
+  .grid-paper { display: none; }
+}
+
+/* One clause of a title: lines break between clauses first (lib/phrase.ts). */
+.clause {
+  display: inline-block;
+  max-width: 100%;
 }
 
 /* Code and IDs show every character as typed: no ligatures (--> would

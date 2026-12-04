@@ -3,6 +3,8 @@
 // carry a canonical URL that is its own address, hreflang alternates that
 // point at the same page in each locale (English as x-default), an og:url
 // equal to the canonical, and a title that does not repeat the site suffix.
+// No live page may link to a page that public/_redirects retires, and every
+// redirect has to land on an exported page (and on an id that page carries).
 //
 // Run after `npm run build`:  node scripts/check-seo.mjs [outDir]
 // Exits 1 and lists the pages that fail.
@@ -64,13 +66,45 @@ function exportedFile(url) {
 // The site name repeated at the end, e.g. "Specification | ATR | ATR" or "About — ATR | ATR".
 const REPEATED_SUFFIX = /[|—–-]\s*ATR\s*\|\s*ATR\s*$/;
 
+/** [from, to] for every line of the exported _redirects. */
+function redirects() {
+  const file = join(OUT_DIR, "_redirects");
+  if (!existsSync(file)) return [];
+  return readFileSync(file, "utf-8")
+    .split("\n")
+    .filter((line) => line.startsWith("/"))
+    .map((line) => line.split(/\s+/).slice(0, 2));
+}
+
+const REDIRECTS = redirects();
+const RETIRED = new Set(REDIRECTS.map(([from]) => from));
+
+/** Redirects whose target page, or the id in its fragment, does not exist. */
+function checkRedirects() {
+  return REDIRECTS.flatMap(([from, to]) => {
+    const [target, id] = to.split("#");
+    const file = join(OUT_DIR, `${target}.html`);
+    if (RETIRED.has(target)) return [`${from} redirects to ${to}, which is itself retired`];
+    if (!existsSync(file)) return [`${from} redirects to ${to}, which is not exported`];
+    if (id && !readFileSync(file, "utf-8").includes(`id="${id}"`)) return [`${from} redirects to ${to}, but that page has no id="${id}"`];
+    return [];
+  });
+}
+
+/** Links on a live page that point at a retired one. */
+function retiredLinks(html) {
+  const found = [...html.matchAll(/\bhref="(\/(?:en|zh)\/[^"#?]+)/g)].map((m) => m[1]).filter((href) => RETIRED.has(href));
+  return [...new Set(found)].map((href) => `links to ${href}, which redirects; link to its new place in public/_redirects`);
+}
+
 function checkPage(file) {
   const path = pagePath(file);
   const [, locale, ...rest] = path.split("/");
   const below = rest.length ? "/" + rest.join("/") : "";
   const expected = `${SITE_URL}${path}`;
-  const head = readHead(readFileSync(file, "utf-8"));
-  const problems = [];
+  const html = readFileSync(file, "utf-8");
+  const head = readHead(html);
+  const problems = RETIRED.has(path) ? [] : retiredLinks(html);
 
   if (head.canonicals.length !== 1) problems.push(`${head.canonicals.length} canonical links`);
   else if (head.canonicals[0] !== expected) problems.push(`canonical is ${head.canonicals[0]}`);
@@ -112,7 +146,9 @@ function main() {
   console.log(`check-seo: ${results.length} pages checked (${nonRule} outside /rules/ATR-*), ${failures.length} failing`);
   for (const f of failures.slice(0, 40)) console.log(`  ${f.path}: ${f.problems.join("; ")}`);
   if (failures.length > 40) console.log(`  ... and ${failures.length - 40} more`);
-  process.exit(failures.length ? 1 : 0);
+  const broken = checkRedirects();
+  for (const problem of broken) console.log(`  _redirects: ${problem}`);
+  process.exit(failures.length || broken.length ? 1 : 0);
 }
 
 main();

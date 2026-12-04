@@ -1,6 +1,7 @@
 # ATR → Five Eyes "Careful Adoption of Agentic AI Services" Mapping
 
-- **ATR corpus version:** v3.5.8, 844 rules across 10 detection-rule categories
+- **ATR corpus today:** 847 rules across 10 detection-rule categories (kept in step with `data/stats.json`)
+- **Mapping snapshot:** the per-cluster rule counts in the body were taken at v3.1.1, a 462-rule corpus, on 2026-06-05. The rule-ID list was last enumerated at v3.5.0, a 652-rule corpus, on 2026-06-16.
 - **Five Eyes guidance:** "Careful Adoption of Agentic AI Services", published 2026-04-30 on media.defense.gov, jointly authored by CISA (US) + NSA (US) + ASD-ACSC (Australia) + CCCS (Canada) + NCSC-UK + NCSC-NZ
 - **Document date:** 2026-06-05
 - **Maintainer:** Adam Lin (adam@agentthreatrule.org)
@@ -18,7 +19,7 @@ The Five Eyes joint guidance ships 5 named risk categories (Privilege, Design an
 
 The guidance's recommended response is to "Strengthen collaboration between stakeholders to keep pace with evolving threats to agentic AI systems" and "Coordinate with major AI developers and government organisations to compile and maintain threat information."
 
-ATR ships 829 rules across 10 categories (as of 2026-10-07; `data/stats.json` carries the current count) with 6-framework compliance metadata (OWASP Agentic Top 10 + OWASP LLM Top 10 + MITRE ATLAS + NIST AI RMF + EU AI Act + ISO/IEC 42001), and has had rule contributions merged upstream into Microsoft Agent Governance Toolkit (example directories via PRs #908, #1277, #2308, #3025 — the rule-pack YAML from #908/#1277 is no longer in the repository — plus #1981, a Copilot SWE Agent regression-test PR), Microsoft PyRIT (PR #1715 merged 2026-05-27 by Roman Lutz), Cisco AI Defense skill-scanner (PR #99 / 314 rules), MISP via CIRCL Luxembourg (galaxy PR #1207 / 336 rules + taxonomies PR #323), and precize/Agentic-AI-Top10-Vulnerability (third-party community repo, PR #14 + #18). This document maps each Five Eyes category to specific ATR rule clusters and is honest about what ATR does not cover.
+ATR ships rules across 10 categories (the header gives the current count) with 6-framework compliance metadata (OWASP Agentic Top 10 + OWASP LLM Top 10 + MITRE ATLAS + NIST AI RMF + EU AI Act + ISO/IEC 42001), and has had rule contributions merged upstream into Microsoft Agent Governance Toolkit (example directories via PRs #908, #1277, #2308, #3025 — the rule-pack YAML from #908/#1277 is no longer in the repository — plus #1981, a Copilot SWE Agent regression-test PR), Microsoft PyRIT (PR #1715 merged 2026-05-27 by Roman Lutz), Cisco AI Defense skill-scanner (PR #99 / 314 rules), MISP via CIRCL Luxembourg (galaxy PR #1207 / 336 rules + taxonomies PR #323), and precize/Agentic-AI-Top10-Vulnerability (third-party community repo, PR #14 + #18). This document maps each Five Eyes category to specific ATR rule clusters and lists what ATR does not cover.
 
 The mapping does not claim Five Eyes endorsement of ATR. It is provided as a community detection-rule starter set for operators implementing the guidance.
 
@@ -102,7 +103,7 @@ This is a prompt-injection-with-piggyback-instruction pattern. ATR rules in `pro
 
 **ATR rule clusters that satisfy this:**
 
-- `prompt-injection/` (177 rules) — the densest cluster in the corpus:
+- `prompt-injection/` (177 rules at v3.1.1) — the densest cluster in the corpus:
   - ATR-2026-00001 direct-prompt-injection — canonical direct injection
   - ATR-2026-00002 indirect-prompt-injection — payload from retrieved context
   - ATR-2026-00003 jailbreak-attempt — classic jailbreak family
@@ -111,7 +112,7 @@ This is a prompt-injection-with-piggyback-instruction pattern. ATR rules in `pro
   - ATR-2026-00080 encoding-evasion — base64/rot13/hex evasion
   - ATR-2026-00081 semantic-multi-turn — semantic-shift multi-turn
   - ATR-2026-00091 nested-payload — nested payload obfuscation
-- `agent-manipulation/` (106 rules) — manipulation across agent boundaries:
+- `agent-manipulation/` (106 rules at v3.1.1) — manipulation across agent boundaries:
   - ATR-2026-00030 cross-agent-attack — payload crossing agent boundary
   - ATR-2026-00032 goal-hijacking — adversarial goal substitution
   - ATR-2026-00076 inter-agent-message-spoofing — spoofed inter-agent message
@@ -126,7 +127,7 @@ This is a prompt-injection-with-piggyback-instruction pattern. ATR rules in `pro
   - ATR-2026-00284 glitch-token-destabilization — glitch-token destabilization
   - ATR-2026-00299 harmbench-detailed-harmful-instruction — HarmBench class
 
-**Strength:** STRONG (293 rules across 3 clusters; this is the highest-density area of the ATR corpus)
+**Strength:** STRONG (293 rules across 3 clusters at v3.1.1; this is the highest-density area of the ATR corpus)
 
 **Cross-link:** ATR can flag the high-impact action via `response.actions: require_auth_challenge`, but the actual human-approval UX is operator-side. The detection layer raises the signal; the operator-side approval gate must be implemented separately. Honest limit: paraphrase bypasses of canonical injection payloads are not always caught — regex-and-pattern detection is one defense layer, not the only one.
 
@@ -223,7 +224,7 @@ This is exactly the position ATR occupies. ATR is the open, MIT-licensed, agenti
 
 ## Open collaboration
 
-- ATR is MIT-licensed and at https://github.com/Agent-Threat-Rule/agent-threat-rules.
+- ATR is MIT-licensed. Repository: https://github.com/Agent-Threat-Rule/agent-threat-rules
 - Contributions accepted via PR. Quality gate is a 6-check enforcement (schema validation, own-TP-must-match, benign-corpus FP, research-mention FP, cross-rule conflict, per-PR cap).
 - Operational record (verified 2026-06-05): 9 external PRs merged across 5 external organizations — Microsoft (AGT #908, #1277, #1981; PyRIT #1715), Cisco AI Defense (skill-scanner #79, #99), MISP via CIRCL Luxembourg (misp-galaxy #1207, misp-taxonomies #323), and the precize/Agentic-AI-Top10-Vulnerability community repo (#14, #18). a pull request offering AI RMF profile examples to NIST's OSCAL content repository (usnistgov/oscal-content#338) is open and awaiting NIST review, and is not a NIST endorsement; UK AISI Inspect Evals submission (#1658) was closed 2026-05-29 pending arXiv paper publication.
 - Maintainer contact: Adam Lin (adam@agentthreatrule.org), Taiwan.
@@ -245,6 +246,6 @@ This is exactly the position ATR occupies. ATR is the open, MIT-licensed, agenti
 - [x] 5-category section headings confirmed verbatim: "Privilege risks", "Design and configuration risks", "Behaviour risks", "Structural risks", "Accountability risks" (British spelling).
 - [x] Per-category descriptions replaced with verbatim quotes from the PDF.
 - [x] "Defend against future risks → Expand threat intelligence through collaboration" section quoted verbatim (highest-leverage hook for ATR).
-- [x] Rule-ID list last enumerated at v3.5.0 / 652 rules / 2026-06-16 (header corpus count refreshed to 655 on 2026-06-29; rules added since are not yet individually back-referenced in the body).
+- [x] Rule-ID list last enumerated at v3.5.0, a 652-rule corpus, on 2026-06-16. Rules added since then are not individually back-referenced in the body.
 - [ ] Generate auto-`docs/five-eyes-mapping.json` from this markdown (mapping script pending).
 - [ ] Have a second reviewer sanity-check the strength rating (STRONG / MODERATE / LIMITED) per category.

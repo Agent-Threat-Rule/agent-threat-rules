@@ -80,14 +80,14 @@ export default async function WallPage({ params }: { params: Promise<{ locale: s
         </div>
       </Reveal>
       <Reveal delay={0.1}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.12] tracking-[-0.01em] font-medium mb-4 max-w-[600px]">
+        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium mb-5 max-w-[600px]">
           {zh
             ? <>一個標準的強度，<br />等於貢獻它的人。</>
             : <>A standard is only as strong<br className="hidden sm:block" /> as the people who maintain it.</>}
         </h1>
       </Reveal>
       <Reveal delay={0.2}>
-        <p className="text-sm md:text-base text-stone font-light leading-[1.8] mb-10 max-w-[540px]">
+        <p className="text-sm md:text-base text-stone leading-[1.8] mb-10 max-w-[540px]">
           {zh
             ? "Sigma、CVE、YARA 之所以通用，不是因為某家公司擁有它們，而是因為夠多人選擇用同一套語言描述威脅。ATR 走的是同一條路——貢獻者寫規則、採用者把它接進產線、研究者回報繞過。每一筆都讓這套標準離「世界通用」近一點。一條在台北寫的規則，會擋下西雅圖首報的攻擊。"
             : "Sigma, CVE, and YARA became universal not because a company owned them, but because enough people chose to describe threats in one shared language. ATR follows the same path — contributors write rules, adopters wire them into production, researchers report the bypasses. Each one moves the standard a step closer to universal. A rule written in Taipei catches an attack first reported in Seattle."}
@@ -229,7 +229,7 @@ export default async function WallPage({ params }: { params: Promise<{ locale: s
             },
             {
               en: "Share Threat Intel",
-              zh: "分享威脅情報",
+              zh: "分享威脅情資",
               desc: zh
                 ? "看到一種還沒人寫進規則的 AI agent 攻擊手法？在 Discussions 裡描述它。技法先被記錄，規則隨後跟上——知識層不必等偵測層就位。"
                 : "Seen an AI agent attack technique no rule covers yet? Describe it in Discussions. The technique gets documented first; a rule follows — the knowledge layer doesn't wait on the detection layer.",

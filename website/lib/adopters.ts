@@ -2,7 +2,9 @@
  * Parse ADOPTERS.md from the repo root and return typed entries grouped by
  * tier. ADOPTERS.md is the single source of truth for the website's
  * /ecosystem page — never inline adopter data anywhere else, always
- * import this loader.
+ * import this loader. `adoptionKind` below says what each entry is (a merged
+ * pull request, a tool in its author's repository, a listing); pages group
+ * and count by that, not by tier.
  *
  * The parser is deliberately permissive: malformed entries are skipped
  * with a console warning rather than crashing the build. This means a
@@ -279,6 +281,144 @@ export function loadAdopters(): AdoptersData {
 }
 
 /**
+ * What an ADOPTERS.md entry is, read from the entry's own fields. The
+ * website groups and counts entries by this, never by a list of names.
+ *
+ * - "merged": a pull request carrying ATR rules, patterns, mappings or
+ *   integration code, merged into the other project's repository.
+ * - "independent": a tool its author publishes in their own repository. The
+ *   evidence is a file there, and no pull request is involved.
+ * - "listed": the project's README, docs, integration catalogue or
+ *   awesome-list names ATR, or carries an ATR crosswalk document.
+ * - "in-review" / "planning": the entry's Status field.
+ * - "commercial": a Tier 4 entry.
+ */
+export type AdoptionKind =
+  | "merged"
+  | "independent"
+  | "listed"
+  | "in-review"
+  | "planning"
+  | "commercial";
+
+/** Evidence that is a GitHub pull request, as opposed to a file in a repository. */
+const PULL_REQUEST_URL = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/pull\/\d+/;
+
+/**
+ * Wording in an Integration sentence that says the project lists or documents
+ * ATR: "lists", "listed", "cross-listing", "documented in", "external
+ * reference". Tier 3 is listings by ADOPTERS.md's own definition; this catches
+ * the same shape in tiers S, 1 and 2.
+ */
+const LISTING_SENTENCE = /\blist(?:s|ed|ing)?\b|documented in|external reference/i;
+
+/** ADOPTERS.md states this in the entries whose PR the project's own maintainer wrote. */
+const NOT_OPENED_BY_ATR = /ATR did not open this PR/i;
+
+/**
+ * Classify one entry. The order of the checks is the rule:
+ * 1. Tier 4 is commercial.
+ * 2. Status in-review or planning wins over everything below.
+ * 3. Evidence that is not a pull request is a tool in its author's own repository.
+ * 4. Tier 3, or an Integration sentence that says the project lists or
+ *    documents ATR, is a listing.
+ * 5. What is left is a merged pull request carrying rules, patterns, mappings or code.
+ */
+export function adoptionKind(a: Adopter): AdoptionKind {
+  if (a.tier === "4") return "commercial";
+  if (a.status === "in-review" || a.status === "planning") return a.status;
+  if (!PULL_REQUEST_URL.test(a.evidence)) return "independent";
+  if (a.tier === "3" || LISTING_SENTENCE.test(a.integration)) return "listed";
+  return "merged";
+}
+
+/**
+ * Who opened the evidence pull request. ADOPTERS.md says "ATR did not open
+ * this PR" on the entries the project's own maintainer wrote; every other
+ * evidence PR was opened by the ATR maintainer (each PR author checked with
+ * `gh pr view` on 2026-11-30). Returns null when the evidence is not a PR.
+ */
+export function prOpenedBy(a: Adopter): "atr" | "project" | null {
+  if (!PULL_REQUEST_URL.test(a.evidence)) return null;
+  return NOT_OPENED_BY_ATR.test(a.integration) ? "project" : "atr";
+}
+
+/** Individual maintainers listed in ADOPTERS.md; lists of organisations leave them out. */
+const INDIVIDUAL_ADOPTERS = new Set(["Independent", "Ajay Nyayapathi"]);
+
+function shortOrgName(org: string): string {
+  return org.replace(/\s*\(.*\)\s*$/, "").replace(/^CNCF \/ /, "");
+}
+
+function allEntries(adopters: AdoptersData): Adopter[] {
+  return [...adopters.tierS, ...adopters.tier1, ...adopters.tier2, ...adopters.tier3, ...adopters.tier4];
+}
+
+/** One open-source project that merged a pull request from ATR. */
+export interface MergedProject {
+  /** Organisation behind the project, without the parenthetical in ADOPTERS.md. */
+  org: string;
+  /** Entry heading in ADOPTERS.md. */
+  name: string;
+  /** `owner/repo` of the repository that merged the PR, from the evidence link. */
+  repo: string;
+  evidence: string;
+}
+
+/**
+ * Open-source projects whose maintainers merged a pull request that ATR sent
+ * and that carries ATR rules, patterns, mappings or code: entries of kind
+ * "merged" whose PR the ATR maintainer opened, in the order ADOPTERS.md
+ * declares them. Listings, README mentions and docs pages are not here. The
+ * home page, the lab page and /integrate all count from this one function.
+ */
+export function mergedProjects(adopters: AdoptersData): MergedProject[] {
+  const projects: MergedProject[] = [];
+  for (const a of allEntries(adopters)) {
+    if (adoptionKind(a) !== "merged" || prOpenedBy(a) !== "atr") continue;
+    const org = shortOrgName(a.org);
+    const m = PULL_REQUEST_URL.exec(a.evidence);
+    if (!m || INDIVIDUAL_ADOPTERS.has(org)) continue;
+    projects.push({ org, name: a.name, repo: `${m[1]}/${m[2]}`, evidence: a.evidence });
+  }
+  return projects;
+}
+
+/** The same projects grouped under their organisation, each organisation once. */
+export function mergedProjectsByOrg(adopters: AdoptersData): Array<{ org: string; projects: MergedProject[] }> {
+  const groups = new Map<string, MergedProject[]>();
+  for (const p of mergedProjects(adopters)) {
+    groups.set(p.org, [...(groups.get(p.org) ?? []), p]);
+  }
+  return [...groups].map(([org, projects]) => ({ org, projects }));
+}
+
+/**
+ * Organisations with at least one project in `mergedProjects`, each named
+ * once, in the order ADOPTERS.md declares them.
+ */
+export function mergedOrganisations(adopters: AdoptersData): string[] {
+  return mergedProjectsByOrg(adopters).map((g) => g.org);
+}
+
+/** Entry counts by kind, so every page that quotes a number uses one definition. */
+export function adoptionCounts(adopters: AdoptersData): {
+  mergedProjects: number;
+  independent: number;
+  listed: number;
+  inReview: number;
+} {
+  const kinds = allEntries(adopters).map(adoptionKind);
+  const count = (k: AdoptionKind) => kinds.filter((x) => x === k).length;
+  return {
+    mergedProjects: mergedProjects(adopters).length,
+    independent: count("independent"),
+    listed: count("listed"),
+    inReview: count("in-review"),
+  };
+}
+
+/**
  * Verification stamp produced by scripts/verify-adopters.mjs (run weekly in
  * CI and on every ADOPTERS.md change): every evidence link re-checked
  * against GitHub — shipped must be MERGED, in-review must be OPEN. The
@@ -343,60 +483,52 @@ export function adopterLogoUrl(
   return `https://github.com/${match[1]}.png?size=${size}`;
 }
 
-/**
- * Display label for an adopter tier. EN and ZH variants.
- */
-export function tierLabel(tier: AdopterTier, locale: "en" | "zh"): string {
-  const labels: Record<AdopterTier, { en: string; zh: string }> = {
-    S: {
-      en: "Standards bodies & frameworks",
-      zh: "標準同儕與框架",
+/** Kinds the /ecosystem page shows as sections, in display order. */
+export const LISTED_KINDS = ["merged", "independent", "listed"] as const;
+export type ListedKind = (typeof LISTED_KINDS)[number] | "commercial";
+
+/** Section heading for a kind of entry. EN and ZH variants. */
+export function kindLabel(kind: ListedKind, locale: "en" | "zh"): string {
+  const labels: Record<ListedKind, { en: string; zh: string }> = {
+    merged: {
+      en: "Merged into the project's own repository",
+      zh: "對方收進自己專案的",
     },
-    "1": {
-      en: "Production deployments",
-      zh: "生產部署",
+    independent: {
+      en: "Tools others built on ATR",
+      zh: "別人拿 ATR 做出來的工具",
     },
-    "2": {
-      en: "Open-source tooling & SDK integrations",
-      zh: "開源工具與 SDK 整合",
+    listed: {
+      en: "Listed in the project's docs, catalogue or list",
+      zh: "寫進對方文件或清單的",
     },
-    "3": {
-      en: "Documentation references & awesome-lists",
-      zh: "文件引用與 awesome-list",
-    },
-    "4": {
-      en: "Commercial implementations",
-      zh: "商業實作",
+    commercial: {
+      en: "Commercial products built on ATR",
+      zh: "用 ATR 做的商業產品",
     },
   };
-  return labels[tier][locale];
+  return labels[kind][locale];
 }
 
-/**
- * One-line description of what each tier means, for the section sub-head.
- */
-export function tierDescription(tier: AdopterTier, locale: "en" | "zh"): string {
-  const descriptions: Record<AdopterTier, { en: string; zh: string }> = {
-    S: {
-      en: "Adopters whose adoption is itself a public-good interoperability artefact — taxonomies, profiles, schemas published by neutral bodies.",
-      zh: "其本身就是公共財互操作性產出的採用者:由中立機構發佈的分類、規範對應、schema。",
+/** One-line description of what each kind means, for the section sub-head. */
+export function kindDescription(kind: ListedKind, locale: "en" | "zh"): string {
+  const descriptions: Record<ListedKind, { en: string; zh: string }> = {
+    merged: {
+      en: "The ATR maintainer sent a rule pack, detection patterns, a framework mapping or integration code to each of these open-source projects as a pull request. The project's own maintainers reviewed it and merged it. Each card links to that pull request.",
+      zh: "規則包、偵測 pattern、框架對應、整合程式都有。ATR 維護者送 pull request 過去，對方專案的維護者看過才合併。每張卡片都連到那個 PR。",
     },
-    "1": {
-      en: "Adopters who ship ATR in a publicly available customer-facing product or in internal-but-public tooling, listed once the adopter has confirmed it publicly (merged PR, public docs, conference talk).",
-      zh: "在公開、面向客戶的產品，或內部使用但公開的工具裡帶有 ATR 的採用者。要等採用方公開確認（已合併的 PR、公開文件、研討會演講等）才列入。",
+    independent: {
+      en: "These tools live in their authors' own repositories, with no pull request from ATR involved. They read ATR rules and convert them to another format or compile them into their own engine.",
+      zh: "這些是別人自己動手做、放在自己 repo 裡的工具。有的把 ATR 規則轉成別的格式，有的直接編進自己的引擎。",
     },
-    "2": {
-      en: "Open-source developer tools, frameworks, and SDKs that integrate ATR.",
-      zh: "整合 ATR 的開源開發者工具、框架、SDK。",
+    listed: {
+      en: "These projects name ATR in their own README, docs, integration catalogue or awesome-list, or carry an ATR crosswalk document. Each card says who opened the pull request.",
+      zh: "這些專案在自己的 README、文件、整合目錄或 awesome-list 裡提到 ATR，有的還收了一份 ATR 對應文件。每張卡片都標了 PR 是誰開的。",
     },
-    "3": {
-      en: "Adopters who reference ATR in public catalogues, awesome-lists, or documentation indices.",
-      zh: "在公開目錄、awesome-list、文件索引中引用 ATR 的採用者。",
-    },
-    "4": {
+    commercial: {
       en: "Vendors offering commercial support, hosted engines, or enterprise SLAs around ATR.",
-      zh: "提供商業支援、託管引擎、或圍繞 ATR 提供企業 SLA 的供應商。",
+      zh: "替 ATR 提供商業支援、代管引擎或企業 SLA 的廠商。",
     },
   };
-  return descriptions[tier][locale];
+  return descriptions[kind][locale];
 }

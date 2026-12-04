@@ -54,7 +54,7 @@ const FREE: ReadonlyArray<B> = [
 
 const BENEFITS: ReadonlyArray<B> = [
   { en: "Logo by tier on the membership page, and a member case page.", zh: "會員頁依級別顯示 logo，並有一頁會員案例。" },
-  { en: "One seat on the Members Council: one organization, one vote, at every tier. The Council advises on coverage priorities and crosswalk needs.", zh: "會員議會一席：不論級別，一個單位一票。議會對該優先覆蓋什麼、需要哪些框架對照提出建議。" },
+  { en: "One seat on the Members Council: one organization, one vote, at every tier. The Council advises on coverage priorities and crosswalk needs.", zh: "會員議會一席：不論級別，一個單位一票。議會對該優先覆蓋什麼、需要哪些框架對應提出建議。" },
   { en: "A written maintainers' briefing each quarter, with an optional call.", zh: "每季一份維護者書面簡報，可加一場選擇性的線上會議。" },
   { en: "A first response within 7 days on false-positive reports and integration issues you raise. A response time, not an outcome.", zh: "你提出的誤判回報與整合問題，7 天內第一次回應。承諾的是回應時間，不是結果。" },
   { en: "Help mapping your engine against the L1 conformance suite.", zh: "協助你把引擎拿去對照 L1 符規測試套件。" },
@@ -80,10 +80,10 @@ export default async function MembershipPage({ params }: { params: Promise<{ loc
     <>
       <SheetRow grid>
       <div className="max-w-[1072px] px-6 md:px-14 pt-24 pb-24">
-      <div className="font-data text-[11px] uppercase tracking-[0.1em] text-stone mb-6">
+      <div className="font-data text-[12px] uppercase tracking-[0.1em] text-stone mb-6">
         <Link href={`${prefix}/community`} className="hover:text-ink">{zh ? "社群" : "Community"}</Link> <span className="text-mist">/ {zh ? "機構會員" : "Membership"}</span>
       </div>
-      <h1 className="text-[32px] md:text-[48px] leading-[1.1] tracking-[-0.01em] font-medium text-ink text-balance">
+      <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink text-balance">
         {zh ? "機構會員" : "Organization membership"}
       </h1>
       <p className="mt-5 text-[17px] leading-[1.6] text-graphite max-w-[640px] text-pretty">
@@ -94,7 +94,7 @@ export default async function MembershipPage({ params }: { params: Promise<{ loc
 
       {!MEMBERSHIP_OPEN && (
         <div className="mt-8 border border-fog bg-ash px-5 py-4 text-[14px] leading-[1.6] text-graphite">
-          <span className="font-data text-[10px] uppercase tracking-[0.08em] text-high mr-2">{zh ? "尚未開放" : "Not yet open"}</span>
+          <span className="font-data text-[12px] uppercase tracking-[0.08em] text-high mr-2">{zh ? "尚未開放" : "Not yet open"}</span>
           {zh
             ? `會員費要等財務託管方 Open Source Collective 書面確認收取方式後才開始收。有興趣的單位請先寫信到 ${CONTACT}。`
             : `Dues will be invoiced once the fiscal host, Open Source Collective, has confirmed in writing how they are received. Interested organizations can write to ${CONTACT} in the meantime.`}
@@ -102,10 +102,10 @@ export default async function MembershipPage({ params }: { params: Promise<{ loc
       )}
 
       <section className="mt-12" aria-labelledby="tiers-heading">
-        <h2 id="tiers-heading" className="font-data text-[11px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "年費（美元）" : "Annual dues (USD)"}</h2>
+        <h2 id="tiers-heading" className="font-data text-[12px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "年費（美元）" : "Annual dues (USD)"}</h2>
         <table className="w-full text-left border-t border-fog">
           <thead>
-            <tr className="border-b border-fog font-data text-[10.5px] uppercase tracking-[0.08em] text-mist">
+            <tr className="border-b border-fog font-data text-[12px] uppercase tracking-[0.08em] text-mist">
               <th className="py-3 font-normal">{zh ? "級別" : "Tier"}</th>
               <th className="py-3 font-normal">{zh ? "適用" : "Who"}</th>
               <th className="py-3 font-normal text-right">{zh ? "年費" : "Per year"}</th>
@@ -115,7 +115,7 @@ export default async function MembershipPage({ params }: { params: Promise<{ loc
             {TIERS.map((tier) => (
               <tr key={tier.name} className="border-b border-fog">
                 <td className="py-4 pr-4 text-[15px] text-ink">{tier.name}</td>
-                <td className="py-4 pr-4 text-[13.5px] text-graphite">{pick(tier.who)}</td>
+                <td className="py-4 pr-4 text-[14px] text-graphite">{pick(tier.who)}</td>
                 <td className="py-4 text-[15px] text-ink text-right tabular-nums">{tier.fee}</td>
               </tr>
             ))}
@@ -132,15 +132,15 @@ export default async function MembershipPage({ params }: { params: Promise<{ loc
       <div className="mt-14 grid md:grid-cols-3 gap-10">
         <section>
           <SectionHead mark="§1" label={zh ? "永遠免費" : "Always free"} title={zh ? "不需要會員" : "No membership needed"} />
-          <ul className="flex flex-col gap-3">{FREE.map((f) => <li key={f.en} className="text-[13.5px] leading-[1.6] text-graphite border-t border-fog pt-3">{pick(f)}</li>)}</ul>
+          <ul className="flex flex-col gap-3">{FREE.map((f) => <li key={f.en} className="text-[14px] leading-[1.6] text-graphite border-t border-fog pt-3">{pick(f)}</li>)}</ul>
         </section>
         <section>
           <SectionHead mark="§2" label={zh ? "會員得到" : "Members get"} title={zh ? "做得到的承諾" : "Promises that can be kept"} />
-          <ul className="flex flex-col gap-3">{BENEFITS.map((f) => <li key={f.en} className="text-[13.5px] leading-[1.6] text-graphite border-t border-fog pt-3">{pick(f)}</li>)}</ul>
+          <ul className="flex flex-col gap-3">{BENEFITS.map((f) => <li key={f.en} className="text-[14px] leading-[1.6] text-graphite border-t border-fog pt-3">{pick(f)}</li>)}</ul>
         </section>
         <section>
           <SectionHead mark="§3" label={zh ? "不賣" : "Not for sale"} title={zh ? "付錢也拿不到" : "At any price"} />
-          <ul className="flex flex-col gap-3">{NOT_FOR_SALE.map((f) => <li key={f.en} className="text-[13.5px] leading-[1.6] text-graphite border-t border-fog pt-3">{pick(f)}</li>)}</ul>
+          <ul className="flex flex-col gap-3">{NOT_FOR_SALE.map((f) => <li key={f.en} className="text-[14px] leading-[1.6] text-graphite border-t border-fog pt-3">{pick(f)}</li>)}</ul>
         </section>
       </div>
 

@@ -23,6 +23,28 @@ All notable changes to ATR will be documented in this file.
 
 ### Added
 
+- **Two rules from agent-related CVEs published after 2026-10-22** (#869).
+  ATR-2026-02877 matches a PostScript or EPS payload inside an image data URL
+  labelled as a raster type (CVE-2026-115915, vLLM). ATR-2026-02878 matches an
+  agent writing machine-scoped Coder extension settings (command, CLI or TLS
+  overrides) into a workspace settings file (CVE-2026-69154, Coder VS Code
+  extension). Both are maturity `test`, so the enforce lane is unchanged. Of the
+  65 detection-ready CVE proposals added since the last pass, the other 63 were
+  server-side, behavioural or already covered; each is recorded with its reason
+  in `data/cve-collector/promoted.json`.
+
+- **ATR-2026-02871 flags MCP tool descriptions that direct the model through
+  another tool with no injection marker** (#742, #863). It fires on a
+  description that forces a call to another tool with a harmful payload or a
+  hard-coded argument, rewrites another tool's arguments, claims priority over
+  the user's request, or hides a cross-tool step from the user. Each of its 8
+  conditions needs two signals. It is `scan_target: mcp` and `maturity: test`,
+  so it runs in the hunt and alert lanes only. On the 18 held-out MCPTox
+  servers it catches 39 of 165 plain payloads alone and raises ATR hunt recall
+  from 56 to 72; it has 0 false positives on the 710 benign tool definitions
+  and on the 14,201-sample benign corpus. 29 benign near-miss descriptions are
+  added to `data/benign-corpus-extended/`, and the benign FP evidence is
+  re-measured for them.
 - **CI fails on vendor mentions outside a disclosure.**
   `scripts/check-vendor-mentions.mjs` runs in the `no-private-leak` check and
   scans every tracked file, not the diff. The maintainer's company may appear
@@ -32,6 +54,44 @@ All notable changes to ATR will be documented in this file.
   expired entry, or one that no longer matches anything, fails the check too.
 
 ### Fixed
+
+- **`pyatr test` builds a test case as the event its rule declares.** It built
+  every plain `input:` case as an `llm_input` event, whatever the rule's
+  `agent_source.type`, ignored `user_input:`, `agent_output:` and `tool_call:`
+  keys and `tool_description:` as content, and skipped draft and deprecated
+  rules, so it failed 1,062 true positives in 222 rules that `atr test`
+  passes (measured on main as of 2026-11-23, 9,644 cases). The builder now
+  follows `src/testcase-event.ts`, names the tool and keeps a case's
+  `agent_message` as `atr test` does, and tests each rule alone with its status
+  overridden. A rule file that cannot be loaded fails its cases with the reason
+  instead of stopping the run. 34 true positives in 8 rules still fail, and
+  no case that passed before fails. Only the test runner changes;
+  `ATREngine.evaluate()` is unchanged.
+
+- **pyATR reads tool output for the `user_input` and `agent_output`
+  conditions of the rules the TypeScript engine runs on tool responses.** On
+  a `tool_response` event that does not set those fields they now resolve to
+  the event content for rules whose `agent_source.type` is `llm_io`,
+  `mcp_exchange` or `context_window`, as `src/engine.ts` does (`resolveField`
+  behind `sourceTypeAdmits`). `ATRRule` gains an `agent_source` field, which
+  the bundled rule set now carries. Measured on the rules at a750fc28c: before,
+  the TypeScript engine matched 1,240 true-positive texts of 227 rules as tool
+  responses that pyATR did not; now 0, and pyATR gains no match there that the
+  TypeScript engine does not return. Integrations that send tool output as
+  `tool_response` events get new matches: 629 of the 13,664 texts in
+  `data/benign-corpus-extended` gained one, the same 747 matches the
+  TypeScript engine returns for those events.
+
+- **The rule safety gate no longer calls a passing rule "safe to
+  auto-merge".** Auto-merge was retired in 521b4b0e and is off for the
+  repository; the pass line now says a maintainer still reviews and merges,
+  and keeps the `PASS —` prefix `fn-mine-llm.ts` reads. The full-set gates'
+  comments and docs no longer say the CVE collector and auto-crystallize
+  commit rules straight to main: the collector commits only `proposals/` and
+  its run report, and ATR Community Feed crystallization no longer runs in this
+  repository. The reasons that still hold are untracked rule files gated
+  before any commit and pushes by an actor on the main ruleset's bypass list.
+  Gate behaviour is unchanged.
 
 - **Three rules no longer hand converters a regex they cannot take** (#858).
   ATR-2026-01610 (two conditions) and ATR-2026-00296 had a literal newline
@@ -63,6 +123,11 @@ All notable changes to ATR will be documented in this file.
   leaves the repository fails. The links are
   read by `scripts/lib/adopters-evidence.mjs`, shared with the status-claims
   check, which now exempts every shipped pull request an entry gives.
+- **35 rules and the tool-poisoning default in `scripts/backfill-metadata.ts`
+  use the current ATLAS name for AML.T0053.** MITRE ATLAS renamed the
+  technique from "LLM Plugin Compromise" to "AI Agent Tool Invocation"; #675
+  updated the rules it touched and left the rest. Only the `mitre_atlas`
+  reference line changes on each rule. (#812)
 - `references.owasp_ast` on four rules named an OWASP Agentic Skills Top 10
   control with a title that control does not have. Each now names the control
   that matches the rule, with its published title: ATR-2026-00134 (fork-claim

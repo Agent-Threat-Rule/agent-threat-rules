@@ -76,6 +76,8 @@ export function getSpecMeta(): SpecMeta {
       },
     ],
     repository: "https://github.com/Agent-Threat-Rule/agent-threat-rules",
+    // DOI of the paper "The Collapse of Trust" (Zenodo, preprint, 2026-04-16), not of the
+    // specification: the specification has no DOI and is cited by version and date.
     doi: "10.5281/zenodo.19178002",
     ruleCount: stats.ruleCount,
     ruleCategoryCount: stats.categoryCount,

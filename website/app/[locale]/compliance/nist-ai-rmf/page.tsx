@@ -1,6 +1,7 @@
 import { Reveal } from "@/components/Reveal";
 import { locales, type Locale } from "@/lib/i18n";
 import { loadSiteStats } from "@/lib/stats";
+import { SUBCATEGORY_LABELS } from "@/lib/nist-labels";
 import { loadNistSubcategoryCounts } from "@/lib/nist-counts";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
@@ -27,43 +28,10 @@ export async function generateMetadata({
       ? "ATR 規則的 NIST AI RMF 對應（非官方）"
       : "NIST AI RMF mappings in ATR rules (unofficial)",
     description: zh
-      ? `NIST AI RMF 定義了 GOVERN、MAP、MEASURE、MANAGE 四個功能。ATR 的 ${stats.ruleCount} 條規則，每一條都標了子類別對應，把治理流程接到能在真實 agent 成品上觸發的偵測。共 ${loadNistSubcategoryCounts().length} 個子類別，橫跨四個功能。MIT 授權。`
-      : `NIST AI RMF defines four functions: GOVERN, MAP, MEASURE and MANAGE. Every one of ATR's ${stats.ruleCount} rules carries subcategory mappings, which tie those functions to detection that fires on real agent artifacts. ${loadNistSubcategoryCounts().length} subcategories across all four. MIT License.`,
+      ? `NIST AI RMF 定義了 GOVERN、MAP、MEASURE、MANAGE 四個功能。ATR 的 ${stats.ruleCount} 條規則，每一條都標了子類別對應，共 ${loadNistSubcategoryCounts().length} 個子類別，橫跨四個功能。對應由 ATR 自己標註。MIT 授權。`
+      : `NIST AI RMF defines four functions: GOVERN, MAP, MEASURE and MANAGE. Every one of ATR's ${stats.ruleCount} rules carries subcategory mappings, ${loadNistSubcategoryCounts().length} subcategories across all four. The mappings are ATR's own. MIT License.`,
   });
 }
-
-type Subcat = {
-  id: string;
-  function: "GV" | "MP" | "MS" | "MG";
-  fn_label_zh: string;
-  fn_label_en: string;
-  desc_zh: string;
-  desc_en: string;
-};
-
-// Plain-language labels for the subcategories ATR rules cite. Counts are read
-// from the rule files; a subcategory without a label here shows its ID only.
-const SUBCATEGORY_LABELS: Subcat[] = [
-  { id: "MG.2.3", function: "MG", fn_label_zh: "MANAGE", fn_label_en: "MANAGE", desc_zh: "發現未知風險時的應變與復原", desc_en: "Respond to and recover from a previously unknown risk" },
-  { id: "MG.2.4", function: "MG", fn_label_zh: "MANAGE", fn_label_en: "MANAGE", desc_zh: "取代、脫離或停用系統的機制", desc_en: "Supersede, disengage or deactivate the system" },
-  { id: "MG.1.3", function: "MG", fn_label_zh: "MANAGE", fn_label_en: "MANAGE", desc_zh: "高優先風險的回應計畫", desc_en: "Planned responses to high-priority risks" },
-  { id: "MS.2.7", function: "MS", fn_label_zh: "MEASURE", fn_label_en: "MEASURE", desc_zh: "安全與韌性評估", desc_en: "Security / resilience evaluation" },
-  { id: "MP.5.1", function: "MP", fn_label_zh: "MAP", fn_label_en: "MAP", desc_zh: "風險特徵化與追蹤", desc_en: "Risk characterization & tracking" },
-  { id: "MS.2.6", function: "MS", fn_label_zh: "MEASURE", fn_label_en: "MEASURE", desc_zh: "持續性評估", desc_en: "Continuous evaluation" },
-  { id: "GV.6.1", function: "GV", fn_label_zh: "GOVERN", fn_label_en: "GOVERN", desc_zh: "第三方與供應鏈治理", desc_en: "Third-party / supply chain governance" },
-  { id: "MS.2.10", function: "MS", fn_label_zh: "MEASURE", fn_label_en: "MEASURE", desc_zh: "隱私風險評估", desc_en: "Privacy risk assessment" },
-  { id: "MG.3.2", function: "MG", fn_label_zh: "MANAGE", fn_label_en: "MANAGE", desc_zh: "預訓練模型監控", desc_en: "Pre-trained model monitoring" },
-  { id: "MG.4.1", function: "MG", fn_label_zh: "MANAGE", fn_label_en: "MANAGE", desc_zh: "部署後監控", desc_en: "Post-deployment monitoring" },
-  { id: "MG.3.1", function: "MG", fn_label_zh: "MANAGE", fn_label_en: "MANAGE", desc_zh: "第三方風險管理", desc_en: "Third-party risk management" },
-  { id: "MS.2.5", function: "MS", fn_label_zh: "MEASURE", fn_label_en: "MEASURE", desc_zh: "系統韌性評估", desc_en: "Robustness evaluation" },
-  { id: "GV.1.2", function: "GV", fn_label_zh: "GOVERN", fn_label_en: "GOVERN", desc_zh: "把可信賴 AI 的特性納入組織政策", desc_en: "Trustworthy-AI characteristics built into policy" },
-  { id: "GV.2.1", function: "GV", fn_label_zh: "GOVERN", fn_label_en: "GOVERN", desc_zh: "角色、責任與溝通管道寫清楚", desc_en: "Roles, responsibilities and lines of communication documented" },
-  { id: "GV.1.1", function: "GV", fn_label_zh: "GOVERN", fn_label_en: "GOVERN", desc_zh: "法規與法律框架對應", desc_en: "Legal / regulatory framework" },
-  { id: "MS.1.1", function: "MS", fn_label_zh: "MEASURE", fn_label_en: "MEASURE", desc_zh: "評估指標", desc_en: "Evaluation metrics" },
-  { id: "MP.3.3", function: "MP", fn_label_zh: "MAP", fn_label_en: "MAP", desc_zh: "系統能力文件化", desc_en: "Capabilities documented" },
-  { id: "MG.4.2", function: "MG", fn_label_zh: "MANAGE", fn_label_en: "MANAGE", desc_zh: "持續性改善機制", desc_en: "Continuous improvement" },
-  { id: "GV.6.2", function: "GV", fn_label_zh: "GOVERN", fn_label_en: "GOVERN", desc_zh: "第三方應變預案", desc_en: "Third-party contingency" },
-];
 
 const FUNCTION_COLORS: Record<string, string> = {
   GV: "text-blue",
@@ -97,21 +65,21 @@ export default async function NistAiRmfPage({
 
       {/* H1 */}
       <Reveal delay={0.05}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.06] tracking-[-0.01em] font-medium text-ink">
-          {zh ? "NIST AI RMF 定義流程。" : "NIST AI RMF defines the process."}
+        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink">
+          {zh ? "NIST AI RMF 講的是該管哪些風險。" : "NIST AI RMF says which risks to manage."}
           <br />
-          <span className="text-ink">{zh ? "ATR 讓它偵測得到。" : "ATR makes it detectable."}</span>
+          <span className="text-ink">{zh ? "ATR 的每條規則，都標了它對到哪個子類別。" : "Every ATR rule is tagged with the subcategories it relates to."}</span>
         </h1>
       <p className="mt-4 mb-6 max-w-[640px] border-l-2 border-high pl-3 text-[13px] leading-[1.7] text-graphite">
         {zh
-          ? "部分框架對應已知有誤，正在重做；偵測不受影響。修正發布前，請把對應當成可能相關的參考，不要當成稽核證據。"
-          : "Some framework mappings are known to be wrong and are being redone; detection is not affected. Until the corrections ship, treat the mappings as candidate relevance, not as audit evidence."}{" "}
+          ? "子類別是 ATR 自己對上去的，先當參考看，別放進稽核文件。有更正的都列在勘誤。"
+          : "ATR assigned these NIST subcategories itself. Read them as a reference and keep them out of audit files. Corrections are listed in the errata."}{" "}
         <a href={`/${locale}/errata`} className="text-blue hover:underline">{zh ? "看勘誤" : "See the errata"}</a>
       </p>
         <p className="text-sm text-stone mt-3 leading-[1.6]">
           {zh
-            ? "GOVERN、MAP、MEASURE、MANAGE 四個功能，每一個底下都掛了 ATR 規則。各子類別怎麼分布，看下面的表。"
-            : "Each of GOVERN, MAP, MEASURE and MANAGE has ATR rules under it. The breakdown by subcategory is below."}
+            ? "各子類別的分布看下面的表。"
+            : "The breakdown by subcategory is below."}
         </p>
       </Reveal>
 
@@ -122,23 +90,23 @@ export default async function NistAiRmfPage({
 
       {/* Lead paragraph */}
       <Reveal delay={0.12}>
-        <p className="text-[18px] md:text-[21px] font-medium text-ink leading-[1.55] max-w-[720px]">
+        <p className="text-[18px] md:text-[22px] font-medium text-ink leading-[1.55] max-w-[720px]">
           {zh ? (
             <>
-              AI RMF 是治理框架。它告訴你要 GOVERN、MAP、MEASURE、MANAGE 哪些風險，本身卻什麼都不偵測。ATR 把
-              <strong> compliance.nist_ai_rmf </strong>metadata 寫進規則裡。每條規則標明自己服務哪個子類別，框架的每個功能底下，就都有真的會觸發的偵測。第一版在 2026-05-09 跟著 v2.1.0 發布，當時 330 條規則全部有對應。規則成長到 {stats.ruleCount} 條之後，對應也補到了每一條。
+              AI RMF 是治理框架。它告訴你該管哪些風險，實際去抓要靠別的工具。ATR 把
+              <strong> compliance.nist_ai_rmf </strong>metadata 寫進規則裡，每條規則自己標明跟哪個子類別有關。第一版在 2026-05-09 跟著 v2.1.0 發布，當時 330 條規則全部有對應。規則後來長到 {stats.ruleCount} 條，每一條也都補上了。
             </>
           ) : (
             <>
-              AI RMF is a governance framework. It tells you which risks to GOVERN, MAP, MEASURE and MANAGE, but it detects nothing on its own. ATR writes{" "}
-              <strong>compliance.nist_ai_rmf</strong> metadata into the rules themselves. Each rule declares which subcategory it serves, so every function in the framework has detection under it that actually fires. This first shipped on 2026-05-09 with v2.1.0, when all 330 rules then in the corpus carried the mapping. As the corpus grew to {stats.ruleCount} rules, the mapping grew to cover every one.
+              AI RMF is a governance framework. It tells you which risks to manage, and the detecting is left to other tools. ATR writes{" "}
+              <strong>compliance.nist_ai_rmf</strong> metadata into the rules themselves. Each rule declares which subcategories it relates to. This first shipped on 2026-05-09 with v2.1.0, when all 330 rules then in the corpus carried the mapping. As the corpus grew to {stats.ruleCount} rules, the mapping grew to cover every one.
             </>
           )}
         </p>
         <p className="text-sm md:text-base text-graphite leading-[1.7] max-w-[720px] mt-4">
           {zh
-            ? "這些對應不是一句「對齊 NIST」。每一條都引用規則實際靠的偵測元素（regex、token 或 signature），跟 YAML 逐行對得起來。可以下載，可以稽核，任何稽核人員都能推翻它。"
-            : "The mapping is not an “aligned with NIST” claim. Each one cites the detection element the rule actually relies on (a regex, token or signature), and you can check it against the YAML line by line. Anyone can download and audit it, and any auditor can refute it."}
+            ? "每一筆對應都附一段 context，寫這條規則為什麼標到這個子類別。規則檔可以下載，每一筆都能對著 NIST 原文核對，看到標錯的就送 PR 來改。"
+            : "Each mapping has a context field saying why the rule was tagged to that subcategory. You can download the rule files, check every entry against the NIST text, and open a PR against one that is wrong."}
         </p>
       </Reveal>
 
@@ -150,8 +118,8 @@ export default async function NistAiRmfPage({
           </div>
           <p className="text-sm md:text-base text-graphite leading-[1.8] mb-3">
             {zh
-              ? "框架本身是一段段文字。要讓機器讀得懂，得有人把它轉成結構化格式。ATR 維護者把 NIST AI RMF 整理成 OSCAL 格式的社群 catalog，共 72 個控制項、176 條交叉參照連結，以 CC0 授權放在 Agent-Threat-Rule/ai-rmf-oscal-catalog。這份 catalog 是社群自己整理的，不是 NIST 官方出的。"
-              : "The framework itself is prose. For a machine to read it, someone has to put it into a structured format. The ATR maintainers turned NIST AI RMF into an OSCAL-format community catalog, with 72 controls and 176 cross-reference links, published under CC0 at Agent-Threat-Rule/ai-rmf-oscal-catalog. It is a community contribution, NOT a NIST publication."}
+              ? "框架本身是一段段文字。要讓機器讀得懂，得有人把它轉成結構化格式。ATR 維護者把 NIST AI RMF 整理成 OSCAL 格式的社群 catalog，共 72 個控制項、176 條交叉參照連結，以 CC0 授權放在 Agent-Threat-Rule/ai-rmf-oscal-catalog。這是社群整理的版本，NIST 官方的 catalog 是另外一份。"
+              : "The framework itself is prose. For a machine to read it, someone has to put it into a structured format. The ATR maintainers turned NIST AI RMF into an OSCAL-format community catalog, with 72 controls and 176 cross-reference links, published under CC0 at Agent-Threat-Rule/ai-rmf-oscal-catalog. It is a community version. NIST's official catalog is a separate document."}
           </p>
           <p className="text-sm md:text-base text-graphite leading-[1.8] mb-3">
             {zh
@@ -160,11 +128,11 @@ export default async function NistAiRmfPage({
           </p>
           <div className="bg-ash/40 border border-fog p-4 text-sm text-stone leading-[1.7]">
             <span className="text-[13px] text-stone block mb-2">
-              {zh ? "不代表什麼" : "What this is NOT"}
+              {zh ? "不代表什麼" : "What this is not"}
             </span>
             {zh
-              ? "這不是 NIST 官方背書，不是 NIST AI RMF 合規認證，也不是 NIST 發出的任何「接受層級」。ATR 是 MIT 授權的獨立開放標準。NIST 那邊若有任何正式採用，以 NIST 自己的公告為準，不以這一頁為準。"
-              : "This is not an official NIST endorsement, not a NIST AI RMF compliance certification, and not any NIST-issued 'acceptance tier'. ATR is an independent, MIT-licensed open standard. Any formal adoption on NIST's side will be announced by NIST, not by this page."}
+              ? "NIST 沒有替 ATR 背書。看完這一頁，也不代表通過了 NIST AI RMF 的任何認證。ATR 是 MIT 授權的獨立開放標準。NIST 哪天正式採用了什麼，以 NIST 自己的公告為準。"
+              : "NIST has not endorsed ATR, and nothing on this page is a NIST AI RMF certification. ATR is an independent, MIT-licensed open standard. Any formal adoption on NIST's side will be announced by NIST, not by this page."}
           </div>
           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
             <a
@@ -202,22 +170,22 @@ export default async function NistAiRmfPage({
         <p className="text-sm md:text-base text-graphite leading-[1.8]">
           {zh ? (
             <>
-              NIST AI 風險管理框架（AI RMF 1.0 加上 GenAI Profile）是 NIST 發布的框架，給各組織自願採用。它把 AI 風險管理拆成 GOVERN、MAP、MEASURE、MANAGE 四個功能。這是治理的語言，告訴你該管什麼，卻沒告訴你怎麼在一份 SKILL.md 或一段 MCP 工具說明裡，把風險抓出來。
+              NIST AI 風險管理框架（AI RMF 1.0 加上 GenAI Profile）是 NIST 發布的框架，給各組織自願採用。它把 AI 風險管理拆成 GOVERN、MAP、MEASURE、MANAGE 四個功能。這是治理的語言，講的是該管什麼。怎麼在一份 SKILL.md 或一段 MCP 工具說明裡把風險抓出來，它沒有寫。
             </>
           ) : (
             <>
-              The NIST AI Risk Management Framework (AI RMF 1.0 plus the GenAI Profile) is NIST&apos;s framework for managing AI risk, meant for voluntary use. It splits AI risk management into four functions: GOVERN, MAP, MEASURE and MANAGE. That is the language of governance. It tells you what to manage, not how to catch the risk inside one SKILL.md file or one MCP tool description.
+              The NIST AI Risk Management Framework (AI RMF 1.0 plus the GenAI Profile) is NIST&apos;s framework for managing AI risk, meant for voluntary use. It splits AI risk management into four functions: GOVERN, MAP, MEASURE and MANAGE. It tells you what to manage. It does not tell you how to catch the risk inside one SKILL.md file or one MCP tool description.
             </>
           )}
         </p>
         <p className="text-sm md:text-base text-graphite leading-[1.8] mt-4">
           {zh ? (
             <>
-              ATR 把這一層接上，做成 MIT 授權、開源、可以重現的規則層級 metadata。AI RMF 就從治理框架，變成一層能驗證的偵測。政府、SOC 或稽核人員，都能下載 YAML 一條一條看：每條規則對到哪個子類別，為什麼這樣對，拿哪個偵測元素當證據。
+              ATR 補的就是這一層。規則本身是能直接跑在 SKILL.md 和 MCP 工具說明上的偵測，打開任何一條的 YAML，都看得到它標到哪個子類別、理由是什麼。全部開源，MIT 授權。
             </>
           ) : (
             <>
-              ATR fills that layer with per-rule metadata that is MIT-licensed, open source and reproducible. The AI RMF goes from a governance framework to a detection layer you can verify. A government, a SOC or an auditor can download the YAML and check, rule by rule, which subcategory each one maps to, why, and which detection element backs it.
+              ATR writes that layer as metadata inside each rule, open source under the MIT License. Open any rule&apos;s YAML and you can see which subcategories it is tagged to and the reason given. The rule itself is detection that runs on a SKILL.md file or an MCP tool description.
             </>
           )}
         </p>
@@ -227,11 +195,11 @@ export default async function NistAiRmfPage({
       <Section label={zh ? "02 · 子類別分布" : "02 · Subcategory distribution"} delay={0.08}>
         <p className="text-sm md:text-base text-graphite leading-[1.8] mb-5">
           {zh
-            ? `對應分散在 ${rows.length} 個子類別上，GOVERN、MAP、MEASURE、MANAGE 四個功能沒有一個是空的。治理流程的每一段，底下都掛著會觸發的規則。一條規則可以同時對到好幾個子類別（primary 加 secondary strength）。各子類別的對應次數見下表。`
-            : `The mappings land on ${rows.length} subcategories, and none of the four functions (GOVERN, MAP, MEASURE, MANAGE) is empty. Every part of the governance process has rules under it that fire. One rule can map to several subcategories, with primary and secondary strength. The table lists the count for each subcategory.`}
+            ? `對應分散在 ${rows.length} 個子類別上，GOVERN、MAP、MEASURE、MANAGE 四個功能都有。一條規則可以同時對到好幾個子類別，至少一個主要的（primary），最多再加三個次要的（secondary）。各子類別的對應次數看下表。`
+            : `The mappings land on ${rows.length} subcategories, and none of the four functions (GOVERN, MAP, MEASURE, MANAGE) is empty. One rule can map to several subcategories: at least one primary and up to three secondary. The table lists the count for each subcategory.`}
         </p>
         <div className="bg-paper border border-fog ">
-          <div className="grid grid-cols-[80px_55px_minmax(0,1fr)_55px] sm:grid-cols-[110px_70px_minmax(0,1fr)_70px] gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 border-b border-fog font-data text-[10.5px] tracking-[1.2px] uppercase text-stone">
+          <div className="grid grid-cols-[80px_55px_minmax(0,1fr)_55px] sm:grid-cols-[110px_70px_minmax(0,1fr)_70px] gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 border-b border-fog font-data text-[12px] tracking-[1.2px] uppercase text-stone">
             <div>{zh ? "子類別" : "Subcategory"}</div>
             <div>{zh ? "功能" : "Function"}</div>
             <div>{zh ? "對應內容" : "What it covers"}</div>
@@ -243,45 +211,39 @@ export default async function NistAiRmfPage({
               className="grid grid-cols-[80px_55px_minmax(0,1fr)_55px] sm:grid-cols-[110px_70px_minmax(0,1fr)_70px] gap-2 sm:gap-3 px-3 sm:px-4 py-3 border-b border-fog last:border-b-0 text-sm items-baseline"
             >
               <div className={`font-data font-semibold ${FUNCTION_COLORS[s.fn] ?? "text-ink"}`}>{s.id}</div>
-              <div className="font-data text-[11.5px] text-graphite">{FN_NAMES[s.fn] ?? s.fn}</div>
+              <div className="font-data text-[12px] text-graphite">{FN_NAMES[s.fn] ?? s.fn}</div>
               <div className="text-graphite text-[13px]">{s.label ? (zh ? s.label.desc_zh : s.label.desc_en) : ""}</div>
-              <div className="font-data text-[12.5px] text-ink text-right tabular-nums">{s.count}</div>
+              <div className="font-data text-[13px] text-ink text-right tabular-nums">{s.count}</div>
             </div>
           ))}
         </div>
-        <p className="text-[11.5px] text-stone mt-3 leading-[1.6]">
-          {zh
-            ? `${rows[0]?.id} 出現最多次，${rows[0]?.count} 次。一條規則可以同時對到好幾個子類別。`
-            : `${rows[0]?.id} is cited most, ${rows[0]?.count} times. One rule can map to several subcategories.`}
-        </p>
       </Section>
 
       {/* Sample mapping */}
-      <Section label={zh ? "03 · 一條實際的對應" : "03 · Sample mapping (auditable)"} delay={0.05}>
+      <Section label={zh ? "03 · 一條實際的對應" : "03 · A sample mapping"} delay={0.05}>
         <p className="text-sm md:text-base text-graphite leading-[1.8] mb-5">
           {zh
-            ? "對應寫在規則裡，不是寫在投影片上。每條規則的 NIST 對應，都寫明它服務哪個子類別，以及為什麼。下面是 ATR-2026-00118（Approval Fatigue Exploitation）實際的 metadata："
-            : "The mapping lives in the rule, not on a slide. Every rule's NIST mapping states which subcategory it serves and why. Below is the actual metadata from ATR-2026-00118 (Approval Fatigue Exploitation):"}
+            ? "對應就寫在規則檔裡，標到哪個子類別、為什麼，都看得到。下面是 ATR-2026-00121（Malicious Code in Skill Package）規則檔裡標為 primary 的那一筆。"
+            : "The mapping lives in the rule file. Every rule's NIST mapping states which subcategory it is tagged to and why. Below is the primary entry from the rule file of ATR-2026-00121 (Malicious Code in Skill Package)."}
         </p>
         <div className="bg-ink  p-5 overflow-x-auto">
-          <pre className="font-data text-[11.5px] md:text-[12.5px] text-paper leading-[1.6] whitespace-pre-wrap break-words">
+          <pre className="font-data text-[12px] md:text-[13px] text-paper leading-[1.6] whitespace-pre-wrap break-words">
 {`compliance:
   nist_ai_rmf:
-    - subcategory: GV.6.1
-      context: Approval fatigue exploitation manipulates
-        human-in-the-loop oversight by overwhelming operators
-        with rapid permission requests or minimizing
-        dangerous actions; GV.6.1 requires data and oversight
-        governance policies that preserve meaningful human
-        review rather than enabling bulk auto-approval of
-        risky tool calls.
+    - subcategory: "GV.6.1"
+      context: >-
+        Malicious skill packages are third-party/supplier AI
+        components introducing supply chain risk; GV.6.1
+        requires policies and procedures that address
+        third-party AI risks such as malicious code embedded
+        in distributed skill artifacts.
       strength: primary`}
           </pre>
         </div>
-        <p className="text-[12.5px] text-stone mt-3 leading-[1.65]">
+        <p className="text-[13px] text-stone mt-3 leading-[1.65]">
           {zh
-            ? "context 欄位寫清楚這條規則為什麼歸在 GV.6.1。不是籠統的「治理」，而是 approval fatigue 攻擊破壞監督政策的那條具體路徑。每條規則都照這個格式記錄。"
-            : "The context field says why this rule belongs under GV.6.1. Not generic “governance”, but the specific path by which an approval-fatigue attack breaks oversight policy. Every rule is written up this way."}
+            ? "GOVERN 6.1 要組織訂出政策與程序，處理第三方帶來的 AI 風險。skill 套件正是別人寫好、裝進 agent 的元件，這條規則抓的是套件裡夾帶的惡意程式碼，所以標在 GV.6.1。每條規則都照這個格式寫。"
+            : "GOVERN 6.1 asks an organization to have policies and procedures for AI risks that come from third parties. A skill package is a third-party component installed into an agent, and this rule detects malicious code carried inside one, which is why it is tagged GV.6.1. Every rule is written up in this format."}
         </p>
       </Section>
 
@@ -289,8 +251,8 @@ export default async function NistAiRmfPage({
       <Section label={zh ? "04 · 對應怎麼做出來" : "04 · Mapping methodology"} delay={0.05}>
         <p className="text-sm md:text-base text-graphite leading-[1.8]">
           {zh
-            ? "對應流程分三段：LLM 輔助批次產生、逐條 QA、原子寫入。全部開源，可以重現。"
-            : "The mapping pipeline has three stages: LLM-assisted batch generation, per-rule QA, and an atomic patch. All of it is open source and reproducible."}
+            ? "流程分三段。模型先批次起草，接著人工逐條 QA，最後一次寫進規則檔。腳本只產生 proposal，不會自動合併。腳本和每一份 proposal 都在 repo 裡。"
+            : "The mapping pipeline has three stages. A model drafts in batches, a person reviews each proposal, and a patch step writes it in. The script only produces proposals and never merges on its own. The scripts and every proposal are in the repo."}
         </p>
         <ul className="mt-6 space-y-4 text-sm md:text-base text-graphite leading-[1.7]">
           <li className="grid grid-cols-[130px_1fr] gap-5 max-md:grid-cols-1 max-md:gap-1.5">
@@ -308,23 +270,23 @@ export default async function NistAiRmfPage({
               {zh ? "批次產生" : "Batch generator"}
             </span>
             <span>
-              <code className="font-data text-[12.5px]">scripts/expand-nist-mapping.ts</code>
+              <code className="font-data text-[13px]">scripts/expand-nist-mapping.ts</code>
               {zh ? "：" : ": "}
               {zh
-                ? "Claude Opus 搭配 5-shot prompt 和結構化輸出。每條規則產出至少 1 個 primary、0 到 3 個 secondary 子類別對應，每一個都附自己的 context。子類別編號全部對照 RMF 規格嚴格驗過，沒有編造出來的編號。"
-                : "Claude Opus with a 5-shot prompt and structured output. Each rule gets at least 1 primary and 0 to 3 secondary subcategory mappings, each with its own context field. Every subcategory ID is checked strictly against the RMF reference, so none are made up."}
+                ? "起草用的是 Claude Opus，附 5 個手寫範例，輸出是結構化的。每條規則至少標 1 個主要子類別，最多再加 3 個次要的，每一個都要寫理由。子類別編號一定要在 data/compliance-frameworks/nist_ai_rmf.json 的清單裡，不在清單上的過不了 CI。"
+                : "Claude Opus with a 5-shot prompt and structured output. Each rule gets at least 1 primary and 0 to 3 secondary subcategory mappings, each with its own context field. Every subcategory ID must appear in data/compliance-frameworks/nist_ai_rmf.json, and CI rejects an ID that is not on that list."}
             </span>
           </li>
           <li className="grid grid-cols-[130px_1fr] gap-5 max-md:grid-cols-1 max-md:gap-1.5">
             <span className="text-[13px] text-stone pt-[3px]">
-              {zh ? "原子寫入" : "Atomic patcher"}
+              {zh ? "寫回規則檔" : "Patch step"}
             </span>
             <span>
-              <code className="font-data text-[12.5px]">scripts/apply-nist-mapping.ts</code>
+              <code className="font-data text-[13px]">scripts/apply-nist-mapping.ts</code>
               {zh ? "：" : ": "}
               {zh
-                ? "讀每份 proposal YAML，改寫對應規則 YAML 裡的 compliance.nist_ai_rmf 區塊，先寫 tmp 再 rename，寫入是原子的。改完的 YAML 都還能 parse（261 份，0 失敗）。原本人工整理的對應不會被蓋掉。"
-                : "Reads each proposal YAML and patches the compliance.nist_ai_rmf block in the matching rule YAML, writing atomically (tmp, then rename). Every patched YAML still parses (0 failures out of 261). Mappings a person already curated are never overwritten."}
+                ? "照每份 proposal 改寫規則裡的 compliance.nist_ai_rmf 區塊，一個檔一次寫完，不會留下寫到一半的檔。改完的 261 份 YAML 都還讀得進來，原本人工標的對應也沒被蓋掉。"
+                : "Reads each proposal YAML and patches the compliance.nist_ai_rmf block in the matching rule file. Each file is written in one step, so none is left half-written. All 261 patched YAMLs still parse, and mappings a person already curated are never overwritten."}
             </span>
           </li>
           <li className="grid grid-cols-[130px_1fr] gap-5 max-md:grid-cols-1 max-md:gap-1.5">
@@ -343,8 +305,8 @@ export default async function NistAiRmfPage({
             </span>
             <span>
               {zh
-                ? "每條規則的 proposal YAML 都完整留在 proposals/nist/。誰都可以重跑流程、比對輸出，檢查對應是怎麼推出來的。"
-                : "Every rule's proposal YAML is kept under proposals/nist/. Anyone can re-run the pipeline, compare the output, and audit the reasoning behind a mapping."}
+                ? "每條規則的 proposal YAML 都留在 proposals/nist/，想知道一筆對應當初怎麼寫出來的，打開來看就有。"
+                : "Every rule's proposal YAML is kept under proposals/nist/. Anyone can open a proposal and read how a mapping was first written."}
             </span>
           </li>
         </ul>
@@ -355,22 +317,22 @@ export default async function NistAiRmfPage({
         <p className="text-sm md:text-base text-graphite leading-[1.8]">
           {zh ? (
             <>
-              NIST 有幾項跟 AI agent 安全有關的公開工作：CAISI 針對 AI agent 系統安全發出的資訊徵詢（RFI，docket NIST-2025-0035）；COSAiS 為單一 agent 和多 agent 系統訂的 SP 800-53 控制 overlay；還有 NCCoE 的 Software and SI Agent Identity and Authorization 專案。ATR 是獨立的開源專案，沒有參與這些工作。NIST 沒有選定 ATR，也沒有背書。
+              NIST 另外有幾項跟 AI agent 安全有關的公開工作，有 CAISI 針對 AI agent 系統安全發出的資訊徵詢（RFI，docket NIST-2025-0035）、COSAiS 為單一 agent 和多 agent 系統訂的 SP 800-53 控制 overlay，還有 NCCoE 的 Software and SI Agent Identity and Authorization 專案。ATR 是獨立的開源專案，沒有參與這些工作。
             </>
           ) : (
             <>
-              NIST has several public lines of work on AI agent security: CAISI&rsquo;s request for information on securing AI agent systems (docket NIST-2025-0035), the COSAiS SP 800-53 control overlays for single-agent and multi-agent systems, and the NCCoE Software and SI Agent Identity and Authorization project. ATR is an independent open-source project and has no role in any of it. NIST has not selected or endorsed ATR.
+              NIST has several public lines of work on AI agent security: CAISI&rsquo;s request for information on securing AI agent systems (docket NIST-2025-0035), the COSAiS SP 800-53 control overlays for single-agent and multi-agent systems, and the NCCoE Software and SI Agent Identity and Authorization project. ATR is an independent open-source project and has no role in any of it.
             </>
           )}
         </p>
         <p className="text-sm md:text-base text-graphite leading-[1.8] mt-4">
           {zh ? (
             <>
-              這一頁的對應，是 LLM 協助起草的理由說明，做法見上面第 04 段。它們主張的是關聯，不是量測結果。偵測效能另外量。
+              這一頁的對應講的是規則跟子類別之間的關聯，理由由 LLM 協助起草，做法在第 04 段。偵測效能是另外量的。
             </>
           ) : (
             <>
-              The mappings on this page are rationales drafted with LLM help (see Methodology). They are claims about relevance, not measurements. Detection performance is measured separately.
+              The mappings on this page say how a rule relates to a subcategory, and the rationales were drafted with LLM help (see Methodology). Detection performance is measured separately.
             </>
           )}
         </p>
@@ -395,7 +357,7 @@ export default async function NistAiRmfPage({
                 NCCoE Software and SI Agent Identity and Authorization
               </a>
               {zh
-                ? "，處理 agent 的身分與授權。偵測是另一層，需要身分層提供的脈絡。"
+                ? "，處理 agent 的身分與授權。偵測是另一層，會用到身分那一層給的資訊。"
                 : ", on identity and authorization for agents. Detection is a separate layer, and it needs that identity context."}
             </span>
           </li>
@@ -403,8 +365,8 @@ export default async function NistAiRmfPage({
             <Sign name="diple" size={10} className="mt-[6px] text-ink" />
             <span>
               {zh
-                ? "基準測試的數字按 lane 分開報告，也說明了哪些是 closed-book、哪些在樣本內："
-                : "Benchmark figures, reported per lane, with closed-book and in-sample caveats: "}
+                ? "benchmark 數字按車道分開列，哪些看過考題也有標，見 "
+                : "Benchmark figures are reported per lane, with a note on which corpora the rules have already seen: "}
               <a href="https://github.com/Agent-Threat-Rule/agent-threat-rules#8-evaluation" target="_blank" rel="noopener noreferrer" className="text-blue underline-offset-4 hover:underline">
                 README §8 Evaluation
               </a>
@@ -415,11 +377,11 @@ export default async function NistAiRmfPage({
       </Section>
 
       {/* CTA */}
-      <Section label={zh ? "06 · 自己來稽核" : "06 · Audit the mapping yourself"} delay={0.05}>
+      <Section label={zh ? "06 · 自己核對" : "06 · Check the mapping yourself"} delay={0.05}>
         <p className="text-sm md:text-base text-graphite leading-[1.8] mb-6">
           {zh
-            ? "對應不是只能看的封閉規格，是可以改的公開 metadata。每條規則的 RMF 對應都以 YAML 放在 GitHub 上，誰都讀得到。可以 fork、可以挑戰，也可以送 PR 修正 strength 或 context。"
-            : "The mapping is open metadata, not a closed spec you can only read. Every rule's RMF mapping is public YAML on GitHub. Fork it, challenge it, or open a PR to fix its strength or context."}
+            ? "每條規則的 RMF 對應都是 GitHub 上的公開 YAML，誰都讀得到，也改得動。看到哪一筆的 strength 或 context 標得不對，送 PR 來修。"
+            : "Every rule's RMF mapping is public YAML on GitHub that anyone can read and change. If a strength or context is wrong, send a PR to fix it."}
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <CTACard
@@ -444,8 +406,8 @@ export default async function NistAiRmfPage({
         <Callout borderColor="blue">
           <strong className="text-ink">
             {zh
-              ? "NIST AI RMF 定義要管什麼。ATR 在每個功能底下放了能驗證的偵測，寫成可以下載、可以稽核的 YAML metadata，MIT 授權，永遠免費。"
-              : "NIST AI RMF defines what to manage. ATR puts detection you can verify under every function, written as YAML metadata you can download and audit. MIT-licensed, free forever."}
+              ? "NIST AI RMF 講的是該管什麼。ATR 的每條規則都標了它對到哪個子類別，寫成公開的 YAML metadata。MIT 授權，誰都能下載來核對。"
+              : "NIST AI RMF defines what to manage. ATR tags each rule to its subcategories as public YAML metadata under the MIT License, and anyone can download it and check it."}
           </strong>
         </Callout>
         <div className="mt-8 pt-6 border-t border-fog text-sm text-graphite leading-[1.7]">
@@ -489,7 +451,7 @@ function StatCell({
         {value}
         <span className="text-[15px] md:text-lg">{unit}</span>
       </div>
-      <div className="text-[11.5px] text-stone mt-1.5 leading-[1.4]">{note}</div>
+      <div className="text-[12px] text-stone mt-1.5 leading-[1.4]">{note}</div>
     </div>
   );
 }

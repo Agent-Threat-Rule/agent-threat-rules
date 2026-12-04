@@ -49,7 +49,7 @@ export default async function ChangelogPage({
         </div>
       </Reveal>
       <Reveal delay={0.05}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.06] tracking-[-0.01em] font-medium text-ink">
+        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink">
           {zh ? "每一次發布。" : "Every release."}
           <br />
           {zh ? "都查得到。" : "On the record."}
@@ -92,32 +92,37 @@ export default async function ChangelogPage({
               <article className="border-t border-fog pt-8">
                 <div className="flex items-baseline justify-between gap-3 flex-wrap mb-6">
                   <h2 className="text-[26px] md:text-[34px] leading-[1.18] tracking-[-0.01em] font-medium text-ink">
-                    v{entry.version}
+                    {/^\d/.test(entry.version) ? `v${entry.version}` : zh ? "尚未發布" : "Unreleased"}
                   </h2>
                   {entry.date && (
                     <span className="font-data text-xs text-stone">{entry.date}</span>
                   )}
                 </div>
+                <details open={i < OPEN_RELEASES}>
+                <summary className="text-[14px] text-stone cursor-pointer mb-5">
+                  {zh ? `${countItems(entry)} 項變更` : `${countItems(entry)} changes`}
+                </summary>
                 {entry.sections.map((section) => {
                   return (
                     <div key={section.heading} className="mb-6 last:mb-0">
                       <div className="text-[13px] text-stone mb-3">
                         {section.heading}
                       </div>
-                      <ul className="space-y-2">
+                      <ul className="space-y-4 max-w-[760px]">
                         {section.items.map((item, idx) => (
                           <li
                             key={idx}
-                            className="text-sm text-graphite leading-[1.7] flex items-start gap-2"
+                            className="text-[15px] text-graphite leading-[1.75] flex items-start gap-3"
                           >
-                            <span className="text-fog shrink-0 mt-1">▸</span>
-                            <span>{renderInline(item)}</span>
+                            <span className="text-mist shrink-0" aria-hidden="true">·</span>
+                            <span className="min-w-0 [overflow-wrap:anywhere]">{renderInline(item)}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
                   );
                 })}
+                </details>
               </article>
             </Reveal>
           ))}
@@ -126,6 +131,13 @@ export default async function ChangelogPage({
     </div>
     </Phrased>
   );
+}
+
+/** Releases shown unfolded; the older ones open on a click. */
+const OPEN_RELEASES = 3;
+
+function countItems(entry: { sections: ReadonlyArray<{ items: ReadonlyArray<string> }> }): number {
+  return entry.sections.reduce((n, section) => n + section.items.length, 0);
 }
 
 /**
@@ -147,7 +159,7 @@ function renderInline(text: string): React.ReactNode {
       parts.push(
         <code
           key={key++}
-          className="font-data text-[11px] bg-ash px-1 py-0.5 rounded-[2px]"
+          className="font-data text-[12px] bg-ash px-1 py-0.5 rounded-[2px]"
         >
           {token.slice(1, -1)}
         </code>,

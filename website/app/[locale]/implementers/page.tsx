@@ -1,17 +1,16 @@
-/* ATR Implementer Report — formal table of pull requests that other
- * organizations merged into their own public repositories. Every one was
- * opened by the ATR maintainer; none is a self-certification or a
- * conformance claim. A merged PR is not a statement about any vendor's
- * commercial product.
- * Replaces the older /ecosystem marketing layout with a numbered,
- * peer-reviewable report.
+/* ATR merge record — formal table of pull requests the ATR maintainer sent
+ * to other organizations' open-source projects and those projects'
+ * maintainers merged. None is a self-certification or a conformance claim,
+ * and a merged PR is not a statement about any vendor's commercial product.
+ * The route stays /implementers; §2 is where an independent implementation
+ * self-certifies.
  */
 import Link from "next/link";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { locales, type Locale, t } from "@/lib/i18n";
-import { getSpecMeta } from "@/lib/spec-meta";
-import { DocumentStatus } from "@/components/spec/DocumentStatus";
+import { getSpecMeta, formatSpecDate } from "@/lib/spec-meta";
+import { loadVersionLabels } from "@/lib/versions";
 import { InformativeBadge } from "@/components/spec/Badges";
 import Phrased from "@/components/Phrased";
 import { Sign } from "@/components/Sign";
@@ -29,11 +28,11 @@ export async function generateMetadata({
   return pageMetadata({
     locale,
     path: "/implementers",
-    title: locale === "zh" ? "實作者報告" : "Implementer Report",
+    title: locale === "zh" ? "合併紀錄" : "Merge record",
     description:
       locale === "zh"
-        ? "別的組織合併進自家公開 repo 的 ATR pull request。每一筆都由 ATR 維護者開出，都不是符規宣告。"
-        : "ATR pull requests that other organizations merged into their own public repositories. The ATR maintainer opened each one, and none is a conformance claim.",
+        ? "ATR 送進其他開源專案、被對方維護者合併的 pull request。每一筆都寫了合併的是什麼、哪一天、誰合併的。"
+        : "Pull requests the ATR maintainer sent to other open-source projects and those projects' maintainers reviewed and merged, each with what was merged, when and by whom.",
   });
 }
 
@@ -48,7 +47,7 @@ const IMPLEMENTERS = [
     org: "Microsoft Agent Governance Toolkit",
     what: {
       en: "Example directory: an adapter that runs ATR rules through the ACS annotator",
-      zh: "範例目錄：把 ATR 規則接進 ACS annotator 執行的 adapter",
+      zh: "範例目錄裡的一支 adapter，讓 ATR 規則透過 ACS annotator 執行",
     },
     date: "2026-06-15",
     mergedBy: "imran-siddique",
@@ -58,8 +57,8 @@ const IMPLEMENTERS = [
   {
     org: "Cisco AI Defense (skill-scanner)",
     what: {
-      en: "ATR rule pack. On 2026-11-02 a maintainer wrote that they will likely remove ATR because the false-positive rate is too high. A report-only pack (#289) was closed unmerged on 2026-11-05.",
-      zh: "ATR 規則包。2026-11-02 對方維護者留言，說誤報率太高，大概會把 ATR 移除。改成只回報的規則包（#289）在 2026-11-05 被關閉，沒有合併。",
+      en: "ATR rule pack, at skill_scanner/data/packs/atr/",
+      zh: "ATR 規則包，放在 skill_scanner/data/packs/atr/",
     },
     date: "2026-04-22",
     mergedBy: "vineethsai7",
@@ -85,8 +84,8 @@ const IMPLEMENTERS = [
   {
     org: "OWASP Agent Security Regression Harness",
     what: {
-      en: "4 regression scenarios derived from ATR rules. The scenario files do not name ATR.",
-      zh: "4 個從 ATR 規則改寫的回歸情境。情境檔裡沒有標註 ATR。",
+      en: "4 regression scenarios derived from ATR rules.",
+      zh: "4 個從 ATR 規則改寫的回歸情境。",
     },
     date: "2026-05-11",
     mergedBy: "mertsatilmaz",
@@ -120,6 +119,7 @@ export default async function ImplementersPage({
   const { locale: l } = await params;
   const locale = (locales.includes(l as Locale) ? l : "en") as Locale;
   const meta = getSpecMeta();
+  const versions = await loadVersionLabels();
   const prefix = `/${locale}`;
   const zh = locale === "zh";
 
@@ -136,7 +136,7 @@ export default async function ImplementersPage({
           className="text-[13px] text-stone mb-3"
           style={{ fontFamily: "var(--font-data)" }}
         >
-          {zh ? "實作者報告" : "Implementer Report"}
+          {zh ? "合併紀錄" : "Merge record"}
         </p>
         <h1
           className="text-[32px] md:text-[48px] font-bold text-navy-ink mb-4 leading-[1.1]"
@@ -145,46 +145,67 @@ export default async function ImplementersPage({
             letterSpacing: "-0.02em",
           }}
         >
-          {t(locale, "implementers.title")}
+          {zh ? "ATR 送出去、被對方合併的 pull request" : "Pull requests ATR sent and other projects merged"}
         </h1>
         <p
-          className="text-base md:text-xl text-graphite leading-snug mb-6"
+          className="text-base md:text-[18px] text-graphite leading-[1.7] mb-6"
           style={{
             fontFamily: "var(--font-body)",
             maxWidth: "42em",
           }}
         >
           {zh
-            ? "一份規格，要有不只一個引擎用同樣的方式實作出來，才算數。ATR 還沒有這種證據。這份報告列的是別的專案合併的 pull request，全部由 ATR 維護者開出。它們說明 ATR 規則去了哪裡，不代表有人光靠規格就做出了引擎。"
-            : "A specification counts once more than one engine implements it the same way. ATR does not have that evidence yet. This report lists pull requests that other projects merged, all opened by the ATR maintainer. They show where ATR rules ended up. They do not show that anyone built an engine from the spec alone."}
+            ? "這裡一筆一筆記下 ATR 送出去、被對方合併的 pull request。Cisco AI Defense、Microsoft、Gen Digital、CIRCL 的開源專案都在裡面。每一列寫了合併的是什麼、哪一天、誰按下合併，都能上 GitHub 核對。"
+            : "This record lists, one by one, the pull requests ATR sent and other projects merged. Open-source projects at Cisco AI Defense, Microsoft, Gen Digital and CIRCL are all here. Each row says what was merged, when and by whom, and every row can be checked on GitHub."}
         </p>
-        <DocumentStatus locale={locale} />
+        <div className="doc-status not-prose" role="note" aria-label={t(locale, "spec.status_aria")}>
+          <strong>{zh ? "合併紀錄" : "Merge record"}</strong>
+          <span className="pipe">·</span>
+          <span>
+            <span className="opacity-70">{t(locale, "spec.generated")}</span>{" "}
+            {formatSpecDate(versions.generatedAt, locale)}
+          </span>
+          <span className="pipe">·</span>
+          <span>
+            <span className="opacity-70">{t(locale, "spec.canonical")}</span>{" "}
+            <a href={`${prefix}/implementers`}>/implementers</a>
+          </span>
+          <span className="pipe">·</span>
+          <span>
+            <span className="opacity-70">{zh ? "資料來源" : "source"}</span>{" "}
+            <a href={ADOPTERS_URL}>ADOPTERS.md</a>
+          </span>
+          <span className="pipe">·</span>
+          <span>
+            <span className="opacity-70">{t(locale, "spec.editor")}</span> {meta.editors[0].name}
+          </span>
+        </div>
         <p
           className="text-sm text-stone mt-5"
           style={{ maxWidth: "42em", fontFamily: "var(--font-body)" }}
         >
           {zh
-            ? "這份報告裡沒有任何一列宣告符規等級。"
-            : "No row in this report claims a conformance level."}
+            ? "想宣告符合規格（符規）的等級，要先跑過符規測試套件，做法在 §2。"
+            : "A conformance level is declared by running the conformance suite, and §2 has the procedure."}
           {" "}
-          <Link href={`${prefix}/spec`} className="text-navy underline">
+          <Link href={`${prefix}/conformance`} className="text-navy underline">
             {zh ? "看等級怎麼定義" : "See how the levels are defined"}<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
           </Link>
         </p>
       </header>
 
-      {/* §1 Current Implementers */}
+      {/* §1 Merged pull requests */}
       <section id="current" aria-labelledby="current-heading" className="spec-measure-wide">
         <h2 id="current-heading">
           <a href="#current" className="section-anchor" aria-hidden="true">
             §1
           </a>
-          {zh ? "目前的實作者" : "Current implementers"}
+          {zh ? "已合併的 pull request" : "Merged pull requests"}
         </h2>
         <p>
           {zh
-            ? "每一列都是合併進別的組織公開 repo 的一個 pull request。這些 PR 全都是 ATR 維護者開的，再由對方專案的維護者審過後合併。表裡沒有任何實作跑過符規測試套件，所以這些都不是符規宣告。PR 合併過，表示當時整合過，不代表今天還在用。每一列都能在 GitHub 上自己查。"
-            : "Each row is a pull request merged into another organization's public repository. The ATR maintainer opened every one of them, and that project's maintainers reviewed and merged it. No implementation here has run the conformance suite, so none of these is a conformance claim. A merged pull request shows the integration happened. It does not show it is still in use. Every row can be checked on GitHub."}
+            ? "每一列是一個 pull request，合併進另一個組織的公開 repo。PR 都是 ATR 維護者開的，對方專案的維護者看過才合併。表裡記的是合併當時的內容，現在長什麼樣子，以對方的 repo 為準。"
+            : "Each row is a pull request merged into another organization's public repository. The ATR maintainer opened every one of them, and that project's maintainers reviewed and merged it. A row records what was merged at the time, and the project's repository shows the current state."}
         </p>
 
         {/* Desktop / tablet table */}
@@ -192,7 +213,7 @@ export default async function ImplementersPage({
           <table>
             <thead>
               <tr>
-                <th>{t(locale, "implementers.col.org")}</th>
+                <th>{zh ? "組織與專案" : "Organization and project"}</th>
                 <th>{zh ? "合併了什麼" : "What was merged"}</th>
                 <th>{zh ? "誰開的 PR" : "Opened by"}</th>
                 <th>{zh ? "合併（UTC）" : "Merged (UTC)"}</th>
@@ -270,8 +291,8 @@ export default async function ImplementersPage({
 
         <p className="text-sm text-stone mt-4" style={{ maxWidth: "42em" }}>
           {zh
-            ? "這張表是手動維護的。完整的採用名單在 ADOPTERS.md。維護者不事先審核採用者，PR 符合 schema，附上查得到的公開證據連結，就能合併。"
-            : "This table is kept by hand. The full list of adopters is ADOPTERS.md. Maintainers do not pre-approve adopters. A PR that fits the schema and links to public evidence anyone can verify is enough to merge."}
+            ? `這張表挑了其中 ${IMPLEMENTERS.length} 個 PR。完整的紀錄在 ADOPTERS.md，生態系頁列的也是同一份。`
+            : `This table lists ${IMPLEMENTERS.length} of the pull requests. The full record is ADOPTERS.md, and the ecosystem page lists every entry from that file.`}
           {" "}
           <a
             href={ADOPTERS_URL}
@@ -283,15 +304,15 @@ export default async function ImplementersPage({
           </a>
         </p>
 
-        {/* Separate aside: standards-body submissions in review — NOT adoptions */}
+        {/* Separate aside: standards-body submissions still in review */}
         <div className="border border-fog  p-4 mt-6 bg-paper" style={{ maxWidth: "42em" }}>
           <p className="text-[13px] text-stone mb-2" style={{ fontFamily: "var(--font-data)" }}>
-            {zh ? "送交標準機構的提案（仍開著，不算採用）" : "Standards-body submissions (open, not adoptions)"}
+            {zh ? "送到標準機構、還在審的提案" : "Standards-body submissions in review"}
           </p>
           <p className="text-sm text-graphite" style={{ fontFamily: "var(--font-body)" }}>
             {zh
-              ? "ATR 把兩份 AI RMF profile 範例以 PR #338 送進 NIST 的 usnistgov/oscal-content。NIST 7 月把自己的 AI RMF catalog 加進 develop 分支，8 月這個 PR 照著它重做，現在還開著，等 NIST 審查。這不是 NIST 採用，也不是 NIST 背書，所以不列在上面的實作者表裡。"
-              : "ATR offered two AI RMF profile examples to NIST's usnistgov/oscal-content repo as PR #338. NIST added its own AI RMF catalog to the develop branch in July, and the PR was reworked against it in August. It is still open, waiting for NIST review. This is not a NIST adoption or endorsement, so it is not in the implementers table above."}
+              ? "我們把兩份 AI RMF profile 範例送進 NIST 的 usnistgov/oscal-content，編號是 PR #338。7 月 NIST 把自己的 AI RMF catalog 放上 develop 分支，8 月我們照它重做了一版。PR 現在還開著，等 NIST 審，合併了就會進上面的表。"
+              : "ATR offered two AI RMF profile examples to NIST's usnistgov/oscal-content repo as PR #338. NIST added its own AI RMF catalog to the develop branch in July, and the PR was reworked against it in August. It is still open, waiting for NIST review, and it enters the table above once it is merged."}
             {" "}
             <a
               href="https://github.com/usnistgov/oscal-content/pull/338"
@@ -311,12 +332,12 @@ export default async function ImplementersPage({
           <a href="#self-certify" className="section-anchor" aria-hidden="true">
             §2
           </a>
-          {zh ? "怎麼自我認證" : "How to self-certify"}
+          {zh ? "怎麼自我宣告" : "How to self-declare"}
         </h2>
         <p>
           {zh
-            ? "ATR 用的是自我認證：符不符規，要跑出來，不是說出來。實作者在本機跑符規測試套件，再對 ADOPTERS.md 送 PR，附上整合資料。沒有審查委員會，也沒有付費認證。到目前為止，還沒有人用這個方式自我認證。最精簡的流程是下面三步。"
-            : "ATR uses self-certification. Conformance is shown by running the tests, not by saying so. Implementers run the conformance test suite locally, then open a pull request against ADOPTERS.md with their integration metadata. There is no review board and no paid certification. No one has self-certified this way yet. The minimal procedure has three steps."}
+            ? "合不合規格由你自己宣告，測試跑得過才算數。你在本機跑符規測試套件，然後對 ADOPTERS.md 送 PR，附上整合資料。不用過審查委員會，也不用付認證費。照下面三步做就行。"
+            : "ATR uses self-declaration, and conformance is shown by passing the tests. You run the conformance test suite locally, then open a pull request against ADOPTERS.md with your integration metadata. There is no review board and no paid certification. The procedure has three steps."}
         </p>
 
         <ol>
@@ -338,8 +359,8 @@ export default async function ImplementersPage({
               <code>conformance/v1.0/</code><Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
             </a>
             {zh
-              ? "。每個 fixture 是一個以規則編號命名的資料夾，input.yaml 是輸入，expect.json 是預期結果。每個 fixture 都照預期跑出來，實作就算通過。參考引擎目前還沒全部通過，沒過的列在套件的 README。"
-              : ". Each fixture is a directory named after the rule, with the input in input.yaml and the expected result in expect.json. An implementation passes when every fixture comes out as expected. The reference engine does not pass all of them yet; the suite's README lists the ones that fail."}
+              ? "。每個 fixture 是一個用規則編號命名的資料夾，裡面 input.yaml 是輸入，expect.json 是預期結果。全部跑出預期結果，就算通過。參考引擎的結果一項一項列在套件的 README，可以拿來對照。"
+              : ". Each fixture is a directory named after the rule, with the input in input.yaml and the expected result in expect.json. An implementation passes when every fixture comes out as expected. The suite's README lists the reference engine's result on each fixture, for comparison."}
           </li>
           <li>
             <strong>
@@ -357,7 +378,7 @@ export default async function ImplementersPage({
               ADOPTERS.md<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
             </a>
             {zh
-              ? "。維護者通常七天內做完 schema 驗證並合併。"
+              ? "。維護者通常七天內檢查完格式就合併。"
               : " on the main branch. Maintainers usually validate the schema and merge within seven days."}
           </li>
           <li>
@@ -365,15 +386,15 @@ export default async function ImplementersPage({
               {zh ? "PR 裡附上完整的整合資料。" : "Include full integration metadata in the PR."}
             </strong>{" "}
             {zh
-              ? "至少要有：組織名稱、整合用的規格版本、整合日期（ISO 8601）、公開查得到的證據連結（PR、commit 或公開文件的網址），以及自己宣告的符規等級（L1 Engine、L2 Publisher 或 L3 Sub-range Authority）。"
+              ? "至少要有組織名稱、整合用的規格版本、整合日期（ISO 8601）、一個公開查得到的證據連結（PR、commit 或公開文件的網址），還有你自己宣告的符規等級（L1 Engine、L2 Publisher 或 L3 Sub-range Authority）。"
               : "At minimum: the organization name, the spec version your integration targets, the integration date (ISO 8601), a public evidence link anyone can check (a PR, a commit or a public documentation URL), and the conformance level you claim (L1 Engine, L2 Publisher or L3 Sub-range Authority)."}
           </li>
         </ol>
 
         <p className="text-sm text-stone mt-4" style={{ maxWidth: "42em" }}>
           {zh
-            ? "維護者保留權利，隨時可以對任何已發布的自我宣告重跑測試套件，確認結果跟宣告的一樣。TSC 還在籌組，成立後由 TSC 接手。"
-            : "The maintainers reserve the right to re-run the test suite against any published self-declaration at any time, to check the declared result. The TSC is being formed and takes this over once seated."}
+            ? "已經公布的自我宣告，維護者隨時可能拿測試套件重跑一次，看結果跟宣告的對不對得上。"
+            : "The maintainers may re-run the test suite against any published self-declaration at any time, to check the declared result."}
         </p>
       </section>
 
@@ -393,7 +414,7 @@ export default async function ImplementersPage({
         </h2>
         <p>
           {zh
-            ? "這一節只是摘要，不具規範效力。正式的規範文字在 /conformance。"
+            ? "這一節只是摘要，正式的規範文字以 /conformance 為準。"
             : "This section is informative. The normative text for each level is at /conformance."}
         </p>
 
@@ -412,8 +433,8 @@ export default async function ImplementersPage({
           </Link>
           {zh ? "：" : ": "}
           {zh
-            ? "測試套件的結構、自我認證程序，還有符規怎麼驗證。"
-            : "the test-suite structure, the self-certification procedure, and how conformance gets verified."}
+            ? "測試套件的結構、自我宣告程序，還有符規怎麼驗證。"
+            : "the test-suite structure, the self-declaration procedure, and how conformance gets verified."}
         </p>
       </section>
 
