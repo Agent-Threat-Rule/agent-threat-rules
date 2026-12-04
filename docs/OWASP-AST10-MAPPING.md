@@ -4,7 +4,7 @@
 
 OWASP AST10 is a separate framework from the OWASP Top 10 for Agentic Applications (ASI01-ASI10). ASI covers agent runtime threats; AST covers the skill supply chain and lifecycle. Several AST controls are process requirements that a detection rule cannot satisfy.
 
-Rules in corpus at generation time: 848.
+Rules in corpus at generation time: 849.
 
 ## Coverage Summary
 
@@ -14,7 +14,7 @@ Rules in corpus at generation time: 848.
 | AST02: Supply Chain Compromise | CRITICAL | 58 rules | PARTIAL |
 | AST03: Over-Privileged Skills | HIGH | 258 rules | STRONG |
 | AST04: Insecure Metadata | HIGH | 124 rules | MODERATE |
-| AST05: Untrusted External Instructions | HIGH | 363 rules | STRONG |
+| AST05: Untrusted External Instructions | HIGH | 364 rules | STRONG |
 | AST06: Weak Isolation | HIGH | 138 rules | STRONG |
 | AST07: Update Drift | MEDIUM | 0 rules | GAP (process-level) |
 | AST08: Poor Scanning | MEDIUM | 0 rules | GAP (process-level) |
@@ -133,7 +133,7 @@ Status is set by enforce-lane (`maturity: stable`) rules: STRONG at 20 or more, 
 
 ### AST05: Untrusted External Instructions (HIGH)
 
-363 rules: 38 stable, 305 test, 13 experimental, 7 draft or deprecated.
+364 rules: 38 stable, 306 test, 13 experimental, 7 draft or deprecated.
 
 | ATR Rule | Title | Severity |
 |---|---|---|

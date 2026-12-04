@@ -28,12 +28,12 @@ columns are still extracted from ATR metadata, not authored here.
 
 ## Coverage
 
-- ATR rules total: 848
+- ATR rules total: 849
 - Rules carrying an enterprise ATT&CK id (`references.mitre_attack` Txxxx): 232
 - Distinct enterprise ATT&CK techniques referenced: 87
-- Rules carrying a MITRE ATLAS id (`references.mitre_atlas`): 848
+- Rules carrying a MITRE ATLAS id (`references.mitre_atlas`): 849
 - Distinct MITRE ATLAS techniques referenced: 62
-- Rules carrying an OWASP Agentic id (`references.owasp_agentic`): 848
+- Rules carrying an OWASP Agentic id (`references.owasp_agentic`): 849
 - ATR categories (distinct `tags.category` values): 10
 
 Categories are keyed on each rule's `tags.category` metadata, not on its
@@ -337,7 +337,7 @@ OWASP Agentic categories ATR adds: ASI01:2026, ASI02:2026, ASI03:2026, ASI04:202
 
 ### prompt-injection
 
-Rules in category: 255
+Rules in category: 256
 
 ATT&CK techniques (join key):
 
