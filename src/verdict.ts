@@ -30,6 +30,7 @@ const DETERMINISTIC_DECIDERS: ReadonlySet<string> = new Set<ATRMatchDecider>([
   'pattern',
   'signature',
   'trace',
+  'flow',
   'semantic-fallback',
   'invariant',
   'blacklist',
@@ -181,6 +182,34 @@ function bySeverityThenConfidence(a: ATRMatch, b: ATRMatch): number {
   return bySeverity !== 0 ? bySeverity : b.confidence - a.confidence;
 }
 
+const RESTRAINT: Readonly<Record<VerdictOutcome, number>> = { allow: 0, ask: 1, deny: 2 };
+
+/**
+ * The outcome one match asks for. A flow rule that declares `response.decision`
+ * gets exactly that (spec/atr-flow-v0.1.md §6); every other match goes through
+ * the severity and confidence matrix, as before.
+ */
+function outcomeOf(match: ATRMatch): VerdictOutcome {
+  const declared = match.decidedBy === 'flow' ? match.rule.response?.decision : undefined;
+  if (declared === 'ask' || declared === 'deny') return declared;
+  return determineOutcome(match.rule.severity, match.confidence);
+}
+
+/**
+ * The match the outcome comes from, among matches sorted by severity then
+ * confidence: the first that asks for the most restraining outcome. Without a
+ * declared decision the matrix is monotone in that order, so this is the first
+ * match, as it always was.
+ */
+function decidingMatch(sorted: readonly ATRMatch[]): { match: ATRMatch | undefined; outcome: VerdictOutcome } {
+  let best: { match: ATRMatch | undefined; outcome: VerdictOutcome } = { match: sorted[0], outcome: 'allow' };
+  sorted.forEach((match, i) => {
+    const outcome = outcomeOf(match);
+    if (i === 0 || RESTRAINT[outcome] > RESTRAINT[best.outcome]) best = { match, outcome };
+  });
+  return best;
+}
+
 /**
  * Build a human-readable reason string from the highest severity match.
  */
@@ -240,14 +269,16 @@ export function computeVerdict(
   const advisory = modelDecisions === 'advisory' ? sorted.filter(isModelDecided) : [];
   const enforcing = advisory.length === 0 ? sorted : sorted.filter((m) => !isModelDecided(m));
 
+  // The reason names the match the outcome came from; highestSeverity and
+  // highestConfidence stay those of the first match, as before.
   const highestMatch = enforcing[0];
-  const outcome = highestMatch ? determineOutcome(highestMatch.rule.severity, highestMatch.confidence) : 'allow';
+  const { match: deciding, outcome } = decidingMatch(enforcing);
   const actions = Object.freeze([
     ...new Set([...collectUniqueActions(enforcing), ...observeActions(advisory)]),
   ]);
   const topAdvisory = advisory[0];
   const reason = highestMatch
-    ? buildReason(highestMatch, outcome, matches.length) + advisoryNote(advisory.length)
+    ? buildReason(deciding ?? highestMatch, outcome, matches.length) + advisoryNote(advisory.length)
     : `ALLOW: ${topAdvisory!.rule.title} [${topAdvisory!.rule.severity}/` +
       `${Math.round(topAdvisory!.confidence * 100)}% confidence, decided by ` +
       `${topAdvisory!.decidedBy}]: ${advisory.length} model-decided ` +

@@ -201,7 +201,10 @@ describe("field reachability — no rule may be scored against a field nothing f
         !isMeasurableField(f) &&
         !UNMEASURABLE_FIELDS.has(f) &&
         !f.startsWith("trace.") &&
-        !f.startsWith("behavioral."),
+        !f.startsWith("behavioral.") &&
+        // A flow rule's `flow.match` is the synthetic field of a method no text
+        // corpus can exercise (FLOW_FIELD_PREFIX in src/corpus-event.ts).
+        !f.startsWith("flow."),
     );
     expect(
       undeclared,

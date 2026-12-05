@@ -165,7 +165,7 @@ export interface CandidateSplit {
 }
 
 /** Methods the synchronous engine cannot run on a text sample (see fieldCoverage). */
-const SYNC_BLIND_METHODS: ReadonlySet<string> = new Set(["trace", "behavioral", "signature"]);
+const SYNC_BLIND_METHODS: ReadonlySet<string> = new Set(["trace", "behavioral", "signature", "flow"]);
 
 /**
  * Why a rule's 0 FP on this corpus is not a measurement, from its coverage gap:

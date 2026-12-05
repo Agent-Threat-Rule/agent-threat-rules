@@ -71,7 +71,7 @@ export interface LoadResult {
  * expressions against file content. Rules whose detection method needs
  * runtime state (session windows, event counts, trace joins) are dropped.
  */
-export const UNSUPPORTED_DETECTION_METHODS: readonly string[] = ['behavioral'];
+export const UNSUPPORTED_DETECTION_METHODS: readonly string[] = ['behavioral', 'flow'];
 
 /**
  * Condition fields whose text a skill package carries, so a pattern written

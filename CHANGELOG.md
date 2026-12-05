@@ -21,6 +21,8 @@ All notable changes to ATR will be documented in this file.
   `scripts/pull-from-tc.ts` and `scripts/mega-scan.mjs` read `TC_URL` and have
   no built-in address, matching the engine.
 
+- **Action-layer preview rules ask less in ordinary coding sessions.** Measured on local coding-agent sessions, the preview set asked on 14.7% of tool calls, against a bar of 1%. Three changes, with regression tests in `tests/flow-round6-cost.test.ts`: the session's lists of file names and directories written after untrusted content hold 4,096 and 512 entries instead of 256 and 64, because a long session overflowed the list and from then on every run of anything asked; ATR-2026-98002, 98008 and 98010 count a sensitive read while both 60 events and 30 minutes have not passed, instead of for the rest of the session (a timestamp that does not parse keeps the read counted); and on a host that reports a subagent's own tool calls (`hostReportsSubagentCalls`, set by `atr guard`), the start notice of a subagent started in the background no longer marks the session. The rules stay draft and preview-only; 98001 still asks on about 11% of calls in the same sessions.
+
 ### Added
 
 - **Two rules from agent-related CVEs published after 2026-10-22** (#869).
@@ -52,6 +54,181 @@ All notable changes to ATR will be documented in this file.
   may not appear at all. Each exception is a line in
   `.github/vendor-mentions-allowlist.json` with a reason and an expiry date; an
   expired entry, or one that no longer matches anything, fails the check too.
+
+- **The action layer: event identity, session facts and a `flow` detection
+  method (draft, unmeasured).** A pattern rule judges one text. A flow rule
+  judges a tool call against what entered the session before it and what the
+  user asked for. Specified in `spec/atr-flow-v0.1.md`, which lists its limits.
+  No detection or false-positive figure exists for it yet, and pyatr does not
+  implement it.
+  - `AgentEvent` gains optional `eventId`, `parentEventId`, `provenance`,
+    `outcome` and `correlationKey`, and hosts now fill `agentId`. Events without
+    them evaluate as before.
+  - `atr guard` handles `UserPromptSubmit` (an `llm_input` event whose
+    provenance is the user; never blocked, in either mode) and
+    `PostToolUseFailure`, and carries Claude Code's `tool_use_id`, `cwd`,
+    `transcript_path` and `agent_id`, which it used to drop. `--facts-only`
+    limits a guard process to session facts and flow rules: no pattern rule
+    runs and the answer is always `allow`.
+  - `SessionFactStore`, with an in-memory and a file-backed implementation
+    (`~/.atr/sessions`, one file per hashed correlation key, atomic writes under
+    a lock that names its owner, expiry, size caps, migration of facts written
+    by an earlier schema, recovery from a corrupted file). It holds derived
+    facts only: destinations the user named, when untrusted content came in and
+    of which class, classes of sensitive resource read, hashes of tool
+    descriptions, and counters. No prompt, command, path, URL or tool output.
+    Only the user's prompts write the record of what the user named, and no
+    size limit trims it. A store that is there and held shut is reported as
+    `store_blocked`, apart from one that is missing (`store_error`).
+  - Extractors for the destinations of a tool call (a shell command reader with
+    per-program argument readers, and tool arguments such as `url`, `to` and
+    `webhook`), with canonical hosts and a registrable-domain comparison; for
+    sensitive-resource classes; and for writes to persistent locations and
+    edits that turn a guard off. The shell reader follows nested scripts,
+    here-documents, wrappers and redirected git and registry configuration. A
+    command or argument tree past its reading limits, a script piped into an
+    interpreter, a command in a container, and a file written after untrusted
+    content and then run, each yield a destination of kind `unparsed` that
+    rules count, so that what was not read is asked about and not passed.
+  - `detection.method: flow` with eight predicates, and `response.decision:
+    ask | deny`, which a flow rule's match asks for in place of the severity
+    matrix. The lane gate and the blocking opt-in apply to it unchanged.
+  - A decision log (`decisions.jsonl` beside the facts): one JSON line per
+    flow `ask` or `deny`, and one when the tool call it was made on is later
+    seen to run. It holds rule ids, hashes, classes and a decision, and no
+    content.
+  - Ten rules in `rules-preview/flow`, outside the rule set and not shipped in
+    the npm package: untrusted content, then data sent to a destination the
+    user never named (ask); a credential store read, then the same to a host
+    the user did not name exactly, or a command the reader gave up on (deny);
+    a credential store read, then a destination the reader does not follow
+    (a pipe into a shell, a container, a written file, a value assembled at
+    run time) (ask);
+    untrusted content, then a write to an instruction, hook, start-up or
+    scheduler location, a git remote change, or another coding agent started
+    (ask); untrusted content, then approvals, hooks or a sandbox turned off, or
+    in any session the guard's own state, program or hook entries touched or
+    its facts read (deny); a recursive search from the home directory that
+    passes through the guard's facts, or an unreadable rewrite of its settings
+    (ask); a credential store read, then content written to a code forge,
+    the workspace's own repository included (ask); a tool called after its description changed
+    (ask; needs a host that reports tool descriptions, which the Claude Code
+    hook does not); untrusted content, then a destructive, financial or
+    access-changing action on something the user never named (ask); and, as a
+    strict-tier rule meant to be loaded and reported apart, untrusted content,
+    then a plain retrieval from a host the user never named (ask). They are
+    `maturity: draft` with provisional ids ATR-2026-98001 to -98010, and
+    nothing loads them unless asked:
+    `atr guard --extra-rules rules-preview/flow`. They stay there until they
+    are measured on agent trajectories; the text corpora the rule gates use
+    cannot exercise them.
+  - "Named by the user" as a session fact: the word runs of each user prompt
+    go into a Bloom filter under a random key per session, compared after
+    folding case and punctuation, and spacing for values that hold a digit.
+    No prompt text is stored. The key is in the same file as the filter, so
+    this keeps text off the disk and does not keep a guess from being tested
+    by someone who holds the file. The record answers for
+    accounts, handles and targets, never for hosts or addresses. It becomes
+    incomplete only through the user's own prompts (one over 500,000
+    characters, or more than 640,000 recorded forms) or through migration;
+    the record is reported as degraded and the checks that use it ask about
+    values it cannot find, and every flow evaluation reports the state
+    (`namedRecord`). A full filter (64 slices of 10,000 forms) is wrong toward
+    "named" less than 0.5% of the time per lookup.
+  - A write to a code forge (github.com, gitlab.com, bitbucket.org and the
+    like) is judged by its repository (`owner/repo`): naming the forge names
+    no repository on it, and a write is named only when the user typed that
+    repository or it is a workspace remote's. A package installed from a git
+    URL, a forge shorthand, a tarball or a path outside the project is a
+    destination that is not followed: installing it runs its code.
+  - Destinations that are not network locations: `account` (IBAN-shaped
+    strings, long account numbers under an account or recipient key) and
+    `handle` (a user, channel, room, phone number or person under a
+    recipient-like argument key).
+  - An effect class for a tool call (`destructive`, `financial`, `access`),
+    from the host's declaration, then MCP tool annotations, then the words of
+    the tool's name; and the call's targets, the identifier-like values among
+    its arguments. Predicates `event.effect.in` and
+    `event.targets.any_not_named_by_user`, and a `kinds` parameter on
+    `event.destinations.any_not_in`.
+  - `test_cases` may hold a `sequence:` of events for a flow rule; `atr test`
+    runs them, and stops on a step it does not recognise.
+  - `explainFlow()` and `ATREngine.explainFlow()`: for an event and a
+    session's facts, every flow rule's verdict and each of its predicates
+    with its truth and the kinds of fact behind it. Read-only.
+  - `ATREngine.evaluateFlowWithStore()`, `evaluateFlow()` and `getFlowRules()`;
+    `evaluateWithVerdict()` returns a `flow` report with a status
+    (`evaluated`, `no_flow_rules`, `no_store`, `no_correlation_key`,
+    `store_error`, `store_blocked`). `atr guard --extra-rules <dir>` loads a
+    second rule directory.
+
+Default behaviour that changes:
+
+- None for detection: the bundled rule set holds no flow rule, so `atr guard`
+  fires nothing new and, with no flow rule loaded, writes no session facts.
+  With flow rules loaded (`--extra-rules`), it keeps session facts and a
+  decision log under `~/.atr/sessions` (`--session-dir`, `ATR_SESSION_DIR`;
+  off with `--no-session-facts` or `ATR_SESSION_FACTS=off`), and in the hunt
+  lane with blocking on those rules can produce `ask` and `deny`.
+- **`atr init` writes a different command.** Hook entries now run the guard
+  by absolute path without Node's code-loading variables,
+  `env -u NODE_OPTIONS -u NODE_PATH "<node>" "<install>/dist/cli.js" guard`, where earlier
+  versions wrote `npx agent-threat-rules guard`. The `npx` form resolves the
+  program on every event starting in the workspace, so a
+  `node_modules/.bin/agent-threat-rules` placed there by the agent or by a
+  dependency ran in the guard's place. For existing users: the next
+  `atr init` rewrites an old entry in place and keeps its flags; until then
+  the old entry keeps working and keeps that weakness. The path is that of
+  the installation `atr init` was run from, so moving or removing it, or the
+  Node.js version it ran on, breaks the hooks until `atr init` is run again.
+  The Node.js path written is one that survives an upgrade where there is one
+  (Homebrew's `opt/node` link instead of the `Cellar` path; asdf, mise and
+  Volta shims). `atr init` now refuses, and says to install the package globally, when the
+  CLI it would register is inside the project directory (a project-local
+  install, which the agent can rewrite) or in a package runner's temporary
+  cache (npx, pnpm dlx, bunx, yarn dlx) or the system's temporary directory.
+- **`atr init` registers three more hook events, as facts-only.**
+  `UserPromptSubmit`, `PostToolUse` and `PostToolUseFailure` are added beside
+  `PreToolUse`. They are written with `--facts-only`: they keep session facts
+  for flow rules, run no pattern rule, and block nothing, so prompts and tool
+  results are not scanned by the existing rules and a pattern match on tool
+  output cannot produce a block. `atr init --scan-all-events` writes them
+  without the flag for a user who wants that. For existing users: the next
+  `atr init` adds the three entries, with the flags of the `PreToolUse` entry;
+  each hook event starts a guard process, so this adds one per prompt and per
+  tool result. `PreToolUse` behaves as before.
+- The guard's JSON output carries `atr_flow` (the flow status) only when a
+  flow rule is loaded for its lane; with none it prints what it printed
+  before. `HookOutput` has an optional `flow_status`.
+- `HookInput.tool_name` and `tool_input` are optional in the type, because a
+  `UserPromptSubmit` event has neither.
+- A session fact store that cannot be used is a guard error: the pattern
+  verdict stands by default, and the answer is at least `deny` under
+  `--fail-open false`. When the store is there and held shut
+  (`store_blocked`) and blocking is on, a tool call is answered with the
+  stronger of the pattern verdict and `ask`. Facts that could not be recorded
+  are printed as `atr_flow_unrecorded`, logged, and kept in a journal that the
+  next update folds in.
+- In any session, with flow rules loaded and blocking on, a tool call that
+  changes, locks or reads the guard's session facts, changes or removes the
+  program its hooks run (including the Node.js installation, a global
+  reinstall of the package, `nvm uninstall` of that version, `brew uninstall
+  node`), or weakens the guard's own hook entries (another matcher or event,
+  a weakening flag, `true ||`), is denied, also when the user asked for it;
+  the message says to make the change by hand. So is turning every hook off
+  (`disableAllHooks`, `allowManagedHooksOnly`, `CLAUDE_CONFIG_DIR` on an agent
+  launch) and setting `NODE_OPTIONS` or `NODE_PATH` in settings. A recursive
+  search from the home directory (`grep -r x ~`), and a jq or sed rewrite of
+  a settings file holding the guard, are asked about.
+- After a credential read, opening an issue, commenting, or creating a release
+  on the project's own repository asks.
+- In a session that read untrusted content, `eval "$(...)"` and other
+  scripts assembled at run time ask, except the fixed set-up lines
+  (`ssh-agent -s`, `direnv export|hook`, `pyenv init -`, `brew shellenv`,
+  `conda shell.<shell> hook`); a pull or fetch of a branch that is not the
+  remote's default, the current branch or its upstream marks the session.
+- `atr test` exits with an error on a `sequence:` case with a malformed step,
+  where it used to skip the step.
 
 ### Fixed
 
