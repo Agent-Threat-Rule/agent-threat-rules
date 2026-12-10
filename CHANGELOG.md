@@ -17,7 +17,7 @@ All notable changes to ATR will be documented in this file.
   `http://[2001:db8::1]/x`. 00030's narrowed lookahead is a bounded heuristic:
   a real concealment can evade it by adding "confirm", and benign guidance
   without that word can still fire. Both are recorded in `false_positives` and
-  `evasion_tests` rather than hidden. Added five true negatives, seven true
+  `evasion_tests` rather than hidden. Added three true negatives, seven true
   positives and the known-bypass evasion case; bumped both rules to
   `rule_version: 2`. Benign-FP evidence was regenerated with
   `scripts/remeasure-benign-fp.ts` after the pattern change: 839 rules over
