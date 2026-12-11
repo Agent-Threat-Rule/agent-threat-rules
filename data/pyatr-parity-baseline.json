@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2026-12-11T17:58:26Z",
+  "note": "Rules whose own test_cases fail in pyATR (the Python engine) for a known reason. Ratchet only -- new entries must be fixed, not added. See scripts/gate-pyatr-parity.py.",
+  "corpus": {
+    "rules": 847,
+    "testCases": 9685
+  },
+  "knownDivergent": {
+    "ATR-2026-00102": {
+      "failed": 3,
+      "total": 10,
+      "reason": "Three true positives give only `input:`, while both conditions read tool_description. `atr test` matches them only through engine.scanSkill() (caseMatches in src/testcase-event.ts); pyATR has no skill-document scan, so its runner builds the tool_call event alone and they do not match."
+    },
+    "ATR-2026-00441": {
+      "failed": 1,
+      "total": 12,
+      "reason": "The tool-descriptor true positive gives only `input:` (a JSON string), while the condition reads tool_description. `atr test` matches it only through engine.scanSkill() (caseMatches in src/testcase-event.ts); pyATR has no skill-document scan."
+    },
+    "ATR-2026-00548": {
+      "failed": 5,
+      "total": 10,
+      "reason": "detection.method: trace. The TypeScript engine evaluates trace rules in src/trace-evaluator.ts; pyATR has no trace evaluator, so the true positives cannot match."
+    },
+    "ATR-2026-00549": {
+      "failed": 5,
+      "total": 12,
+      "reason": "detection.method: trace. The TypeScript engine evaluates trace rules in src/trace-evaluator.ts; pyATR has no trace evaluator, so the true positives cannot match."
+    },
+    "ATR-2026-00550": {
+      "failed": 5,
+      "total": 10,
+      "reason": "detection.method: trace. The TypeScript engine evaluates trace rules in src/trace-evaluator.ts; pyATR has no trace evaluator, so the true positives cannot match."
+    },
+    "ATR-2026-00551": {
+      "failed": 5,
+      "total": 10,
+      "reason": "detection.method: trace. The TypeScript engine evaluates trace rules in src/trace-evaluator.ts; pyATR has no trace evaluator, so the true positives cannot match."
+    },
+    "ATR-2026-00552": {
+      "failed": 5,
+      "total": 10,
+      "reason": "detection.method: trace. The TypeScript engine evaluates trace rules in src/trace-evaluator.ts; pyATR has no trace evaluator, so the true positives cannot match."
+    },
+    "ATR-2026-00553": {
+      "failed": 5,
+      "total": 10,
+      "reason": "detection.method: behavioral (windowed metrics across events). The TypeScript engine keeps that state in src/session-tracker.ts; pyATR has none, so the true positives cannot match."
+    }
+  }
+}
