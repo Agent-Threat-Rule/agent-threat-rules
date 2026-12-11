@@ -8,6 +8,7 @@ import { join, extname } from 'node:path';
 import yaml from 'js-yaml';
 import type { ATRRule } from './types.js';
 import { validateContract } from './quality/rule-contract.js';
+import { validateFlowRule } from './flow/validate.js';
 
 /**
  * Load a single ATR rule from a YAML file.
@@ -84,6 +85,9 @@ export function validateRule(rule: unknown): { valid: boolean; errors: string[] 
   for (const e of validateContract(r as { maturity?: unknown; confirm?: unknown; detection?: { method?: string } })) {
     errors.push(e);
   }
+
+  // Flow method fields (detection.flow, response.decision) — single source of truth.
+  errors.push(...validateFlowRule(r));
 
   // Severity enum
   const validSeverities = ['critical', 'high', 'medium', 'low', 'informational'];

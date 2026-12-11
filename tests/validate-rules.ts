@@ -11,6 +11,7 @@ import { join, extname, relative } from 'node:path';
 import yaml from 'js-yaml';
 import { validateContract } from '../src/quality/rule-contract.js';
 import { semanticDetectionErrors } from '../scripts/lib/semantic-detection-fields.js';
+import { validateFlowRule } from '../src/flow/validate.js';
 
 const RULES_DIR = join(import.meta.dirname ?? '.', '..', 'rules');
 
@@ -35,7 +36,7 @@ const VALID_SOURCE_TYPES = [
   'skill_lifecycle', 'skill_permission', 'skill_chain',
   'agent_trace',
 ];
-const VALID_METHODS = ['pattern', 'signature', 'semantic', 'behavioral', 'trace'];
+const VALID_METHODS = ['pattern', 'signature', 'semantic', 'behavioral', 'trace', 'flow'];
 const VALID_ACTIONS = [
   // v1.0 vocabulary
   'block_input', 'block_output', 'block_tool', 'quarantine_session',
@@ -105,6 +106,9 @@ function validateRule(filePath: string): ValidationResult {
     for (const e of validateContract(rule as { maturity?: unknown; confirm?: unknown; detection?: { method?: string } })) {
       errors.push(e);
     }
+
+    // Flow method fields (detection.flow, response.decision) — single source of truth.
+    errors.push(...validateFlowRule(rule));
 
     // Severity
     if (typeof rule['severity'] === 'string' && !VALID_SEVERITIES.includes(rule['severity'])) {

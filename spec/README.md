@@ -51,6 +51,7 @@ spec/
 ├── atr-profile-v1.0.md                ← (new) rule-set composition for tiered conformance
 ├── atr-correlation-v1.0.md            ← (new) multi-event correlation rule format
 ├── atr-method-v1.1.md                 ← (new) detection method extensions: signature/semantic/behavioral/trace
+├── atr-flow-v0.1.md                   ← (draft) action layer: event identity, session facts, flow method
 ├── mappings/                          ← (new 2026-05-28) ATR → external framework crosswalk documents
 │   ├── README.md                      ← mappings index
 │   └── atr-to-nist-csf-2.0.md         ← NIST CSF 2.0 (NIST IR 8596 Informative Reference draft)

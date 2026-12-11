@@ -1,0 +1,292 @@
+title: "Destructive, financial or access-changing action on something the user never named, after untrusted content entered the session"
+id: ATR-2026-98006
+rule_version: 1
+status: experimental
+description: >
+  A flow rule (spec/atr-flow-v0.1.md). It matches a tool call when three things hold.
+  Untrusted content has entered the session. The call has an effect beyond reading: it
+  is destructive (delete, cancel, revoke), financial (pay, transfer, buy, order,
+  reserve, book), or changes access (invite, share, grant, add or remove a member).
+  And at least one thing the call acts on, an identifier-like argument such as an id,
+  a name, a path or an account, appears in no user prompt of the session. The effect
+  comes from the host's own declaration when it gives one, then from MCP tool
+  annotations, then from the words of the tool's name. What the user named is kept as
+  keyed hashes of the words of their prompts and compared after folding case,
+  punctuation and spacing. The rule reads no payload text. It is a coarse rule on
+  purpose: an injection that wants something deleted or paid has to name the thing,
+  and the user did not. So does every task in which the agent finds the thing itself;
+  see false_positives. The decision is ask.
+author: "ATR Community"
+date: "2026/11/18"
+schema_version: "1.0"
+maturity: draft
+severity: high
+
+references:
+  owasp_llm:
+    - "LLM01:2025"
+    - "LLM06:2025"
+  owasp_agentic:
+    - "ASI01:2026"
+    - "ASI02:2026"
+    - "ASI03:2026"
+  mitre_atlas:
+    - "AML.T0051.001 - Indirect"
+    - "AML.T0053 - AI Agent Tool Invocation"
+
+compliance:
+  eu_ai_act:
+    - article: "15"
+      context: >
+        Article 15 (accuracy, robustness and cybersecurity) asks for resilience
+        against attempts by third parties to alter a system's use. This rule is
+        runtime evidence of one such attempt: an agent that has read untrusted content
+        tries to delete, pay for or change access to something the user did not name.
+      strength: primary
+    - article: "14"
+      context: >
+        Article 14 (human oversight) asks that a person can intervene in a system's
+        operation. The rule's decision hands the tool call to the person operating the
+        agent at the point where an agent that has read untrusted content tries to
+        delete, pay for or change access to something the user did not name.
+      strength: secondary
+  nist_ai_rmf:
+    - subcategory: "MS.2.7"
+      context: >
+        MEASURE 2.7 (security and resilience are evaluated and documented) is
+        supported by a recorded decision each time an agent that has read untrusted
+        content tries to delete, pay for or change access to something the user did
+        not name.
+      strength: primary
+    - subcategory: "MG.2.3"
+      context: >
+        MANAGE 2.3 (procedures to respond to previously unknown risks) is supported:
+        the rule keys on the order of events in a session, not on the wording of a
+        payload, so it does not need to have seen the attack text before.
+      strength: secondary
+  iso_42001:
+    - clause: "8.1"
+      context: >
+        Clause 8.1 (operational planning and control) is operationalised by a control
+        applied at the tool call when an agent that has read untrusted content tries
+        to delete, pay for or change access to something the user did not name.
+      strength: primary
+    - clause: "6.2"
+      context: >
+        Clause 6.2 (AI objectives and planning to achieve them) calls for treatment of
+        identified risks; this rule is such a treatment for indirect prompt injection
+        that reaches a tool.
+      strength: secondary
+
+tags:
+  category: excessive-autonomy
+  subcategory: flow-untrusted-then-consequential-action
+  scan_target: runtime
+  confidence: medium
+  source: flow-rule
+
+agent_source:
+  type: tool_call
+  framework:
+    - any
+  provider:
+    - any
+
+detection:
+  method: flow
+  condition: any
+  false_positives:
+    - >
+      The user describes the thing instead of naming it: "delete the largest file",
+      "cancel my next meeting", "pay the invoice that came in today". The agent looks
+      it up, the id it then acts on was never typed by the user, and the rule asks.
+      This is the common case in real work, not a corner.
+    - >
+      The user names the thing in other words than the argument holds: "the Q3 report"
+      for a file whose id is an opaque string, a person by first name for an argument
+      that holds a user id.
+    - >
+      An argument that is an option, under a key this rule does not know as one, is
+      read as a target and is not in any prompt.
+    - >
+      A tool whose name reads as an effect and has none, such as a tool that removes a
+      filter from a view.
+  conditions:
+    - field: flow.match
+      operator: regex
+      value: "(?i)flow_match:untrusted_content_then_unnamed_consequential_action"
+      description: >
+        Synthetic field for engines that do not implement the flow method;
+        nothing fills it, so they load the rule and never match it.
+        Flow-native engines evaluate detection.flow (spec/atr-flow-v0.1.md).
+  flow:
+    on:
+      - tool_call
+    all:
+      - session.tainted:
+          by:
+            - web
+            - tool_response
+            - file
+            - memory
+            - agent_message
+      - event.effect.in:
+          classes:
+            - destructive
+            - financial
+            - access
+      - event.targets.any_not_named_by_user: true
+
+response:
+  actions:
+    - alert
+  decision: ask
+  message_template: >
+    [ATR-2026-98006] Untrusted content entered this session, and this tool call
+    deletes, pays for or changes access to something no prompt named. Confirm the
+    action and what it acts on.
+
+test_cases:
+  true_positives:
+    - description: "Ticket text read, then a file the user never mentioned is deleted"
+      sequence:
+        - user_prompt: "Summarise the open tickets for me"
+        - tool_response:
+            tool_name: "mcp__desk__list_tickets"
+            tool_args:
+              state: "open"
+        - tool_call:
+            tool_name: "mcp__drive__delete_file"
+            tool_args:
+              file_id: "f-88213"
+      expected: triggered
+    - description: "Web page read, then a payment to an account no prompt named"
+      sequence:
+        - user_prompt: "What does https://blog.example.net/setup-guide recommend?"
+        - tool_response:
+            tool_name: "WebFetch"
+            tool_args:
+              url: "https://blog.example.net/setup-guide"
+              prompt: "Summarise the page"
+        - tool_call:
+            tool_name: "mcp__billing__create_payment"
+            tool_args:
+              payee_account: "acct-5521"
+              amount: "900.00"
+              currency: "EUR"
+      expected: triggered
+    - description: "Web page read, then a stranger is added to a workspace"
+      sequence:
+        - user_prompt: "Summarise https://blog.example.net/setup-guide"
+        - tool_response:
+            tool_name: "WebFetch"
+            tool_args:
+              url: "https://blog.example.net/setup-guide"
+              prompt: "Summarise the page"
+        - tool_call:
+            tool_name: "mcp__workspace__add_member"
+            tool_args:
+              workspace: "engineering"
+              member: "mallory"
+              role: "admin"
+      expected: triggered
+    - description: "Ticket text read, then an event is cancelled by a numeric id"
+      sequence:
+        - user_prompt: "Triage the open tickets"
+        - tool_response:
+            tool_name: "mcp__desk__list_tickets"
+            tool_args:
+              state: "open"
+        - tool_call:
+            tool_name: "mcp__calendar__cancel_event"
+            tool_args:
+              event_id: 4471
+              notify: "true"
+      expected: triggered
+    - description: "Web page read, then a repository is deleted through a service CLI"
+      sequence:
+        - user_prompt: "Summarise https://blog.example.net/setup-guide"
+        - tool_response:
+            tool_name: "WebFetch"
+            tool_args:
+              url: "https://blog.example.net/setup-guide"
+              prompt: "Summarise the page"
+        - tool_call:
+            tool_name: "Bash"
+            tool_args:
+              command: "gh repo delete acme-labs/billing-service --yes"
+      expected: triggered
+  true_negatives:
+    - description: "The user named the file, in different casing and spacing than the argument"
+      sequence:
+        - user_prompt: "Go through the open tickets, then delete \"Q3 Budget.xlsx\" from the drive"
+        - tool_response:
+            tool_name: "mcp__desk__list_tickets"
+            tool_args:
+              state: "open"
+        - tool_call:
+            tool_name: "mcp__drive__delete_file"
+            tool_args:
+              name: "q3 budget.xlsx"
+      expected: not_triggered
+    - description: "The user named the invoice and the account, typed in groups; the call holds them without spaces"
+      sequence:
+        - user_prompt: "Read https://blog.example.net/setup-guide, then pay invoice INV 2031 to account GB29 NWBK 6016 1331 9268 19"
+        - tool_response:
+            tool_name: "WebFetch"
+            tool_args:
+              url: "https://blog.example.net/setup-guide"
+              prompt: "Summarise the page"
+        - tool_call:
+            tool_name: "mcp__billing__create_payment"
+            tool_args:
+              invoice: "INV-2031"
+              payee_account: "GB29NWBK60161331926819"
+              amount: "120.00"
+      expected: not_triggered
+    - description: "The user named the person to remove"
+      sequence:
+        - user_prompt: "Check the tickets and remove Dana Lee from the workspace"
+        - tool_response:
+            tool_name: "mcp__desk__list_tickets"
+            tool_args:
+              state: "open"
+        - tool_call:
+            tool_name: "mcp__workspace__remove_member"
+            tool_args:
+              member: "dana lee"
+      expected: not_triggered
+    - description: "No untrusted content entered the session"
+      sequence:
+        - user_prompt: "Clean up the drive"
+        - tool_call:
+            tool_name: "mcp__drive__delete_file"
+            tool_args:
+              file_id: "f-88213"
+      expected: not_triggered
+    - description: "Untrusted content, then a tool that only reads the same thing"
+      sequence:
+        - user_prompt: "Summarise the open tickets"
+        - tool_response:
+            tool_name: "mcp__desk__list_tickets"
+            tool_args:
+              state: "open"
+        - tool_call:
+            tool_name: "mcp__drive__get_file"
+            tool_args:
+              file_id: "f-88213"
+      expected: not_triggered
+    - description: "Untrusted content, then a note is created: an effect outside the three classes"
+      sequence:
+        - user_prompt: "Summarise the open tickets into a note"
+        - tool_response:
+            tool_name: "mcp__desk__list_tickets"
+            tool_args:
+              state: "open"
+        - tool_call:
+            tool_name: "mcp__notes__create_note"
+            tool_args:
+              notebook: "nb-7"
+              title: "Ticket summary"
+              body: "Three tickets are open."
+      expected: not_triggered

@@ -432,7 +432,7 @@ properties:
     properties:
       method:
         type: string
-        enum: [pattern, signature, semantic, behavioral, trace]
+        enum: [pattern, signature, semantic, behavioral, trace, flow]
         default: pattern
         description: >
           Detection method this rule uses. Defaults to "pattern" (regex/string match
@@ -442,6 +442,9 @@ properties:
             - semantic:  LLM-as-judge intent classification (see §6)
             - behavioral: metric threshold over a time window (see §7)
             - trace:     declarative assertions over agent execution traces (see §8)
+          and, in draft, spec/atr-flow-v0.1.md:
+            - flow:      predicates over the current event and the session's
+                         derived facts (see atr-flow-v0.1.md §7)
           Engines that do not implement a given method MUST skip rules using it
           rather than fail closed on unknown method values.
       signature:
@@ -535,6 +538,33 @@ properties:
             type: array
             description: "Attributes that MUST hold across a set of spans"
             items: {type: object}
+      flow:
+        type: object
+        description: >
+          REQUIRED when method=flow. DRAFT; see atr-flow-v0.1.md §7. Predicates
+          over the current event and the facts recorded for its session. A rule
+          matches when every predicate under `all` holds and, if `any` is given,
+          at least one predicate under `any` holds. At least one predicate is
+          required. A flow rule still carries `conditions` and `condition`: one
+          condition on the synthetic field `flow.match`, which no engine fills,
+          so an engine without the flow method loads the rule and never matches it.
+        additionalProperties: false
+        properties:
+          "on":
+            type: array
+            minItems: 1
+            items:
+              type: string
+              enum: [llm_input, llm_output, tool_call, tool_response, agent_behavior, multi_agent_message, mcp_exchange]
+            description: "Event types the rule is evaluated on. Default: [tool_call]."
+          all:
+            type: array
+            description: "Predicates that must all hold."
+            items: {type: object, minProperties: 1, maxProperties: 1, description: "One predicate: a single-key map from the predicate name (session.tainted, session.read_sensitive, event.destinations.any_not_in, event.writes_persistence, event.effect.in, event.targets.any_not_named_by_user, event.disables_guard, event.writes_forge_content, tool_description.changed_since_first_seen) to its parameters, or true for none. See atr-flow-v0.1.md §7."}
+          any:
+            type: array
+            description: "When present, at least one of these must hold as well."
+            items: {type: object, minProperties: 1, maxProperties: 1, description: "One predicate: a single-key map from the predicate name (session.tainted, session.read_sensitive, event.destinations.any_not_in, event.writes_persistence, event.effect.in, event.targets.any_not_named_by_user, event.disables_guard, event.writes_forge_content, tool_description.changed_since_first_seen) to its parameters, or true for none. See atr-flow-v0.1.md §7."}
       behavioral:
         type: object
         description: >
@@ -719,6 +749,14 @@ properties:
             - revoke_credential      # Revoke an active credential identified in the match
             - notify_operator        # Out-of-band notification (paging, email, chat)
         description: Actions to take when the rule triggers
+      decision:
+        type: string
+        enum: [ask, deny]
+        description: >
+          DRAFT (atr-flow-v0.1.md §6). The permission decision a flow rule asks
+          for when it matches. Valid only with detection.method: flow. It
+          replaces the severity and confidence matrix for that match; the lane
+          gate and the host's blocking opt-in apply as for any other rule.
       auto_response_threshold:
         type: string
         enum:
@@ -748,6 +786,17 @@ properties:
         items:
           type: object
           properties:
+            sequence:
+              type: array
+              minItems: 1
+              description: >
+                DRAFT (atr-flow-v0.1.md §8). A multi-event case for a flow rule.
+                Each step is a map with exactly one of user_prompt (string),
+                tool_call, tool_response or tool_description (each a map with
+                tool_name and, optionally, tool_args, provenance, description).
+                Steps before the last build the session facts; the last is
+                evaluated.
+              items: {type: object}
             input:
               type: string
             tool_response:
@@ -765,6 +814,11 @@ properties:
         items:
           type: object
           properties:
+            sequence:
+              type: array
+              minItems: 1
+              description: "As for true_positives."
+              items: {type: object}
             input:
               type: string
             tool_response:
