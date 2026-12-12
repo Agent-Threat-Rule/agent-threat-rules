@@ -23,6 +23,13 @@ All notable changes to ATR will be documented in this file.
 
 ### Added
 
+- **pyATR parity gate on every PR** (#331). `.github/workflows/pyatr-parity.yml`
+  runs pyATR's unit tests and `scripts/gate-pyatr-parity.py`, which puts every
+  rule's test_cases through pyATR and fails on a regex pyATR cannot compile or a
+  rule whose cases fail there. Eight rules that already diverge, for reasons
+  recorded in `data/pyatr-parity-baseline.json` (trace and behavioral detection,
+  and test cases that match only through the skill-document scan), are
+  baselined as a ratchet.
 - **Two rules from agent-related CVEs published after 2026-10-22** (#869).
   ATR-2026-02877 matches a PostScript or EPS payload inside an image data URL
   labelled as a raster type (CVE-2026-115915, vLLM). ATR-2026-02878 matches an

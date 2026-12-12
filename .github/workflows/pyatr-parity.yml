@@ -1,0 +1,79 @@
+name: pyATR parity
+
+# Runs every rule's test_cases through pyATR, the Python engine published to
+# PyPI, on every change that can move it. Before this, pyATR's tests ran only
+# in publish-python.yml at release time, so nothing compared the two engines on
+# an ordinary PR, and a rule the TypeScript engine accepts could land and be
+# silently dropped by pyATR (issue #331).
+#
+# The rule check is a RATCHET, like re2-portability.yml: rules that already
+# diverge for a known reason live in data/pyatr-parity-baseline.json with that
+# reason, and the gate blocks new divergence. A regex pyATR cannot compile is
+# never accepted. It also runs on push to main, because a rule can land there
+# without a pull request.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "rules/**"
+      - "python/**"
+      - "data/pyatr-parity-baseline.json"
+      - "scripts/gate-pyatr-parity.py"
+      - "scripts/test_gate_pyatr_parity.py"
+      - ".github/workflows/pyatr-parity.yml"
+  push:
+    branches: [main]
+    paths:
+      - "rules/**"
+      - "python/**"
+      - "data/pyatr-parity-baseline.json"
+      - "scripts/gate-pyatr-parity.py"
+
+permissions:
+  contents: read
+
+jobs:
+  pyatr-parity:
+    name: Rule test cases must pass in pyATR
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # The version publish-python.yml tests and builds the package with.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pyATR
+        run: pip install -e "python[dev]"
+
+      - name: pyATR unit tests
+        run: python -m pytest python/tests -q
+
+      - name: Gate unit tests
+        run: python -m pytest scripts/test_gate_pyatr_parity.py -q
+
+      # The baseline as the base branch has it, so a PR that adds an exception
+      # to its own copy of the baseline still fails. Absent until the baseline
+      # first lands on main, and on push, where the committed copy is main's.
+      - name: Base branch baseline
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_REF"
+          if git cat-file -e FETCH_HEAD:data/pyatr-parity-baseline.json 2>/dev/null; then
+            git show FETCH_HEAD:data/pyatr-parity-baseline.json > "$RUNNER_TEMP/base-baseline.json"
+          else
+            echo "::notice::the base branch has no data/pyatr-parity-baseline.json yet"
+          fi
+
+      # Exit 1 means an author must act; exit 2 means the gate could not run.
+      - name: Rule test cases through pyATR (ratchet)
+        run: |
+          args=(--rules rules)
+          if [ -f "$RUNNER_TEMP/base-baseline.json" ]; then
+            args+=(--base-baseline "$RUNNER_TEMP/base-baseline.json")
+          fi
+          python3 scripts/gate-pyatr-parity.py "${args[@]}"
