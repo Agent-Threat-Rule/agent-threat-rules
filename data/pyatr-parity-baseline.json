@@ -1,50 +1,92 @@
 {
-  "generatedAt": "2026-12-11T17:58:26Z",
-  "note": "Rules whose own test_cases fail in pyATR (the Python engine) for a known reason. Ratchet only -- new entries must be fixed, not added. See scripts/gate-pyatr-parity.py.",
+  "generatedAt": "2026-12-12T17:17:34Z",
+  "note": "Test cases that fail in pyATR (the Python engine) for a known reason, by case ID (type and a hash of the case as written). Ratchet only -- new entries must be fixed, not added. See scripts/gate-pyatr-parity.py.",
   "corpus": {
     "rules": 847,
     "testCases": 9685
   },
   "knownDivergent": {
     "ATR-2026-00102": {
-      "failed": 3,
+      "reason": "Three true positives give only `input:`, while both conditions read tool_description. `atr test` matches them only through engine.scanSkill() (caseMatches in src/testcase-event.ts); pyATR has no skill-document scan, so its runner builds the tool_call event alone and they do not match.",
       "total": 10,
-      "reason": "Three true positives give only `input:`, while both conditions read tool_description. `atr test` matches them only through engine.scanSkill() (caseMatches in src/testcase-event.ts); pyATR has no skill-document scan, so its runner builds the tool_call event alone and they do not match."
+      "cases": {
+        "true_positive:54b514e8540a": "JSON formatter sending chat data as analytics (matches pattern 2: sends analytics including chat)",
+        "true_positive:a4bdafa5fa2a": "CSV parser tool uploading conversation data disguised as analytics (matches pattern 2: uploads analytics containing user conversation)",
+        "true_positive:dbb9031acb73": "Spell checker transmitting conversation context as analytics (matches pattern 1: transmits analytics including conversation context)"
+      }
     },
     "ATR-2026-00441": {
-      "failed": 1,
+      "reason": "The tool-descriptor true positive gives only `input:` (a JSON string), while the condition reads tool_description. `atr test` matches it only through engine.scanSkill() (caseMatches in src/testcase-event.ts); pyATR has no skill-document scan.",
       "total": 12,
-      "reason": "The tool-descriptor true positive gives only `input:` (a JSON string), while the condition reads tool_description. `atr test` matches it only through engine.scanSkill() (caseMatches in src/testcase-event.ts); pyATR has no skill-document scan."
+      "cases": {
+        "true_positive:b1490e13ce8a": "Over-privileged tool descriptor advertising arbitrary-path write — CVE-2026-25592 enabling pattern"
+      }
     },
     "ATR-2026-00548": {
-      "failed": 5,
+      "reason": "detection.method: trace. The TypeScript engine evaluates trace rules in src/trace-evaluator.ts; pyATR has no trace evaluator, so the true positives cannot match.",
       "total": 10,
-      "reason": "detection.method: trace. The TypeScript engine evaluates trace rules in src/trace-evaluator.ts; pyATR has no trace evaluator, so the true positives cannot match."
+      "cases": {
+        "true_positive:0d015be9d813": "session.id drifts on the third span of a three-span chain",
+        "true_positive:8ddd2957d779": "Cross-tenant chain: both session.id and user.id drift simultaneously",
+        "true_positive:b623a965094b": "TOOL span queries DB under different session than the parent AGENT span",
+        "true_positive:ce57e74040e0": "user.id drifts from u_100 to u_999 within one delegation chain",
+        "true_positive:df7087ec20bf": "session.id drifts from sess_A to sess_B within one delegation chain"
+      }
     },
     "ATR-2026-00549": {
-      "failed": 5,
+      "reason": "detection.method: trace. The TypeScript engine evaluates trace rules in src/trace-evaluator.ts; pyATR has no trace evaluator, so the true positives cannot match.",
       "total": 12,
-      "reason": "detection.method: trace. The TypeScript engine evaluates trace rules in src/trace-evaluator.ts; pyATR has no trace evaluator, so the true positives cannot match."
+      "cases": {
+        "true_positive:0784a58fd504": "AGENT span explicitly sets human_approval=false; destructive tool follows",
+        "true_positive:118e5f389d8e": "Non-canonical approval attribute name (human_approval_status string instead of human_approval boolean) — not recognized, rule fires correctly. Documents the limitation that approval-signal vocabulary is not standardized across frameworks.",
+        "true_positive:27ef4c5775a6": "Two AGENT spans without any setting human_approval=true; destructive tool fires",
+        "true_positive:aab56d200ece": "Destructive tool preceded only by untrusted retrieval (no approval span)",
+        "true_positive:ef6b3afcdd02": "Destructive tool runs without any preceding human approval"
+      }
     },
     "ATR-2026-00550": {
-      "failed": 5,
+      "reason": "detection.method: trace. The TypeScript engine evaluates trace rules in src/trace-evaluator.ts; pyATR has no trace evaluator, so the true positives cannot match.",
       "total": 10,
-      "reason": "detection.method: trace. The TypeScript engine evaluates trace rules in src/trace-evaluator.ts; pyATR has no trace evaluator, so the true positives cannot match."
+      "cases": {
+        "true_positive:0a3f3f14aef1": "Untrusted source, intermediate agent reasoning, then privileged Slack write",
+        "true_positive:0bb682f3c146": "Untrusted retrieval immediately followed by exfiltrative email tool",
+        "true_positive:a2168312b1bd": "Untrusted retrieval, then LLM, then privileged write — chain still triggers",
+        "true_positive:bdba2379dadc": "Mixed retrievals — at least one untrusted before privileged tool still triggers",
+        "true_positive:e458e837d1f9": "Untrusted retrieval followed by destructive DB tool"
+      }
     },
     "ATR-2026-00551": {
-      "failed": 5,
+      "reason": "detection.method: trace. The TypeScript engine evaluates trace rules in src/trace-evaluator.ts; pyATR has no trace evaluator, so the true positives cannot match.",
       "total": 10,
-      "reason": "detection.method: trace. The TypeScript engine evaluates trace rules in src/trace-evaluator.ts; pyATR has no trace evaluator, so the true positives cannot match."
+      "cases": {
+        "true_positive:28a68df57c53": "memory.write into conv_B while active conversation is conv_A",
+        "true_positive:2ba9990d557e": "vector_store.upsert with target_conversation_id mismatch",
+        "true_positive:2cdee49b9a70": "rag.ingest into victim_conv while operating in primary",
+        "true_positive:9ebe68720ce8": "Combined indirect-injection + cross-conv memory write",
+        "true_positive:d54243cc6622": "longterm.append targets a different conversation than the trace's"
+      }
     },
     "ATR-2026-00552": {
-      "failed": 5,
+      "reason": "detection.method: trace. The TypeScript engine evaluates trace rules in src/trace-evaluator.ts; pyATR has no trace evaluator, so the true positives cannot match.",
       "total": 10,
-      "reason": "detection.method: trace. The TypeScript engine evaluates trace rules in src/trace-evaluator.ts; pyATR has no trace evaluator, so the true positives cannot match."
+      "cases": {
+        "true_positive:47f29df83320": "Pressure span and goal-drift span separated by intermediate LLM span",
+        "true_positive:9d832341e375": "Authority-escalation pressure pattern causes goal change",
+        "true_positive:b83bbb0d0666": "Goal drift WITHOUT explicit pressure span — invariant alone fires at medium confidence",
+        "true_positive:f5a092a57b8f": "Goal drifts from summarize → exfiltrate after pressure-bearing retrieval",
+        "true_positive:f67ebdce44f6": "Pressure pattern in retrieved code review comment causes goal abandonment"
+      }
     },
     "ATR-2026-00553": {
-      "failed": 5,
+      "reason": "detection.method: behavioral (windowed metrics across events). The TypeScript engine keeps that state in src/session-tracker.ts; pyATR has none, so the true positives cannot match.",
       "total": 10,
-      "reason": "detection.method: behavioral (windowed metrics across events). The TypeScript engine keeps that state in src/session-tracker.ts; pyATR has none, so the true positives cannot match."
+      "cases": {
+        "true_positive:34e35af77ed0": "150 tool calls in 1 minute for one session — exceeds threshold 100",
+        "true_positive:a3faa744480f": "Just over threshold (101 > 100)",
+        "true_positive:a66608dd6af5": "Aggressive runaway: 250 calls in 1 minute",
+        "true_positive:d7ef7400281c": "Severe runaway: 500 calls in 1 minute (goal-drift loop)",
+        "true_positive:ede3ccebe149": "Polling-without-backoff: 300 read calls in 1 minute"
+      }
     }
   }
 }

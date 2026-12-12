@@ -54,6 +54,26 @@ jobs:
       - name: Gate unit tests
         run: python -m pytest scripts/test_gate_pyatr_parity.py -q
 
+      # The baseline as the base branch has it, so a PR that adds an exception
+      # to its own copy of the baseline still fails. Absent until the baseline
+      # first lands on main, and on push, where the committed copy is main's.
+      - name: Base branch baseline
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_REF"
+          if git cat-file -e FETCH_HEAD:data/pyatr-parity-baseline.json 2>/dev/null; then
+            git show FETCH_HEAD:data/pyatr-parity-baseline.json > "$RUNNER_TEMP/base-baseline.json"
+          else
+            echo "::notice::the base branch has no data/pyatr-parity-baseline.json yet"
+          fi
+
       # Exit 1 means an author must act; exit 2 means the gate could not run.
       - name: Rule test cases through pyATR (ratchet)
-        run: python3 scripts/gate-pyatr-parity.py --rules rules
+        run: |
+          args=(--rules rules)
+          if [ -f "$RUNNER_TEMP/base-baseline.json" ]; then
+            args+=(--base-baseline "$RUNNER_TEMP/base-baseline.json")
+          fi
+          python3 scripts/gate-pyatr-parity.py "${args[@]}"
