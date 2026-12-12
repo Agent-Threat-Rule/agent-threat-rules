@@ -4,6 +4,27 @@ All notable changes to ATR will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- **ATR-2026-00030 and ATR-2026-00702 no longer fire on the benign
+  "never …" tool-description guidance reported in #866.** Both rules are stable
+  with `block_input`, so the fix keeps their detections rather than removing the
+  response action. 00030 skips a concealment clause that asks the user to
+  `confirm` or `verify` something; 00702 requires a non-space character after
+  `https?://` (excluding the known `github.com`, `docs.com` and `example.com`
+  allowlist), which fixes the cause of that false positive without dropping
+  `http://localhost:8080/collect`, `https://attacker-box/collect` or
+  `http://[2001:db8::1]/x`. 00030's narrowed lookahead is a bounded heuristic:
+  a real concealment can evade it by adding "confirm", and benign guidance
+  without that word can still fire. Both are recorded in `false_positives` and
+  `evasion_tests` rather than hidden. Added three true negatives, seven true
+  positives and the known-bypass evasion case; bumped both rules to
+  `rule_version: 2`. Benign-FP evidence was regenerated with
+  `scripts/remeasure-benign-fp.ts` after the pattern change: 839 rules over
+  14,242 samples, with 00030's benign FP count down from 3 to 1 and 00702's
+  from 1 to 0. `atr test` passes 15/15 cases on 00030 and 14/14 on 00702;
+  `pyatr test` gives the same counts.
+
 ### Changed
 
 - **The community reporting pipeline is now called the ATR Community Feed.**
