@@ -81,6 +81,15 @@ Adopters whose adoption is itself a public-good interoperability artefact
 - **Since**: 2026-07-02
 - **Status**: shipped
 
+### FINOS AI Governance Framework
+- **Org**: FINOS (Fintech Open Source Foundation, a Linux Foundation project)
+- **Type**: reference
+- **Integration**: ATR rule mapping across the framework's agent risks and mitigations: an ATR reference data file, plus `atr_references` on the risk and mitigation pages the rules apply to. Contributed by the ATR maintainer and merged by project maintainer ColinEberhardt, who also merged a later correction from ATR
+- **Evidence**: <https://github.com/finos/ai-governance-framework/pull/304> and <https://github.com/finos/ai-governance-framework/pull/414>
+- **Since**: 2026-07-17
+- **Still-present**: docs/_data/references/atr.yml contains "Agent Threat Rules"
+- **Status**: shipped
+
 ---
 
 ### Gemara
@@ -110,7 +119,7 @@ deployment publicly (merged PR, public docs, conference talk, etc.).
 ### Cisco AI Defense
 - **Org**: Cisco
 - **Type**: rule-import
-- **Integration**: ATR rule pack merged into the open-source cisco-ai-defense/skill-scanner repository. This describes that repository, not any Cisco product. As of 2026-12-01 the pack is on main
+- **Integration**: ATR rule pack merged into the open-source cisco-ai-defense/skill-scanner repository. This describes that repository, not any Cisco product. As of 2026-12-13 the pack is on main
 - **Evidence**: <https://github.com/cisco-ai-defense/skill-scanner/pull/99> (and predecessor PoC #79)
 - **Since**: 2026-04-22
 - **Status**: shipped
@@ -122,17 +131,6 @@ deployment publicly (merged PR, public docs, conference talk, etc.).
 - **Integration**: ATR-derived agent-layer threat patterns contributed to the Sage agentic-AI risk-scoring layer
 - **Evidence**: <https://github.com/gendigitalinc/sage/pull/33>
 - **Since**: 2026-05-11
-- **Status**: shipped
-
----
-
-### NVIDIA NeMo Agent Toolkit
-- **Org**: NVIDIA
-- **Type**: reference
-- **Integration**: NVIDIA's own README lists `NeMo-Agent-Toolkit-ATR` alongside the Tavily and Redis plugins under the Public Plugin API for Third-Party Tools. Written and merged by NVIDIA maintainer bbednarski9 — ATR did not open this PR
-- **Evidence**: <https://github.com/NVIDIA/NeMo-Agent-Toolkit/pull/2039>
-- **Since**: 2026-06-10
-- **Still-present**: README.md contains "NeMo-Agent-Toolkit-ATR"
 - **Status**: shipped
 
 ## Tier 2 — Open-source tooling & SDK integrations
@@ -189,6 +187,15 @@ Listed when the integration code has been merged or released.
 - **Evidence**: <https://github.com/microsoft/agent-governance-toolkit/pull/3025> (and #2308)
 - **Since**: 2026-05-18
 - **Still-present**: examples/acs-atr-annotator/README.md contains "Agent Threat Rules"
+- **Status**: shipped
+
+### Microsoft Agent Framework
+- **Org**: Microsoft
+- **Type**: adapter
+- **Integration**: Python sample `atr_validation_middleware.py` in the Agent Framework repository: a deterministic action-boundary validation middleware that checks a tool call's arguments with the `pyatr` engine before the tool runs and stops the call on a high- or critical-severity match. Contributed by the ATR maintainer and merged by Agent Framework maintainer eavanvalkenburg
+- **Evidence**: <https://github.com/microsoft/agent-framework/pull/6528> and <https://github.com/microsoft/agent-framework/pull/9433>
+- **Since**: 2026-07-08
+- **Still-present**: python/samples/02-agents/middleware/atr_validation_middleware.py contains "Agent Threat Rules"
 - **Status**: shipped
 
 ### Cisco AI BOM
@@ -267,6 +274,24 @@ Listed when the integration code has been merged or released.
 - **Evidence**: <https://github.com/Tencent/AI-Infra-Guard/pull/422> and <https://github.com/Tencent/AI-Infra-Guard/pull/469>
 - **Since**: 2026-06-23
 - **Still-present**: data/mcp/mcp_credential_exfiltration.yaml contains "Agent Threat Rules"
+- **Status**: shipped
+
+### Dify plugin marketplace
+- **Org**: LangGenius (Dify)
+- **Type**: adapter
+- **Integration**: Agent Threat Rules tool plugin package merged into langgenius/dify-plugins, the repository behind the Dify Marketplace. Its `scan` tool runs text through the `pyatr` engine locally and returns the matched rule IDs. Contributed by the ATR maintainer and merged by dify-plugins maintainer crazywoola
+- **Evidence**: <https://github.com/langgenius/dify-plugins/pull/2584>
+- **Since**: 2026-06-22
+- **Still-present**: agent-threat-rules/agent-threat-rules/agent-threat-rules-0.1.0.difypkg contains "provider/agent_threat_rules.yaml"
+- **Status**: shipped
+
+### Semgrep community rules
+- **Org**: Semgrep
+- **Type**: rule-import
+- **Integration**: ATR-derived Semgrep rules that scan SKILL.md skill manifests and MCP tool definitions, merged into the `ai/ai-best-practices` directory of the Semgrep community rules repository; each rule's references link to ATR. Contributed by the ATR maintainer
+- **Evidence**: <https://github.com/semgrep/semgrep-rules/pull/3842>
+- **Since**: 2026-07-23
+- **Still-present**: ai/ai-best-practices/skill-md-prompt-injection/skill-md-prompt-injection.yaml contains "agent-threat-rules"
 - **Status**: shipped
 
 ## Tier 3 — Documentation references & awesome-lists
@@ -363,6 +388,60 @@ discoverability.
 - **Still-present**: README.md contains "agent-threat-rules"
 - **Status**: shipped
 
+### cckuailong/awesome-gpt-security
+- **Org**: cckuailong (independent)
+- **Type**: reference
+- **Integration**: ATR listed in the Detecting section
+- **Evidence**: <https://github.com/cckuailong/awesome-gpt-security/pull/39>
+- **Since**: 2026-05-11
+- **Still-present**: README.md contains "agent-threat-rules"
+- **Status**: shipped
+
+### Joe-B-Security/awesome-prompt-injection
+- **Org**: Joe-B-Security (independent)
+- **Type**: reference
+- **Integration**: ATR listed in the Tools section
+- **Evidence**: <https://github.com/Joe-B-Security/awesome-prompt-injection/pull/45>
+- **Since**: 2026-06-02
+- **Still-present**: README.md contains "agent-threat-rules"
+- **Status**: shipped
+
+### infosecB/awesome-detection-engineering
+- **Org**: infosecB (independent)
+- **Type**: reference
+- **Integration**: ATR listed in the Detection Content & Signatures section
+- **Evidence**: <https://github.com/infosecB/awesome-detection-engineering/pull/32>
+- **Since**: 2026-07-11
+- **Still-present**: README.md contains "agent-threat-rules"
+- **Status**: shipped
+
+### muellerberndt/awesome-ai-security
+- **Org**: muellerberndt (independent)
+- **Type**: reference
+- **Integration**: ATR listed in the Benchmarks & Standards section
+- **Evidence**: <https://github.com/muellerberndt/awesome-ai-security/pull/19>
+- **Since**: 2026-09-23
+- **Still-present**: README.md contains "agent-threat-rules"
+- **Status**: shipped
+
+### LangChain documentation
+- **Org**: LangChain
+- **Type**: reference
+- **Integration**: ATR Guardrail listed in the community middleware table of LangChain's Python integrations documentation, live at docs.langchain.com/oss/python/integrations/middleware. Contributed by the ATR maintainer and merged by LangChain maintainer npentrel
+- **Evidence**: <https://github.com/langchain-ai/docs/pull/4818>
+- **Since**: 2026-07-30
+- **Still-present**: src/snippets/oss/python-middleware-downloads.mdx contains "ATR Guardrail"
+- **Status**: shipped
+
+### NVIDIA NeMo Agent Toolkit
+- **Org**: NVIDIA
+- **Type**: reference
+- **Integration**: NVIDIA's own README lists `NeMo-Agent-Toolkit-ATR` alongside the Tavily and Redis plugins under the Public Plugin API for Third-Party Tools. Written and merged by NVIDIA maintainer bbednarski9 — ATR did not open this PR. NVIDIA announced the toolkit's end of life on 2026-12-08 and archived the repository; the README still carries the listing
+- **Evidence**: <https://github.com/NVIDIA/NeMo-Agent-Toolkit/pull/2039>
+- **Since**: 2026-06-10
+- **Still-present**: README.md contains "NeMo-Agent-Toolkit-ATR"
+- **Status**: shipped
+
 ---
 
 ## Tier 4 — Commercial implementations
@@ -381,7 +460,8 @@ docs.*
 
 What happened after the merge, for entries that are still listed above.
 
-- **Cisco AI Defense** — on 2026-11-02 a skill-scanner maintainer said the pack will most likely be removed because of its false-positive rate (skill-scanner PR #289, closed 2026-11-05). The pack was on main when this was last checked, 2026-12-01.
+- **Cisco AI Defense** — on 2026-11-02 a skill-scanner maintainer said the pack will most likely be removed because of its false-positive rate (skill-scanner PR #289, closed 2026-11-05). The pack was on main when this was last checked, 2026-12-13.
+- **NVIDIA NeMo Agent Toolkit** — NVIDIA announced the toolkit's end of life on 2026-12-08 and archived the repository. The README on its default branch still lists the ATR plugin. Moved from Tier 1 to Tier 3 on 2026-12-13.
 - **Microsoft PyRIT** — an earlier AgentThreatRulesScorer was merged in PR #1893 (2026-08-17) and reverted the next day by PR #2410. The version now in PyRIT, PR #2624, adds no new dependency.
 - **OWASP Agent Security Regression Harness** — the four scenario files carry no ATR attribution upstream. They are a contribution to the harness, and the harness does not cite ATR.
 
@@ -393,7 +473,7 @@ noted here with the reason and the original "Since" date preserved.
 
 - **IBM mcp-context-forge** (was Tier 2 · since 2026-05-09) — evidence PR IBM/mcp-context-forge#4109 was closed without merge. Removed 2026-06-14.
 - **Portkey AI Gateway** (was Tier 2 · since 2026-05-16) — evidence PR Portkey-AI/gateway#1652 was closed without merge. Removed 2026-06-14.
-- **Semgrep** (was Tier 2 · since 2026-05-10) — no merged PR or verifiable evidence link could be located. Removed 2026-06-14.
+- **Semgrep** (was Tier 2 · since 2026-05-10) — no merged PR or verifiable evidence link could be located, so this entry was removed 2026-06-14. ATR-derived rules were merged afterwards in semgrep/semgrep-rules#3842 (2026-07-23), and Semgrep community rules is listed again under Tier 2 from that evidence.
 - **Puliczek/awesome-mcp-security** (was Tier 3 · since 2026-04-21) — ATR is not present in the project README; listing could not be verified. Removed 2026-06-14.
 - **aaif-goose (block/goose)** (was Tier 2 · since 2026-05-19) — evidence PR aaif-goose/goose#9304 is goose's generic PreToolUse denial hook; the PR body does not reference ATR, so it is not an ATR-specific integration. Removed 2026-06-16.
 - **Google ADK** (was Tier 2 · since 2026-06-16) — the samples PR google/adk-python#6130 was closed without merge, so this entry was removed 2026-07-05. The docs integration landed separately in google/adk-docs#1850 and Google ADK is listed again under Tier 2 from that evidence.
@@ -405,5 +485,5 @@ noted here with the reason and the original "Since" date preserved.
 - **e2b-dev/awesome-ai-agents** (was Tier 3 · since 2026-05-16) — evidence PR e2b-dev/awesome-ai-agents#959 was withdrawn and closed by its ATR author on 2026-10-15 after no maintainer response. Removed 2026-10-15.
 - **e2b-dev/awesome-ai-sdks** (was Tier 3 · since 2026-05-16) — evidence PR e2b-dev/awesome-ai-sdks#194 was withdrawn and closed by its ATR author on 2026-10-15 after no maintainer response. Removed 2026-10-15.
 - **NIST AI RMF — community OSCAL catalog** (was Tier S · since 2026-05-10) — not an adoption. ATR self-published a community OSCAL catalog of the AI RMF and offered AI RMF profile examples to NIST's OSCAL content repository (usnistgov/oscal-content#338), which is open and awaiting NIST review. Listing it under standards bodies read as NIST involvement, which it is not. Removed 2026-10-16.
-- **Microsoft Agent Framework** (was Tier 2 · since 2026-06-16) — the microsoft/agent-framework repository, including evidence PR microsoft/agent-framework#6528, returns 404 as of 2026-11-24, so the integration can no longer be verified publicly. Removed 2026-11-24.
+- **Microsoft Agent Framework** (was Tier 2 · since 2026-06-16) — the microsoft/agent-framework repository, including evidence PR microsoft/agent-framework#6528, returned 404 on 2026-11-24, so this entry was removed that day. The repository, the PR and the sample file were reachable again when checked on 2026-12-13, and Microsoft Agent Framework is listed again under Tier 2.
 - **xlabs-club/awesome-x-ops** (was Tier 3 · since 2026-08-17) — the xlabs-club organisation and the evidence commit return 404 as of 2026-11-24, so the listing can no longer be verified. Removed 2026-11-24.
