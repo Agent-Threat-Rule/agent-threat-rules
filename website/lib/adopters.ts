@@ -319,16 +319,19 @@ const NOT_OPENED_BY_ATR = /ATR did not open this PR/i;
  * Classify one entry. The order of the checks is the rule:
  * 1. Tier 4 is commercial.
  * 2. Status in-review or planning wins over everything below.
- * 3. Evidence that is not a pull request is a tool in its author's own repository.
- * 4. Tier 3, or an Integration sentence that says the project lists or
- *    documents ATR, is a listing.
- * 5. What is left is a merged pull request carrying rules, patterns, mappings or code.
+ * 3. Tier 3 is a listing, whether the evidence is a pull request or the file
+ *    that carries the listing (a list its own maintainer edited directly).
+ * 4. Evidence that is not a pull request is a tool in its author's own repository.
+ * 5. An Integration sentence that says the project lists or documents ATR is
+ *    a listing.
+ * 6. What is left is a merged pull request carrying rules, patterns, mappings or code.
  */
 export function adoptionKind(a: Adopter): AdoptionKind {
   if (a.tier === "4") return "commercial";
   if (a.status === "in-review" || a.status === "planning") return a.status;
+  if (a.tier === "3") return "listed";
   if (!PULL_REQUEST_URL.test(a.evidence)) return "independent";
-  if (a.tier === "3" || LISTING_SENTENCE.test(a.integration)) return "listed";
+  if (LISTING_SENTENCE.test(a.integration)) return "listed";
   return "merged";
 }
 
@@ -518,12 +521,12 @@ export function kindDescription(kind: ListedKind, locale: "en" | "zh"): string {
       zh: "規則包、偵測 pattern、框架對應、整合程式都有。ATR 維護者送 pull request 過去，對方專案的維護者看過才合併。每張卡片都連到那個 PR。",
     },
     independent: {
-      en: "These tools live in their authors' own repositories, with no pull request from ATR involved. They read ATR rules and convert them to another format or compile them into their own engine.",
-      zh: "這些是別人自己動手做、放在自己 repo 裡的工具。有的把 ATR 規則轉成別的格式，有的直接編進自己的引擎。",
+      en: "These tools live in their authors' own repositories, with no pull request from ATR involved. They read ATR rules and ship them as a rule pack, convert them to another format, or compile them into their own engine.",
+      zh: "這些是別人自己動手做、放在自己 repo 裡的工具。有的直接帶一份 ATR 規則包，有的把 ATR 規則轉成別的格式，有的編進自己的引擎。",
     },
     listed: {
-      en: "These projects name ATR in their own README, docs, integration catalogue or awesome-list, or carry an ATR crosswalk document. Each card says who opened the pull request.",
-      zh: "這些專案在自己的 README、文件、整合目錄或 awesome-list 裡提到 ATR，有的還收了一份 ATR 對應文件。每張卡片都標了 PR 是誰開的。",
+      en: "These projects name ATR in their own README, docs, integration catalogue or awesome-list, or carry an ATR crosswalk document. Where a pull request is involved, the card says who opened it.",
+      zh: "這些專案在自己的 README、文件、整合目錄或 awesome-list 裡提到 ATR，有的還收了一份 ATR 對應文件。有 PR 的，卡片上標了是誰開的。",
     },
     commercial: {
       en: "Vendors offering commercial support, hosted engines, or enterprise SLAs around ATR.",
