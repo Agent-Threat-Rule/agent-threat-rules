@@ -249,3 +249,25 @@ def test_main_exit_codes(rules_dir: Path, tmp_path: Path) -> None:
     empty = tmp_path / "none.json"
     assert gate.main(["--rules", str(rules_dir), "--baseline", str(empty)]) == 1
     assert gate.main(["--rules", str(tmp_path / "missing"), "--baseline", str(empty)]) == 2
+
+
+def test_deleting_the_baseline_fails_once_the_base_branch_has_one(tmp_path: Path) -> None:
+    # Review of #889: after the last known failure was fixed, a PR deleting the
+    # now-empty baseline passed, and the next PR could then add an exception as
+    # if it were the first baseline. The file must stay once main has it.
+    d = tmp_path / "rules" / "x"
+    d.mkdir(parents=True)
+    (d / "ATR-2099-00001.yaml").write_text(
+        _rule("ATR-2099-00001", r"(?i)ignore\s+previous", "ignore previous rules", "hello"),
+        encoding="utf-8",
+    )
+    rules = tmp_path / "rules"
+    base = tmp_path / "base.json"
+    base.write_text(json.dumps({"knownDivergent": {}}))
+    head = tmp_path / "head.json"
+    head.write_text(json.dumps({"knownDivergent": {}}))
+    assert gate.main(["--rules", str(rules), "--baseline", str(head), "--base-baseline", str(base)]) == 0
+    head.unlink()
+    assert gate.main(["--rules", str(rules), "--baseline", str(head), "--base-baseline", str(base)]) == 1
+    # With no baseline on the base branch either (the first PR), a missing file is fine.
+    assert gate.main(["--rules", str(rules), "--baseline", str(head)]) == 0

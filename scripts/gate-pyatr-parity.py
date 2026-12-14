@@ -35,7 +35,9 @@ gives it a new one. The gate fails when:
     ratchet locks the improvement in), or
   - with --base-baseline, the baseline adds a case that the base branch's
     baseline does not have (CI passes the base branch's copy, so a PR cannot
-    grant itself an exception).
+    grant itself an exception), or the baseline file is gone while the base
+    branch still has one (an empty baseline stays in place, so deleting it
+    cannot turn the next PR into a first-time bootstrap).
 
 USAGE
 
@@ -293,6 +295,13 @@ def main(argv: list[str] | None = None) -> int:
     known = baseline.get("knownDivergent", {})
     errors = compare(known, m).errors
     if base is not None:
+        if not args.baseline.exists():
+            # Without this, deleting the baseline (even an empty one) would make
+            # the next PR look like the first one and let it add exceptions.
+            errors.append(
+                f"{args.baseline} is missing, but the base branch has one. Keep the file, even with no "
+                "entries: python3 scripts/gate-pyatr-parity.py --rules rules --write-baseline"
+            )
         errors += compare_baselines(base.get("knownDivergent", {}), known)
     for err in errors:
         print(f"::error::{err}")
