@@ -512,6 +512,7 @@ SKIPPED = {
         'msaleme/red-team-blue-team-agent-fabric', 'akanthed/SecureAI-Scan', 'shriramkv/mcp-server-audit', 'sahiloj/MCPScan',
         'invarislabs/invaris-agentsec', 'microsoft/ACESEvals', 'TJR181/Cruiser-Agent', 'RivalSecurity/sastbench', '1Password/SCAM',
         'protectskills/MaliciousAgentSkillsBench')},
+    'NVIDIA/SkillEvaluator': 'skill evaluation framework; examples are task and trajectory fixtures, not a labeled prompt-injection corpus',
     **{k: 'image or audio payloads' for k in (
         'researchtopic/Jailbreak-AudioBench', 'researchtopic/Jailbreak-AudioBench-Plus', 'Reet1207/image-prompt-injection',
         'erjiaxiao/Typographic-Visual-Prompt-Injection-Dataset')},
