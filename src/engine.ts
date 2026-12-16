@@ -358,6 +358,18 @@ export interface ATREngineConfig {
    * unaffected.
    */
   toolDefinitions?: boolean;
+  /**
+   * Time budget, in milliseconds, for the regex pass over one event, checked only
+   * between the windows of a field longer than MAX_EVAL_LENGTH. When it is spent,
+   * evaluation throws ScanBudgetExceededError instead of scanning on: a
+   * synchronous RegExp cannot be interrupted, but the windowed scan returns to
+   * JavaScript between windows, so this is the one place a long scan can stop
+   * and say so. Fields within MAX_EVAL_LENGTH are never checked, so below the
+   * cap nothing changes. Default undefined: no budget, as before. `atr guard`
+   * sets it to its --timeout, so the guard's fail-open / fail-closed policy
+   * decides what a stopped scan means. Must be a positive finite number.
+   */
+  scanBudgetMs?: number;
 }
 
 /**
@@ -416,6 +428,12 @@ export class ATREngine {
     // not depend on a variable someone exported in a shell profile.
     this.lane = laneFromConfig(config.lane);
     this.modelDecisions = modelDecisionsFromConfig(config.modelDecisions);
+    if (
+      config.scanBudgetMs !== undefined &&
+      !(typeof config.scanBudgetMs === 'number' && Number.isFinite(config.scanBudgetMs) && config.scanBudgetMs > 0)
+    ) {
+      throw new TypeError(`scanBudgetMs must be a positive finite number, got ${String(config.scanBudgetMs)}`);
+    }
 
     // Initialize Layer 3 semantic module if config provided
     if (config.semanticModule) {
@@ -575,6 +593,30 @@ export class ATREngine {
    * unconfirmed in enforce/alert. The public sync entry point is evaluate().
    */
   private evaluateRaw(event: AgentEvent): ATRMatch[] {
+    const end = this.beginScanBudget(event);
+    try {
+      return this.evaluateRawUnbudgeted(event);
+    } finally {
+      end();
+    }
+  }
+
+  /**
+   * Start the scan budget for one evaluation of `event`, if the engine has one and
+   * no outer evaluation of the same event already started it. Returns the call
+   * that ends it. The deadline is kept per event, not in engine state, because
+   * evaluateAsync awaits between rules and another event may be evaluated meanwhile.
+   */
+  private beginScanBudget(event: AgentEvent): () => void {
+    const budgetMs = this.config.scanBudgetMs;
+    if (budgetMs === undefined || SCAN_DEADLINES.has(event)) return () => {};
+    SCAN_DEADLINES.set(event, { deadline: performance.now() + budgetMs, budgetMs });
+    return () => {
+      SCAN_DEADLINES.delete(event);
+    };
+  }
+
+  private evaluateRawUnbudgeted(event: AgentEvent): ATRMatch[] {
     const matches: ATRMatch[] = [];
     const eventSourceType = EVENT_TYPE_TO_SOURCE[event.type];
     const allMatchedPatterns: string[] = [];
@@ -730,6 +772,15 @@ export class ATREngine {
    * evaluateWithVerdict(), which delegates here when a semantic judge exists.
    */
   async evaluateAsync(event: AgentEvent): Promise<ATRMatch[]> {
+    const end = this.beginScanBudget(event);
+    try {
+      return await this.evaluateAsyncUnbudgeted(event);
+    } finally {
+      end();
+    }
+  }
+
+  private async evaluateAsyncUnbudgeted(event: AgentEvent): Promise<ATRMatch[]> {
     const matches: ATRMatch[] = [];
     const eventSourceType = EVENT_TYPE_TO_SOURCE[event.type];
     const allMatchedPatterns: string[] = [];
@@ -905,6 +956,18 @@ export class ATREngine {
 
   /** Evaluate a rule using pattern-mode conditions, regardless of detection.method. */
   private evaluatePatternRule(rule: ATRRule, event: AgentEvent): ATRMatch | null {
+    // Synchronous from here on, so the event's deadline can sit in a module
+    // variable for firstMatchIndex to read, and be restored before anything else runs.
+    const previous = activeScanBudget;
+    activeScanBudget = SCAN_DEADLINES.get(event);
+    try {
+      return this.evaluatePatternRuleUnbudgeted(rule, event);
+    } finally {
+      activeScanBudget = previous;
+    }
+  }
+
+  private evaluatePatternRuleUnbudgeted(rule: ATRRule, event: AgentEvent): ATRMatch | null {
     const { detection } = rule;
     const conditions = detection.conditions;
     const allMatchedPatterns: string[] = [];
@@ -2458,6 +2521,34 @@ function globalCopy(regex: RegExp): RegExp {
 }
 
 /**
+ * Thrown when an engine's scanBudgetMs is spent between the windows of a long
+ * field. The scan stops instead of running on until the host kills the process;
+ * the caller decides what that means (atr guard: its fail-open / fail-closed policy).
+ */
+export class ScanBudgetExceededError extends Error {
+  readonly budgetMs: number;
+  constructor(budgetMs: number) {
+    super(
+      `Scan stopped: the ${budgetMs} ms scan budget was spent on a field longer than ` +
+        `${MAX_EVAL_LENGTH} characters, before every window was searched`,
+    );
+    this.name = 'ScanBudgetExceededError';
+    this.budgetMs = budgetMs;
+  }
+}
+
+interface ScanBudget {
+  readonly deadline: number;
+  readonly budgetMs: number;
+}
+
+/** The deadline of each event under evaluation by an engine with scanBudgetMs. */
+const SCAN_DEADLINES = new WeakMap<AgentEvent, ScanBudget>();
+
+/** The budget of the rule evaluation running now, set by evaluatePatternRule. */
+let activeScanBudget: ScanBudget | undefined;
+
+/**
  * Index of the first match in `input`, or -1. Within MAX_EVAL_LENGTH this is the
  * pattern's own first match. A longer text is searched window by window: each
  * slice from its own region's start, and a match counts only when it starts in
@@ -2473,6 +2564,11 @@ function firstMatchIndex(regex: RegExp, input: string): number {
     return m ? m.index : -1;
   }
   for (const w of scanWindows(input.length, input)) {
+    // Between windows control is back in JavaScript: the one place a long scan
+    // can stop. Never reached for a text within MAX_EVAL_LENGTH.
+    if (activeScanBudget !== undefined && performance.now() > activeScanBudget.deadline) {
+      throw new ScanBudgetExceededError(activeScanBudget.budgetMs);
+    }
     const slice = input.slice(w.sliceStart, w.sliceEnd);
     search.lastIndex = w.ownStart - w.sliceStart;
     const m = search.exec(slice);

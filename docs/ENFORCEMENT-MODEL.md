@@ -406,6 +406,17 @@ search, one pattern on one text, has at most 12; a condition searches the
 normalised text, the raw text when normalisation changed it, and, in the case
 above, the text normalised without lengthening, and a rule that suppresses matches
 in code blocks searches the normalised text once more for the match's position.
+Within one window no timeout can interrupt a pattern, but between windows control
+returns to the engine: `atr guard` passes its `--timeout` (default 5,000 ms) to
+the engine as a scan budget, and a scan of a field longer than 100,000 characters
+that spends it stops with an error instead of running on. The guard denies that
+scan whatever `--fail-open` says, and in advisory mode the deny is reported, not
+emitted. It is not treated like other guard errors because it is not a bug in the
+guard: the input decides how long the scan takes, so with fail-open an input
+built to scan slowly would be allowed, with the rules it already matched
+discarded. A field within 100,000
+characters is never stopped this way, so the slow repeated inputs above, at
+10,000 characters, still run to the end.
 
 `atr init` registers the guard on `PreToolUse` only. To scan tool output, add the
 same command under `PostToolUse` and `PostToolUseFailure` in the Claude Code

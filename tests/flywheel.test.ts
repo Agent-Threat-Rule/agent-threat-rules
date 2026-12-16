@@ -341,10 +341,15 @@ describe('ShadowEvaluator compiles conditions the way the engine does', () => {
     expect(shadow.evaluate(makeEvent('aaab'))).toHaveLength(0);
   });
 
-  it('does not test an input longer than the engine tests', () => {
+  // ShadowEvaluator shares the engine's safeRegexTest, so it reads a long input
+  // the way the engine does: in windows of MAX_EVAL_LENGTH characters, end to
+  // end up to MAX_SCAN_LENGTH (tests/engine-long-input.test.ts), not up to a cap.
+  it('tests an input longer than MAX_EVAL_LENGTH the way the engine does', () => {
     const shadow = new ShadowEvaluator();
     shadow.addRule(makeRule('SHADOW-LONG', 'attack'));
-    expect(shadow.evaluate(makeEvent(`attack ${'x'.repeat(100_000)}`))).toHaveLength(0);
+    expect(shadow.evaluate(makeEvent(`attack ${'x'.repeat(100_000)}`))).toHaveLength(1);
+    expect(shadow.evaluate(makeEvent(`${'x'.repeat(250_000)} attack`))).toHaveLength(1);
+    expect(shadow.evaluate(makeEvent('x'.repeat(250_000)))).toHaveLength(0);
   });
 
   it('skips a condition whose value is not a string instead of throwing', () => {

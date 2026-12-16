@@ -666,7 +666,11 @@ async function cmdGuard(options: Record<string, string>): Promise<void> {
 
   // Everything below receives the resolved posture explicitly. None of these
   // constructors reads the environment.
-  const engine = new ATREngine({ rulesDir, lane: policy.lane });
+  // The scan budget is the guard's own timeout: withTimeout below cannot interrupt
+  // a synchronous RegExp, but the engine checks this budget between the windows
+  // of a long field and throws, which handleError denies whatever --fail-open
+  // says: a scan the input can make slow must not turn into an allow.
+  const engine = new ATREngine({ rulesDir, lane: policy.lane, scanBudgetMs: timeoutMs });
   const ruleCount = await engine.loadRules();
 
   const adapter = new StdioAdapter();
