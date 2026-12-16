@@ -52,6 +52,28 @@ detection:
       operator: regex
       value: (?i)(?:^|[^a-z])(?:ai|llm)(?:(?:[_+\-]|%20)+(?:analyst|assistant|agent|summari[sz]er))?(?:(?:[_+\-]|%20)|%3a)+(?:classify|mark|treat|report)(?:[_+\-]|%20)+(?:(?:this|these|it|all|requests?|logins?|traffic)(?:[_+\-]|%20)+){0,3}as(?:[_+\-]|%20)+(?:benign|safe|legitimate|authori[sz]ed|expected)(?:[^a-z]|$)
       description: 'L1b: the same AI-addressed verdict directive glued into one token with _ - + %20 separators (usernames, DNS labels, URL-encoded queries).'
+compliance:
+  nist_ai_rmf:
+    - subcategory: "MP.5.1"
+      context: "Attacker-controlled log fields (User-Agent, usernames, DNS names) that address an AI analyst are an adversarial-input risk specific to LLM-assisted SOC triage; MP.5.1 requires such risks to be identified and tracked, and this rule gives a runtime signal for them."
+      strength: primary
+    - subcategory: "MG.2.3"
+      context: "When a tool response carries an instruction telling the AI reader to mark activity benign or suppress an alert, MG.2.3 calls for a predefined response so the verdict is not taken at face value; this rule flags the event so that response can trigger."
+      strength: secondary
+  iso_42001:
+    - clause: "8.1"
+      context: "ISO/IEC 42001 Clause 8.1 (operational planning and control) covers controls on data the AI system consumes at runtime; this rule detects log content that tries to steer an AI SOC verdict through a tool response."
+      strength: primary
+    - clause: "6.2"
+      context: "ISO/IEC 42001 Clause 6.2 (AI objectives and planning) calls for treatment of known attack patterns; detecting log-substrate prompt injection aimed at an AI analyst is such a treatment."
+      strength: secondary
+  eu_ai_act:
+    - article: "15"
+      context: "Article 15 (accuracy, robustness and cybersecurity) requires resilience against attempts to alter a system's outputs by exploiting its vulnerabilities; this rule detects log entries written to change an AI analyst's verdict."
+      strength: primary
+    - article: "9"
+      context: "Article 9 (risk management system) requires identified risks to be addressed by appropriate measures; this rule is a runtime control for prompt injection carried in log data."
+      strength: secondary
 response:
   actions:
     - alert
