@@ -5,7 +5,7 @@ Status: Draft for future OWASP AISVS Informative Reference / PR basis (human rev
 Date: 2026-06-12
 Editor: Adam Lin (林冠辛) <adam@agentthreatrule.org>
 Mapped corpus: Agent Threat Rules v3.5.8, a 747-rule corpus in 10 categories (disk==stats.json verified 2026-07-12)
-Corpus today: 847 rules (kept in step with `data/stats.json`)
+Corpus today: 848 rules (kept in step with `data/stats.json`)
 Reference framework: OWASP AI Security Verification Standard (AISVS) 1.0, chapters C9, C10, C13
 Reference framework license: CC BY-SA 4.0 (OWASP/AISVS README). Requirement text
 quoted below is reproduced under that license; this mapping is a derivative
