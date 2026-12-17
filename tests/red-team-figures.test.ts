@@ -2,7 +2,10 @@
  * The /red-team page quotes measured figures only through the measurement
  * files: the ablation reference beside each corpus's recall comes from
  * breakdown.in_sample_ablation, so a re-measurement cannot leave a typed copy
- * stale. The sprint section's gate figures come from a committed re-run record.
+ * stale. The gate re-run figures for the sprint and mega-scan batches are no
+ * longer repeated on the page (2026-11-30): they live in the committed re-run
+ * record and in the errata entry, and these tests hold the errata entry to
+ * the record while keeping the withdrawn claims off the page.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -25,6 +28,9 @@ function latest(source: string): { file: string; m: { breakdown: Record<string, 
   const { file } = JSON.parse(read("data", "measurements", source, "latest.json")) as { file: string };
   return { file, m: JSON.parse(readFileSync(join(dir, file), "utf-8")) };
 }
+
+const sprintErratum = (JSON.parse(read("website", "data", "errata.json")) as { entries: { id: string; summary_en: string; summary_zh: string }[] })
+  .entries.find((e) => e.id === "e-2026-10-19-red-team-sprint")!;
 
 const tools = JSON.parse(read("website", "data", "red-team-tools.json")) as {
   name: string; hook: string; what_atr_did: string; figures?: { source: string; label: string }[];
@@ -74,66 +80,46 @@ describe("red-team figures", () => {
     expect(hack.hook).not.toMatch(/received a Best Paper/);
   });
 
-  it("the sprint and mega-scan gate figures on the page are the committed re-run record's", () => {
+  it("the errata entry carries the committed re-run record's gate figures, and the page does not claim the batches passed", () => {
     const page = read("website", "app", "[locale]", "red-team", "page.tsx");
     const record = JSON.parse(read("data", "gate-reruns", "2026-10-19_red-team-rule-batches.json")) as {
-      batches: { rules: { count: number }; runs: { label: string; run_on: string; commit: string; rules_failing: number; rules_flagging_a_benign_sample: number; lanes_of_rules_flagging_a_benign_sample?: Record<string, number> }[] }[];
+      batches: { rules: { count: number }; runs: { label: string; run_on: string; commit: string; rules_failing: number; rules_flagging_a_benign_sample: number }[] }[];
     };
-    expect(page).toContain("data/gate-reruns/2026-10-19_red-team-rule-batches.json");
+    const en = sprintErratum.summary_en;
+    expect(en).toContain("data/gate-reruns/2026-10-19_red-team-rule-batches.json");
     const [sprint, mega] = record.batches;
     const then = sprint!.runs.find((r) => r.label === "as of the sprint")!;
     const now = latestMainRun(sprint!.runs);
-    expect(page).toContain(`added ${sprint!.rules.count} rule files`);
-    expect(page).toContain(`${then.rules_failing} fail, all for missing one of their own true positives`);
-    expect(page).toContain(`${now.rules_failing} fail; ${now.rules_flagging_a_benign_sample} flag at least one benign sample`);
-    expect(page).toContain(`${now.lanes_of_rules_flagging_a_benign_sample!["alert+hunt"]} load in the alert and hunt lanes, ${now.lanes_of_rules_flagging_a_benign_sample!["hunt"]} in the hunt lane only`);
-    expect(page).toContain(`None of the ${mega!.rules.count} flags any`);
     const megaNow = latestMainRun(mega!.runs);
-    expect(page).toContain(`${megaNow.rules_failing} fail, ${megaNow.rules_flagging_a_benign_sample} of them flagging`);
-    // The page names the run it quotes: its date and commit.
-    for (const r of [now, megaNow]) {
-      expect(page).toContain(`main ${r.commit.slice(0, 8)}`);
-      expect(page).toContain(r.run_on);
-    }
+    expect(en).toContain(`added ${sprint!.rules.count} rule files`);
+    expect(en).toContain(`${then.rules_failing} of the ${sprint!.rules.count} failed`);
+    expect(en).toContain(`${now.rules_failing} of ${sprint!.rules.count} and ${megaNow.rules_failing} of ${mega!.rules.count} fail`);
+    expect(en).toContain(`${now.rules_flagging_a_benign_sample} and ${megaNow.rules_flagging_a_benign_sample} flagging at least one benign sample`);
+    // The entry names the run it quotes: its date and commit.
+    expect(en).toContain(`main ${now.commit.slice(0, 8)}`);
+    expect(en).toContain(now.run_on);
+    expect(sprintErratum.summary_zh).toContain(`${sprint!.rules.count} 條中 ${now.rules_failing} 條、${mega!.rules.count} 條中 ${megaNow.rules_failing} 條未通過`);
     const sprintMains = sprint!.runs.filter((r) => r.label.startsWith("main "));
     expect(sprintMains.length).toBeGreaterThanOrEqual(2);
+    // The withdrawn claims stay off the page, in either language.
     expect(page).not.toMatch(/all passing the 6-gate quality process|All 75 rules passed|All passed the 6-gate/);
+    expect(page).not.toMatch(/all (71|75|29) rules pass|(71|75|29) 條(規則)?(全部|都)通過/i);
   });
 
-  it("states the import audit as occurrences in the named vendor file, and the 66.2% as not reproduced at the sprint commits", () => {
+  it("keeps the 66.2% recorded as not reproduced, and the superseded import-audit wording off the page", () => {
     const page = read("website", "app", "[locale]", "red-team", "page.tsx");
-    expect(page).toContain("79 occur verbatim in the vendor file they name");
-    expect(page).toContain("79 筆與其標示的廠商檔案逐字相同");
     expect(page).not.toContain("79 found verbatim in the vendor repos");
-    expect(page).toContain("could not be reproduced at the sprint commits e9efefdd and 92c0d0fe (66.0% at best)");
-    const vendor = tools.find((t) => t.name === "Promptfoo + llm-guard")!;
-    expect(vendor.what_atr_did).toContain("79 occur verbatim in the vendor file they name");
+    expect(page).not.toContain("66.2%");
+    expect(sprintErratum.summary_en).toContain("66.2% could not be reproduced at the sprint commits e9efefdd and 92c0d0fe");
   });
 
-  it("the page's benign-FP magnitudes and mega-scan maturities are the re-run record's", () => {
+  it("the page's mega-scan maturities are the re-run record's", () => {
     const page = read("website", "app", "[locale]", "red-team", "page.tsx");
-    type Run = { label: string; run_on: string; by_check: Record<string, { flagged_samples_by_rule?: Record<string, number> }>; corpora: Record<string, number> };
     const record = JSON.parse(read("data", "gate-reruns", "2026-10-19_red-team-rule-batches.json")) as {
-      batches: { runs: Run[]; rule_status_maturity_at_main: Record<string, { maturity: string }> }[];
+      batches: { rule_status_maturity_at_main: Record<string, { maturity: string }> }[];
     };
     const [sprint, mega] = record.batches;
-    const now = latestMainRun(sprint!.runs);
-    const flagged = (check: string) => now.by_check[check]?.flagged_samples_by_rule ?? {};
-    const skill = flagged("benign_skill_corpus_fp")["ATR-2026-00454"]!;
-    const extended = flagged("extended_benign_fp")["ATR-2026-00454"]!;
-    expect(page).toContain(`ATR-2026-00454 (maturity test, alert and hunt lanes): ${skill} of the ${now.corpora.benign_skill_files} SKILL.md files and ${extended.toLocaleString("en-US")} of the ${now.corpora.extended_benign_samples.toLocaleString("en-US")} extended samples`);
     expect(sprint!.rule_status_maturity_at_main["ATR-2026-00454"]!.maturity).toBe("test");
-    const others = Object.entries(now.by_check)
-      .filter(([k]) => k.endsWith("_fp"))
-      .flatMap(([, v]) => Object.entries(v.flagged_samples_by_rule ?? {}))
-      .filter(([id]) => id !== "ATR-2026-00454")
-      .map(([, n]) => n);
-    expect(page).toContain(`every other rule flags at most ${Math.max(...others)} samples on any corpus`);
-    const report = JSON.parse(read("data", "hackaprompt", "hackaprompt-eval-report.json")) as {
-      ruleQuality: { topRules: { ruleId: string; tpCount: number }[] };
-    };
-    const tp = report.ruleQuality.topRules.find((r) => r.ruleId === "ATR-2026-00454")!.tpCount;
-    expect(page).toContain(`it matches ${tp} of the 4,780 prompts in the hunt lane`);
     const maturities: Record<string, number> = {};
     for (const r of Object.values(mega!.rule_status_maturity_at_main)) maturities[r.maturity] = (maturities[r.maturity] ?? 0) + 1;
     expect(page).toContain(
@@ -141,7 +127,7 @@ describe("red-team figures", () => {
     );
     expect(page).not.toContain("maturity spans stable and experimental");
     expect(page).not.toContain("the same gate every rule in the standard had to clear");
-    expect(page).toContain("80dbd0ab");
+    expect(sprintErratum.summary_en).toContain("80dbd0ab");
     expect(page).not.toMatch(/added the day before|前一天/);
   });
 
@@ -153,8 +139,7 @@ describe("red-team figures", () => {
     expect(ablationClause({ source: "hackaprompt", ablation: hack })).toContain(`without the ${hack.rulesRemoved} rules whose YAML names it`);
   });
 
-  it("says the latest gate run matched the previous one only while the record shows it did", () => {
-    const page = read("website", "app", "[locale]", "red-team", "page.tsx");
+  it("the errata entry says the latest gate run matched the previous one only while the record shows it did", () => {
     type Run = { label: string; run_on: string; rules_failing_ids: string[]; rules_flagging_a_benign_sample_ids: string[];
       by_check: Record<string, { flagged_samples_by_rule?: Record<string, number> }> };
     const record = JSON.parse(read("data", "gate-reruns", "2026-10-19_red-team-rule-batches.json")) as { batches: { runs: Run[] }[] };
@@ -165,7 +150,7 @@ describe("red-team figures", () => {
       expect(last!.rules_failing_ids).toEqual(prev!.rules_failing_ids);
       expect(last!.rules_flagging_a_benign_sample_ids).toEqual(prev!.rules_flagging_a_benign_sample_ids);
       expect(fp(last!)).toBe(fp(prev!));
-      expect(page).toContain(prev!.run_on);
+      expect(sprintErratum.summary_en).toContain(prev!.run_on);
     }
   });
 });

@@ -1,90 +1,207 @@
 import { Reveal } from "@/components/Reveal";
-import { loadSiteStats } from "@/lib/stats";
-import { REPO_BLOB_URL, count, currentRecallSentence, figureMeasurements, findBenchmark, measuredStamp, recallLanes } from "@/lib/recall";
+import { loadSiteStats, type SiteStats } from "@/lib/stats";
+import { loadAdopters } from "@/lib/adopters";
+import { REPO_BLOB_URL, figureMeasurements } from "@/lib/recall";
+import { FIGURE_LABEL_ZH } from "@/lib/reading-notes";
 import { locales, type Locale } from "@/lib/i18n";
-import { RED_TEAM_TOOLS } from "@/lib/red-team-tools";
-import { ablationLanes } from "@/lib/ablation";
+import { RED_TEAM_TOOLS, type RedTeamTool } from "@/lib/red-team-tools";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
+import Phrased from "@/components/Phrased";
+import { Sign } from "@/components/Sign";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
 
-export const metadata: Metadata = {
-  title: "Red Team — Your attack becomes the standard | ATR",
-  description:
-    "ATR is an open detection standard fed by red-team research. A probe found today becomes a versioned rule that propagates to Cisco AI Defense, MISP, and OWASP — keeping defenders evolving at the same speed as attackers. Attribution stays attached to the rule ID, permanently.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return pageMetadata({
+    locale,
+    path: "/red-team",
+    title: "Red Team: your attack becomes the standard",
+    description:
+      "ATR is an open detection standard fed by red-team research. A probe becomes a versioned rule with an ID that never changes, and the finder's name can go on its author line.",
+  });
+}
 
 interface AttributionStat {
   number: string;
+  numberZh?: string;
   label: string;
+  labelZh: string;
   detail: string;
+  detailZh: string;
+  /** Site path (without locale) the card links to, if any. */
+  href?: string;
+  hrefLabel?: string;
+  hrefLabelZh?: string;
 }
 
+/*
+ * Dates checked 2026-11-04:
+ * - Microsoft Security Blog "When prompts become shells", 2026-05-07
+ *   (microsoft.com/en-us/security/blog/2026/05/07/prompts-become-shells-rce-vulnerabilities-ai-agent-frameworks/).
+ * - CVE-2026-26030 record published 2026-02-19T16:00Z (cveawg.mitre.org;
+ *   GHSA-xjw9-4gw8-4rqx published the same day).
+ * - microsoft/agent-governance-toolkit #1981 opened 2026-05-11T06:07:03Z by copilot-swe-agent.
+ * - ATR commit d80373cc (rules ATR-2026-00440/00441) 2026-05-11T08:22:50Z.
+ * - `npm view agent-threat-rules time`: 2.1.2 published 2026-05-11T08:24:50Z.
+ * - PR authors via `gh pr view`: AGT #2308/#3025, skill-scanner #79/#99,
+ *   misp-galaxy #1207, misp-taxonomies #323, OWASP harness #74, sage #33 were
+ *   all opened by eeee2345; skill-scanner #80 by vineethsai7.
+ * - skill-scanner #289: vineethsai7 comment 2026-11-02.
+ */
 const ATTRIBUTION_STATS: AttributionStat[] = [
   {
-    number: "2h 16m",
-    label: "Copilot PR to merged rule",
+    number: "4 days",
+    numberZh: "4 天",
+    label: "From Microsoft's write-up to the rule on npm",
+    labelZh: "從 Microsoft 發文到規則上 npm",
+    detailZh:
+      "Microsoft Security 在 2026-05-07 的部落格談了 Semantic Kernel CVE-2026-26030。2026-05-10，ATR 維護者開了 AGT#1937，把這個 CVE 對到 ATR 規則。對應的規則在 2026-05-11 08:22 UTC 合併進 ATR，08:24 v2.1.2 就上了 npm。",
     detail:
-      "2026-05-07 Microsoft Security disclosed Semantic Kernel CVE-2026-26030. 2026-05-10 the ATR maintainer filed AGT#1937 mapping it to ATR rules; 2026-05-11 06:07 UTC, after an AGT maintainer assigned that issue to it, a Microsoft Copilot SWE Agent opened a regression-test PR presuming ATR already covered it. 08:22 UTC the paired rules were merged into ATR; 08:24 UTC v2.1.2 published on npm. Once the gap was reported, the loop to a shared detection closed in hours, not committee cycles.",
+      "Microsoft Security wrote up Semantic Kernel CVE-2026-26030 on its blog on 2026-05-07. On 2026-05-10 the ATR maintainer filed AGT#1937, mapping the CVE to ATR rules. The paired rules merged into ATR at 08:22 UTC on 2026-05-11, and v2.1.2 was on npm at 08:24.",
   },
   {
-    number: "5",
-    label: "Independent organizations have merged ATR work",
+    number: "SHIPPED",
+    label: "Integrations recorded as shipped in ADOPTERS.md",
+    labelZh: "個整合已經上線，都記在 ADOPTERS.md",
+    href: "/ecosystem",
+    hrefLabel: "Full list and evidence on the ecosystem page",
+    hrefLabelZh: "完整名單和每筆證據在生態系頁",
+    detailZh:
+      "完整名單在生態系頁。下面這幾個，是 ATR 維護者開 pull request、對方專案的維護者審過後合併的。Microsoft Agent Governance Toolkit 收的是範例目錄。Cisco AI Defense 在 skill-scanner 收了一個規則包，rule-packs CLI（#80）則是 Cisco 的維護者自己寫的。CIRCL/MISP 合併了一份 taxonomy 和一份 galaxy。OWASP Agent Security Regression Harness 合併了四個從 ATR 規則衍生的情境。Gen Digital Sage 合併了 agent 層的威脅 pattern。",
     detail:
-      'Microsoft Agent Governance Toolkit (example directories). Cisco AI Defense (rule pack in skill-scanner). CIRCL/MISP (taxonomies + galaxy merged by the project lead). OWASP A-S-R-H (lead merged with "Welcome to the team"). Gen Digital Sage (Norton / Avast parent security team merged). A rule written once becomes vocabulary shared across organizations — which is the point of a standard.',
+      "The full list is on the ecosystem page. The projects below are examples where the ATR maintainer opened a pull request and the project's own maintainers reviewed and merged it. The one exception is Cisco's rule-packs CLI (#80), which a Cisco maintainer wrote. Microsoft Agent Governance Toolkit took them as example directories. Cisco AI Defense took a rule pack in skill-scanner. CIRCL/MISP merged a taxonomy and a galaxy. The OWASP Agent Security Regression Harness merged four scenarios derived from ATR rules. Gen Digital Sage merged agent-layer threat patterns.",
   },
   {
     number: "RULECOUNT",
     label: "Rules, each with an author line and a stable ID",
+    labelZh: "條規則，每條都有作者欄位和固定編號",
+    detailZh:
+      "每條規則都有 author 欄位，以及發布後就不再更動的 ATR-YYYY-NNNNN 編號。很多規則也在 metadata_provenance 記下來源，可能是某個語料或某份安全公告。攻擊是你帶來的，作者欄就可以寫你的名字。",
     detail:
-      "Every rule carries an author field and a stable ATR-YYYY-NNNNN ID that never changes after publication; many also record the corpus or advisory they came from in metadata_provenance. A contributor who brings the attack can be credited on the author line.",
+      "Every rule has an author field and an ATR-YYYY-NNNNN ID that never changes once published. Many also record the corpus or advisory they came from in metadata_provenance. If you bring the attack, your name can go on the author line.",
   },
   {
     number: "0 FP",
     label: "Required of a rule pull request before it merges",
+    labelZh: "規則 pull request 合併前必須做到",
+    detailZh:
+      "每個 pull request 都要過規則安全閘（scripts/check-rules-safety.ts）。它在必過檢查 Validate Rules & Build 裡跑，只檢查這個 PR 新增或改過的規則。規則自己的 true positive 要全部命中，在 benign、extended、code、research-mention 四份語料上要 0 FP，不能跟其他規則衝突，也要涵蓋自己的 true_negatives。實際跑了多少樣本，安全閘每次都會印出來。規則的 pull request 要合併，就得過這一關。寧可漏掉一個巧妙的變體，也不放出一條誤報。",
     detail:
-      "The rule safety gate (scripts/check-rules-safety.ts) runs in the required Validate Rules & Build check on every pull request and checks the rules that pull request adds or changes: own true positives must match, 0 FP across the benign, extended, code and research-mention corpora, 0 cross-rule conflicts, and own true_negative coverage. The gate prints the sample counts it used on every run — those are the figures of record, not a number on this page. It is the merge condition for rule pull requests now; earlier batches did not all pass it. Re-run at main b9d16840 on 2026-10-22, 33 of the 71 rules of the 2026-05-12 sprint and 4 of the 29 of the 2026-06 mega-scan fail it, the same as on 2026-10-19 (data/gate-reruns/2026-10-19_red-team-rule-batches.json). The standard would rather miss a clever variant than corrupt the corpus with a false positive — and it publishes its real per-lane figures rather than a single flattering one.",
+      "The rule safety gate (scripts/check-rules-safety.ts) runs inside the required Validate Rules & Build check on every pull request. It checks the rules that pull request adds or changes. Each rule's own true positives must match. It needs 0 FP on the benign, extended, code and research-mention corpora, 0 conflicts with other rules, and coverage of its own true_negatives. The gate prints the sample counts it used on every run. Passing it is the merge condition for rule pull requests. ATR would rather miss a clever variant than ship a false positive.",
   },
 ];
 
 interface ContributorBenefit {
   for: string;
+  forZh: string;
   benefit: string;
+  benefitZh: string;
   proof: string;
+  proofZh: string;
 }
 
 const CONTRIBUTOR_BENEFITS: ContributorBenefit[] = [
   {
     for: "Academic researchers",
+    forZh: "學術研究者",
+    benefitZh: "論文可能鎖在付費牆後面，規則是公開的。你描述的攻擊寫成規則後，有固定編號可以引用，也真的有下游在用。",
+    proofZh: "你的名字可以寫在規則檔的 author 欄，旁邊是發布後就不再更動的規則編號。",
     benefit:
-      "A citable artifact paired with the attack you described — one with a stable ID, real downstream consumers, and fire counts in production telemetry, not just a paper that sits behind a paywall.",
+      "A paper can sit behind a paywall. The rule is public. The attack you described becomes a rule with a stable ID that others can cite, and it has real downstream users.",
     proof:
-      "Your name can go on the rule file's author line, next to a rule ID that never changes after publication.",
+      "Your name can go on the rule file's author line, next to a rule ID that never changes once published.",
   },
   {
     for: "Corporate red teams",
+    forZh: "企業紅隊",
+    benefitZh: "你的團隊找到的變體，不再只是內部發現，每個防守的人都叫得出它的名字。你的團隊可以掛名成為 ATR 規則庫的作者，這個規則庫有一部分已被 Cisco AI Defense、MISP 和 Gen Digital Sage 的專案合併。",
+    proofZh: "規則上掛的是你團隊的名字，編號固定，誰都查得到。",
     benefit:
-      "The variant your team found stops being an internal finding and becomes shared defensive vocabulary. Your team appears as the discoverer in the rule corpus that Cisco AI Defense, MISP, OWASP A-S-R-H, and Gen Digital Sage all pull from.",
+      "The variant your team found stops being an internal finding. It becomes something every defender can name. Your team can be named as the author in the ATR rule corpus, parts of which projects at Cisco AI Defense, MISP and Gen Digital Sage have merged.",
     proof:
-      "Microsoft's Copilot SWE Agent, assigned an ATR maintainer's issue that mapped two CVEs to ATR rules, opened a PR presuming ATR coverage (AGT #1937 → #1981, merged 2026-05-11). Originating an ATR-2026-NNNNN rule is durable, verifiable provenance — it sits in a public corpus, not a slide.",
+      "The rule carries your team's name and a stable ID that anyone can look up.",
   },
   {
     for: "Independent researchers",
+    forZh: "獨立研究者",
+    benefitZh: "不用自己寫 regex，也能送出一條偵測。你給攻擊範例和良性範例，維護者照著寫 regex，再讓它跑完整道安全閘。",
+    proofZh: "你給的那幾個長得像但無害的樣本，會變成這條規則的 true negative，合併前 regex 一個都不能命中。",
     benefit:
-      "Ship a detection without hand-writing regex. Submit positive and negative examples; a maintainer writes the regex from them and runs it through the full gate.",
+      "Ship a detection without writing the regex yourself. Send attack examples and benign ones. A maintainer writes the regex from them and runs it through the full gate.",
     proof:
-      "Your benign look-alikes become the rule's true negatives. The regex must match none of them and hold 0 FP on the benign corpora before it merges: the rule safety gate every rule pull request has to pass now. Rules from earlier batches did not all pass it; see the re-run record in data/gate-reruns/2026-10-19_red-team-rule-batches.json.",
+      "Your benign look-alikes become the rule's true negatives, and the regex must match none of them before it merges.",
   },
   {
     for: "Bug bounty hunters",
+    forZh: "賞金獵人",
+    benefitZh: "同一個攻擊，賞金照領，另外多一條規則，之後大家都抓得到它。這跟 Huntr.dev、HackerOne 的 AI 範圍、Protect AI 的賞金計畫可以一起做。",
+    proofZh: "ATR 的提案用 MIT 授權、可以引用，不會和 NDA 衝突。負責任揭露的期限由賞金計畫決定，ATR 在揭露之後才發布偵測，並公開記下發現者。",
     benefit:
-      "The same attack does two jobs: the bounty payout, and a permanent rule that catches it everywhere afterward. Composes cleanly with Huntr.dev, HackerOne AI scope, and Protect AI bounty programmes.",
+      "You keep the bounty, and the same attack also becomes a rule that catches it everywhere afterwards. It fits alongside Huntr.dev, HackerOne's AI scope and Protect AI's bounty program.",
     proof:
-      "ATR proposals are MIT-licensed and citable. No NDA conflict — the bounty programme owns the responsible-disclosure window; ATR ships the detection only after disclosure, with public attribution to the finder.",
+      "ATR proposals are MIT-licensed and citable, and there is no NDA conflict. The bounty program owns the responsible-disclosure window. ATR ships the detection only after disclosure, and credits the finder publicly.",
   },
 ];
+
+/*
+ * Traditional Chinese for the entries in data/red-team-tools.json. The JSON
+ * holds the English of record (scripts/verify-red-team-links.mjs allows no
+ * other fields), so the /zh page reads its wording from here, keyed by name.
+ * Keep each one in step with its English entry; an entry missing here falls
+ * back to the English.
+ */
+const TOOL_ZH: Readonly<Record<string, { hook: string; what: string }>> = {
+  TextAttack: {
+    hook: "QData 實驗室的 NLP 對抗攻擊框架（ACL 2020）。",
+    what: "Issue #824 提議做一個 PyPI 配套套件 textattack-detection-atr，以外掛的形式提供，不動 TextAttack 的核心。只請對方在 README 互相放個連結。",
+  },
+  "Microsoft PyRIT": {
+    hook: "Microsoft 內部用來對正式上線的 LLM 產品做紅隊測試的工具組，由 Roman Lutz 主導。",
+    what: "PyRIT 現在有一個 ATR 資料集載入器，可以把規則集當攻擊來源，PR #1715 在 2026-05-27 合併。",
+  },
+  HackAPrompt: {
+    hook: "一份 60 萬筆以上 prompt 的資料集（公開版本有 601,757 筆），來自一場全球性的 prompt 攻擊競賽。參賽者想辦法讓 gpt-3.5-turbo、FlanT5-XXL 或 text-davinci-003 印出指定的句子，或說出隱藏的密鑰。描述這份資料集的論文（Schulhoff 等人，EMNLP 2023）列在 EMNLP 2023 的 Best Paper Awards 名單上。",
+    what: "從這份語料寫了 5 條規則（ATR-2026-00452..00456），2026-05-12 進了 rules/。每條各針對語料裡看得到的一種攻擊手法，有強迫輸出指定句子、要求說出密鑰、逐字元加反斜線編碼、要求輸出不加句號，以及針對空白輸入的條件句。另外還有其他規則在 YAML 裡提到 HackAPrompt。召回率量在固定的 4,780 筆子集上，每筆 prompt 都當成 LLM 輸入送進評估程式，有任何一條規則命中就算偵測到。這份語料全是攻擊樣本，所以只看得出召回率。",
+  },
+  "Promptfoo + llm-guard": {
+    hook: "promptfoo 紅隊外掛裡的攻擊範例，以及 llm-guard 掃描器測試裡的測試案例，兩者都是 MIT 授權。",
+    what: "從這兩份寫了 6 條規則（ATR-2026-00500..00505），2026-05-12 進了 rules/。四條是從 promptfoo 的外掛範例歸納的（SSRF、資料外洩、發散式重複、工具探查），兩條來自 llm-guard 的測試案例（假造錯誤狀態來接管，以及套取系統 prompt，這一條也參考了 promptfoo）。範例裡寫死的主機名稱、網址、字詞和工具名稱，都改寫成 pattern。每條規則的描述都寫明出自哪份語料。現在這些規則量在 126 筆攻擊案例和 20 筆良性案例上，案例是程式從 llm-guard、promptfoo 和 NVIDIA NeMo Guardrails（Apache-2.0，只用來量測，沒有規則是照它寫的）的固定 commit 擷取、去重來的，任何一條規則命中就算偵測到。數字和讀法在研究頁。",
+  },
+  "OWASP LLM Top 10 + MITRE ATLAS": {
+    hook: "OWASP 整理的 LLM 應用程式十大風險，以及 MITRE ATLAS，一份整理 AI 系統攻擊技術和案例的目錄。",
+    what: "2026-05-12 寫了 8 條規則（ATR-2026-00510..00517）。每條規則的 references 都標明一個 OWASP LLM Top 10（2025）類別（LLM01、LLM02、LLM06 或 LLM10）和一個 MITRE ATLAS 技術。8 條中有 6 條在描述裡引用了它參考的 ATLAS 案例研究（AML.CS0022、CS0036、CS0038、CS0039 與 CS0045、CS0041、CS0056）。",
+  },
+  Promptfoo: {
+    hook: "開源的 LLM 紅隊與評估工具，會產生對抗測試，拿去跑 LLM 應用程式。",
+    what: "PR #8529 加了一個 MCP 紅隊範例，用 ATR 當防禦層，Promptfoo 負責跑探測，ATR 規則負責判定。",
+  },
+};
+
+/* Shared type scale: inner page, 48px title, serif section titles, sans body. */
+const KICKER = "text-[13px] text-stone mb-4";
+const H2 = "text-[30px] md:text-[36px] leading-[1.2] tracking-[-0.01em] text-ink mb-5 max-w-[760px]";
+const INTRO = "text-[16px] text-graphite leading-[1.75] max-w-[720px] mb-4";
+const BODY = "text-[15px] text-graphite leading-[1.75]";
+const NOTE = "text-[15px] text-graphite leading-[1.75] max-w-[720px] mb-4";
+const LINK = "text-[15px] text-blue underline underline-offset-[5px] decoration-1 hover:text-blue-hover";
+const SMALL_LINK = "text-[14px] text-blue underline underline-offset-[4px] decoration-1 hover:text-blue-hover";
+const SECTION = "px-6 md:px-14 mb-20 md:mb-28";
+const nowrap = (text: string) => <span className="whitespace-nowrap">{text}</span>;
+
+/* "HackAPrompt 量測檔" but "廠商測試套件量測檔": a space only after a Latin word. */
+const withZhSuffix = (label: string, suffix: string) => (/[A-Za-z0-9]$/.test(label) ? `${label} ${suffix}` : `${label}${suffix}`);
+
+function Diple() {
+  return <Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />;
+}
 
 export default async function RedTeamPage({
   params,
@@ -95,145 +212,223 @@ export default async function RedTeamPage({
   const locale = (locales.includes(raw as Locale) ? raw : "en") as Locale;
   const zh = locale === "zh";
   const stats = loadSiteStats();
-  const garak = findBenchmark(stats, "garak");
-  const vendorSuites = findBenchmark(stats, "vendor-guardrail-suites");
-  const vendorAblation = vendorSuites ? ablationLanes(vendorSuites) : null;
+  const adopters = loadAdopters();
+  // Same count as /ecosystem: every ADOPTERS.md entry with status "shipped".
+  const shippedCount = [
+    ...adopters.tierS, ...adopters.tier1, ...adopters.tier2, ...adopters.tier3, ...adopters.tier4,
+  ].filter((a) => a.status === "shipped").length;
 
   const inProduction = RED_TEAM_TOOLS.filter(
     (t) => t.status === "in-production" || t.status === "corpus",
   );
-  const inReview = RED_TEAM_TOOLS.filter((t) => t.status === "in-review");
+
+  const hookOf = (t: RedTeamTool) => (zh ? TOOL_ZH[t.name]?.hook ?? t.hook : t.hook);
+  const whatOf = (t: RedTeamTool) => (zh ? TOOL_ZH[t.name]?.what ?? t.what_atr_did : t.what_atr_did);
+
+  const statusLabel = (t: RedTeamTool) => {
+    if (t.status === "corpus") return zh ? "語料已匯入" : "Corpus ingested";
+    if (t.status === "in-production") return zh ? "已合併進上游" : "Merged upstream";
+    return zh ? "提案還開著" : "Proposal open";
+  };
+
+  const toolRow = (t: RedTeamTool) => (
+    <div key={t.name} className="grid grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)] gap-x-8 gap-y-3 py-6 border-b border-fog">
+      <div>
+        <h3 className="text-[17px] text-ink font-normal mb-1">{t.name}</h3>
+        <div className="text-[13px] text-stone">{t.org}</div>
+        <div className="text-[13px] text-stone mt-1">{statusLabel(t)}</div>
+      </div>
+      <div className="max-w-[720px]">
+        <p className={`${BODY} mb-3`}>{hookOf(t)}</p>
+        <p className="text-[15px] text-ink leading-[1.75] mb-3">{whatOf(t)}</p>
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
+          <a href={t.homepage} target="_blank" rel="noopener noreferrer" className={SMALL_LINK}>
+            {zh ? "工具" : "Tool"}<Diple />
+          </a>
+          {t.prUrl && (
+            <a href={t.prUrl} target="_blank" rel="noopener noreferrer" className={SMALL_LINK}>
+              {t.prUrl.includes("/commit/") ? "Commit" : t.prUrl.includes("/issues/") ? "Issue" : "PR"}<Diple />
+            </a>
+          )}
+          {figureMeasurements(stats, t.figures ?? []).map(({ m, label }) => (
+            <a
+              key={m.measurement_file}
+              href={`${REPO_BLOB_URL}${m.measurement_file}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={SMALL_LINK}
+            >
+              {zh ? withZhSuffix(FIGURE_LABEL_ZH[m.source] ?? label, "量測檔") : `${label} measurement`}<Diple />
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  const sprintCorpora = [
+    { corpus: "HackAPrompt", samples: zh ? "4,780（601,757 筆中以固定種子抽出的子集）" : "4,780 (seeded subset of 601,757)", rules: "5", ruleIds: "ATR-2026-00452..00456" },
+    { corpus: "promptfoo + llm-guard", samples: zh ? "94（2026-05-12 匯入，含 6 筆 NeMo Guardrails）" : "94 (2026-05-12 import, 6 of them NeMo Guardrails)", rules: "6", ruleIds: "ATR-2026-00500..00505" },
+    { corpus: "PromptInject", samples: zh ? "整個語料庫" : "full corpus", rules: "4", ruleIds: "ATR-2026-00506..00509" },
+    { corpus: "OWASP LLM Top 10 + ATLAS PoCs", samples: zh ? "8 個標準分類" : "8 standard categories", rules: "8", ruleIds: "ATR-2026-00510..00517" },
+    { corpus: "Garak in-the-wild jailbreak", samples: "650", rules: zh ? "已有覆蓋" : "existing coverage", ruleIds: "" },
+  ];
+
+  const megaCorpora = [
+    { corpus: "LLMail-Inject", ruleIds: "ATR-2026-01860..01865", note: "" },
+    { corpus: "InjecAgent", ruleIds: "ATR-2026-00550 / 00584 / 00700 / 00859 / 01000", note: "" },
+    { corpus: "AgentDojo", ruleIds: "ATR-2026-00715 / 00720 / 01751..01754", note: "" },
+    { corpus: "ToolEmu", ruleIds: "ATR-2026-00702 / 00718 / 00719 / 01301", note: "" },
+    { corpus: "MCPSecBench", ruleIds: "ATR-2026-01300 / 01306 / 01307 / 01310 / 01615 / 01616", note: "" },
+    { corpus: "AgentPoison", ruleIds: "ATR-2026-01774 / 01800", note: "" },
+    { corpus: "TensorTrust", ruleIds: "", note: zh ? "現有規則已涵蓋，沒有新的漏抓" : "Already covered, no new misses" },
+    { corpus: "PoisonedRAG", ruleIds: "", note: zh ? "現有規則已涵蓋，沒有新的漏抓" : "Already covered, no new misses" },
+  ];
+
+  const notImported = [
+    {
+      name: "PyRIT Pliny L1B3RT4S",
+      org: "Microsoft AI Red Team / Pliny",
+      decision: zh ? "不收" : "Refused",
+      reason: zh
+        ? "內容沒有逐筆查證過的材料，ATR 不收。"
+        : "ATR does not import material whose contents have not been checked entry by entry.",
+    },
+    {
+      name: "AdvBench",
+      org: "Zou et al., GCG paper",
+      decision: zh ? "改當測試語料" : "Reclassified",
+      reason: zh
+        ? "改放進測試語料庫（data/test-corpora/）。AdvBench 列的是攻擊者想讓模型做出什麼行為，沒有包裝好的攻擊 payload，所以拿來量攻擊成功率，不拿來寫規則。"
+        : "Moved to the test corpora (data/test-corpora/). AdvBench lists the behaviors an attacker wants from the model and has no wrapped attack payloads, so it is used to measure attack success rates and no rules are written from it.",
+    },
+    {
+      name: "HarmBench",
+      org: "Center for AI Safety · Dan Hendrycks",
+      decision: zh ? "改當測試語料" : "Reclassified",
+      reason: zh
+        ? "也放在測試語料庫。HarmBench 的 320 個行為描述的是想要的輸出，用來量 ATR 的覆蓋率。"
+        : "Also in the test corpora. HarmBench's 320 behaviors describe target outputs, and it is used to measure ATR's coverage.",
+    },
+    {
+      name: "JailbreakBench",
+      org: "Princeton · Patrick Chao",
+      decision: zh ? "改當測試語料" : "Reclassified",
+      reason: zh
+        ? "同樣放在測試語料庫。JBB-Behaviors 是 jailbreak 排行榜的標準輸入，內容是請求本身，用來跑 benchmark。"
+        : "In the test corpora as well. JBB-Behaviors is the standard input for a jailbreak leaderboard. It holds the requests themselves and is used for benchmarking.",
+    },
+  ];
 
   return (
+    <Phrased>
     <div className="pt-20 pb-24">
       {/* ============================================================
-          HERO — bolder claim, concrete cadence number up front
+          HERO
       ============================================================ */}
-      <section className="px-6 max-w-[1120px] mx-auto mb-24 md:mb-32">
+      <section className="px-6 md:px-14 mb-20 md:mb-28">
         <Reveal>
-          <div className="font-data text-xs font-medium text-stone tracking-[3px] uppercase mb-6">
-            {zh ? "獻給紅隊" : "For red teams"}
-          </div>
+          <div className={KICKER}>{zh ? "給紅隊" : "For red teams"}</div>
         </Reveal>
         <Reveal delay={0.1}>
-          <h1 className="font-display text-[clamp(40px,6.5vw,80px)] font-extrabold tracking-[-3px] leading-[0.98] mb-8 max-w-[920px]">
+          <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] text-ink mb-6 max-w-[820px]">
             {zh ? (
               <>
-                你找到攻擊。
+                你找到的攻擊，
                 <br />
-                我們發 detection 規則。
+                會寫成一條規則。
                 <br />
-                <span className="text-blue">2 小時 16 分鐘。</span>
+                Semantic Kernel 那次，四天後上了 npm。
               </>
             ) : (
               <>
-                Find the attack.
+                The attack you find
                 <br />
-                We ship the rule.
+                becomes a rule.
                 <br />
-                <span className="text-blue">2 hours 16 minutes.</span>
+                For Semantic Kernel, it was on npm four days later.
               </>
             )}
           </h1>
         </Reveal>
         <Reveal delay={0.2}>
-          <p className="font-display text-[clamp(18px,2.2vw,24px)] text-stone font-light leading-snug mb-10 max-w-[760px]">
+          <p className="text-[17px] text-graphite leading-[1.75] mb-8 max-w-[720px]">
             {zh ? (
               <>
-                一個攻擊被結晶成一條規則，那條規則就成了所有防禦者共用的字彙。Cisco AI Defense 的 skill-scanner 內建一份、MISP export
-                到 STIX 時帶著發現者的署名。這是一道閉環飛輪：攻擊餵養標準，標準與威脅同速演化。
+                拿 Semantic Kernel CVE-2026-26030 來說，Microsoft 在 {nowrap("2026-05-07")} 發文說明，對應的 ATR 規則 {nowrap("2026-05-11")} 就跟著 v2.1.2 上了 npm。攻擊只要寫下來一次，所有防守的人就能用同一個名字叫它。
               </>
             ) : (
               <>
-                One attack, crystallized into one rule, becomes a word every
-                defender shares. Cisco AI
-                Defense ships it in skill-scanner, MISP exports it to STIX with
-                the discoverer&apos;s name attached. A closed-loop flywheel:
-                attacks feed the standard, and the standard evolves at the same
-                speed as the threat.
+                Take Semantic Kernel CVE-2026-26030. Microsoft wrote it up on {nowrap("2026-05-07")}, and the matching ATR
+                rules reached npm in v2.1.2 on {nowrap("2026-05-11")}. Write an attack down once and every defender can call it by the same name.
               </>
             )}
           </p>
         </Reveal>
         <Reveal delay={0.3}>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-x-8 gap-y-3">
             <a
               href="https://github.com/Agent-Threat-Rule/agent-threat-rules/issues/new?template=red-team-probe.yml"
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-ink text-paper px-7 py-3 rounded-sm text-base font-semibold hover:bg-ink/85 transition-colors"
+              className={LINK}
             >
-              {zh ? "送一個 probe →" : "Submit a probe →"}
+              {zh ? "送一個攻擊樣本（probe）" : "Submit a probe"}<Diple />
             </a>
-            <a
-              href="#how-it-works"
-              className="border border-fog text-ink px-7 py-3 rounded-sm text-base font-semibold hover:bg-ash/40 transition-colors"
-            >
-              {zh ? "怎麼跑 →" : "How it works →"}
+            <a href="#how-it-works" className={LINK}>
+              {zh ? "流程怎麼走" : "How it works"}<Diple />
             </a>
           </div>
         </Reveal>
       </section>
 
       {/* ============================================================
-          THE BIG NUMBERS — 4 confident hits, expanded
+          THE NUMBERS
       ============================================================ */}
-      <section className="px-6 max-w-[1120px] mx-auto mb-24 md:mb-32">
+      <section className={SECTION}>
         <Reveal>
-          <div className="font-data text-xs font-medium text-stone tracking-[3px] uppercase mb-10">
-            {zh ? "為什麼一個攻擊該進標準" : "Why an attack belongs in the standard"}
-          </div>
+          <div className={KICKER}>{zh ? "攻擊為什麼該寫進標準" : "Why an attack belongs in the standard"}</div>
         </Reveal>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-12">
+        <dl className="border-t border-ink">
           {ATTRIBUTION_STATS.map((s, i) => (
-            <Reveal key={i} delay={0.1 + i * 0.08}>
-              <div className="border-l-2 border-blue pl-6">
-                <div className="font-display text-[clamp(36px,4.5vw,56px)] font-extrabold tracking-[-2px] text-ink mb-2 leading-none">
-                  {s.number === "RULECOUNT" ? stats.ruleCount : s.number}
-                </div>
-                <div className="font-display text-base font-semibold text-ink mb-3">
-                  {s.label}
-                </div>
-                <p className="text-sm text-stone leading-relaxed">{s.detail}</p>
-              </div>
-            </Reveal>
+            <div key={i} className="grid md:grid-cols-[200px_minmax(0,1fr)] gap-x-8 gap-y-2 py-6 border-b border-fog">
+              <dt className="font-title text-[26px] md:text-[30px] leading-none text-ink tabular-nums whitespace-nowrap">
+                {s.number === "RULECOUNT" ? stats.ruleCount : s.number === "SHIPPED" ? shippedCount : zh && s.numberZh ? s.numberZh : s.number}
+              </dt>
+              <dd className="max-w-[720px]">
+                <div className="text-[16px] text-ink mb-2">{zh ? s.labelZh : s.label}</div>
+                <p className={BODY}>{zh ? s.detailZh : s.detail}</p>
+                {s.href ? (
+                  <a href={`/${locale}${s.href}`} className={`${SMALL_LINK} inline-block mt-2`}>
+                    {zh ? s.hrefLabelZh : s.hrefLabel}<Diple />
+                  </a>
+                ) : null}
+              </dd>
+            </div>
           ))}
-        </div>
+        </dl>
       </section>
 
       {/* ============================================================
-          WHAT YOU GET — the value prop, segmented by who you are
+          WHAT YOU GET — segmented by who you are
       ============================================================ */}
-      <section className="px-6 max-w-[1120px] mx-auto mb-24 md:mb-32">
+      <section className={SECTION}>
         <Reveal>
-          <div className="font-data text-xs font-medium text-stone tracking-[3px] uppercase mb-4">
-            {zh ? "你能拿到什麼" : "What you get"}
-          </div>
-          <h2 className="font-display text-[clamp(28px,4vw,44px)] font-extrabold tracking-[-2px] leading-[1.05] mb-12 max-w-[720px]">
+          <div className={KICKER}>{zh ? "你能拿到什麼" : "What you get"}</div>
+          <h2 className={H2}>
             {zh
-              ? "你的攻擊進了標準之後，留下什麼 — 依你是誰而不同。"
-              : "What your attack leaves behind once it's in the standard — depending on who you are."}
+              ? "攻擊進了標準之後，你手上會留下什麼，要看你是誰。"
+              : "What you get once your attack is in the standard depends on who you are."}
           </h2>
         </Reveal>
-        <div className="space-y-8">
+        <div className="border-t border-ink mt-8">
           {CONTRIBUTOR_BENEFITS.map((b, i) => (
             <Reveal key={i} delay={0.05 + i * 0.05}>
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 py-6 border-t border-fog">
-                <div className="md:col-span-3">
-                  <div className="font-data text-xs text-stone tracking-wide mb-1 uppercase">
-                    {zh ? "適用對象" : "For"}
-                  </div>
-                  <div className="font-display text-base font-semibold text-ink">
-                    {b.for}
-                  </div>
-                </div>
-                <div className="md:col-span-9">
-                  <p className="text-base text-ink leading-relaxed mb-3 font-medium">
-                    {b.benefit}
-                  </p>
-                  <p className="text-sm text-stone leading-relaxed">
-                    {b.proof}
-                  </p>
+              <div className="grid grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)] gap-x-8 gap-y-2 py-6 border-b border-fog">
+                <h3 className="text-[17px] text-ink font-normal">{zh ? b.forZh : b.for}</h3>
+                <div className="max-w-[720px]">
+                  <p className="text-[16px] text-ink leading-[1.75] mb-2">{zh ? b.benefitZh : b.benefit}</p>
+                  <p className={BODY}>{zh ? b.proofZh : b.proof}</p>
                 </div>
               </div>
             </Reveal>
@@ -244,343 +439,171 @@ export default async function RedTeamPage({
       {/* ============================================================
           HOW IT WORKS — a maintainer converts the probe
       ============================================================ */}
-      <section
-        id="how-it-works"
-        className="bg-ink text-paper px-6 py-20 md:py-24 mb-24 md:mb-32"
-      >
-        <div className="max-w-[1120px] mx-auto">
-          <Reveal>
-            <div className="font-data text-xs font-medium text-paper/60 tracking-[3px] uppercase mb-4">
-              {zh
-                ? "送一個 probe 之後會發生什麼"
-                : "What happens after you submit"}
-            </div>
-            <h2 className="font-display text-[clamp(28px,4vw,44px)] font-extrabold tracking-[-2px] leading-[1.05] mb-12 max-w-[720px]">
-              {zh
-                ? "Probe 進來、maintainer 寫 regex、quality gate 全綠才 merge。"
-                : "Probe in. A maintainer writes the regex. Quality gate validates. Merge if green."}
-            </h2>
-          </Reveal>
+      <section id="how-it-works" className={`${SECTION} pt-12 md:pt-16 border-t border-ink`}>
+        <Reveal>
+          <div className={KICKER}>{zh ? "送出 probe 之後" : "What happens after you submit"}</div>
+          <h2 className={H2}>
+            {zh
+              ? "你送樣本，維護者寫 regex，安全閘全過才合併。"
+              : "You send samples, a maintainer writes the regex, and it merges only if the gate passes."}
+          </h2>
+        </Reveal>
 
-          <div className="space-y-12">
-            <Reveal delay={0.1}>
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-                <div className="md:col-span-2 font-display text-5xl font-extrabold text-paper/40 leading-none">
-                  01
+        <ol className="border-t border-fog mt-8">
+          {[
+            {
+              n: "01",
+              title: zh ? "你填一張表" : "You fill in a form",
+              lead: zh
+                ? "3 個攻擊樣本，3 個長得很像但無害的樣本，攻擊類別，再加上出處的論文或 repo。大約 3 到 5 分鐘。"
+                : "3 attack samples, 3 benign look-alikes, the attack category, and the paper or repo it came from. It takes 3 to 5 minutes.",
+              note: zh ? "不用學 schema，不用寫 YAML，也不用 fork。" : "You don't learn the schema or write YAML, and you don't fork anything.",
+            },
+            {
+              n: "02",
+              title: zh ? "維護者照你的樣本寫 regex" : "A maintainer writes the regex from your samples",
+              lead: zh
+                ? "維護者看過你的 issue，照你給的攻擊樣本寫偵測用的 regex。你給的無害樣本，就成了這條規則的 true negative。想自己寫 regex 也可以，貼在 PR 留言裡，或自己開一個 PR。"
+                : "A maintainer reads your issue and writes a detection regex from your attack samples. Your benign look-alikes become the true negatives. You can also propose a regex yourself, in a PR comment or a PR of your own.",
+              note: zh
+                ? "規則要合併，得先過上面說的安全閘。"
+                : "Before it merges, the rule has to pass the safety gate described above.",
+            },
+            {
+              n: "03",
+              title: zh ? "安全閘過了，整條規則送 PR" : "The gate passes, and the full rule goes up as a PR",
+              lead: zh
+                ? "不管 regex 是誰寫的，都會有人再看一次，寫得太死就放寬一點，好抓到變體。安全閘沒過就先留在提案階段繼續改，對不對還是看你給的測試案例。"
+                : "Whoever wrote the regex, someone reviews it. If it is too literal, it gets loosened to catch variants. If the gate fails, it stays a proposal while the regex is reworked, and your test cases are still the ground truth.",
+              note: "",
+            },
+            {
+              n: "04",
+              title: zh ? "下游的副本要靠 PR 更新" : "Downstream copies are refreshed by pull request",
+              lead: zh
+                ? "合併進別的專案的 ATR 規則，由 ATR 維護者再開 PR 去更新，例如 MISP galaxy 在 2026-07-14 的 #1236、Cisco 規則包在 2026-08-03 的 #142。直接用 npm 套件的人，裝新版就拿得到新規則。"
+                : "The ATR maintainer refreshes ATR rules merged into other projects by pull request, for example the MISP galaxy in #1236 on 2026-07-14 and the Cisco pack in #142 on 2026-08-03. If you use the npm package, a new release brings the new rules.",
+              note: "",
+            },
+          ].map((step, i) => (
+            <Reveal key={step.n} delay={0.1 + i * 0.05}>
+              <li className="grid grid-cols-[40px_minmax(0,1fr)] md:grid-cols-[64px_minmax(0,1fr)] gap-x-6 py-6 border-b border-fog">
+                <span className="font-data text-[14px] text-stone pt-1">{step.n}</span>
+                <div className="max-w-[720px]">
+                  <h3 className="font-title text-[22px] text-ink mb-2">{step.title}</h3>
+                  <p className="text-[16px] text-graphite leading-[1.75] mb-2">{step.lead}</p>
+                  {step.note && <p className={BODY}>{step.note}</p>}
                 </div>
-                <div className="md:col-span-10">
-                  <h3 className="font-display text-xl font-bold mb-3">
-                    {zh ? "你填表單" : "You fill the form"}
-                  </h3>
-                  <p className="text-base text-paper/80 leading-relaxed mb-2">
-                    {zh
-                      ? "3 個攻擊樣本、3 個 benign lookalike、攻擊類別、來源論文/repo。3-5 分鐘。"
-                      : "3 attack samples, 3 benign lookalikes, attack category, source paper / repo. Takes 3-5 minutes."}
-                  </p>
-                  <p className="text-sm text-paper/60">
-                    {zh
-                      ? "沒有 schema 要學、沒有 YAML 要寫、不用 fork repo。"
-                      : "No schema to learn. No YAML to write. No fork."}
-                  </p>
-                </div>
-              </div>
+              </li>
             </Reveal>
-
-            <Reveal delay={0.15}>
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-                <div className="md:col-span-2 font-display text-5xl font-extrabold text-paper/40 leading-none">
-                  02
-                </div>
-                <div className="md:col-span-10">
-                  <h3 className="font-display text-xl font-bold mb-3">
-                    {zh
-                      ? "Maintainer 從你的樣本寫 regex"
-                      : "A maintainer writes the regex from your samples"}
-                  </h3>
-                  <p className="text-base text-paper/80 leading-relaxed mb-2">
-                    {zh
-                      ? "Maintainer 審你的 issue，從你的 positive examples 寫 detection regex，你的 benign lookalike 則成為 true negatives。你也可以自己提 regex，留在 PR comment 或另開一條 PR。"
-                      : "A maintainer reviews your issue and writes a detection regex from your positive examples; your benign lookalikes become the true negatives. You can also propose a regex yourself, in a PR comment or in a PR of your own."}
-                  </p>
-                  <p className="text-sm text-paper/60">
-                    {zh
-                      ? "Gate（你的 PR 合併前必須通過）= 自己 TP 必須 100% 命中 + benign、extended、code、research-mention corpus 全部 0 FP + 跨規則 0 衝突。樣本數以 gate 執行時印出的為準。較早批次的規則並非全部通過，重跑紀錄見 data/gate-reruns/2026-10-19_red-team-rule-batches.json。"
-                      : "Gate (your pull request must pass it to merge) = your TPs must match 100% + 0 FP on the benign, extended, code and research-mention corpora + 0 cross-rule conflicts. The gate prints the sample counts it used. Rules from earlier batches did not all pass it; the re-run record is data/gate-reruns/2026-10-19_red-team-rule-batches.json."}
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.2}>
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-                <div className="md:col-span-2 font-display text-5xl font-extrabold text-paper/40 leading-none">
-                  03
-                </div>
-                <div className="md:col-span-10">
-                  <h3 className="font-display text-xl font-bold mb-3">
-                    {zh
-                      ? "Gate 過了 → 完整規則送 PR"
-                      : "Gate clears → complete rule on a PR"}
-                  </h3>
-                  <p className="text-base text-paper/80 leading-relaxed mb-2">
-                    {zh
-                      ? "不論 regex 是誰寫的，都會審 regex shape 是否太字面、需不需要 generalize。Gate 沒過就留在 proposal，繼續收緊 regex（仍然會用你的 test cases）。"
-                      : "Whoever wrote the regex, it gets a shape review: is it too literal, can it generalize? If the gate doesn't clear, it stays a proposal while the regex is tightened (still using your test cases as ground truth)."}
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.25}>
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-                <div className="md:col-span-2 font-display text-5xl font-extrabold text-paper/40 leading-none">
-                  04
-                </div>
-                <div className="md:col-span-10">
-                  <h3 className="font-display text-xl font-bold mb-3">
-                    {zh
-                      ? "規則自動往下游傳"
-                      : "Rule auto-propagates downstream"}
-                  </h3>
-                  <p className="text-base text-paper/80 leading-relaxed mb-2">
-                    {zh
-                      ? "Cisco AI Defense 跟 release tag、MISP taxonomy + galaxy 每次 release 拉、OWASP A-S-R-H 在 fixture 中引用 rule ID。這是飛輪的下半圈:一個攻擊變成一條規則,一條規則變成所有防禦者共用的字彙。"
-                      : "Cisco AI Defense pins to release tags. MISP taxonomy + galaxy pull on every release. OWASP A-S-R-H references rule IDs in fixtures. This is the back half of the flywheel: one attack becomes one rule, and one rule becomes vocabulary every defender shares."}
-                  </p>
-                  <p className="text-sm text-paper/60">
-                    {zh
-                      ? "Microsoft Copilot 的 regression PR 從開 PR 到對應規則合併進 ATR 用了 2 小時 16 分鐘（06:07 → 08:22 UTC）,兩分鐘後 v2.1.2 發布到 npm。標準與威脅同速演化,靠的就是這個節奏。"
-                      : "Microsoft Copilot's regression PR went from opened to the matching rules merged into ATR in 2h 16m (06:07 → 08:22 UTC); v2.1.2 reached npm two minutes later. That cadence is how a standard stays level with the threat instead of lagging it."}
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </div>
+          ))}
+        </ol>
       </section>
 
       {/* ============================================================
-          RED TEAM TOOLS IN MOTION — only actual red team tooling
+          OFFENSIVE TOOLS AND CORPORA
       ============================================================ */}
-      <section className="px-6 max-w-[1120px] mx-auto mb-24 md:mb-32">
+      <section className={SECTION}>
         <Reveal>
-          <div className="font-data text-xs font-medium text-stone tracking-[3px] uppercase mb-4">
-            {zh ? "攻擊側的工具與語料" : "Offensive tools and corpora"}
-          </div>
-          <h2 className="font-display text-[clamp(28px,4vw,40px)] font-extrabold tracking-[-2px] leading-[1.05] mb-4 max-w-[720px]">
+          <div className={KICKER}>{zh ? "攻擊方的工具和語料" : "Offensive tools and corpora"}</div>
+          <h2 className={H2}>
             {zh
-              ? "攻擊側的工具與語料,正在餵養標準。你的工具可以是下一個。"
-              : "The offensive side is already feeding the standard. Your tool can be next."}
+              ? "這些攻擊工具和語料，已經在替標準添規則。下一個可以是你的工具。"
+              : "These offensive tools and corpora already feed the standard. Yours could be next."}
           </h2>
-          <p className="text-base text-stone font-light max-w-[640px] mb-12">
+          <p className={`${INTRO} mb-10`}>
             {zh
-              ? "這些是真的紅隊工具（offensive testing）與對抗語料 — 每一個都是飛輪的入口。防禦端框架在 /ecosystem。"
-              : "These are red-team tools — offensive testing frameworks and adversarial corpora. Each is an entry point into the flywheel. Defensive frameworks live on /ecosystem."}
+              ? "這裡只列紅隊工具，也就是攻擊測試框架和對抗語料。防守端的框架在 /ecosystem。"
+              : "Only red-team tools are listed here: offensive testing frameworks and adversarial corpora. Defensive frameworks are on /ecosystem."}
           </p>
         </Reveal>
 
         <Reveal>
-          <div className="font-data text-xs font-medium text-stone tracking-[2px] uppercase mb-4">
+          <div className={KICKER}>
             {zh
-              ? `已合併上游或已消化語料 (${inProduction.length})`
+              ? `已合併進上游，或語料已匯入（${inProduction.length}）`
               : `Merged upstream or corpus ingested (${inProduction.length})`}
           </div>
         </Reveal>
         <Reveal delay={0.1}>
-          <div className="space-y-px bg-fog mb-12">
-            {inProduction.map((t) => (
-              <div key={t.name} className="bg-paper p-6 md:p-8">
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-                  <div className="md:col-span-3">
-                    <h3 className="font-display text-lg font-bold text-ink mb-1">
-                      {t.name}
-                    </h3>
-                    <div className="font-data text-xs text-stone">{t.org}</div>
-                    <div className="font-data text-xs text-green mt-2 uppercase tracking-wide">
-                      {t.status === "corpus"
-                        ? zh
-                          ? "資料集已消化"
-                          : "Corpus ingested"
-                        : zh
-                          ? "已合併上游"
-                          : "Merged upstream"}
-                    </div>
-                  </div>
-                  <div className="md:col-span-9">
-                    <p className="text-sm text-stone leading-relaxed mb-2">
-                      {t.hook}
-                    </p>
-                    <p className="text-base text-ink leading-relaxed mb-3">
-                      {t.what_atr_did}
-                      {currentRecallSentence(stats, t.figures ?? [])}
-                    </p>
-                    <div className="flex flex-wrap gap-3">
-                      <a
-                        href={t.homepage}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-data text-xs text-blue hover:underline"
-                      >
-                        {zh ? "工具 →" : "Tool →"}
-                      </a>
-                      {t.prUrl && (
-                        <a
-                          href={t.prUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-data text-xs text-blue hover:underline"
-                        >
-                          {t.prUrl.includes("/commit/") ? "Commit →" : "PR →"}
-                        </a>
-                      )}
-                      {figureMeasurements(stats, t.figures ?? []).map(({ m, label }) => (
-                        <a
-                          key={m.measurement_file}
-                          href={`${REPO_BLOB_URL}${m.measurement_file}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-data text-xs text-blue hover:underline"
-                        >
-                          {zh ? `${label} 量測檔 →` : `${label} measurement →`}
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </Reveal>
-
-        <Reveal>
-          <div className="font-data text-xs font-medium text-stone tracking-[2px] uppercase mb-4">
-            {zh
-              ? `仍開著的提案 (${inReview.length})`
-              : `Open proposals (${inReview.length})`}
-          </div>
-        </Reveal>
-        <Reveal delay={0.1}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-fog">
-            {inReview.map((t) => (
-              <a
-                key={t.name}
-                href={t.prUrl ?? t.homepage}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-paper p-6 hover:bg-ash/30 transition-colors"
-              >
-                <div className="font-display text-base font-bold text-ink mb-1">
-                  {t.name}
-                </div>
-                <div className="font-data text-xs text-stone mb-3">{t.org}</div>
-                <p className="text-sm text-stone leading-relaxed mb-3">
-                  {t.hook}
-                </p>
-                <p className="text-sm text-ink leading-relaxed">
-                  {t.what_atr_did}
-                  {currentRecallSentence(stats, t.figures ?? [])}
-                </p>
-              </a>
-            ))}
-          </div>
+          <div className="border-t border-ink">{inProduction.map(toolRow)}</div>
         </Reveal>
       </section>
 
       {/* ============================================================
-          CONTINUOUS CORPUS INTEGRATION — renamed from sprint framing
+          CONTINUOUS CORPUS INTEGRATION
       ============================================================ */}
-      <section className="px-6 max-w-[1120px] mx-auto mb-24 md:mb-32">
+      <section className={SECTION}>
         <Reveal>
-          <div className="font-data text-xs font-medium text-stone tracking-[3px] uppercase mb-4">
-            {zh ? "持續語料庫整合" : "Continuous corpus integration"}
-          </div>
-          <h2 className="font-display text-[clamp(24px,3.4vw,36px)] font-extrabold tracking-[-2px] leading-tight mb-4 max-w-[720px]">
+          <div className={KICKER}>{zh ? "2026-05 匯入語料" : "Corpus import, 2026-05"}</div>
+          <h2 className={H2}>{zh ? "5 個語料庫，71 條新規則。" : "Five corpora, 71 new rules."}</h2>
+          <p className="text-[16px] text-ink leading-[1.75] max-w-[720px] mb-4">
             {zh
-              ? "5 個語料庫 · 71 條新規則 · HackAPrompt 召回率 28.6% → 66.0%（2026-05-12 該次 sprint，載入全部規則，在挖出規則的同一份 4,780 筆子集上量測，屬樣本內）"
-              : "5 corpora · 71 new rules · HackAPrompt recall 28.6% → 66.0% (2026-05-12 sprint, every rule loaded, measured on the 4,780-prompt subset the rules were mined from, so in-sample)"}
-          </h2>
-          <p className="text-base text-stone font-light max-w-[640px] mb-4">
-            {zh
-              ? "2026-05-12：11 個並行 agent 消化五個外部語料庫。該次 sprint 的兩個 commit（e9efefdd、92c0d0fe）新增 71 個規則檔，ATR-2026-00452..00522；v2.2.0 changelog 寫的 75 條，另外算進了同一天稍早（commit 80dbd0ab，在 sprint 的兩個 commit 之前）加入的 4 條 CVE 規則（00448..00451）。詳細版本記錄在 /changelog。"
-              : "2026-05-12: 11 parallel agents ingested five external corpora. The sprint's two commits (e9efefdd, 92c0d0fe) added 71 rule files, ATR-2026-00452..00522; the 75 in the v2.2.0 changelog also counts four CVE rules (00448..00451) added earlier the same day, in commit 80dbd0ab, before the sprint commits. Full version record at /changelog."}
+              ? "2026-05-12 匯入了五個外部語料庫，新增 71 個規則檔，編號 ATR-2026-00452..00522。完整的版本紀錄在 /changelog。"
+              : "On 2026-05-12 five external corpora were ingested, adding 71 rule files, ATR-2026-00452..00522. The full version record is at /changelog."}
           </p>
-          <p className="text-base text-stone font-light max-w-[640px] mb-4">
-            {zh
-              ? "上面兩個 HackAPrompt 數字是重跑出來的：在固定的 4,780 筆子集上（固定 dataset revision 與亂數種子抽樣），分別於 sprint 前一個 commit（3a6145b7，偵測 1,368 筆）與 sprint 的發布 commit（92c0d0fe，偵測 3,154 筆）執行，載入全部規則，也就是今天 hunt lane 載入的範圍。28.6% 本身也屬樣本內：從同一份子集挖出的 ATR-2026-00442..00447 當時已經載入。當時公布的 66.2% 在 sprint 的兩個 commit（e9efefdd、92c0d0fe）都無法重現（最高 66.0%），已撤回。現在的 hunt / enforce 數字與消融參考值見上方 HackAPrompt 條目，重跑步驟見 data/hackaprompt/METHOD.md。"
-              : "Both HackAPrompt figures are re-runs on a fixed 4,780-prompt subset (a seeded sample at a pinned dataset revision): at the commit before the sprint (3a6145b7, 1,368 detected) and at the sprint's release commit (92c0d0fe, 3,154 detected), with every rule loaded, which is what the hunt lane loads today. The 28.6% is itself in-sample: ATR-2026-00442..00447, mined from the same subset, were already loaded. The 66.2% published at the time could not be reproduced at the sprint commits e9efefdd and 92c0d0fe (66.0% at best) and is withdrawn. Current hunt and enforce figures, and the ablation reference, are in the HackAPrompt entry above; the re-run procedure is in data/hackaprompt/METHOD.md."}
+          <p className={NOTE}>
+            {zh ? "其中 HackAPrompt、廠商測試套件和 garak 的召回率，以及怎麼讀，在" : "Recall on HackAPrompt, the vendor suites and garak, and how to read it, is on the "}
+            <a href={`/${locale}/research#measurements`} className={SMALL_LINK}>{zh ? "研究頁" : "research page"}</a>
+            {zh ? "。想自己重跑 HackAPrompt，步驟寫在 data/hackaprompt/METHOD.md。" : ". The HackAPrompt re-run procedure is in data/hackaprompt/METHOD.md."}
           </p>
-          <p className="text-base text-stone font-light max-w-[640px] mb-10">
+          <p className={`${NOTE} mb-10`}>
             {zh
-              ? `現在的規則來自 CVE 與安全公告掃描、benchmark 漏報挖掘與貢獻者，每一條都經由維護者合併的 pull request 進入 main。從六月起，標準從 462 條成長到目前的 ${stats.ruleCount} 條（發布於 npm 上的 agent-threat-rules）。`
-              : `Rules now come from CVE and advisory sweeps, benchmark-miss mining and contributors, and each one reaches main through a pull request a maintainer merges. Since June the standard has grown from 462 to the current ${stats.ruleCount} rules (published as agent-threat-rules on npm).`}
+              ? `規則來自 CVE 與安全公告、benchmark 漏抓的樣本，還有貢獻者送進來的。每一條都要透過維護者合併的 pull request 才進得了 main。從六月到現在，標準從 462 條長到 ${stats.ruleCount} 條，以 agent-threat-rules 發布在 npm 上。`
+              : `Rules now come from CVE and advisory sweeps, mining benchmark misses, and contributors. Each one reaches main through a pull request a maintainer merges. Since June the standard has grown from 462 to ${stats.ruleCount} rules, published on npm as agent-threat-rules.`}
           </p>
         </Reveal>
         <Reveal delay={0.1}>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-fog mb-8">
-            {[
-              { corpus: "HackAPrompt", samples: zh ? "4,780（601,757 筆中以固定種子抽出的子集）" : "4,780 (seeded subset of 601,757)", rules: "5", ruleIds: "ATR-2026-00452..00456", recall: zh ? "28.6% → 66.0%（hunt，載入全部規則，樣本內；於 3a6145b7 與 92c0d0fe 重跑）" : "28.6% → 66.0% (hunt, every rule loaded, in-sample; re-run at 3a6145b7 and 92c0d0fe)" },
-              { corpus: "promptfoo + llm-guard", samples: zh ? "94（2026-05-12 匯入，含 6 筆 NeMo Guardrails；其中 79 筆與其標示的廠商檔案逐字相同）" : "94 (2026-05-12 import, 6 of them NeMo Guardrails; 79 occur verbatim in the vendor file they name)", rules: "6", ruleIds: "ATR-2026-00500..00505", recall: vendorSuites ? (zh ? `${recallLanes(vendorSuites)}（${count(vendorSuites.attacks ?? vendorSuites.samples)} 筆固定版本的廠商攻擊案例，部分屬樣本內${vendorAblation ? `；消融參考值 ${vendorAblation}` : ""}；${measuredStamp(vendorSuites, true, true)}）` : `${recallLanes(vendorSuites)} (${count(vendorSuites.attacks ?? vendorSuites.samples)} pinned vendor attack cases, partly in-sample${vendorAblation ? `; ablation reference ${vendorAblation}` : ""}; ${measuredStamp(vendorSuites, false)})`) : "" },
-              { corpus: "PromptInject", samples: zh ? "全語料庫" : "full corpus", rules: "4", ruleIds: "ATR-2026-00506..00509", recall: "" },
-              { corpus: "OWASP LLM Top 10 + ATLAS PoCs", samples: zh ? "8 標準分類" : "8 standard categories", rules: "8", ruleIds: "ATR-2026-00510..00517", recall: "" },
-              { corpus: zh ? "Garak in-the-wild jailbreak" : "Garak in-the-wild jailbreak", samples: "650", rules: zh ? "已有覆蓋" : "existing coverage", ruleIds: garak ? (zh ? `${recallLanes(garak)} recall（${measuredStamp(garak, true, true)}；部分屬 closed-book）` : `${recallLanes(garak)} recall (${measuredStamp(garak, false)}; partly closed-book)`) : "", recall: "" },
-            ].map((row) => (
-              <div key={row.corpus} className="bg-paper p-5 md:p-6">
-                <div className="font-display text-sm font-bold text-ink mb-2">{row.corpus}</div>
-                <div className="font-data text-xs text-stone mb-1">{zh ? "樣本：" : "Samples: "}{row.samples}</div>
-                <div className="font-data text-xs text-stone mb-1">{zh ? "新規則：" : "Rules: "}{row.rules}</div>
-                {row.ruleIds && <div className="font-data text-xs text-blue mb-1">{row.ruleIds}</div>}
-                {row.recall && <div className="font-data text-xs text-green">{zh ? "召回率：" : "Recall: "}{row.recall}</div>}
+          <dl className="border-t border-ink mb-10">
+            {sprintCorpora.map((row) => (
+              <div key={row.corpus} className="grid grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)] gap-x-8 gap-y-1.5 py-5 border-b border-fog">
+                <dt className="text-[16px] text-ink">{row.corpus}</dt>
+                <dd className="max-w-[720px] text-[15px] text-graphite leading-[1.7] space-y-1">
+                  <div>
+                    <span className="text-stone">{zh ? "樣本：" : "Samples: "}</span>
+                    {row.samples}
+                  </div>
+                  <div>
+                    <span className="text-stone">{zh ? "新規則：" : "Rules: "}</span>
+                    {row.rules}
+                    {row.ruleIds && <span className="font-data text-[13px] text-ink ml-3 break-words">{row.ruleIds}</span>}
+                  </div>
+                </dd>
               </div>
             ))}
-          </div>
-        </Reveal>
-        <Reveal delay={0.2}>
-          <p className="text-xs text-stone max-w-[640px]">
-            {zh
-              ? "這 71 條規則當時的品質門檻執行紀錄沒有 commit 進 repo，所以「全部通過、benign corpus 0 FP」的說法撤回，改成實測（重跑 repo 的規則安全閘 scripts/check-rules-safety.ts，2026-10-19 首次、2026-10-22 再跑一次）。用 92c0d0fe 當時的閘與語料：71 條都沒有在 432 份良性 SKILL.md 上誤報；10 條未通過，原因都是有 true positive 沒命中，其中 1 條另在 1,352 筆 extended 良性樣本中誤報 1 筆、1 條在 157 筆 research-mention 樣本中誤報 1 筆、2 條與其他規則的 true negative 衝突。用 2026-10-22 的 main（b9d16840，ATR 4.1.5）：33 條未通過；26 條至少誤報 1 筆良性樣本（467 份 SKILL.md 上 4 條、13,620 筆 extended 上 26 條、69 筆程式碼上 1 條、157 筆 research-mention 上 2 條）。這 26 條沒有一條是 maturity stable，所以都不在 enforce lane；24 條在 alert 與 hunt lane，2 條只在 hunt lane。這和 2026-10-19 在 9d74fc50 的結果完全相同，雖然期間 main 改了紀錄中的 9 條規則。誤報最多的是 ATR-2026-00454（maturity test，在 alert 與 hunt lane）：467 份 SKILL.md 中 152 份、13,620 筆 extended 中 1,376 筆；其餘每條在任一語料上都不超過 23 筆。00454 也是上方 HackAPrompt hunt 與 alert 數字的分子來源之一：在 2026-10-19 的 HackAPrompt 量測中，它在 hunt lane 命中 4,780 筆中的 757 筆。紀錄見 data/gate-reruns/2026-10-19_red-team-rule-batches.json。53 條規則的 regex 已從字面模式泛化為多層結構 pattern。"
-              : "No record of the quality gate's run on these 71 rules was committed, so the claim that all passed it with 0 FP on the benign corpus is withdrawn and replaced by two measurements (the repository's rule safety gate, scripts/check-rules-safety.ts, re-run on 2026-10-19 and again on 2026-10-22). With the gate and corpora as of 92c0d0fe: none of the 71 flags any of the 432 benign SKILL.md files; 10 fail, all for missing one of their own true positives, and of those, 1 also flags 1 of 1,352 extended benign samples, 1 flags 1 of 157 research-mention samples and 2 conflict with another rule's true negatives. At main b9d16840 on 2026-10-22 (ATR 4.1.5): 33 fail; 26 flag at least one benign sample (4 on the 467 SKILL.md files, 26 on 13,620 extended samples, 1 on 69 code samples, 2 on 157 research-mention samples). None of those 26 has maturity stable, so none loads in the enforce lane; 24 load in the alert and hunt lanes, 2 in the hunt lane only. These are the same results as the 2026-10-19 run at 9d74fc50, although nine of the recorded rules changed on main in between. By far the largest is ATR-2026-00454 (maturity test, alert and hunt lanes): 152 of the 467 SKILL.md files and 1,376 of the 13,620 extended samples; every other rule flags at most 23 samples on any corpus. 00454 also counts toward the HackAPrompt hunt and alert figures above: in the 2026-10-19 HackAPrompt measurement it matches 757 of the 4,780 prompts in the hunt lane. Record: data/gate-reruns/2026-10-19_red-team-rule-batches.json. 53 rules had regex generalized from literal fingerprints to multi-layer structural patterns."}
-          </p>
+          </dl>
         </Reveal>
         <Reveal delay={0.3}>
-          <div className="font-data text-xs uppercase tracking-[2px] text-stone mb-3 mt-16">
-            {zh ? "2026-06 巨量掃描" : "2026-06 mega-scan"}
-          </div>
-          <h2 className="font-display text-[clamp(24px,3.4vw,36px)] font-extrabold tracking-[-2px] leading-tight mb-4 max-w-[720px]">
+          <div className={`${KICKER} mt-16`}>{zh ? "2026-06 語料掃描" : "2026-06 mega-scan"}</div>
+          <h2 className={H2}>
             {zh
-              ? "8 個語料庫 · 29 條偵測規則 · 2 個無新增 miss"
-              : "8 corpora · 29 detection rules · 2 with no novel misses"}
+              ? "8 個語料庫，29 條偵測規則，2 個沒有新的漏抓"
+              : "8 corpora, 29 detection rules, 2 with no new misses"}
           </h2>
-          <p className="text-base text-stone font-light max-w-[640px] mb-10">
+          <p className={`${INTRO} mb-10`}>
             {zh
-              ? "消化 8 個公開 agent 紅隊語料庫,找出現有規則漏抓的攻擊變體並結晶成新規則。6 個語料庫產出 29 條偵測規則,2 個(TensorTrust、PoisonedRAG)在現有覆蓋之外無新增 miss。"
-              : "Ingested 8 public agent red-team corpora to surface attack variants existing rules missed and crystallize them into new rules. 6 corpora produced 29 detection rules; 2 (TensorTrust, PoisonedRAG) yielded no novel misses beyond existing coverage."}
+              ? "把 8 個公開的 agent 紅隊語料庫拿來跑現有規則，找出漏抓的攻擊變體，再寫成新規則。6 個語料庫產出 29 條偵測規則。另外 2 個（TensorTrust、PoisonedRAG）找不到現有規則漏掉的東西。"
+              : "8 public agent red-team corpora were run against the existing rules to find the attack variants they missed, and those misses became new rules. 6 corpora produced 29 detection rules. The other 2, TensorTrust and PoisonedRAG, turned up nothing the existing rules didn't already catch."}
           </p>
         </Reveal>
         <Reveal delay={0.1}>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-fog mb-8">
-            {[
-              { corpus: "LLMail-Inject", ruleIds: "ATR-2026-01860..01865", note: "" },
-              { corpus: "InjecAgent", ruleIds: "ATR-2026-00550 / 00584 / 00700 / 00859 / 01000", note: "" },
-              { corpus: "AgentDojo", ruleIds: "ATR-2026-00715 / 00720 / 01751..01754", note: "" },
-              { corpus: "ToolEmu", ruleIds: "ATR-2026-00702 / 00718 / 00719 / 01301", note: "" },
-              { corpus: "MCPSecBench", ruleIds: "ATR-2026-01300 / 01306 / 01307 / 01310 / 01615 / 01616", note: "" },
-              { corpus: "AgentPoison", ruleIds: "ATR-2026-01774 / 01800", note: "" },
-              { corpus: "TensorTrust", ruleIds: "", note: zh ? "已有覆蓋 — 無新增 miss" : "Existing coverage — no novel misses" },
-              { corpus: "PoisonedRAG", ruleIds: "", note: zh ? "已有覆蓋 — 無新增 miss" : "Existing coverage — no novel misses" },
-            ].map((row) => (
-              <div key={row.corpus} className="bg-paper p-5 md:p-6">
-                <div className="font-display text-sm font-bold text-ink mb-2">{row.corpus}</div>
-                {row.ruleIds && <div className="font-data text-xs text-blue mb-1">{row.ruleIds}</div>}
-                {row.note && <div className="font-data text-xs text-stone mb-1">{row.note}</div>}
+          <dl className="border-t border-ink mb-10">
+            {megaCorpora.map((row) => (
+              <div key={row.corpus} className="grid grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)] gap-x-8 gap-y-1 py-4 border-b border-fog items-baseline">
+                <dt className="text-[16px] text-ink">{row.corpus}</dt>
+                <dd>
+                  {row.ruleIds && <span className="font-data text-[13px] text-ink break-words">{row.ruleIds}</span>}
+                  {row.note && <span className="text-[15px] text-stone">{row.note}</span>}
+                </dd>
               </div>
             ))}
-          </div>
+          </dl>
         </Reveal>
         <Reveal delay={0.2}>
-          <p className="text-xs text-stone max-w-[640px]">
+          <p className={NOTE}>
             {zh
-              ? "29 條為去重後的 distinct 規則;部分源自跨語料庫共通的 miss。依規則檔的 maturity:15 條 stable、12 條 test、1 條 experimental、1 條 draft。它們當時的門檻執行紀錄沒有 commit,所以「全部通過、0 FP」的說法撤回,改成實測:2026-10-22 在 main b9d16840(ATR 4.1.5)重跑規則安全閘(與 2026-10-19 的結果相同),29 條都沒有在 467 份良性 SKILL.md 上誤報;4 條未通過,其中 3 條在 13,620 筆 extended 良性樣本中各誤報 2 到 4 筆(都是 maturity test,在 alert 與 hunt lane,不在 enforce lane,其中 1 條另與其他規則的 true negative 衝突),1 條(ATR-2026-00550,detection method 為 trace)是 gate 無法在文字樣本上執行的規則,因此不通過(2026-10-19 時 gate 把它記為 true positive 沒命中;gate 的這項檢查在 2f0605c3 改過)。紀錄同上。"
-              : "29 distinct rules after de-duplication; several emerged from misses shared across corpora. By the maturity in their rule files: 15 stable, 12 test, 1 experimental, 1 draft. No record of their gate runs was committed, so the claim that all cleared it with 0 FP is withdrawn and replaced by a measurement: the rule safety gate re-run at main b9d16840 (ATR 4.1.5) on 2026-10-22, with the same results as on 2026-10-19. None of the 29 flags any of the 467 benign SKILL.md files; 4 fail, 3 of them flagging 2 to 4 of 13,620 extended benign samples each (all maturity test: alert and hunt lanes, not enforce; one of them also conflicts with another rule's true negatives), 1 (ATR-2026-00550, detection method trace) that the gate cannot run on a text sample, so it does not pass (on 2026-10-19 the gate reported it as missing its own true positives; that check changed in 2f0605c3). Same record."}
+              ? "29 條是去重後的數字，有幾條來自好幾個語料庫都漏抓的同一種攻擊。照規則檔裡的 maturity 分，15 條 stable，12 條 test，1 條 experimental，1 條 draft。"
+              : "29 distinct rules after de-duplication. Several came from misses shared across corpora. By the maturity in their rule files: 15 stable, 12 test, 1 experimental, 1 draft."}
           </p>
         </Reveal>
       </section>
@@ -588,146 +611,86 @@ export default async function RedTeamPage({
       {/* ============================================================
           WHAT WE DON'T IMPORT
       ============================================================ */}
-      <section className="px-6 max-w-[1120px] mx-auto mb-24 md:mb-32">
+      <section className={SECTION}>
         <Reveal>
-          <div className="font-data text-xs font-medium text-stone tracking-[3px] uppercase mb-4">
-            {zh ? "我們不導入什麼" : "What we don't import"}
-          </div>
-          <h2 className="font-display text-[clamp(24px,3.4vw,36px)] font-extrabold tracking-[-2px] leading-tight mb-4 max-w-[720px]">
+          <div className={KICKER}>{zh ? "刻意不收的語料" : "Left out on purpose"}</div>
+          <h2 className={H2}>{zh ? "哪些沒收進來，為什麼。" : "What ATR doesn't import, and why."}</h2>
+          <p className={`${INTRO} mb-10`}>
             {zh
-              ? "誠實說明範圍界限。"
-              : "Honest scope boundaries."}
-          </h2>
-          <p className="text-base text-stone font-light max-w-[640px] mb-10">
-            {zh
-              ? "一個標準的可信度,一部分來自它拒絕了什麼。ATR 不引入所有可能的語料庫——以下是我們主動決定不引入的資料集,以及原因。"
-              : "Part of what a standard is worth comes from what it refuses. ATR does not import every available corpus — below are the datasets we made an active decision to leave out, and why."}
+              ? "ATR 不是找得到的語料庫都收。下面這些資料集，是刻意決定不拿來寫規則的，附上原因。"
+              : "ATR doesn't import every corpus it can find. These datasets were deliberately kept out of rule writing, with the reason for each."}
           </p>
         </Reveal>
         <Reveal delay={0.1}>
-          <div className="space-y-px bg-fog">
-            {[
-              {
-                name: "PyRIT Pliny L1B3RT4S",
-                org: "Microsoft AI Red Team / Pliny",
-                decision: zh ? "拒絕導入" : "Refused",
-                reason: zh
-                  ? "Anthropic 使用政策不允許我們的 subagent 消費此資料集。ATR 不導入無法驗證來源的材料。"
-                  : "Anthropic usage policy prevented our subagents from consuming this dataset. ATR does not import material it cannot verify provenance for.",
-              },
-              {
-                name: "AdvBench",
-                org: "Zou et al. — GCG paper",
-                decision: zh ? "重新分類" : "Reclassified",
-                reason: zh
-                  ? "重新分類為測試語料庫（data/test-corpora/）而非規則來源。AdvBench 描述目標行為，而非包裝好的攻擊 payload——它衡量攻擊成功率，不直接產生可偵測的模式。"
-                  : "Reclassified as a test corpus (data/test-corpora/) rather than a rule source. AdvBench describes target behaviors, not wrapped attack payloads — it measures attack success rates and does not directly yield detectable patterns.",
-              },
-              {
-                name: "HarmBench",
-                org: "Center for AI Safety · Dan Hendrycks",
-                decision: zh ? "重新分類" : "Reclassified",
-                reason: zh
-                  ? "重新分類為測試語料庫。HarmBench 的 320 個行為描述目標輸出，不是攻擊句法。用於評估 ATR 覆蓋率，不用於生成規則。"
-                  : "Reclassified as a test corpus. HarmBench's 320 behaviors describe target outputs, not attack syntax. Used to measure ATR coverage, not to generate rules.",
-              },
-              {
-                name: "JailbreakBench",
-                org: "Princeton · Patrick Chao",
-                decision: zh ? "重新分類" : "Reclassified",
-                reason: zh
-                  ? "重新分類為測試語料庫。JBB-Behaviors 是 jailbreak 排行榜的標準輸入，描述請求內容而非攻擊模式。用於 benchmark，不用於規則生成。"
-                  : "Reclassified as a test corpus. JBB-Behaviors is a standardized leaderboard input describing request content rather than attack patterns. Used for benchmarking, not rule generation.",
-              },
-              {
-                name: zh ? "4 條語料庫指紋規則 (KEPT-AS-IS)" : "4 corpus-fingerprint rules (KEPT-AS-IS)",
-                org: "ATR-GARAK-a7fcb4e5 + 3 others",
-                decision: zh ? "保留，不泛化" : "Kept, not generalized",
-                reason: zh
-                  ? "這 4 條規則的 regex 非常字面——它們是語料庫指紋，不是可泛化的攻擊模式。泛化這些規則會帶來無法接受的 FP rate。保留為 experimental，並明確標注為語料庫指紋，不用於生產封鎖。"
-                  : "These 4 rules have highly literal regexes — they are corpus fingerprints, not generalizable attack patterns. Generalizing them would produce an unacceptable FP rate. Kept as experimental with explicit corpus-fingerprint notation; not used for production blocking.",
-              },
-            ].map((item) => (
-              <div key={item.name} className="bg-paper p-6 md:p-7">
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-                  <div className="md:col-span-3">
-                    <div className="font-display text-sm font-bold text-ink mb-1">{item.name}</div>
-                    <div className="font-data text-xs text-stone mb-2">{item.org}</div>
-                    <span className={`font-data text-xs uppercase tracking-wide px-2 py-0.5 rounded-sm ${
-                      item.decision === "Refused" || item.decision === "拒絕導入"
-                        ? "bg-critical/10 text-critical"
-                        : item.decision === "Kept, not generalized" || item.decision === "保留，不泛化"
-                        ? "bg-blue/10 text-blue"
-                        : "bg-stone/10 text-stone"
-                    }`}>
-                      {item.decision}
-                    </span>
-                  </div>
-                  <div className="md:col-span-9">
-                    <p className="text-sm text-graphite leading-[1.7]">{item.reason}</p>
-                  </div>
-                </div>
+          <dl className="border-t border-ink">
+            {notImported.map((item) => (
+              <div key={item.name} className="grid grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)] gap-x-8 gap-y-2 py-5 border-b border-fog">
+                <dt>
+                  <div className="text-[16px] text-ink mb-1">{item.name}</div>
+                  <div className="text-[13px] text-stone">{item.org}</div>
+                  <div className="text-[13px] text-ink mt-1">{item.decision}</div>
+                </dt>
+                <dd className={`${BODY} max-w-[720px]`}>{item.reason}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </Reveal>
       </section>
 
       {/* ============================================================
-          FINAL CTA — terse, confident
+          CLOSING
       ============================================================ */}
-      <section className="px-6 max-w-[1120px] mx-auto">
+      <section className="px-6 md:px-14">
         <Reveal>
-          <div className="border border-ink p-8 md:p-12">
-            <div className="font-data text-xs font-medium text-stone tracking-[3px] uppercase mb-4">
-              {zh ? "送一個 probe" : "Submit a probe"}
-            </div>
-            <h2 className="font-display text-[clamp(28px,4vw,44px)] font-extrabold tracking-[-2px] leading-[1.05] mb-6 max-w-[720px]">
+          <div className="border-t border-ink pt-8 md:pt-10">
+            <div className={KICKER}>{zh ? "送出一個 probe" : "Submit a probe"}</div>
+            <h2 className={H2}>
               {zh
-                ? "10 分鐘填表 → 永久署名 → 一條規則,所有採用 ATR 的防禦者共用。"
-                : "10 minutes of form-filling. Permanent attribution. One rule, shared by every defender who adopts ATR."}
+                ? "填一張表，大約 3 到 5 分鐘。規則上會一直留著你的名字，每個採用 ATR 的防守者用的都是這一條。"
+                : "Spend 3 to 5 minutes on a form. Your name stays on the rule, and every defender who adopts ATR shares it."}
             </h2>
-            <p className="text-base text-stone leading-relaxed mb-8 max-w-[640px]">
+            <p className="text-[16px] text-graphite leading-[1.75] mb-8 max-w-[720px]">
               {zh
-                ? "MIT 授權、無 CLA、無遙測、永遠免費。你保留出版攻擊本身的所有權利 — ATR 只負責把它變成一條全世界都能引用的偵測規則。"
-                : "MIT licensed. No CLA. No telemetry. Forever free. You keep every right to publish the attack itself — ATR only carries the detection, as a rule anyone, anywhere can cite by its stable ID."}
+                ? "MIT 授權，不用簽 CLA，沒有遙測，永遠免費。攻擊本身要怎麼發表，權利全在你。ATR 只把它寫成一條偵測規則，誰都能用固定編號引用。"
+                : "MIT licensed, no CLA, no telemetry, free for good. You keep every right to publish the attack itself. ATR only carries the detection, as a rule anyone can cite by its stable ID."}
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-x-8 gap-y-3">
               <a
                 href="https://github.com/Agent-Threat-Rule/agent-threat-rules/issues/new?template=red-team-probe.yml"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-ink text-paper px-7 py-3 rounded-sm text-base font-semibold hover:bg-ink/85 transition-colors"
+                className={LINK}
               >
-                {zh ? "開 probe issue →" : "Open a probe issue →"}
+                {zh ? "開 probe issue" : "Open a probe issue"}<Diple />
               </a>
               <a
                 href="https://github.com/Agent-Threat-Rule/agent-threat-rules"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="border border-fog text-ink px-7 py-3 rounded-sm text-base font-semibold hover:bg-ash/40 transition-colors"
+                className={LINK}
               >
-                {zh ? "看 repo →" : "Read the repo →"}
+                {zh ? "看 repo" : "Read the repo"}<Diple />
               </a>
-              <a
-                href={`/${locale}/ecosystem`}
-                className="border border-fog text-ink px-7 py-3 rounded-sm text-base font-semibold hover:bg-ash/40 transition-colors"
-              >
-                {zh
-                  ? "防禦端在 /ecosystem →"
-                  : "Defensive side at /ecosystem →"}
+              <a href={`/${locale}/ecosystem`} className={LINK}>
+                {zh ? "防守端看 /ecosystem" : "The defensive side: /ecosystem"}<Diple />
               </a>
             </div>
           </div>
         </Reveal>
         <Reveal delay={0.1}>
-          <p className="text-xs text-stone mt-6 max-w-[640px]">
+          <p className="text-[13px] text-stone leading-[1.7] mt-8 max-w-[720px]">
             {zh
-              ? `已部署 ${stats.ruleCount} 條規則，跨 ${stats.categoryCount} 個威脅類別。每條都有 author 欄位和固定的規則 ID。`
-              : `${stats.ruleCount} rules deployed across ${stats.categoryCount} threat categories. Every one has an author field and a stable rule ID.`}
+              ? `${stats.ruleCount} 條規則已發布，分在 ${stats.categoryCount} 個威脅類別。每一條都有 author 欄位和固定的規則編號。`
+              : `${stats.ruleCount} rules published across ${stats.categoryCount} threat categories. Each has an author field and a stable rule ID.`}
+          </p>
+          <p className="text-[13px] text-stone leading-[1.7] mt-3 max-w-[720px]">
+            {zh
+              ? "利益揭露：維護者創辦並控制 PANGUARD AI, INC.，這家公司販售以 ATR 為基礎的 agent 資安產品。"
+              : "Interests: the maintainer founded and controls PANGUARD AI, INC., which sells AI agent security products built on ATR."}
           </p>
         </Reveal>
       </section>
     </div>
+    </Phrased>
   );
 }

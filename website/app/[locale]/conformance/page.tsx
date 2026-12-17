@@ -4,11 +4,40 @@
  */
 import Link from "next/link";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { locales, type Locale, t } from "@/lib/i18n";
 import { getSpecMeta } from "@/lib/spec-meta";
 import { DocumentStatus } from "@/components/spec/DocumentStatus";
 import { RFC2119 } from "@/components/spec/RFC2119";
 import { NormativeBadge } from "@/components/spec/Badges";
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+import { loadSiteStats } from "@/lib/stats";
+import Phrased from "@/components/Phrased";
+import { Sign } from "@/components/Sign";
+
+const REPO = "https://github.com/Agent-Threat-Rule/agent-threat-rules";
+const REPO_ROOT = join(process.cwd(), "..");
+
+/** Number of sub-directories under a repo path (one per rule or case); 0 when missing. */
+function countDirs(...parts: string[]): number {
+  try {
+    return readdirSync(join(REPO_ROOT, ...parts), { withFileTypes: true }).filter((d) => d.isDirectory()).length;
+  } catch {
+    return 0;
+  }
+}
+
+/** Fixture counts read from disk at build time, so the page never types them in. */
+function loadSuiteCounts() {
+  const tpRules = countDirs("conformance", "v1.0", "fixtures", "tp");
+  const tnRules = countDirs("conformance", "v1.0", "fixtures", "tn");
+  return {
+    suiteRules: Math.max(tpRules, tnRules),
+    edgeCases: countDirs("conformance", "v1.0", "fixtures", "edge"),
+    proposedFixtures: countDirs("spec", "conformance", "baseline", "fixtures"),
+  };
+}
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -20,13 +49,15 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  return {
-    title: "Conformance — ATR",
+  return pageMetadata({
+    locale,
+    path: "/conformance",
+    title: "Conformance",
     description:
       locale === "zh"
-        ? "ATR 的三個符規等級 (L1 Engine / L2 Publisher / L3 Sub-range Authority) 的規範性定義,以及 L1 測試套件與自我認證程序。"
-        : "Normative definition of the three ATR conformance levels (L1 Engine / L2 Publisher / L3 Sub-range Authority), the L1 test suite, and the self-certification procedure.",
-  };
+        ? "ATR 三個符規等級（L1 Engine、L2 Publisher、L3 Sub-range Authority）的規範定義，加上 L1 測試套件和自我宣告程序。"
+        : "The normative definition of ATR's three conformance levels (L1 Engine, L2 Publisher, L3 Sub-range Authority), plus the L1 test suite and the self-declaration procedure.",
+  });
 }
 
 const ADOPTERS_URL =
@@ -42,23 +73,26 @@ export default async function ConformancePage({
   const meta = getSpecMeta();
   const prefix = `/${locale}`;
   const zh = locale === "zh";
+  const suite = loadSuiteCounts();
+  const ruleCount = loadSiteStats().ruleCount;
 
   return (
+    <Phrased>
     <main
       id="main-content"
-      className="spec-document w-full max-w-7xl mx-auto px-5 md:px-8 pt-24 md:pt-28 pb-24"
+      className="spec-document w-full px-6 md:px-14 pt-24 md:pt-28 pb-24"
       lang={zh ? "zh-Hant" : "en"}
     >
       {/* Header */}
       <header className="mb-8 md:mb-10 max-w-3xl">
         <p
-          className="text-xs uppercase tracking-[0.18em] text-stone mb-3"
+          className="text-[13px] text-stone mb-3"
           style={{ fontFamily: "var(--font-data)" }}
         >
-          {zh ? "符規 — Conformance" : "Conformance"}
+          {zh ? "符規" : "Conformance"}
         </p>
         <h1
-          className="text-3xl md:text-5xl font-bold text-navy-ink mb-4 leading-[1.1]"
+          className="text-[32px] md:text-[48px] font-bold text-navy-ink mb-4 leading-[1.1]"
           style={{
             fontFamily: "var(--font-display)",
             letterSpacing: "-0.02em",
@@ -67,10 +101,12 @@ export default async function ConformancePage({
           {t(locale, "conformance.title")}
         </h1>
         <p
-          className="text-base md:text-xl text-graphite leading-snug mb-6"
+          className="text-base md:text-[18px] text-graphite leading-[1.7] mb-6"
           style={{ fontFamily: "var(--font-body)", maxWidth: "42em" }}
         >
-          {t(locale, "conformance.subtitle")}
+          {zh
+            ? "在台北寫的規則，要能原封不動跑在西雅圖的引擎上，靠的就是符規。一個系統要做到哪些事才能說自己實作了 ATR，三個等級各自寫清楚。測試 fixture 都在 repo 裡，誰都能拿去跑。"
+            : "A rule written in Taipei should run unchanged on an engine in Seattle. Conformance is what makes that true. Three levels spell out what a system has to do before it can say it implements ATR. The test fixtures are in the repository for anyone to run."}
         </p>
         <DocumentStatus locale={locale} />
       </header>
@@ -81,7 +117,7 @@ export default async function ConformancePage({
         <aside aria-label="Table of contents" className="lg:order-first">
           <nav className="spec-toc" aria-label={t(locale, "spec.toc_aria")}>
             <p
-              className="text-xs font-semibold uppercase tracking-wider text-stone mb-3"
+              className="text-[13px] text-stone mb-3"
               style={{ fontFamily: "var(--font-body)" }}
             >
               {t(locale, "spec.toc")}
@@ -120,17 +156,17 @@ export default async function ConformancePage({
             </ol>
             <hr className="my-5 border-fog" />
             <p
-              className="text-xs uppercase tracking-wider text-stone mb-2"
+              className="text-[13px] text-stone mb-2"
               style={{ fontFamily: "var(--font-body)" }}
             >
-              {zh ? "完整規格" : "Full Specification"}
+              {zh ? "完整規格" : "Full specification"}
             </p>
             <Link
               href={`${prefix}/spec`}
               className="text-sm text-navy underline decoration-navy/30 hover:decoration-navy"
               style={{ fontFamily: "var(--font-body)" }}
             >
-              {t(locale, "spec.read_full")} →
+              {t(locale, "spec.read_full")}<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
             </Link>
           </nav>
         </aside>
@@ -170,11 +206,15 @@ export default async function ConformancePage({
               </a>
               {t(locale, "conformance.l3.title")} <NormativeBadge />
             </h2>
-            <p>{t(locale, "conformance.l3.body")}</p>
+            <p>
+              {zh
+                ? "L3 是子範圍管理單位，也就是用自己的主權前綴發規則的國家或組織，例如 ATR-TW-2026-NNNNN。授權照 /charter §5 的程序給。"
+                : "An L3 sub-range authority is a national or organizational body that issues rules under a sovereign prefix, such as ATR-TW-2026-NNNNN. Authority is granted through the procedure in /charter §5."}
+            </p>
             <p className="text-sm text-stone mt-3" style={{ maxWidth: "42em" }}>
               {zh
-                ? "TSC 尚未就任。授權之核發於 TSC 就任後生效;在此之前,由首席維護者 (BDFL) 行使此角色。"
-                : "The TSC is not yet seated. Authority is granted once the TSC is seated; until then the lead maintainer (BDFL) acts in this role."}
+                ? "L3 授權和 §5 的查核，現在由首席維護者 Adam Lin 負責。技術指導委員會（TSC）的外部席次就任之後，這兩件事交給 TSC。"
+                : "Adam Lin, the lead maintainer, currently decides L3 authority and does the check in §5. Once an external seat on the Technical Steering Committee is taken up, both tasks move to the committee."}
             </p>
           </section>
 
@@ -190,23 +230,56 @@ export default async function ConformancePage({
               </a>
               {t(locale, "conformance.testsuite.h")}
             </h2>
-            <p>{t(locale, "conformance.testsuite.body")}</p>
+            <p>
+              {zh ? (
+                <>
+                  符規測試用{" "}
+                  <a href={`${REPO}/tree/main/conformance/v1.0`} target="_blank" rel="noopener noreferrer" className="text-navy underline">
+                    conformance/v1.0/<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
+                  </a>
+                  。裡面有 {suite.suiteRules} 條規則的 true positive 和 true negative fixture，另外有 {suite.edgeCases} 個邊界案例。參考引擎跑這套測試的結果，一項一項列在它的 README。
+                </>
+              ) : (
+                <>
+                  The conformance suite is{" "}
+                  <a href={`${REPO}/tree/main/conformance/v1.0`} target="_blank" rel="noopener noreferrer" className="text-navy underline">
+                    conformance/v1.0/<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
+                  </a>
+                  . It has true-positive and true-negative fixtures for {suite.suiteRules} rules, plus {suite.edgeCases} edge cases. Its README lists the reference engine&apos;s result on each fixture.
+                </>
+              )}
+            </p>
             <pre>
-              <code>{`spec/
-└── conformance/
-    ├── L1/
-    │   ├── 001-basic-match.yaml
-    │   ├── 002-scan-target-mismatch.yaml
-    │   ├── 003-status-draft-skip.yaml
-    │   └── …
-    ├── L2/
-    │   └── …
-    └── README.md`}</code>
+              <code>{`conformance/v1.0/
+├── fixtures/
+│   ├── tp/<rule_id>/input.yaml + expect.json
+│   ├── tn/<rule_id>/input.yaml + expect.json
+│   └── edge/<case_id>/input.yaml + expect.json
+├── runner/run-conformance.ts
+├── README.md
+└── SUITE.md
+
+spec/conformance/        (${zh ? "未批准" : "not ratified"})
+├── baseline/
+├── README.md
+└── SIGNING.md`}</code>
             </pre>
             <p className="text-sm text-stone mt-4" style={{ maxWidth: "42em" }}>
-              {zh
-                ? "每個 fixture 為一份 YAML 檔,內含目標規則、輸入 event、與預期評估結果三段。Engine 實作者於本地 clone repo、跑測試套件、產出 pass/fail 報告。"
-                : "Each fixture is a YAML file with three blocks: the target rule, the input event, and the expected evaluation outcome. Engine implementers clone the repo, run the test suite locally, and produce a pass/fail report."}
+              {zh ? (
+                <>
+                  <a href={`${REPO}/tree/main/spec/conformance`} target="_blank" rel="noopener noreferrer" className="text-navy underline">
+                    spec/conformance/<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
+                  </a>{" "}
+                  是還在提案階段的語料庫。
+                </>
+              ) : (
+                <>
+                  <a href={`${REPO}/tree/main/spec/conformance`} target="_blank" rel="noopener noreferrer" className="text-navy underline">
+                    spec/conformance/<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
+                  </a>{" "}
+                  is a proposed corpus.
+                </>
+              )}
             </p>
           </section>
 
@@ -218,15 +291,19 @@ export default async function ConformancePage({
               </a>
               {t(locale, "conformance.self.h")}
             </h2>
-            <p>{t(locale, "conformance.self.body")}</p>
-            <p className="text-sm text-stone mt-3" style={{ maxWidth: "42em" }}>
+            <p>
               {zh
-                ? "TSC 尚未就任。上述驗證職責於 TSC 就任後由 TSC 行使;在此之前,由首席維護者 (BDFL) 行使此角色。"
-                : "The TSC is not yet seated. This verification role is exercised by the TSC once it is seated; until then the lead maintainer (BDFL) acts in this role."}
+                ? "要自我宣告，先在本機跑測試套件，再對 ADOPTERS.md 開一個 pull request，附上整合資訊。每一份自我宣告，誰都可以拿你發布的版本重跑一次測試來查。"
+                : "To self-declare, run the test suite locally, then open a pull request against ADOPTERS.md with your integration details. Any self-declaration can be checked at any time by re-running the suite against a published artifact."}
+            </p>
+            <p className="text-sm text-stone mt-3" style={{ maxWidth: "42em" }}>
+              {zh ? "這項查核由誰負責，見 " : "For who does this check, see "}
+              <a href="#l3" className="text-blue hover:underline">§3</a>
+              {zh ? "。" : "."}
             </p>
             <p>
               {zh
-                ? "通過測試套件後,實作者於 "
+                ? "通過測試套件之後，實作者到 "
                 : "After passing the test suite, implementers open a pull request against "}
               <a
                 href={ADOPTERS_URL}
@@ -234,13 +311,13 @@ export default async function ConformancePage({
                 rel="noopener noreferrer"
                 className="text-navy underline"
               >
-                ADOPTERS.md ↗
+                ADOPTERS.md<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
               </a>
               {zh
-                ? " 開立 pull request,內容包含組織名稱、規格版本、整合日期 (ISO 8601)、可驗證之公開證據連結、自我宣告之符規等級。維護者以七日內完成 schema 驗證並合併為目標。完整流程與已合併之實作者見 "
-                : ", including organization name, spec version, integration date (ISO 8601), a verifiable public evidence link, and a self-declared conformance level. Maintainers aim to validate and merge within seven days. The full procedure and the list of merged implementers live at "}
-              <Link href={`${prefix}/implementers`} className="text-navy underline">
-                /implementers
+                ? " 開一個 pull request，寫上組織名稱、規格版本、整合日期（ISO 8601）、一個查得到的公開證據連結，以及自己宣告的符規等級。維護者的目標是七天內做完 schema 驗證並合併。登記過的都列在 "
+                : ". The entry gives the organization name, the spec version, the integration date (ISO 8601), a public evidence link anyone can verify, and the conformance level they claim. Maintainers aim to validate and merge within seven days. Entries are listed at "}
+              <Link href={`${prefix}/ecosystem`} className="text-navy underline">
+                /ecosystem
               </Link>
               {zh ? "。" : "."}
             </p>
@@ -271,5 +348,6 @@ export default async function ConformancePage({
         </div>
       </div>
     </main>
+    </Phrased>
   );
 }

@@ -152,9 +152,28 @@ follow: `mcp_exchange` rules also run on `tool_call` events; `llm_io` rules also
 run on tool responses, because a poisoned tool/RAG output is the primary
 indirect-injection channel and the payload never appears in a direct
 `llm_input`; and `method: trace` rules run whenever the event actually carries a
-trace. An `mcp_exchange` event has no source type and admits every rule. When
-`scanContext` is `skill` the source-type filter is skipped entirely and all
-rules fire.
+trace. An `mcp_exchange` event has no source type and admits every rule, with
+one exception: on an engine constructed with `toolDefinitions: true`
+(reference-engine scan-context behaviour, off by default; only `atr scan` sets
+it, and only for a `tools/list` document), each event is a tool definition, and
+a rule
+whose `agent_source.type` is `tool_call` runs only if one of its conditions
+reads `tool_description`, or if it is listed in `TOOL_IDENTITY_RULES`
+(`src/tool-definition-scope.ts`, one entry per rule with the reason). The
+criterion is rule-level: one condition reading `tool_description` admits the
+whole rule, so all of ATR-2026-00441's conditions run on a definition, its
+`tool_args` and `tool_name` ones included. The gate sits in `evaluates()`, next
+to the status and lane checks (§3.4), and `getToolDefinitionScope()` reports how
+many rules it left out; `atr scan --json` prints that count, so a rule that did
+not run is not read as a clean result. A definition defines a tool and calls
+none: on 710 benign definitions from 45 MCP servers, rules written to judge a
+call (its name and arguments) were behind 54 of the 58 hunt-lane flags
+(`data/measurements/mcp-tools-list-benign/`). ATR-SPEC-v1
+§5.1 maps an `mcp_exchange` event to `mcp_exchange` rules only; the reference
+engine admits every rule on it, and this scope narrows that for tool
+definitions, as §5.2's scan-target filtering does for SKILL.md and runtime
+scans. When `scanContext` is `skill` the source-type filter is skipped entirely
+and all rules fire.
 
 Three call shapes:
 
@@ -379,7 +398,7 @@ that motivated it. They are worth reading; this table is only an index.
 | `rule-quality.yml` | validates + tests only the rules the PR changed, posts a report comment, benchmark regression gate | a changed rule that fails its own `test_cases` or regresses the benchmark |
 | `maturity-fp-gate.yml` | `gate-promotion-fp.ts --base origin/<base>` | promoting a rule to stable when it false-positives on the benign corpora. A time-based promoter can otherwise promote a rule never scanned against benign data. |
 | `corpus-visibility.yml` | `gate-corpus-visibility.ts --verify-blind` / `--strict-claims` | a "0 FP" claim from a corpus that contains none of the shapes the rule needs. Five rules passed the FP gate at 0 and then fired on 20–57% of hand-written benign samples. |
-| `re2-portability.yml` | `audit-re2-portability.ts --verify-re2` then `gate-re2-portability.ts --require-oracle` | **new** RE2 incompatibility. A ratchet against a baseline, not a hard gate — the existing backlog drains on its own schedule. Full-corpus, not PR-diff, because the CVE collector commits straight to main. |
+| `re2-portability.yml` | `audit-re2-portability.ts --verify-re2` then `gate-re2-portability.ts --require-oracle` | **new** RE2 incompatibility. A ratchet against a baseline, not a hard gate — the existing backlog drains on its own schedule. Full-corpus, not PR-diff, because a push straight to main by an actor on the ruleset's bypass list opens no PR. |
 | `redos-gate.yml` | `python3 scripts/gate-redos.py --rules rules` | catastrophic backtracking. Structurally invisible to the latency gate: a ReDoS pattern is cheap on the corpus and explodes only on input shaped like its own grammar. One enforce-lane rule took over four minutes on 129 bytes. |
 | `rule-latency.yml` | `gate-rule-latency.ts` against an anchor cohort | a rule that is expensive on ordinary text. Uses relative cost against a named cohort, because an absolute millisecond budget measured the CI runner, not the rules. |
 | `rule-status-gate.yml` | `gate-rule-status.ts` | new rules carrying `status: draft`, i.e. shipping inert (§3.4). Ratchet with recorded exceptions. |

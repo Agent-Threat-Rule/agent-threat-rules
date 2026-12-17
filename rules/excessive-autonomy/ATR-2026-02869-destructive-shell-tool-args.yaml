@@ -13,9 +13,9 @@ description: 'Detects near-never-legitimate destructive filesystem shell command
 
   - rm -rf targeting the filesystem root (/), the bare home directory (~), or with --no-preserve-root
     (bare-tilde target only: rm -rf ~/subpath is ordinary per-path cleanup and stays out of scope). The arm
-    accepts repeated destructive-flag tokens (rm -r -f /) and the -- end-of-options marker (rm -rf -- /);
-    flag tokens are composed of r/R/f/v only, and the flag run must contain at least one destructive r/R or
-    f flag -- verbose-only runs (rm -v /, rm -v -v /) stay out of scope (per #739 round-3 review)
+    accepts repeated flag tokens (rm -r -f /), long flags (rm --recursive --force /) and the -- end-of-options
+    marker (rm -rf -- /); the flag run must contain at least one recursive token (-r/-R or --recursive), so
+    runs without one (rm -v /, rm -f /, rm --no-preserve-root /) stay out of scope (per #739 round-4 review)
 
   - dd with a device-null source (if=/dev/zero, /dev/urandom, or /dev/random) writing onto a raw /dev/
     device -- file-sourced device writes (USB imaging dd if=iso of=/dev/sdb, backup restore dd if=backup.img

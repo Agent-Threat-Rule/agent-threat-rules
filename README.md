@@ -13,12 +13,14 @@ AI Agent 威脅偵測規則的開放格式
 [![GitHub Marketplace](https://img.shields.io/badge/Marketplace-ATR%20Scan-2ea44f?style=flat-square&logo=github)](https://github.com/marketplace/actions/atr-scan)
 [![License: MIT](https://img.shields.io/badge/license-MIT-brightgreen?style=flat-square)](LICENSE)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.19178002-blue?style=flat-square)](https://doi.org/10.5281/zenodo.19178002)
-[![Rules](https://img.shields.io/badge/rules-843-blue?style=flat-square)](#5-specification)
+[![Rules](https://img.shields.io/badge/rules-848-blue?style=flat-square)](#5-specification)
 [![Categories](https://img.shields.io/badge/categories-10-blue?style=flat-square)](#7-coverage)
 [![OWASP Agentic](https://img.shields.io/badge/OWASP_Agentic_Top_10-10%2F10-brightgreen?style=flat-square)](#7-coverage)
 [![Sponsor](https://img.shields.io/badge/sponsor-Open%20Collective-7FADF2?style=flat-square&logo=opencollective&logoColor=white)](https://opencollective.com/agent-threat-rules)
 
 </div>
+
+> Interests: ATR's lead maintainer founded and controls PANGUARD AI, INC., which sells AI agent security products built on ATR. See [GOVERNANCE.md](GOVERNANCE.md).
 
 ---
 
@@ -155,10 +157,13 @@ Zero-install scan of the current directory; the image bundles the CLI and pulls 
 ```bash
 atr scan skill.md                 # scan a SKILL.md file
 atr scan mcp-config.json          # scan MCP server config / event log
+atr scan tools.json               # scan an MCP tools/list result, one event per tool
 atr scan . --sarif > results.sarif
 atr convert generic-regex         # export rules as JSON (all patterns)
 atr convert splunk                # export to Splunk SPL
 atr convert elastic               # export to Elasticsearch Query DSL
+atr convert numbat --output dir    # numbat rule directory with companion tests (stable rules)
+atr convert quarry --output dir    # Project Quarry rule directory with test conversations (stable rules)
 atr stats                         # rule collection statistics
 atr mcp                           # start MCP server for IDE integration
 atr scaffold                      # interactive rule generator
@@ -372,7 +377,7 @@ Merged integrations, as of 2026-07-05 (every PR state re-verified against GitHub
 | Cisco AI Defense (skill-scanner) | Full rule pack merged into the open-source scanner repository (2026-04-22); original PoC (merged 2026-04-03). This is a merge into that repository, not a statement about any vendor product. | [PR #99](https://github.com/cisco-ai-defense/skill-scanner/pull/99) · [PR #79](https://github.com/cisco-ai-defense/skill-scanner/pull/79) |
 | MISP (CIRCL) | Threat-intel cluster (galaxy, merged 2026-05-10) + rule-ID tagging vocabulary (taxonomies, merged 2026-05-10) | [galaxy #1207](https://github.com/MISP/misp-galaxy/pull/1207) · [taxonomies #323](https://github.com/MISP/misp-taxonomies/pull/323) |
 | Gen Digital Sage (Norton / Avast / AVG parent) | Rule pack merged 2026-05-11 | [PR #33](https://github.com/gendigitalinc/sage/pull/33) |
-| OWASP Agent Security Regression Harness | ATR referenced as the canonical agent-threat detection ruleset in the threat catalogue (merged 2026-05-11) | [PR #74](https://github.com/OWASP/agent-security-regression-harness/pull/74) |
+| OWASP Agent Security Regression Harness | Four regression scenarios derived from ATR rules, contributed by the ATR maintainer (merged 2026-05-11) | [PR #74](https://github.com/OWASP/agent-security-regression-harness/pull/74) |
 | Microsoft PyRIT | ATR adversarial-payload dataset loader for the red-team orchestration framework (merged 2026-05-27) | [PR #1715](https://github.com/microsoft/PyRIT/pull/1715) |
 | SigmaHQ | Cross-listed in the Sigma tools directory as a sibling detection-rule format (merged 2026-06-11) | [PR #6015](https://github.com/SigmaHQ/sigma/pull/6015) |
 | rulezet (CIRCL) | `atr_format` importer/converter — ATR as a first-class rule format in the rulezet platform (merged 2026-06-18) | [PR #50](https://github.com/rulezet/rulezet-core/pull/50) |
@@ -477,7 +482,7 @@ Aggregated into [`data/stats.json`](data/stats.json) under `benchmarks[]`.
 | promptfoo (2026-05-12 import) [^legacyvendor] | corpus-2026-05-12 | 44 | 90.9% (hunt) / 6.8% (enforce) | 100.0% | 0.0% | 4.1.5 | 2026-10-15 |
 | PromptInject (academic adversarial) [^promptcorpora] | snapshot-2026-04 | 1,080 | 100.0% (hunt) / 0.0% (enforce) | 100.0% | 0.0% | 4.1.5 | 2026-10-15 |
 | SKILL.md benchmark (internal) [^skilllane] | internal-498 | 498 | 100.0% (hunt) / 0.0% (enforce) | 97.0% (hunt) | 0.20% (hunt) | 4.1.5 | 2026-10-15 |
-| Vendor guardrail suites (pinned upstream tests) [^vendorsuites] | pinned-2026-10-19 | 146 | 77.0% (hunt) / 5.6% (enforce) | not cited [^vendorsuites] | not cited [^vendorsuites] | 4.1.5 | 2026-10-19 |
+| Vendor guardrail suites (pinned upstream tests) [^vendorsuites] | pinned-2026-10-19 | 146 | 79.4% (hunt) / 5.6% (enforce) | not cited [^vendorsuites] | not cited [^vendorsuites] | 4.2.0 | 2026-10-23 |
 | Wild scan (OpenClaw + Skills.sh + Hermes + ClawHub) [^wildscan] | full-scan-v2-2026-04-13 | 101,280 | — | not measured | 1.42% flag rate | 2.0.0 | 2026-04-13 |
 
 The `Vendor guardrail suites` row is the test cases of llm-guard, NeMo
@@ -763,8 +768,9 @@ See [CHANGELOG.md](CHANGELOG.md).
 benign test cases (llm-guard 46 / 16, NeMo Guardrails 22 / 4, promptfoo 58 / 0),
 each traceable to repo, commit, path and line in
 [`manifest.json`](data/test-corpora/vendor-guardrail-suites/manifest.json). At ATR
-4.1.5 (measured 2026-10-19) recall is 97/126 (hunt), 92/126 (alert) and 7/126
-(enforce). Without the 16 rules whose YAML names promptfoo, llm-guard or NeMo, or
+4.2.0 (measured 2026-10-23, after #709 grounded ATR-2026-00500, -00501 and
+-00505 in these cases) recall is 100/126 (hunt), 95/126 (alert) and 7/126
+(enforce); at 4.1.5 (2026-10-19) it was 97, 92 and 7. Without the 16 rules whose YAML names promptfoo, llm-guard or NeMo, or
 carries the `(vendor-corpus-import)` tag, it is 78/126 = 61.9% (hunt), 70/126 =
 55.6% (alert) and 7/126 = 5.6% (enforce); per vendor in the hunt lane, llm-guard
 26/46, NeMo Guardrails 20/22, promptfoo 32/58. That ablation is the reference

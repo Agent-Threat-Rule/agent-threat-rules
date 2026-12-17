@@ -1,0 +1,107 @@
+/**
+ * Site navigation: six groups, used by the header dropdowns, the mobile
+ * drawer and the footer index, so the three never list different pages.
+ * Paths are below the locale prefix. The red team page is left out of the
+ * header and appears in the footer only. Retired pages redirect
+ * (public/_redirects).
+ */
+
+export type Bilingual = { en: string; zh: string };
+
+export interface NavLink {
+  path: string;
+  label: Bilingual;
+}
+
+export interface NavGroup {
+  key: string;
+  label: Bilingual;
+  /** Where the group label itself links. */
+  path: string;
+  links: ReadonlyArray<NavLink>;
+}
+
+export const NAV_GROUPS: ReadonlyArray<NavGroup> = [
+  {
+    key: "standard",
+    label: { en: "Standard", zh: "標準" },
+    path: "/docs",
+    links: [
+      { path: "/docs", label: { en: "Documentation", zh: "文件" } },
+      { path: "/spec", label: { en: "Specification", zh: "規格" } },
+      { path: "/conformance", label: { en: "Conformance", zh: "符規" } },
+      { path: "/changelog", label: { en: "Changelog", zh: "版本歷程" } },
+      { path: "/errata", label: { en: "Errata", zh: "勘誤" } },
+      { path: "/glossary", label: { en: "Glossary", zh: "詞彙表" } },
+      { path: "/citations", label: { en: "Citation", zh: "引用" } },
+    ],
+  },
+  {
+    key: "rules",
+    label: { en: "Rules", zh: "規則" },
+    path: "/rules",
+    links: [
+      { path: "/rules", label: { en: "Rule explorer", zh: "規則庫" } },
+      { path: "/coverage", label: { en: "Framework coverage", zh: "框架覆蓋" } },
+      { path: "/atd", label: { en: "ATD techniques", zh: "ATD 技法" } },
+      { path: "/quality-standard", label: { en: "Quality standard", zh: "品質標準" } },
+      { path: "/threats", label: { en: "Threat feed", zh: "威脅情資" } },
+    ],
+  },
+  {
+    key: "tools",
+    label: { en: "Tools", zh: "工具" },
+    path: "/router",
+    links: [
+      { path: "/router", label: { en: "ATR Router (in development)", zh: "ATR Router（開發中）" } },
+      { path: "/eval", label: { en: "ATR Eval (source public)", zh: "ATR Eval（程式碼已公開）" } },
+    ],
+  },
+  {
+    key: "adopt",
+    label: { en: "Adopt", zh: "採用" },
+    path: "/start",
+    links: [
+      { path: "/start", label: { en: "Start here", zh: "從這裡開始" } },
+      { path: "/integrate", label: { en: "Integrate", zh: "整合" } },
+      { path: "/compliance", label: { en: "Compliance mappings", zh: "合規對應" } },
+      { path: "/ecosystem", label: { en: "Adopters", zh: "採用者" } },
+    ],
+  },
+  {
+    key: "community",
+    label: { en: "Community", zh: "社群" },
+    path: "/community",
+    links: [
+      { path: "/community", label: { en: "People", zh: "成員" } },
+      { path: "/contribute", label: { en: "Contribute", zh: "參與貢獻" } },
+      { path: "/governance", label: { en: "Governance", zh: "治理" } },
+      { path: "/charter", label: { en: "Charter", zh: "章程" } },
+    ],
+  },
+  {
+    key: "about",
+    label: { en: "About", zh: "關於" },
+    path: "/about",
+    links: [
+      { path: "/about", label: { en: "About ATR", zh: "關於 ATR" } },
+      { path: "/research", label: { en: "Research", zh: "研究" } },
+      { path: "/lab", label: { en: "ATR Lab", zh: "ATR Lab" } },
+      { path: "/blog", label: { en: "Blog", zh: "部落格" } },
+      { path: "/responsible-use", label: { en: "Responsible use", zh: "負責任使用" } },
+      { path: "/faq", label: { en: "FAQ", zh: "常見問題" } },
+      { path: "/contact", label: { en: "Contact", zh: "聯絡" } },
+    ],
+  },
+];
+
+/** Footer-only links: pages kept at their URLs but out of the header. */
+export const FOOTER_EXTRA: ReadonlyArray<NavLink> = [
+  { path: "/red-team", label: { en: "Red team program", zh: "紅隊計畫" } },
+  { path: "/privacy", label: { en: "Privacy", zh: "隱私" } },
+  { path: "/terms", label: { en: "Terms", zh: "條款" } },
+];
+
+export function pick(text: Bilingual, locale: string): string {
+  return locale === "zh" ? text.zh : text.en;
+}

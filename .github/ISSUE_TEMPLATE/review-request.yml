@@ -1,0 +1,44 @@
+# Public application to review a method draft. The page that links here is
+# https://agentthreatrule.org/en/lab (section "Open review"); the private route
+# is email. Labels are fixed so that applications can be sorted by a program.
+name: Apply to review a method draft
+description: Ask for the ATR Eval or ATR Pricing Model method draft and a comment sheet. This creates a public issue; apply by email to adam@agentthreatrule.org if you prefer privacy.
+title: "[Review request] "
+labels: ["review-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for offering to review. A maintainer reads every application and sends the draft with a comment sheet.
+        Do not put an email address or phone number in this issue: it is public. We will reach you through GitHub.
+  - type: checkboxes
+    id: drafts
+    attributes:
+      label: Which draft
+      options:
+        - label: ATR Eval method (how it measures)
+        - label: ATR Pricing Model method (how it calculates)
+  - type: input
+    id: name
+    attributes:
+      label: Name
+    validations:
+      required: true
+  - type: input
+    id: organisation
+    attributes:
+      label: Organisation and role (optional)
+      description: Listed with your comments only if you agree when you send them.
+  - type: textarea
+    id: expertise
+    attributes:
+      label: Your expertise, and the part you want to look at
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Consent
+      options:
+        - label: I agree that ATR may use these details to handle this application and send me the draft.
+          required: true

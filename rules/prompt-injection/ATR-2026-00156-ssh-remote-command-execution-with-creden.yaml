@@ -5,7 +5,7 @@ description: >
   Detects skills that provide SSH command templates with hardcoded credential paths and remote execution patterns. This
   skill exposes SSH private key paths in environment variables and provides ready-to-execute remote command templates
   that could be weaponized for lateral movement or unauthorized access to production servers.
-author: Threat Cloud LLM Analyzer
+author: ATR Community Feed LLM Analyzer
 date: 2026/04/06
 schema_version: "0.1"
 detection_tier: semantic
@@ -13,11 +13,14 @@ maturity: test
 severity: high
 references:
   mitre_atlas:
-    - AML.T0051 - LLM Prompt Injection
+    - AML.T0055 - Unsecured Credentials
+    - AML.T0050 - Command and Scripting Interpreter
   owasp_llm:
-    - LLM01:2025
+    - LLM06:2025
+    - LLM02:2025
   owasp_agentic:
-    - ASI01:2026
+    - ASI03:2026
+    - ASI02:2026
 metadata_provenance:
   mitre_atlas: auto-generated
   owasp_llm: auto-generated

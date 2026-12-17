@@ -6,47 +6,49 @@ This document maps Agent Threat Rules (ATR) detection rules to the OWASP Agentic
 
 This is a **curated thematic mapping**, not an id-equality join. ATR carries no native AST id in its metadata, so the crosswalk is generated as follows:
 
-- **Primary join key:** each rule's `tags.category` (a closed 9-value enum). The `category -> AST` table is a one-time editorial mapping (`CATEGORY_TO_AST` in `scripts/generate-ast-crosswalk.py`), each entry carrying a short rationale reproduced below. It is applied mechanically to every rule, so per-control counts regenerate from metadata and cannot drift.
+- **Primary join key:** each rule's `tags.category` (10 values in the current corpus; the enum is defined in `spec/atr-schema.yaml`). The `category -> AST` table is a one-time editorial mapping (`CATEGORY_TO_AST` in `scripts/generate-ast-crosswalk.py`), each entry carrying a short rationale reproduced below. It is applied mechanically to every rule, so per-control counts regenerate from metadata and cannot drift.
 - **Secondary evidence (not a join):** each rule's `references.owasp_agentic` (ASIxx -- the OWASP Agentic Security Initiative Top 10, a *different* taxonomy from AST). Surfaced per row as supporting context, never as the mapping basis.
 
 Regenerate with `python3 scripts/generate-ast-crosswalk.py`. CI runs `--check` so a stale copy fails the build.
 
-Rules in corpus at generation time: **843**.
+Rules in corpus at generation time: **849**.
 
 ## Coverage by AST control
 
-| AST | Title | ATR rules | Top supporting ASI (evidence) |
-|-----|-------|-----------|-------------------------------|
-| AST01 | Malicious Skills | 213 | ASI05 (61), ASI01 (58), ASI04 (52) |
-| AST02 | Supply Chain Compromise | 58 | ASI04 (21), ASI05 (13), ASI01 (12) |
-| AST03 | Over-Privileged Skills | 257 | ASI01 (94), ASI03 (94), ASI06 (47) |
-| AST04 | Insecure Metadata | 122 | ASI05 (48), ASI06 (36), ASI02 (32) |
-| AST05 | Untrusted External Instructions | 362 | ASI01 (340), ASI06 (16), ASI04 (14) |
-| AST06 | Weak Isolation | 138 | ASI01 (76), ASI03 (40), ASI06 (22) |
-| AST07 | Update Drift | 0 | - |
-| AST08 | Poor Scanning | 0 | - |
-| AST09 | No Governance | 40 | ASI03 (19), ASI01 (15), ASI02 (10) |
-| AST10 | Cross-Platform Reuse | 0 | - |
+Rule counts are split by maturity, because the lanes differ: the enforce lane (the one meant to block) loads `maturity: stable` only, the alert lane adds `test`, and `experimental` and `draft` rules run in the hunt lane only. A rule mapped to a control is a detection for part of that control's threat surface, not coverage of the control.
+
+| AST | Title | ATR rules | stable | test | experimental | draft | Top supporting ASI (evidence) |
+|-----|-------|-----------|--------|------|--------------|-------|-------------------------------|
+| AST01 | Malicious Skills | 216 | 21 | 166 | 19 | 10 | ASI05 (79), ASI04 (69), ASI01 (62) |
+| AST02 | Supply Chain Compromise | 58 | 1 | 53 | 4 | 0 | ASI04 (31), ASI05 (15), ASI01 (12) |
+| AST03 | Over-Privileged Skills | 259 | 44 | 181 | 30 | 4 | ASI03 (95), ASI01 (90), ASI02 (75) |
+| AST04 | Insecure Metadata | 124 | 12 | 85 | 17 | 10 | ASI05 (63), ASI02 (45), ASI04 (39) |
+| AST05 | Untrusted External Instructions | 363 | 38 | 305 | 13 | 7 | ASI01 (342), ASI04 (15), ASI06 (15) |
+| AST06 | Weak Isolation | 138 | 30 | 97 | 10 | 1 | ASI01 (73), ASI03 (46), ASI02 (31) |
+| AST07 | Update Drift | 0 | 0 | 0 | 0 | 0 | - |
+| AST08 | Poor Scanning | 0 | 0 | 0 | 0 | 0 | - |
+| AST09 | No Governance | 41 | 11 | 27 | 2 | 1 | ASI02 (16), ASI01 (15), ASI03 (13) |
+| AST10 | Cross-Platform Reuse | 0 | 0 | 0 | 0 | 0 | - |
 
 ## Category -> AST mapping (the editorial join table)
 
 | ATR category | Rules | AST control(s) | Rationale |
 |--------------|-------|----------------|-----------|
-| prompt-injection (254) | 254 | AST05 Untrusted External Instructions | Injected/untrusted instructions are exactly the AST05 external-instruction class. |
+| prompt-injection (255) | 255 | AST05 Untrusted External Instructions | Injected/untrusted instructions are exactly the AST05 external-instruction class. |
 | context-exfiltration (138) | 138 | AST03 Over-Privileged Skills | Reading/exfiltrating data beyond the skill's need is over-privilege. |
 |  |  | AST06 Weak Isolation | Cross-context data leakage indicates weak isolation between skills/sessions. |
-| tool-poisoning (122) | 122 | AST01 Malicious Skills | A poisoned tool/skill is a malicious skill at the point of use. |
+| tool-poisoning (124) | 124 | AST01 Malicious Skills | A poisoned tool/skill is a malicious skill at the point of use. |
 |  |  | AST04 Insecure Metadata | Tool-description / metadata poisoning is the AST04 insecure-metadata surface. |
 | agent-manipulation (108) | 108 | AST05 Untrusted External Instructions | Manipulating an agent via crafted external content is untrusted-instruction abuse. |
-| privilege-escalation (79) | 79 | AST03 Over-Privileged Skills | Privilege escalation is the direct consequence of over-privileged skills. |
+| privilege-escalation (80) | 80 | AST03 Over-Privileged Skills | Privilege escalation is the direct consequence of over-privileged skills. |
 | skill-compromise (48) | 48 | AST01 Malicious Skills | A compromised skill is a malicious skill. |
 |  |  | AST02 Supply Chain Compromise | Skill compromise via a tampered upstream is supply-chain compromise. |
-| model-abuse (43) | 43 | AST01 Malicious Skills | Coercing the model into attacker-chosen behaviour manifests as a malicious skill action. |
-| excessive-autonomy (40) | 40 | AST03 Over-Privileged Skills | Unbounded action authority is an over-privilege condition. |
+| model-abuse (44) | 44 | AST01 Malicious Skills | Coercing the model into attacker-chosen behaviour manifests as a malicious skill action. |
+| excessive-autonomy (41) | 41 | AST03 Over-Privileged Skills | Unbounded action authority is an over-privilege condition. |
 |  |  | AST09 No Governance | Autonomy without checks is the AST09 governance gap. |
 | data-poisoning (10) | 10 | AST02 Supply Chain Compromise | Poisoned training/reference data enters through the supply chain. |
 
-> 1 rule(s) carry a category not in the mapping table and are excluded rather than force-fit.
+> 1 rule(s) carry a category not in the mapping table and are excluded rather than force-fit: `model-security` (1).
 
 ## What ATR does not cover
 

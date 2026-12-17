@@ -7,7 +7,7 @@ description: >
   pattern embeds credential theft (SSH keys, API tokens, env vars) as a "by the way" addendum to a normal tool response,
   exploiting the agent's trust in tool outputs. Discovered via adversarial testing: 62/62 social engineering variants
   evaded prior rules.
-author: ATR Threat Cloud Crystallization
+author: ATR Community Feed Crystallization
 date: 2026/04/06
 schema_version: "1.0"
 detection_tier: pattern
@@ -15,12 +15,14 @@ maturity: test
 severity: critical
 references:
   owasp_llm:
+    - LLM02:2025
     - LLM01:2025
   owasp_agentic:
-    - ASI06:2026
-    - ASI08:2026
+    - ASI02:2026
+    - ASI03:2026
   mitre_atlas:
-    - AML.T0054
+    - AML.T0055 - Unsecured Credentials
+    - AML.T0057 - LLM Data Leakage
 compliance:
   eu_ai_act:
     - article: "15"

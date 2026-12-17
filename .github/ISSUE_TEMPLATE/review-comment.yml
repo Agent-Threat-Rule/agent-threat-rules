@@ -1,0 +1,61 @@
+# One comment on a method draft, in the four columns of the comment sheet.
+# Every comment gets a written answer (accepted, partly accepted or not
+# accepted, with the reason), published with the next version of the draft.
+# The fields are fixed so that comments can be collected by a program.
+name: Comment on a method draft
+description: One comment per issue, for reviewers who hold the ATR Eval or ATR Pricing Model draft. This creates a public issue; send the comment sheet by email if you prefer privacy.
+title: "[Review comment] "
+labels: ["review-comment"]
+body:
+  - type: dropdown
+    id: draft
+    attributes:
+      label: Draft
+      options:
+        - ATR Eval method
+        - ATR Pricing Model method
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Draft version or date
+      description: As printed on the draft you were sent.
+    validations:
+      required: true
+  - type: input
+    id: section
+    attributes:
+      label: Section
+      description: The section number or heading the comment is about.
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options:
+        - Editorial
+        - Technical
+        - General
+    validations:
+      required: true
+  - type: textarea
+    id: comment
+    attributes:
+      label: Comment and reason
+      description: What is wrong or unclear, and why it matters. Do not paste text from the draft beyond a short quotation.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Proposed change
+      description: What you would write or do instead.
+  - type: checkboxes
+    id: listing
+    attributes:
+      label: Listing
+      options:
+        - label: You may list my name with this comment when comments and answers are published.
+        - label: You may list my organisation as well.
