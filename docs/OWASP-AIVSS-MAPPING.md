@@ -1,7 +1,7 @@
 # ATR -> OWASP AIVSS (AI Vulnerability Scoring System) Mapping
 
 Last updated: 2026-07-12
-ATR corpus today: 848 rules (kept in step with `data/stats.json`)
+ATR corpus today: 849 rules (kept in step with `data/stats.json`)
 Mapping snapshot: last re-stamped at v3.5.8, a 747-rule corpus, on 2026-07-12. Rule counts in the table are category sizes at v3.5.0, a 652-rule corpus.
 OWASP framework: AIVSS v0.8 (March 2026) — OWASP Agentic AI Core Security Risks
 
