@@ -42,7 +42,7 @@ Output:
 ATR Scan Results
 ------------------------------------------------------------
   Events scanned:  1
-  Rules loaded:    848
+  Rules loaded:    849
   Threats found:   1
 ------------------------------------------------------------
 

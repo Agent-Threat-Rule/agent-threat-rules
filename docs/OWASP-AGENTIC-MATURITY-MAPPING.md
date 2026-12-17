@@ -5,7 +5,7 @@ Status: Draft alignment note for the OWASP Agentic adoption maturity model
 Date: 2026-06-14
 Editor: Adam Lin (林冠辛) <adam@agentthreatrule.org>
 Mapped corpus: Agent Threat Rules v3.5.8, a 747-rule corpus in 10 categories (2026-07-12)
-Corpus today: 848 rules (kept in step with `data/stats.json`)
+Corpus today: 849 rules (kept in step with `data/stats.json`)
 Reference: "State of Agentic AI Security and Governance" (v2.01), OWASP GenAI Security Project, June 2026 — https://genai.owasp.org/resource/state-of-agentic-ai-security-and-governance/
 
 ---
