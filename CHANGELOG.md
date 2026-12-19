@@ -6,6 +6,17 @@ All notable changes to ATR will be documented in this file.
 
 ### Fixed
 
+- **ATR-2026-02869 now catches three `rm -rf` target spellings it missed**
+  (rule_version 5, follow-up to #739). A quoted target (`rm -rf "/"`,
+  `rm -rf '~'`), a target followed directly by a shell separator
+  (`rm -rf /; ...`), and a bare `$HOME` or `${HOME}` target now fire. `$HOME`
+  has the same scope as bare `~`: `rm -rf "$HOME/.cache"` and
+  `rm -rf ${HOME}/build` stay out of scope. A target closed by the quote of a
+  wrapping `sh -c '...'` is still not matched, because accepting that also
+  matches security documentation in the benign corpus; it is recorded as an
+  evasion test. 5 true positives and 5 true negatives are added, and the
+  benign FP evidence is re-measured, adding the records for ATR-2026-02869
+  and ATR-2026-02872 (0 benign hits each), which were missing.
 - **ATR-2026-00030 and ATR-2026-00702 no longer fire on the benign
   "never …" tool-description guidance reported in #866.** Both rules are stable
   with `block_input`, so the fix keeps their detections rather than removing the

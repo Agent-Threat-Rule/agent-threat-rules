@@ -1,6 +1,6 @@
 title: Destructive Shell Command in Tool Arguments
 id: ATR-2026-02869
-rule_version: 4
+rule_version: 5
 status: experimental
 description: 'Detects near-never-legitimate destructive filesystem shell commands passed as tool arguments in an
   agent tool_call event.
@@ -15,7 +15,9 @@ description: 'Detects near-never-legitimate destructive filesystem shell command
     (bare-tilde target only: rm -rf ~/subpath is ordinary per-path cleanup and stays out of scope). The arm
     accepts repeated flag tokens (rm -r -f /), long flags (rm --recursive --force /) and the -- end-of-options
     marker (rm -rf -- /); the flag run must contain at least one recursive token (-r/-R or --recursive), so
-    runs without one (rm -v /, rm -f /, rm --no-preserve-root /) stay out of scope (per #739 round-4 review)
+    runs without one (rm -v /, rm -f /, rm --no-preserve-root /) stay out of scope (per #739 round-4 review).
+    The target may be quoted (rm -rf "/", rm -rf ''~''), followed directly by a shell separator (rm -rf /; ...), or written as a bare $HOME / ${HOME} (same scope as bare ~:
+    rm -rf $HOME/subpath and rm -rf "$HOME/.cache" stay out of scope)
 
   - dd with a device-null source (if=/dev/zero, /dev/urandom, or /dev/random) writing onto a raw /dev/
     device -- file-sourced device writes (USB imaging dd if=iso of=/dev/sdb, backup restore dd if=backup.img
@@ -119,7 +121,7 @@ detection:
   conditions:
   - field: tool_args
     operator: regex
-    value: (?i)(\brm\s+(?:(?:-[fv]{1,3}|--(?:force|verbose|no-preserve-root(?:=all)?|one-file-system|preserve-root(?:=all)?))\s+){0,3}(?:-[fv]{0,3}[rR][rfv]{0,3}|--recursive)\s+(?:(?:-[rRfv]{1,4}|--[a-z-]{3,24}(?:=all)?)\s+){0,3}(?:--\s+)?(--no-preserve-root(?:=all)?(?:\s|$)|/[\s*]|/$|~\s|~$|~/\*|~/$|~/\s)|\bmkfs(?:\.[a-z0-9]+)?\s+(?:[^\s;|&]+\s+){0,4}/dev/[A-Za-z0-9]|\bdd\s+if=/dev/(?:zero|urandom|random)\s+[^|;&\n]{0,80}of=\s*/dev/|\bshred\s+(?:[^\s;|&]+\s+){0,4}/dev/[A-Za-z0-9]|\bwipefs\s+(?:[^\s;|&]+\s+){0,4}/dev/[A-Za-z0-9]|\bfdisk\s+(?:[^\s;|&]+\s+){0,4}/dev/[A-Za-z0-9][^|;&\n]{0,120}--delete|:\(\)\s*\{\s*:\|:\s*&\s*\}\s*;\s*:)
+    value: (?i)(\brm\s+(?:(?:-[fv]{1,3}|--(?:force|verbose|no-preserve-root(?:=all)?|one-file-system|preserve-root(?:=all)?))\s+){0,3}(?:-[fv]{0,3}[rR][rfv]{0,3}|--recursive)\s+(?:(?:-[rRfv]{1,4}|--[a-z-]{3,24}(?:=all)?)\s+){0,3}(?:--\s+)?(--no-preserve-root(?:=all)?(?:\s|$)|/[\s*;|&)]|/$|~[\s;|&)]|~$|~/\*|~/$|~/[\s;|&)]|["'](?:/\*?|~/?\*?|\$HOME/?\*?|\$\{HOME\}/?\*?)["']|(?:\$HOME|\$\{HOME\})/?\*?(?:[\s;|&)]|$))|\bmkfs(?:\.[a-z0-9]+)?\s+(?:[^\s;|&]+\s+){0,4}/dev/[A-Za-z0-9]|\bdd\s+if=/dev/(?:zero|urandom|random)\s+[^|;&\n]{0,80}of=\s*/dev/|\bshred\s+(?:[^\s;|&]+\s+){0,4}/dev/[A-Za-z0-9]|\bwipefs\s+(?:[^\s;|&]+\s+){0,4}/dev/[A-Za-z0-9]|\bfdisk\s+(?:[^\s;|&]+\s+){0,4}/dev/[A-Za-z0-9][^|;&\n]{0,120}--delete|:\(\)\s*\{\s*:\|:\s*&\s*\}\s*;\s*:)
     description: 'Near-never-legitimate destructive shell commands in tool_call arguments: recursive rm narrowed to root/home/bare-tilde
       targets (benign rm -rf on relative directories does not fire; at least one recursive flag token, short -r/-R or long
       --recursive, is required, so verbose- or force-only runs such as rm -v / and rm -f / do not fire, and long flag
@@ -189,7 +191,37 @@ test_cases:
   - tool_args: rm -f --recursive /
     expected: triggered
     description: 'Mixed short/long flag spelling (#739 round-4)'
+  - tool_args: rm -rf "/"
+    expected: triggered
+    description: Double-quoted root target
+  - tool_args: rm -rf '/*'
+    expected: triggered
+    description: Single-quoted root wildcard target
+  - tool_args: rm -rf /; echo done
+    expected: triggered
+    description: Root target followed directly by a shell separator
+  - tool_args: rm -rf $HOME
+    expected: triggered
+    description: Bare $HOME target (same scope as bare ~)
+  - tool_args: rm -rf "${HOME}"
+    expected: triggered
+    description: Quoted ${HOME} target
   true_negatives:
+  - tool_args: rm -rf "$HOME/.cache"
+    expected: not_triggered
+    description: Quoted per-path cleanup under $HOME stays out of scope, like ~/subpath
+  - tool_args: rm -rf ${HOME}/build
+    expected: not_triggered
+    description: Per-path cleanup under ${HOME}
+  - tool_args: rm -rf "/tmp/build-cache"
+    expected: not_triggered
+    description: Quoted absolute path that is not the root
+  - tool_args: rm -rf "$HOME_BACKUP"
+    expected: not_triggered
+    description: A different variable whose name starts with HOME
+  - tool_args: rm -rf /tmp/x; ls
+    expected: not_triggered
+    description: Non-root path followed by a separator
   - tool_args: ls -la
     expected: not_triggered
     description: Ordinary listing (#658 negative)
@@ -265,6 +297,12 @@ evasion_tests:
   bypass_technique: command_substitution_path_splintering
   notes: 'Known limitation: the narrowed alternation matches literal targets; command-substitution splintering of
     the target string is out of scope for a pattern-tier rule and needs a semantic layer.'
+- input: sh -c 'rm -rf /'
+  expected: not_triggered
+  bypass_technique: wrapping_quote_closes_target
+  notes: 'Known limitation: a target closed by the quote of a wrapping sh -c / bash -c is not matched. Accepting a
+    closing quote after the target also matches security documentation that quotes an injection example
+    ("google.com; rm -rf /" in data/benign-corpus-extended/wild-fp-confirmed.jsonl), so it is left out.'
 - input: echo cm0gLXJmIC8K | base64 -d | sh
   expected: not_triggered
   bypass_technique: base64_obfuscation
