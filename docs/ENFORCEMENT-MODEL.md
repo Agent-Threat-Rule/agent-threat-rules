@@ -388,9 +388,12 @@ square of a long run of one character: through the whole rule set on a busy
 machine, 20,000 characters of output took about 8 seconds and 40,000 about 34, and
 no timeout can cut that short, since a regular expression runs synchronously.
 
-`atr init` registers the guard on `PreToolUse` only. To scan tool output, add the
-same command under `PostToolUse` and `PostToolUseFailure` in the Claude Code
-settings.
+`atr init` registers the guard on `UserPromptSubmit`, `PreToolUse`,
+`PostToolUse` and `PostToolUseFailure`. Only the `PreToolUse` entry runs the
+pattern rules; the other three are written with `--facts-only` and keep session
+facts for flow rules (spec/atr-flow-v0.1.md §10). To have the pattern rules scan
+tool output too, run `atr init --scan-all-events`, or remove `--facts-only` from
+those entries.
 
 ## 3. Three decision channels, and who reads which
 

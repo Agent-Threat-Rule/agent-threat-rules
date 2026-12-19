@@ -29,6 +29,78 @@ export { evaluateSemanticRule } from './semantic-evaluator.js';
 export { createOpenAICompatibleJudge } from './judges/openai-compatible.js';
 export type { OpenAICompatibleJudgeConfig } from './judges/openai-compatible.js';
 
+// ── Action Layer: event facts, session facts, flow rules (spec/atr-flow-v0.1.md) ──
+// A host feeds events (user prompts, tool calls, tool responses) to
+// engine.evaluateWithVerdict() or engine.evaluateFlowWithStore() with a
+// SessionFactStore in ATREngineConfig.flow, and reads the flow decision back.
+export {
+  InMemorySessionFactStore,
+  FileSessionFactStore,
+  FactStoreError,
+  FileDecisionLog,
+  InMemoryDecisionLog,
+  correlationKeyHash,
+  eventIdHash,
+  correlationKeyOf,
+  resolveSessionDir,
+  resolveDecisionLogPath,
+  deriveEventFacts,
+  emptyFacts,
+  applyEvent,
+  evaluateFlowRule,
+  evaluateFlowRules,
+  evaluateFlowPredicates,
+  explainFlow,
+  namedRecordOf,
+  runFlow,
+  declaredDecision,
+  validateFlowRule,
+  extractDestinations,
+  extractUserDestinations,
+  namedByUser,
+  effectsOf,
+  targetsOf,
+  sensitiveReadsOf,
+  persistenceWritesOf,
+  guardDisablingOf,
+  classifyTool,
+  canonicalHost,
+  canonicalEmail,
+  registrableDomain,
+  SESSION_DIR_ENV_VAR,
+  STATE_DIR_ENV_VAR,
+  DECISION_LOG_ENV_VAR,
+} from './flow/index.js';
+export type {
+  SessionFactStore,
+  FactReducer,
+  FileSessionFactStoreOptions,
+  DecisionLog,
+  DecisionLogRecord,
+  DecisionRecord,
+  OutcomeRecord,
+  FlowEvaluation,
+  FlowRuntimeConfig,
+  FlowStatus,
+  FlowRuleResult,
+  FlowExplanation,
+  FlowRuleExplanation,
+  FlowPredicateResult,
+  NamedRecordState,
+  FactContext,
+  SessionFacts,
+  EventFacts,
+  Destination,
+  UserDestinations,
+  TaintMark,
+  SensitiveClass,
+  EffectClass,
+  DestinationKind,
+  ToolEffects,
+  PersistenceClass,
+  ToolClass,
+} from './flow/index.js';
+
 // ── Tier 0: Invariant Enforcement (hard boundaries) ──────────────
 export { InvariantChecker } from './tier0-invariant.js';
 export type { SkillManifest, InvariantViolation, InvariantViolationType } from './tier0-invariant.js';
@@ -100,7 +172,7 @@ export { ActionExecutor } from './action-executor.js';
 export type { ActionExecutorConfig } from './action-executor.js';
 export { DefaultAdapter } from './adapters/default-adapter.js';
 export { StdioAdapter } from './adapters/stdio-adapter.js';
-export { HookHandler, toClaudeCodePreToolUse, toClaudeCodePostToolUse } from './hook-handler.js';
+export { HookHandler, toClaudeCodePreToolUse, toClaudeCodePostToolUse, toClaudeCodeUserPromptSubmit } from './hook-handler.js';
 export type { HookHandlerConfig, HookContractOptions } from './hook-handler.js';
 
 // Enforcement policy — the operator directive that turns blocking on.
@@ -139,6 +211,13 @@ export type {
   ATRMatchDecider,
   AgentEvent,
   AgentEventType,
+  AgentEventOutcome,
+  EventProvenance,
+  HookEventName,
+  ATRFlowDetection,
+  ATRFlowDecision,
+  ATRFlowPredicate,
+  ATRTestSequenceStep,
   ATRAction,
   ATRCategory,
   ATRSeverity,

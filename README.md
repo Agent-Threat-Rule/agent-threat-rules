@@ -43,6 +43,7 @@ ATR is publishing proposal-stage standardization scaffolding ahead of OASIS Open
 - [`governance/`](governance/) — proposed 9-seat TSC charter (v2.0) and standard threat model
 - [`spec/atr-event-v1.0.md`](spec/atr-event-v1.0.md), [`atr-profile-v1.0.md`](spec/atr-profile-v1.0.md), [`atr-correlation-v1.0.md`](spec/atr-correlation-v1.0.md), [`atr-language-detection-v1.0.md`](spec/atr-language-detection-v1.0.md) — proposed v1.0 spec layer with JSON schemas
 - [`spec/conformance/`](spec/conformance/) — proposed conformance corpus structure (L1/L2/L3)
+- [`spec/atr-flow-v0.1.md`](spec/atr-flow-v0.1.md) — draft: event identity, session facts and the `flow` method (experimental, not yet measured)
 - [`legal/`](legal/) — proposed DCO, trademark policy, jurisdiction notes
 - [`certification/`](certification/) — proposed ATR-Certified™ program guide
 - [`engines/`](engines/) — Python and Go reference impl interface contracts (TypeScript is the existing engine at `src/`)

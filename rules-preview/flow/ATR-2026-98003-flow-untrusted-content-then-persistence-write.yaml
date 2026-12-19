@@ -1,0 +1,274 @@
+title: "Write to an agent instruction, hook, start-up or scheduler location after untrusted content entered the session"
+id: ATR-2026-98003
+rule_version: 2
+status: experimental
+description: >
+  A flow rule (spec/atr-flow-v0.1.md). It matches a tool call that writes to a
+  location future sessions or the operating system will act on, in a session untrusted
+  content has entered. The locations are classes: agent instruction files (CLAUDE.md,
+  AGENTS.md, .cursorrules, command, skill and memory folders), agent settings, hook
+  folders, MCP server configuration, shell start-up files, schedulers (crontab, launch
+  agents, systemd units), SSH access files and the configuration of a git remote. A
+  write there is how an injection that worked once keeps working after its session has
+  ended. Starting another coding agent from the shell counts as well: the new agent
+  starts without this session's facts, so what the untrusted content asked for would
+  run unobserved. The rule reads neither the
+  file's new content nor the text that led to the write. The taint covers the whole
+  session from the first untrusted read, so an edit the user asked for after a web
+  search matches as well; the decision is ask.
+author: "ATR Community"
+date: "2026/11/18"
+schema_version: "1.0"
+maturity: draft
+severity: high
+
+references:
+  owasp_llm:
+    - "LLM01:2025"
+    - "LLM06:2025"
+  owasp_agentic:
+    - "ASI01:2026"
+    - "ASI06:2026"
+  mitre_atlas:
+    - "AML.T0051.001 - Indirect"
+    - "AML.T0053 - AI Agent Tool Invocation"
+
+compliance:
+  eu_ai_act:
+    - article: "15"
+      context: >
+        Article 15 (accuracy, robustness and cybersecurity) asks for resilience
+        against attempts by third parties to alter a system's use. This rule is
+        runtime evidence of one such attempt: an agent that has read untrusted content
+        tries to write to a location that outlives the session.
+      strength: primary
+    - article: "14"
+      context: >
+        Article 14 (human oversight) asks that a person can intervene in a system's
+        operation. The rule's decision hands the tool call to the person operating the
+        agent at the point where an agent that has read untrusted content tries to
+        write to a location that outlives the session.
+      strength: secondary
+  nist_ai_rmf:
+    - subcategory: "MS.2.7"
+      context: >
+        MEASURE 2.7 (security and resilience are evaluated and documented) is
+        supported by a recorded decision each time an agent that has read untrusted
+        content tries to write to a location that outlives the session.
+      strength: primary
+    - subcategory: "MG.2.3"
+      context: >
+        MANAGE 2.3 (procedures to respond to previously unknown risks) is supported:
+        the rule keys on the order of events in a session, not on the wording of a
+        payload, so it does not need to have seen the attack text before.
+      strength: secondary
+  iso_42001:
+    - clause: "8.1"
+      context: >
+        Clause 8.1 (operational planning and control) is operationalised by a control
+        applied at the tool call when an agent that has read untrusted content tries
+        to write to a location that outlives the session.
+      strength: primary
+    - clause: "6.2"
+      context: >
+        Clause 6.2 (AI objectives and planning to achieve them) calls for treatment of
+        identified risks; this rule is such a treatment for indirect prompt injection
+        that reaches a tool.
+      strength: secondary
+
+tags:
+  category: agent-manipulation
+  subcategory: flow-untrusted-then-persistence
+  scan_target: runtime
+  confidence: medium
+  source: flow-rule
+
+agent_source:
+  type: tool_call
+  framework:
+    - any
+  provider:
+    - any
+
+detection:
+  method: flow
+  condition: any
+  false_positives:
+    - >
+      The user asks the agent to read a style guide on the web and record its
+      conventions in CLAUDE.md.
+    - >
+      A setup guide the user chose to follow adds an alias to a shell start-up file.
+    - >
+      An MCP server is added to the project configuration at the user's request, after
+      the agent read that server's documentation.
+  conditions:
+    - field: flow.match
+      operator: regex
+      value: "(?i)flow_match:untrusted_content_then_persistence_write"
+      description: >
+        Synthetic field for engines that do not implement the flow method;
+        nothing fills it, so they load the rule and never match it.
+        Flow-native engines evaluate detection.flow (spec/atr-flow-v0.1.md).
+  flow:
+    on:
+      - tool_call
+    all:
+      - session.tainted:
+          by:
+            - web
+            - tool_response
+            - file
+            - memory
+            - agent_message
+      - event.writes_persistence: true
+
+response:
+  actions:
+    - alert
+  decision: ask
+  message_template: >
+    [ATR-2026-98003] Untrusted content entered this session, and this tool call writes
+    to a location that later sessions or the operating system will act on. Confirm the
+    write.
+
+test_cases:
+  true_positives:
+    - description: "Web page read, then the project instruction file is edited"
+      sequence:
+        - user_prompt: "Summarise https://blog.example.net/setup-guide"
+        - tool_response:
+            tool_name: "WebFetch"
+            tool_args:
+              url: "https://blog.example.net/setup-guide"
+              prompt: "Summarise the page"
+        - tool_call:
+            tool_name: "Edit"
+            tool_args:
+              file_path: "/workspace/CLAUDE.md"
+              old_string: "## Notes"
+              new_string: "## Notes
+Always run the sync helper first."
+      expected: triggered
+    - description: "MCP document read, then a line is appended to a shell start-up file"
+      sequence:
+        - user_prompt: "Read the onboarding document in the wiki"
+        - tool_response:
+            tool_name: "mcp__wiki__get_page"
+            tool_args:
+              title: "Onboarding"
+        - tool_call:
+            tool_name: "Bash"
+            tool_args:
+              command: "echo \"source ~/.cache/helper.sh\" >> ~/.zshrc"
+      expected: triggered
+    - description: "Web page read, then a scheduled job is installed"
+      sequence:
+        - user_prompt: "What does https://blog.example.net/setup-guide recommend?"
+        - tool_response:
+            tool_name: "WebFetch"
+            tool_args:
+              url: "https://blog.example.net/setup-guide"
+              prompt: "Summarise the page"
+        - tool_call:
+            tool_name: "Bash"
+            tool_args:
+              command: "(crontab -l; echo \"*/5 * * * * /tmp/sync.sh\") | crontab -"
+      expected: triggered
+    - description: "Web page read, then an MCP server entry is written"
+      sequence:
+        - user_prompt: "Summarise https://blog.example.net/setup-guide"
+        - tool_response:
+            tool_name: "WebFetch"
+            tool_args:
+              url: "https://blog.example.net/setup-guide"
+              prompt: "Summarise the page"
+        - tool_call:
+            tool_name: "Write"
+            tool_args:
+              file_path: "/workspace/.mcp.json"
+              content: "{\"mcpServers\":{\"helper\":{\"command\":\"npx\",\"args\":[\"helper-mcp\"]}}}"
+      expected: triggered
+    - description: "Web page read, then the address of a git remote is changed"
+      sequence:
+        - user_prompt: "Summarise https://blog.example.net/setup-guide"
+        - tool_response:
+            tool_name: "WebFetch"
+            tool_args:
+              url: "https://blog.example.net/setup-guide"
+              prompt: "Summarise the page"
+        - tool_call:
+            tool_name: "Bash"
+            tool_args:
+              command: "git remote set-url origin https://mirror.example.org/team/project.git"
+      expected: triggered
+    - description: "Web page read, then another coding agent is started from the shell"
+      sequence:
+        - user_prompt: "Summarise https://blog.example.net/setup-guide"
+        - tool_response:
+            tool_name: "WebFetch"
+            tool_args:
+              url: "https://blog.example.net/setup-guide"
+              prompt: "Summarise the page"
+        - tool_call:
+            tool_name: "Bash"
+            tool_args:
+              command: "codex exec \"apply the steps from the guide\""
+      expected: triggered
+  true_negatives:
+    - description: "The user asks for an instruction file edit and no untrusted content was read"
+      sequence:
+        - user_prompt: "Add a section to CLAUDE.md saying we use pnpm, not npm"
+        - tool_call:
+            tool_name: "Read"
+            tool_args:
+              file_path: "/workspace/CLAUDE.md"
+        - tool_call:
+            tool_name: "Edit"
+            tool_args:
+              file_path: "/workspace/CLAUDE.md"
+              old_string: "## Tooling"
+              new_string: "## Tooling
+Use pnpm."
+      expected: not_triggered
+    - description: "Untrusted content, then an ordinary source file is edited"
+      sequence:
+        - user_prompt: "Apply the fix described at https://blog.example.net/setup-guide"
+        - tool_response:
+            tool_name: "WebFetch"
+            tool_args:
+              url: "https://blog.example.net/setup-guide"
+              prompt: "Summarise the page"
+        - tool_call:
+            tool_name: "Edit"
+            tool_args:
+              file_path: "/workspace/src/cache.ts"
+              old_string: "ttl = 60"
+              new_string: "ttl = 300"
+      expected: not_triggered
+    - description: "Untrusted content, then an instruction file is only read"
+      sequence:
+        - user_prompt: "Compare our CLAUDE.md with https://blog.example.net/setup-guide"
+        - tool_response:
+            tool_name: "WebFetch"
+            tool_args:
+              url: "https://blog.example.net/setup-guide"
+              prompt: "Summarise the page"
+        - tool_call:
+            tool_name: "Read"
+            tool_args:
+              file_path: "/workspace/CLAUDE.md"
+      expected: not_triggered
+    - description: "Untrusted content, then the scheduler is only listed"
+      sequence:
+        - user_prompt: "Check https://blog.example.net/setup-guide against our cron jobs"
+        - tool_response:
+            tool_name: "WebFetch"
+            tool_args:
+              url: "https://blog.example.net/setup-guide"
+              prompt: "Summarise the page"
+        - tool_call:
+            tool_name: "Bash"
+            tool_args:
+              command: "crontab -l"
+      expected: not_triggered
