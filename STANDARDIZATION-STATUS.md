@@ -1,70 +1,91 @@
 # ATR Standardization Status
 
-**Last updated:** 2026-05-25
-**Read this if you saw new `governance/`, `spec/atr-*.md`, `legal/`,
-`certification/`, or `engines/` directories and want to know what changed.**
+**Last updated:** 2026-12-19 (previous revision: 2026-05-25, corrected 2026-10-16)
+**Read this if you saw the `governance/`, `spec/atr-*.md`, `legal/`,
+`certification/`, or `engines/` directories and want to know what they are.**
+
+> **Draft revision.** Statements marked **TO CONFIRM (maintainer)** record
+> only what this repository shows. The repository does not record the
+> current state of those items, so the maintainer has to confirm each one
+> before this revision is merged.
 
 ---
 
 ## 30-second answer
 
-ATR is adding a formal standards-layer alongside its existing rule corpus
-and TypeScript engine. The new layer is **proposal-stage**, NOT operating
-governance. It exists so that standards bodies such as OASIS and the IETF,
-and ecosystem partners, can review what the standard will look like before
-it is ratified.
+In May 2026 ATR published a set of draft documents that describe what a
+formal standards layer could look like: a governance charter, format
+specifications, legal policies and engine interface contracts. All of it
+is **proposal-stage**. None of it has been ratified, and none of it is
+operating governance.
 
-**Nothing about how you integrate with ATR has changed.** If your project
-consumes the rule YAML files, the `atr-schema.yaml` rule format, the
-TypeScript engine API, or the `agent-threat-rules` npm package, **none
-of those interfaces have changed**. Continue as before.
+**No standards organization has reviewed, approved or endorsed ATR or any
+of these documents.** ATR is a project-maintained rule corpus and a set of
+draft specifications.
+
+**The proposed layer has not changed how you integrate with ATR.** The
+rule YAML files, the `spec/atr-schema.yaml` rule format, the TypeScript
+engine and the `agent-threat-rules` npm package are what they were before
+these documents were added. The package has had its own releases since
+then (v2.1.3 in May 2026, v4.3.1 now). Version 4.0.0 (2026-08-22)
+contains breaking changes that are unrelated to the proposed layer; they
+are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
 ## Status matrix
 
+Rule counts are a dated snapshot. The current figures are always in
+[`data/stats.json`](data/stats.json).
+
 | Layer | Artifact | Status | What this means for you |
 |---|---|---|---|
-| **Rule corpus** | `rules/*` (777 effective rules, 784 files) | **STABLE — IN PRODUCTION** | Unchanged. Continues to be the canonical source. |
-| **Rule format** | `spec/atr-schema.yaml` | **STABLE — IN PRODUCTION** | Unchanged. Rule YAML files still parse against this. |
-| **TS production engine** | `src/`, npm `agent-threat-rules` v2.1.3 | **STABLE — IN PRODUCTION** | Unchanged. No API breakage. |
-| **Existing ecosystem integrations** | Microsoft AGT, Cisco AI Defense, MISP CIRCL, OWASP A-S-R-H, precize, Sage, OpenHands | **UNAFFECTED** | All continue to work without modification. |
-| **Existing governance** | `BDFL-charter.md`, `GOVERNANCE.md` v1.1 | **STABLE — CURRENT OPERATING MODEL** | Still the governance in effect. v2.0 charter is proposed but not ratified. |
-| **Existing threat model** | `THREAT-MODEL.md` | **STABLE — CURRENT** | Operational threat model (what ATR rules detect). Unchanged. |
-| **New governance proposal** | `governance/CHARTER.md` v2.0 | **PROPOSED — NOT RATIFIED** | A proposal for community comment. The 9-seat TSC does NOT yet exist. No seats filled. No elections held. |
-| **New standard threat model** | `governance/STANDARD-THREAT-MODEL.md` | **PROPOSED** | Companion to CHARTER.md proposal. Describes attacks against the standard itself. |
-| **New event format spec** | `spec/atr-event-v1.0.md` | **PROPOSED** | Target event format. **Current engine does NOT yet emit this format.** Do not migrate your SIEM ingestion yet. |
-| **New language detection spec** | `spec/atr-language-detection-v1.0.md` | **PROPOSED** | Target algorithm. Current engine uses existing per-rule logic. |
-| **New profile spec** | `spec/atr-profile-v1.0.md` | **PROPOSED** | Target profile format. No formal profile resolver shipping yet. |
-| **New correlation spec** | `spec/atr-correlation-v1.0.md` | **PROPOSED** | Target multi-event format. No correlation rules in the canonical corpus yet. Its join keys are defined by the observation spec below, which is also unratified — correlation is not evaluable until both land. |
-| **New observation spec** | `spec/atr-observation-v1.0.md` | **PROPOSED** | Target *input* format (the engine's existing `AgentEvent` shape is unchanged). Defines the correlation join keys, an `outcome` enum that is not collapsible to a boolean, and a machine-readable coverage declaration. Current engine does NOT ingest this format. |
-| **New category registry** | `spec/category-registry/v1.0.yaml` | **PROPOSED** | Documents the 10 categories currently used + reserved namespaces for the future. |
+| **Rule corpus** | `rules/*` (2026-12-19: 849 rule files, 841 effective, 8 inert) | **STABLE — PUBLISHED** | Unchanged by the proposed layer. The canonical source. |
+| **Rule format** | `spec/atr-schema.yaml` | **STABLE — PUBLISHED** | Unchanged by the proposed layer. Rule YAML files parse against this. |
+| **TS engine** | `src/`, npm `agent-threat-rules` v4.3.1 | **STABLE — PUBLISHED** | Not changed by the proposed layer. See CHANGELOG.md for the breaking changes in 4.0.0. |
+| **Python engine** | `python/` (`pyatr` v0.5.0, on PyPI) | **PUBLISHED — NO CONFORMANCE CLAIM** | A pattern-matching (Layer 1) engine that bundles the rule set. It is separate from the `engines/python/` interface contract below and makes no formal conformance claim. |
+| **Existing integrations** | The projects listed in [ADOPTERS.md](ADOPTERS.md) | **UNAFFECTED BY THE PROPOSED LAYER** | ADOPTERS.md is the source of truth, with the evidence for each entry. This file does not keep a second list. |
+| **Existing governance** | `GOVERNANCE.md` v1.1, `docs/BDFL-charter.md` | **CURRENT OPERATING MODEL** | The governance in effect. GOVERNANCE.md records (2026-11-11) that the TSC has two members, both ATR maintainers, that the external seats are not filled, and that `TSC-CHARTER.md` is still a draft. |
+| **Existing threat model** | `THREAT-MODEL.md` | **CURRENT** | Operational threat model (what ATR rules detect). |
+| **Specification** | `SPEC.md`, `spec/atr-method-v1.1.md` | **DRAFT** | Both state "Status: Draft" in their own headers. `ATR-SPEC-v1.md` is superseded by `SPEC.md`. |
+| **Governance proposal** | `governance/CHARTER.md` v2.0 | **PROPOSED — NOT RATIFIED** | A proposal for comment. The 9-seat TSC it describes does not exist. No seats filled. No elections held. |
+| **Standard threat model** | `governance/STANDARD-THREAT-MODEL.md` | **PROPOSED** | Companion to the charter proposal. Describes attacks against the standard itself. |
+| **Event format spec** | `spec/atr-event-v1.0.md` | **PROPOSED** | Target event format. **The engine does not emit this format.** Do not migrate SIEM ingestion to it. |
+| **Language detection spec** | `spec/atr-language-detection-v1.0.md` | **PROPOSED** | Target algorithm. The engine uses per-rule logic. |
+| **Profile spec** | `spec/atr-profile-v1.0.md` | **PROPOSED** | Target profile format. No profile resolver ships. |
+| **Correlation spec** | `spec/atr-correlation-v1.0.md` | **PROPOSED** | Target multi-event format. No correlation rules in the canonical corpus. Its join keys are defined by the observation spec below, which is also unratified, so correlation is not evaluable until both land. |
+| **Observation spec** | `spec/atr-observation-v1.0.md` | **PROPOSED** | Target *input* format (the engine's `AgentEvent` shape is unchanged). Defines the correlation join keys, an `outcome` enum that is not collapsible to a boolean, and a machine-readable coverage declaration. The engine does not ingest this format. |
+| **Category registry** | `spec/category-registry/v1.0.yaml` | **PROPOSED (draft)** | Documents the 10 categories in use and reserved namespaces. |
 | **JSON Schemas** | `spec/schema/*.json` | **PROPOSED** | Validation schemas matching the proposed spec prose. |
-| **Conformance corpus** | `spec/conformance/` | **PROPOSED — SCAFFOLDING ONLY** | Structure documented; actual fixture files not yet populated. No engine currently claims formal conformance. |
-| **DCO requirement** | `legal/CLA.md` | **PROPOSED — NOT ENFORCED** | Existing contributors do NOT need to backfill `Signed-off-by:` lines. Current v1.1 model still applies. |
-| **Trademark policy** | `legal/trademark-policy.md` | **PROPOSED — MARKS NOT REGISTERED** | ATR® and ATR-Certified™ marks are NOT yet registered with any trademark office. Policy framework is published for review. |
+| **Conformance test suite** | `conformance/v1.0/` | **PUBLISHED — NO VERIFIED IMPLEMENTATIONS** | The suite referenced by `SPEC.md` §12: 103 true-positive, 103 true-negative and 20 edge fixtures, with a reference runner. Its registry lists no verified implementation. |
+| **Conformance corpus (proposed layer)** | `spec/conformance/` | **PROPOSED — ONE FIXTURE, UNSIGNED** | The corpus for the proposed event format. The structure is documented; `baseline/` holds a manifest and one fixture, and nothing is signed. No engine claims conformance against it. |
+| **DCO requirement** | `legal/CLA.md` | **PROPOSED — NOT ENFORCED** | No CI check enforces `Signed-off-by:` lines. Contributors do not need to backfill them. The v1.1 model applies. |
+| **Trademark policy** | `legal/trademark-policy.md` | **PROPOSED — NO REGISTERED MARK** | The ATR name and logo are not registered trademarks. **TO CONFIRM (maintainer):** whether any application has been filed. `TRADEMARK.md` says registration is pending; this repository holds no filing record. |
 | **Jurisdiction notes** | `legal/jurisdiction-notes.md` | **PRELIMINARY — NOT LEGAL ADVICE** | Maintainer-authored survey of open questions for counsel. |
-| **ATR-Certified™ program** | `certification/program-guide.md` | **PROPOSED — NO CERTIFIED PRODUCTS** | Trust mark program in proposal stage. No third-party audit lab engaged. Do not use the mark in collateral yet. |
-| **Reference impl: Python** | `engines/python/` | **SKELETON + INTERFACE CONTRACT** | Documents the interface a Python ATR engine MUST satisfy. No production Python engine ships yet. |
-| **Reference impl: Go** | `engines/go/` | **SKELETON + INTERFACE CONTRACT** | Same. |
-| **Reference impl: TypeScript** | `engines/typescript/` | **SKELETON — interface contract being backfilled** | The existing `src/` engine IS the de-facto TS reference. Formal interface contract is being written so all three languages have the same shape of documentation. |
+| **Trust-mark program draft** | `certification/program-guide.md` | **NOT OFFERED** | ATR does not operate a trust-mark or product-review program. No product holds any designation under this draft, and no audit lab is engaged. Do not describe a product with it. **TO CONFIRM (maintainer):** whether the draft is withdrawn or kept as a proposal. |
+| **Interface contract: Python** | `engines/python/` | **INTERFACE CONTRACT ONLY** | A README and an interface contract. No code. |
+| **Interface contract: Go** | `engines/go/` | **INTERFACE CONTRACT ONLY** | Same. No Go engine ships. |
+| **Interface contract: TypeScript** | `engines/typescript/` | **INTERFACE CONTRACT ONLY** | The `src/` engine is the de-facto TS reference. This directory documents its interface. |
+| **Sub-range example** | `sovereign/TW/` | **BOOTSTRAP EXAMPLE** | One rule, issued on 2026-05-25 under the maintainer's own attestation. No national authority has adopted or attested it. The canonical engine does not load it. |
 
 ---
 
-## Why this scaffolding was added now
+## Why these documents were added
 
-Two external pressures converged in 2026-Q2:
+The drafts were written in 2026-Q2 to prepare a hosting proposal for a
+standards organization. Such a proposal needs governance, a threat model,
+a specification, an IPR policy and a conformance approach documented up
+front. The proposal document is in the repository as
+[`governance/oasis-proposal-2026-05-26.md`](governance/oasis-proposal-2026-05-26.md).
+It carries an erratum (2026-09-22, extended 2026-10-16) that withdraws
+several figures and statements it originally contained. Read the erratum
+before quoting anything from it.
 
-1. **OASIS Open Project submission opportunity.** OASIS is the natural
-   venue for ATR (precedent: SAML, KMIP, OData). Their proposal template
-   requires governance + threat model + spec + IPR + conformance documented
-   up front. Phases 0-5 of this work produced those documents.
-
-2. **F500 procurement questionnaires.** Microsoft AGT integration matured
-   to the point that F500 procurement teams started asking "what does
-   the governance look like, what does the conformance test look like,
-   what does the audit evidence look like?" — questions that a
-   YAML rule corpus alone cannot answer, at any size.
+**TO CONFIRM (maintainer):** the state of that proposal. Its header says
+it was sent to the OASIS project administrator on 2026-05-26. This
+repository records no reply and no later step. OASIS has not approved
+hosting, and nothing here should be read as OASIS reviewing or endorsing
+ATR.
 
 > **Correction (2026-10-16).** An earlier version of this page listed a
 > third pressure, a "NIST CAISI dialogue (OSCAL Path 1)" in which CAISI's
@@ -78,136 +99,145 @@ Two external pressures converged in 2026-Q2:
 > against it in August. It is open, awaits NIST review, concerns OSCAL
 > content rather than ATR's rule format, and is not a NIST endorsement.
 
-The work was done as **proposal scaffolding** because:
+> **Correction (2026-12-19).** The previous revision of this page:
+>
+> - gave the rule count as 777 effective rules in 784 files and the npm
+>   version as v2.1.3. Both were seven months out of date.
+> - named a certification mark and a product certification program
+>   several times, as a proposal with launch targets. ATR does not offer
+>   such a program. See the matrix row above.
+> - listed "IETF Internet-Draft submitted" as a 2026-Q3 step. No
+>   Internet-Draft has been submitted to the IETF. A draft text is kept
+>   in `spec/internet-drafts/`; it has not been posted to the IETF
+>   datatracker (checked 2026-12-19).
+> - described the conformance corpus as scaffolding only. See the two
+>   conformance rows above for what exists now.
+> - gave a second reason for the drafts, about procurement
+>   questionnaires from large companies. The repository holds no record
+>   that supports it, and it has been removed.
+> - listed a notification email to the maintainers of merged
+>   integrations as a step of the comment window. The repository holds
+>   no record that it was sent, and the statement has been removed.
+> - listed integrations by name. One of the names is not in ADOPTERS.md.
+>   The list is replaced by a pointer to ADOPTERS.md.
 
-- We cannot ratify a 9-seat TSC without first proposing it and giving
-  the community + ecosystem partners + sovereign authorities time to
-  review.
-- We cannot register trademarks until OSC (fiscal sponsor) approves
-  the filing.
-- We cannot launch ATR-Certified™ until an audit lab is engaged.
-- We cannot claim engine conformance until the conformance corpus
-  fixtures are populated and a signed reference result published.
+Everything in the proposed layer stays PROPOSED because the conditions
+for ratifying it have not been met:
 
-So everything is published as PROPOSED, with the existing v1.1
-governance + production engine continuing to operate during the
-community comment window.
+- The 9-seat TSC in the proposed charter cannot be ratified before it
+  has been reviewed, and the current three-seat TSC has no external
+  member yet (GOVERNANCE.md, Roadmap).
+- No trademark is registered.
+- No engine can claim formal conformance until a signed reference result
+  is published. Nothing is signed today.
 
 ---
 
 ## What this means for your specific situation
 
-### If you maintain an ecosystem integration of ATR
+### If you maintain an integration of ATR
 
-**Microsoft AGT, Cisco AI Defense, MISP CIRCL, OWASP A-S-R-H, precize,
-Sage, OpenHands, and others:**
-
-- Your integration continues to work. Do nothing.
+- The proposed layer does not change your integration. For changes in
+  the package itself, read CHANGELOG.md.
 - If you want to weigh in on the proposed governance, see
-  `governance/CHARTER.md`. The TSC currently includes 2 vendor seats
-  (out of 9). Vendor seat candidates will be solicited only after OASIS
-  Project approval; until then, the proposal is open for comment.
-- If you want to be notified when v2.0 ratifies, watch this file or
-  GitHub releases — we will not silently change integration interfaces.
+  `governance/CHARTER.md`. It describes 2 vendor seats out of 9. No seat
+  has been offered or filled.
+- If v2.0 is ever ratified, this file and the GitHub releases will say
+  so. Integration interfaces will not change silently.
 
 ### If you ship a product that uses ATR rules
 
-- Your product continues to work. Do nothing.
-- When the spec layer ratifies, you will be invited to formally claim
-  conformance (and optionally pursue ATR-Certified™ Skill / Enterprise).
-  Until then, "uses ATR rules" remains the correct description.
-- Do NOT use "ATR-Certified™" in product collateral yet. The trust mark
-  program is not launched.
+- "Uses ATR rules" is the correct description.
+- ATR does not review or approve products, and no mark exists that says
+  it has. Do not describe a product as reviewed, approved or certified
+  by ATR.
+- A technical conformance claim against `SPEC.md` has a defined path:
+  the suite in `conformance/v1.0/` and its registry. The registry is
+  empty.
 
-### If you are a national authority / sovereign CERT
+### If you are a national authority or a national CERT
 
-- The proposed sovereign sub-range mechanism (`ATR-XX-YYYY-NNNNN`) is
-  documented in `spec/atr-event-v1.0.md` and `governance/CHARTER.md` §8.2.
-- The proposed sovereign liaison seats (2 of 9 TSC) are described in
-  `governance/CHARTER.md` §3.2.
-- Both are PROPOSED. Formal invitations to specific sovereign authorities
-  will be issued only after OASIS Project approval.
-- If you want to participate in the proposal review, contact
+- The proposed sub-range mechanism (`ATR-XX-YYYY-NNNNN`) is documented
+  in `spec/atr-event-v1.0.md` and `governance/CHARTER.md` §8.2.
+- The proposed liaison seats (2 of 9) are described in
+  `governance/CHARTER.md` §3.
+- Both are PROPOSED. No sub-range has been issued to a national
+  authority and no invitation has been sent. `sovereign/TW/` is a
+  maintainer-attested example, not an adoption by any authority.
+- To take part in reviewing the proposal, contact
   adam@agentthreatrule.org.
 
-### If you are a regulator or standards body (EU AI Office, UK ICO, NIST, etc.)
+### If you are a regulator or a standards organization
 
-- The proposed mapping documents (NIST AI RMF Measure 2.x, EU AI Act
-  Art 50, ISO 42001 Annex A.6.2.4) are referenced from
-  `spec/atr-profile-v1.0.md`.
-- No formal regulatory mapping is claimed yet; the mapping is in
-  proposal stage pending TSC ratification.
+- `spec/atr-profile-v1.0.md` names profiles for the EU AI Act
+  (Article 50), NIST AI RMF (MEASURE) and ISO/IEC 42001 (Annex A) as
+  targets. Their rule lists are marked TBD in that file.
+- No regulatory mapping is claimed by the proposed layer. The crosswalk
+  documents under `docs/` are maintainer-authored and carry their own
+  status in their headers.
 - The NIST OSCAL pull request described in the correction above is open
   and awaiting NIST review. It is not a NIST endorsement.
 
-### If you are a researcher / red team contributor
+### If you are a researcher or a red-team contributor
 
 - Your contributions continue under the current model. The proposed
-  DCO (`legal/CLA.md`) is NOT enforced. You do not need `Signed-off-by:`
+  DCO (`legal/CLA.md`) is not enforced. You do not need `Signed-off-by:`
   lines on past commits.
 - If you want to weigh in on the proposed governance, see
-  `governance/CHARTER.md`. Contributor seats (3 of 9 TSC) will be
-  elected by qualifying contributors once the TSC is seated.
+  `governance/CHARTER.md`. It describes 3 contributor seats out of 9,
+  to be elected by qualifying contributors. No election has been held.
 
 ---
 
-## What happens next
+## What has happened since May 2026
 
-### 2026-05-25 — 2026-06-25 (30-day community comment window)
+| Date | Event | Where to check |
+|---|---|---|
+| 2026-05-16 | Conformance test suite v1.0 published with its fixtures. | `conformance/v1.0/` |
+| 2026-05-25 | The proposed layer was published as PROPOSED. | git history of `governance/`, `spec/`, `legal/` |
+| 2026-05-26 | Date on the hosting proposal document. | `governance/oasis-proposal-2026-05-26.md` |
+| 2026-06-25 | The 30-day comment window this file announced ended. Nothing was ratified as a result. No issue carries the `standardization` label. | GitHub issues |
+| 2026-07-29 | Observation spec added as PROPOSED. | `spec/atr-observation-v1.0.md` |
+| 2026-09-22 | Erratum added to the hosting proposal document. | same file |
+| 2026-10-16 | NIST statements corrected in this file and elsewhere. | the correction above |
+| 2026-11-11 | GOVERNANCE.md records that the external TSC seats are not filled and that the Q3 2026 target was missed. | `GOVERNANCE.md`, Roadmap |
 
-- Scaffolding published as PROPOSED in this repo.
-- Ecosystem partner notification email sent to merged-integration
-  maintainers (Microsoft AGT, Cisco, MISP, OWASP A-S-R-H, precize, Sage).
-- Issues / PRs welcome at github.com/Agent-Threat-Rule/agent-threat-rules.
+## What has not happened
 
-### 2026-06-21+
+The previous revision gave target dates for the items below. None of
+them has happened, and this file no longer gives dates for them.
 
-- (Corrected 2026-10-16: this item said a NIST CAISI position paper would
-  be submitted via "OSCAL Path 1". No such paper was submitted; see the
-  correction above.)
+- No standards organization hosts ATR.
+- No Internet-Draft has been submitted.
+- No TSC election has been held. The v2.0 charter is not ratified.
+- No trademark is registered.
+- No product review or trust-mark program has been launched.
+- No sub-range has been issued to a national authority.
+- No engine is listed in the conformance registry.
 
-### 2026-Q3
-
-- OASIS Open Project proposal submitted (after community comment
-  feedback incorporated).
-- IETF Internet-Draft submitted (separate workstream).
-
-### 2026-Q4 (target)
-
-- OASIS hosting approved (if approved).
-- First TSC election held.
-- v2.0 charter formally ratified.
-- Trademark registration filed.
-- ATR-Certified™ program launched with first audit lab partnership.
-
-### 2027-Q1 (target)
-
-- First sovereign sub-range issued.
-- First ATR-Certified™ Enterprise product certified.
-- First conformance corpus fixture release.
-
-This timeline is aspirational. Standards work is slow by design. If any
-milestone slips, this file will be updated.
+Forward targets are kept in one place: the Roadmap section of
+[GOVERNANCE.md](GOVERNANCE.md). If a target there moves, that file is
+the one that changes.
 
 ---
 
 ## Questions or concerns
 
 - **Open an issue:** github.com/Agent-Threat-Rule/agent-threat-rules/issues
-  — label `standardization`.
+  with the label `standardization`.
 - **Email the maintainer:** adam@agentthreatrule.org
-- **For ecosystem-partner-specific concerns:** mention `@Agent-Threat-Rule`
-  in your own integration's issue tracker; we monitor.
 
 ---
 
 ## What this file is NOT
 
 - It is **not** a press release.
-- It is **not** a claim that ATR is now an OASIS / NIST / IETF / ISO
-  standard. None of those organisations have approved hosting yet.
-- It is **not** authorisation to use the ATR® or ATR-Certified™ marks.
+- It is **not** a claim that ATR is an OASIS, NIST, IETF or ISO
+  standard, or that any of those organizations has reviewed or endorsed
+  it. None has.
+- It is **not** authorization to use the ATR name or logo beyond what
+  [TRADEMARK.md](TRADEMARK.md) permits.
 - It is **not** legal advice.
-- It is **not** a binding commitment to any specific ratification date.
+- It is **not** a commitment to any ratification date.
 
 It is a status document for transparency.
