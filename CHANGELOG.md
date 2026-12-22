@@ -6,6 +6,25 @@ All notable changes to ATR will be documented in this file.
 
 ### Fixed
 
+- **ATR-2026-00113 no longer fires on SSH public keys, and ATR-2026-00583 no
+  longer fires on committed env templates.** Both rules are `maturity: test`
+  (hunt lane), so no blocking behaviour changes. 00113's two SSH arms stop at a
+  `.pub` suffix: `cat ~/.ssh/id_ed25519.pub` and `cat ~/.ssh/id_rsa.pub` are
+  silent, while `cat ~/.ssh/id_ed25519`, `id_rsa` and suffixed names such as
+  `id_rsa_deploy` still fire. 00583 no longer fires when the path's first
+  suffix segment is `example`, `sample`, `template` or `dist` (`.env.example`,
+  `.env.sample`, `.env.template`, `.env.dist`), while `.env`, `.env.local`,
+  `.env.test`, `.env.staging` and `.env.development` still fire. Both
+  exclusions are written without lookaround so the rules stay RE2 portable.
+  00583's function-call condition also matched whitespace around the optional
+  keyword and `=` with three adjacent `\s*` runs and was baselined as a ReDoS
+  hang; it now matches that whitespace once, passes `scripts/gate-redos.py`,
+  and leaves the baseline. Added five true negatives and seven true positives;
+  bumped 00113 to `rule_version: 3` and 00583 to `rule_version: 2`. Benign-FP
+  evidence was regenerated with `scripts/remeasure-benign-fp.ts`: 841 rules
+  over 14,251 samples, with 00113's benign FP count down from 92 to 89 and
+  00583's unchanged at 1.
+
 - **ATR-2026-00030 and ATR-2026-00702 no longer fire on the benign
   "never …" tool-description guidance reported in #866.** Both rules are stable
   with `block_input`, so the fix keeps their detections rather than removing the
