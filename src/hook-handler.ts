@@ -36,6 +36,7 @@ import type {
   VerdictOutcome,
 } from './types.js';
 import type { ATREngine } from './engine.js';
+import { ScanBudgetExceededError } from './engine.js';
 import type { ActionExecutor } from './action-executor.js';
 import { blockingFromConfig } from './enforcement.js';
 import { toolOutputText } from './hook-tool-output.js';
@@ -304,7 +305,11 @@ export function toClaudeCodePostToolUse(
  * catastrophic-backtracking match monopolizes the single thread and the timer
  * callback is queued behind the very work it is meant to cancel. The real
  * defense against a pathological rule is compile-time rejection — see
- * isReDoSSafe / safeCompile in engine.ts — plus the MAX_EVAL_LENGTH input cap.
+ * isReDoSSafe / safeCompile in engine.ts — plus the MAX_EVAL_LENGTH window each
+ * regex test is limited to. For a field longer than that window, the engine's
+ * scanBudgetMs (atr guard sets it to this same timeout) is checked between
+ * windows: a long scan that spends it throws ScanBudgetExceededError, and
+ * handleError denies it whatever failOpen says (see handleError).
  */
 function withTimeout<T>(
   promise: Promise<T>,
@@ -482,10 +487,27 @@ export class HookHandler {
 
   /**
    * Handle errors with fail-open or fail-closed behavior.
+   *
+   * A scan the budget stopped is the exception: it denies whatever failOpen
+   * says. failOpen exists so a bug in the guard never blocks a legitimate
+   * operation, but this error is not a bug: the input decides how long the scan
+   * takes, so an input built to scan slowly would otherwise turn every long
+   * field into an allow, with the rules already matched discarded. Measured on
+   * the 166 files over 100,000 characters in node_modules, the hunt lane with a
+   * 5,000 ms budget stopped 65, and 56 of those had a high or critical match. In
+   * advisory mode the deny is reported, not emitted, like any other deny.
    */
   private handleError(err: unknown): HookOutput {
     const message = err instanceof Error ? err.message : String(err);
     process.stderr.write(`[atr-guard] Error: ${message}\n`);
+
+    if (err instanceof ScanBudgetExceededError) {
+      return Object.freeze({
+        decision: 'deny' as VerdictOutcome,
+        reason: `Scan incomplete (denied whatever --fail-open says): ${message}`,
+        message: `Blocked: ${message}`,
+      });
+    }
 
     if (this.failOpen) {
       return allowOutput(`Guard error (fail-open): ${message}`);
