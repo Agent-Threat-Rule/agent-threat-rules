@@ -13,6 +13,11 @@ from typing import Any
 import regex
 import yaml
 
+from pyatr._prefilter import (
+    Requirements,
+    analyze,
+    fold_for_prefilter,
+)
 from pyatr.types import (
     ATRMatch,
     ATRRule,
@@ -62,9 +67,21 @@ class _FieldText:
     When normalization leaves the value unchanged (``same``), the second test
     would repeat the first exactly, so callers skip it. Lowered forms are
     computed on first use, for the case-insensitive string operators.
+
+    Folded forms (see pyatr._prefilter) are also computed on first use, and
+    each literal's presence is remembered, so a word that many rules require
+    is searched for once per value.
     """
 
-    __slots__ = ("raw", "normalized", "same", "_raw_lower", "_normalized_lower")
+    __slots__ = (
+        "raw",
+        "normalized",
+        "same",
+        "_raw_lower",
+        "_normalized_lower",
+        "_normalized_present",
+        "_raw_present",
+    )
 
     def __init__(self, raw: str) -> None:
         self.raw = raw
@@ -72,6 +89,20 @@ class _FieldText:
         self.same = self.normalized == raw
         self._raw_lower: str | None = None
         self._normalized_lower: str | None = None
+        self._normalized_present: _LiteralPresence | None = None
+        self._raw_present: _LiteralPresence | None = None
+
+    def normalized_presence(self) -> _LiteralPresence:
+        if self._normalized_present is None:
+            self._normalized_present = _LiteralPresence(self.normalized)
+        return self._normalized_present
+
+    def raw_presence(self) -> _LiteralPresence:
+        if self.same:
+            return self.normalized_presence()
+        if self._raw_present is None:
+            self._raw_present = _LiteralPresence(self.raw)
+        return self._raw_present
 
     def normalized_lower(self) -> str:
         if self._normalized_lower is None:
@@ -84,6 +115,80 @@ class _FieldText:
         if self._raw_lower is None:
             self._raw_lower = self.raw.lower()
         return self._raw_lower
+
+
+# Leading-literal matching calls pattern.match once per candidate start. When
+# the candidates are denser than one per this many characters, one search over
+# the whole text is cheaper. Either way the result is the same.
+_MAX_CANDIDATE_DENSITY = 64
+
+
+class _Prefilter:
+    """What pyatr._prefilter knows about one compiled regex."""
+
+    __slots__ = ("requirements", "lead")
+
+    def __init__(self, requirements: Requirements, lead: frozenset[str] | None) -> None:
+        self.requirements = requirements
+        self.lead = tuple(sorted(lead)) if lead else None
+
+
+class _LiteralPresence:
+    """One text folded for the prefilter, with literal lookups cached."""
+
+    __slots__ = ("text", "_folded", "_seen", "_starts")
+
+    def __init__(self, text: str) -> None:
+        self.text = text
+        self._folded = fold_for_prefilter(text)
+        self._seen: dict[str, bool] = {}
+        self._starts: dict[tuple[str, ...], list[int] | None] = {}
+
+    def _has(self, literal: str) -> bool:
+        found = self._seen.get(literal)
+        if found is None:
+            found = self._seen[literal] = literal in self._folded
+        return found
+
+    def satisfies(self, requirements: Requirements) -> bool:
+        return all(any(self._has(s) for s in clause) for clause in requirements)
+
+    def _candidate_starts(self, lead: tuple[str, ...]) -> list[int] | None:
+        """Sorted positions where one of *lead* occurs in the folded text, or
+        None when they are too dense to be worth visiting one by one."""
+        if lead in self._starts:
+            return self._starts[lead]
+        folded = self._folded
+        budget = len(folded) // _MAX_CANDIDATE_DENSITY + 1
+        if sum(folded.count(s) for s in lead) > budget:
+            starts = None
+        else:
+            found: set[int] = set()
+            for s in lead:
+                at = folded.find(s)
+                while at != -1:
+                    found.add(at)
+                    at = folded.find(s, at + 1)
+            starts = sorted(found)
+        self._starts[lead] = starts
+        return starts
+
+    def search(self, compiled: _SearchablePattern, prefilter: _Prefilter) -> bool:
+        """Same result as ``bool(compiled.search(self.text))``.
+
+        Skips the regex when a required literal is absent. When every match
+        must start with one of a few literals, tries ``compiled.match`` only
+        where they occur: ``match(text, pos)`` sees the text before ``pos``
+        for lookbehinds, ``\\b`` and ``^``, so it agrees with ``search``.
+        """
+        if not self.satisfies(prefilter.requirements):
+            return False
+        starts = self._candidate_starts(prefilter.lead) if prefilter.lead else None
+        if starts is None:
+            return compiled.search(self.text) is not None
+        match = compiled.match
+        text = self.text
+        return any(match(text, pos) is not None for pos in starts)
 
 
 def _compile_regex(pattern: str) -> _SearchablePattern:
@@ -223,6 +328,10 @@ class ATREngine:
         # Pre-compiled regex cache: rule_id -> {condition_index: compiled_re}
         self._compiled: dict[str, dict[int, _SearchablePattern]] = {}
         self._failed_regexes: set[tuple[str, int]] = set()
+        # Literal prefilter per compiled regex: rule_id -> {condition_index:
+        # _Prefilter}. A regex is skipped on a value that lacks a required
+        # literal, since it cannot match there (see pyatr._prefilter).
+        self._prefilters: dict[str, dict[int, _Prefilter]] = {}
 
     @property
     def rules(self) -> list[ATRRule]:
@@ -302,14 +411,23 @@ class ATREngine:
     def _add_rule(self, rule: ATRRule) -> None:
         self._rules.append(rule)
         compiled: dict[int, _SearchablePattern] = {}
+        prefilters: dict[int, _Prefilter] = {}
         for idx, cond in enumerate(rule.conditions):
             if cond.operator == "regex":
                 try:
-                    compiled[idx] = _compile_regex(cond.value)
+                    pattern = compiled[idx] = _compile_regex(cond.value)
                     self._failed_regexes.discard((rule.id, idx))
                 except _RegexCompileError as exc:
                     self._record_regex_failure(rule.id, idx, exc)
+                    continue
+                # Only stdlib patterns: the requirements are derived from re's
+                # parser and its case-insensitive matching.
+                if isinstance(pattern, re.Pattern):
+                    requirements, lead = analyze(pattern)
+                    if requirements or lead:
+                        prefilters[idx] = _Prefilter(requirements, lead)
         self._compiled[rule.id] = compiled
+        self._prefilters[rule.id] = prefilters
 
     def _record_regex_failure(self, rule_id: str, idx: int, exc: _RegexCompileError) -> None:
         key = (rule_id, idx)
@@ -415,9 +533,14 @@ class ATREngine:
                 # Not pre-compiled (for example a rule added without _add_rule):
                 # keep the original compile-on-the-fly path and its error handling.
                 return self._test_regex(rule_id, idx, cond.value, text.normalized, text.raw)
-            if compiled.search(text.normalized):
+            prefilter = self._prefilters.get(rule_id, {}).get(idx)
+            if prefilter is None:
+                if compiled.search(text.normalized):
+                    return True
+                return not text.same and bool(compiled.search(text.raw))
+            if text.normalized_presence().search(compiled, prefilter):
                 return True
-            return not text.same and bool(compiled.search(text.raw))
+            return not text.same and text.raw_presence().search(compiled, prefilter)
         if op == "contains":
             target = cond.value.lower()
             if target in text.normalized_lower():
