@@ -27,6 +27,23 @@ All notable changes to ATR will be documented in this file.
 
 ### Changed
 
+- **pyATR skips a rule regex that cannot match the text.** Most rule regexes
+  need certain words to be present (`ignore`, `system prompt`,
+  `NODE_OPTIONS`). pyATR now reads each compiled pattern's parse tree once at
+  load time, and before running it on a field checks with a plain substring
+  search that those words occur; when one is missing the regex cannot match
+  and is not run. When every match must start with one of a few words, the
+  regex is tried only where they occur (`pattern.match(text, pos)`, which sees
+  the text before `pos` for lookbehinds, `\b` and `^`, as `search` does).
+  Detection results do not change: `pyatr test rules/` gives the same result
+  for every one of the 9,801 test cases before and after, and each prefiltered
+  condition agrees with a plain `re.search` on 36.6 million rule test-case
+  strings and their case and context variants and on 21 long files. The
+  speed-up is largest on long benign files: CPU time for one 115 KB Markdown
+  file falls from 8.3 s to 3.4 s in the alert lane, from 11.3 s to 3.8 s in
+  the hunt lane and from 1.5 s to 0.4 s in the enforce lane. Patterns that compile only with the `regex` fallback, and
+  the 6% of conditions with no usable literal, run as before.
+
 - **The community reporting pipeline is now called the ATR Community Feed.**
   Its old name was a vendor product name. Docs, CLI help and messages, the
   specification, the papers, and the `author` field of 31 crystallized rules

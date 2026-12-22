@@ -406,6 +406,9 @@ class TestPreparedFieldText:
         eng._compiled["ATR-TEST-PREPARED"] = {
             idx: CountingPattern(p) for idx, p in eng._compiled["ATR-TEST-PREPARED"].items()
         }
+        # Without this the literal prefilter would skip both searches, since
+        # the text lacks "no-such-token" (tests/test_prefilter.py covers that).
+        eng._prefilters["ATR-TEST-PREPARED"] = {}
         assert not eng.evaluate(AgentEvent("plain ascii text"))
         assert searches == ["plain ascii text"]  # the identical raw search is skipped
         searches.clear()
