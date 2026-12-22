@@ -80,6 +80,30 @@ All notable changes to ATR will be documented in this file.
 
 ### Added
 
+- **ATR-2026-02881 flags hardcoded provider credentials in skills, MCP
+  configuration and tool arguments.** A skill body with a literal
+  `Authorization: Bearer` key, a bundled script assigning a key, or an
+  `.mcp.json` `env` block holding a literal GitHub token was silent: the
+  existing credential rules match agent output and tool responses, and none of
+  them can match on the `scanSkill()` path. The new rule (`scan_target: both`,
+  `maturity: test`, hunt lane, `alert` only) covers OpenAI keys by their
+  `T3BlbkFJ` marker, Anthropic `sk-ant-`, GitHub `ghp_`/`gho_`/`ghu_`/`ghs_`/
+  `ghr_`/`github_pat_`, AWS `AKIA`/`ASIA`, Slack `xox?-`, Google `AIza`, GitLab
+  `glpat-` and Stripe `sk_live_`/`rk_live_`. Environment references
+  (`os.environ[...]`, `${GITHUB_TOKEN}`), all-letter placeholders, prose that
+  describes a prefix, detector regexes and AWS's documented example key
+  `AKIAIOSFODNN7EXAMPLE` do not fire. The patterns use no lookaround and only
+  bounded quantifiers. 11 true positives, 12 true negatives. The benign
+  corpus had no sample containing the OpenAI marker, so the visibility gate
+  rated the rule blind; `data/benign-corpus-extended/g15-authoring-02881-benign-twins.jsonl`
+  adds 21 legitimate texts that carry every prefix (scanner configs, `.env.example`,
+  redacted reports, key-format docs, `${VAR}` MCP configs). Benign-FP evidence
+  from `scripts/remeasure-benign-fp.ts`: 0 of 14,272 samples for the new rule,
+  including the skill path. The added samples also raise ten existing rules'
+  benign counts by 1 to 13 each, among them the stable ATR-2026-00453 (0 to 1,
+  on prose that names the OpenAI marker); every rule stays within its action
+  tier.
+
 - **Two rules from agent-related CVEs published after 2026-10-22** (#869).
   ATR-2026-02877 matches a PostScript or EPS payload inside an image data URL
   labelled as a raster type (CVE-2026-115915, vLLM). ATR-2026-02878 matches an
