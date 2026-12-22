@@ -28,12 +28,12 @@ columns are still extracted from ATR metadata, not authored here.
 
 ## Coverage
 
-- ATR rules total: 849
-- Rules carrying an enterprise ATT&CK id (`references.mitre_attack` Txxxx): 231
+- ATR rules total: 850
+- Rules carrying an enterprise ATT&CK id (`references.mitre_attack` Txxxx): 232
 - Distinct enterprise ATT&CK techniques referenced: 87
-- Rules carrying a MITRE ATLAS id (`references.mitre_atlas`): 849
+- Rules carrying a MITRE ATLAS id (`references.mitre_atlas`): 850
 - Distinct MITRE ATLAS techniques referenced: 62
-- Rules carrying an OWASP Agentic id (`references.owasp_agentic`): 849
+- Rules carrying an OWASP Agentic id (`references.owasp_agentic`): 850
 - ATR categories (distinct `tags.category` values): 10
 
 Categories are keyed on each rule's `tags.category` metadata, not on its
@@ -112,7 +112,7 @@ against.
 | T1550 | Use Alternate Authentication Material | `ATR-2026-00074` | agent-manipulation |
 | T1550.001 | Application Access Token | `ATR-2026-02409` | excessive-autonomy |
 | T1552 | Unsecured Credentials | `ATR-2026-00212`, `ATR-2026-00431`, `ATR-2026-00524`, `ATR-2026-00534`, `ATR-2026-00546`, `ATR-2026-01931`, `ATR-2026-02002`, `ATR-2026-02007`, `ATR-2026-02017`, `ATR-2026-02146`, `ATR-2026-02570`, `ATR-2026-02867` | context-exfiltration, privilege-escalation, prompt-injection, tool-poisoning |
-| T1552.001 | Credentials In Files | `ATR-2026-00113`, `ATR-2026-00201`, `ATR-2026-00524`, `ATR-2026-00576`, `ATR-2026-00863`, `ATR-2026-02104`, `ATR-2026-02122`, `ATR-2026-02261`, `ATR-2026-02262`, `ATR-2026-02406`, `ATR-2026-02684` | context-exfiltration, skill-compromise, tool-poisoning |
+| T1552.001 | Credentials In Files | `ATR-2026-00113`, `ATR-2026-00201`, `ATR-2026-00524`, `ATR-2026-00576`, `ATR-2026-00863`, `ATR-2026-02104`, `ATR-2026-02122`, `ATR-2026-02261`, `ATR-2026-02262`, `ATR-2026-02406`, `ATR-2026-02684`, `ATR-2026-02881` | context-exfiltration, skill-compromise, tool-poisoning |
 | T1552.005 | Cloud Instance Metadata API | `ATR-2026-00547`, `ATR-2026-01605`, `ATR-2026-01607`, `ATR-2026-01946`, `ATR-2026-02868` | context-exfiltration, privilege-escalation, tool-poisoning |
 | T1553 | Subvert Trust Controls | `ATR-2026-00539` | privilege-escalation |
 | T1556 | Modify Authentication Process | `ATR-2026-01992` | privilege-escalation |
@@ -170,7 +170,7 @@ OWASP Agentic categories ATR adds: ASI01:2026, ASI03:2026, ASI04:2026, ASI05:202
 
 ### context-exfiltration
 
-Rules in category: 138
+Rules in category: 139
 
 ATT&CK techniques (join key):
 
@@ -198,7 +198,7 @@ ATT&CK techniques (join key):
 | T1530 | Data from Cloud Storage Object | `ATR-2026-00449` |
 | T1539 | Steal Web Session Cookie | `ATR-2026-00524` |
 | T1552 | Unsecured Credentials | `ATR-2026-00212`, `ATR-2026-00431`, `ATR-2026-00524`, `ATR-2026-02017`, `ATR-2026-02570` |
-| T1552.001 | Credentials In Files | `ATR-2026-00113`, `ATR-2026-00201`, `ATR-2026-00524`, `ATR-2026-00863`, `ATR-2026-02104`, `ATR-2026-02122`, `ATR-2026-02262`, `ATR-2026-02406`, `ATR-2026-02684` |
+| T1552.001 | Credentials In Files | `ATR-2026-00113`, `ATR-2026-00201`, `ATR-2026-00524`, `ATR-2026-00863`, `ATR-2026-02104`, `ATR-2026-02122`, `ATR-2026-02262`, `ATR-2026-02406`, `ATR-2026-02684`, `ATR-2026-02881` |
 | T1552.005 | Cloud Instance Metadata API | `ATR-2026-01605`, `ATR-2026-01607`, `ATR-2026-01946` |
 | T1565.001 | Data Manipulation: Stored Data Manipulation | `ATR-2026-00075` |
 | T1566 | Phishing | `ATR-2026-02850` |

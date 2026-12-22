@@ -1,6 +1,6 @@
 # ATR → NSA "Model Context Protocol (MCP): Security Design Considerations" Mapping
 
-- **ATR corpus today:** 849 rules across 10 detection-rule categories (kept in step with `data/stats.json`)
+- **ATR corpus today:** 850 rules across 10 detection-rule categories (kept in step with `data/stats.json`)
 - **Mapping snapshot:** the cited rule IDs and per-category counts were verified at v3.5.2 HEAD, a 655-rule corpus, on 2026-06-29. Benchmarks quoted below were measured at v3.5.0 (2026-06-16).
 - **NSA guidance:** *Model Context Protocol (MCP): Security Design Considerations for AI-Driven Automation*, Cybersecurity Information Sheet (CSI), **NSA Artificial Intelligence Security**, **May 2026 Ver. 1.0** (U/OO/6030316-26 | PP-26-1834), posted 2026-06-02 on media.defense.gov; developed with the Carnegie Mellon University Software Engineering Institute.
 - **Document date:** 2026-06-29 (ratings recalibrated after an adversarial second-reviewer pass — see Verification status)

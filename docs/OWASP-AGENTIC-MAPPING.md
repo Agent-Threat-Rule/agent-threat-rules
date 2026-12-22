@@ -1,7 +1,7 @@
 # ATR -> OWASP Agentic Top 10 (2026) Mapping
 
 Last updated: 2026-11-30
-ATR version: v4.3.1 (849 rules with OWASP Agentic tags)
+ATR version: v4.3.1 (850 rules with OWASP Agentic tags)
 OWASP framework: Agentic Top 10 v1.0 (December 2025)
 
 ## Summary
