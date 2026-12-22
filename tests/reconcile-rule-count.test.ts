@@ -28,6 +28,8 @@ import {
   setBlockNumber,
   setBlockObject,
   setTopLevelString,
+  setReleaseVersion,
+  resolveReleaseDate,
   verifyWritten,
 } from "../scripts/reconcile-rule-count.mjs";
 
@@ -282,7 +284,7 @@ describe("verifyWritten (the invariant that was missing)", () => {
   // correct repo is correct.
   const fake = (rules: Record<string, unknown>, version = "9.9.9") => (rel: string) => {
     if (rel === "package.json") return { version };
-    if (rel === "stats.json") return { ruleCount: { total: 3 } };
+    if (rel === "stats.json") return { version, ruleCount: { total: 3 } };
     return { version, rules };
   };
   const counts3 = {
@@ -313,10 +315,83 @@ describe("verifyWritten (the invariant that was missing)", () => {
       rel === "package.json"
         ? { version: "4.1.0" }
         : rel === "stats.json"
-          ? { ruleCount: { total: 3 } }
+          ? { version: "4.1.0", ruleCount: { total: 3 } }
           : { version: "3.5.0", rules: { total: 3, categories: 2, byCategory: { alpha: 2, beta: 1 } } };
     const problems = verifyWritten(counts3, read);
     expect(problems.join(" ")).toMatch(/version=3\.5\.0 but package\.json is 4\.1\.0/);
+  });
+
+  // The root stats.json carried "version": "4.1.5" from 2026-10-07 until
+  // 2026-12-22 while the package went to 4.3.1, because nothing owned the
+  // field: the file's own comment said to bump it by hand. sync-stats.ts copies
+  // it into README's "Working Draft at version" line and CITATION.cff, so both
+  // sat seven releases behind.
+  it("catches a root stats.json version that has drifted from package.json — the 4.1.5-at-4.3.1 regression", () => {
+    const read = (rel: string) =>
+      rel === "package.json"
+        ? { version: "4.3.1" }
+        : rel === "stats.json"
+          ? { version: "4.1.5", ruleCount: { total: 3 } }
+          : { version: "4.3.1", rules: { total: 3, categories: 2, byCategory: { alpha: 2, beta: 1 } } };
+    const problems: string[] = verifyWritten(counts3, read);
+    const rootProblem = problems.find((p) => p.startsWith("stats.json version="));
+    expect(rootProblem).toMatch(/^stats\.json version=4\.1\.5 but package\.json is 4\.3\.1/);
+    // The message has to name the fix, not only the fault.
+    expect(rootProblem).toMatch(/node scripts\/reconcile-rule-count\.mjs/);
+  });
+});
+
+describe("setReleaseVersion (root stats.json: version and the date it was released)", () => {
+  const doc = [
+    "{",
+    '  "version": "4.1.5",',
+    '  "lastUpdated": "2026-10-07",',
+    '  "benchmarks": { "garak": { "atr_version": "4.1.5" } }',
+    "}",
+    "",
+  ].join("\n");
+
+  it("moves the version and stamps the release date with it", () => {
+    const out = setReleaseVersion(doc, "4.3.1", "2026-11-09");
+    expect(out.changed).toBe(true);
+    expect(out.before).toBe("4.1.5");
+    const parsed = JSON.parse(out.text);
+    expect(parsed.version).toBe("4.3.1");
+    expect(parsed.lastUpdated).toBe("2026-11-09");
+    // A measurement stays pinned to the version it was taken on.
+    expect(parsed.benchmarks.garak.atr_version).toBe("4.1.5");
+  });
+
+  it("leaves the date alone when the version has not moved", () => {
+    const out = setReleaseVersion(doc, "4.1.5", "2026-12-22");
+    expect(out.changed).toBe(false);
+    expect(out.text).toBe(doc);
+  });
+
+  it("returns null when either field is missing instead of silently doing nothing", () => {
+    expect(setReleaseVersion('{\n  "lastUpdated": "2026-10-07"\n}\n', "4.3.1", "2026-11-09")).toBeNull();
+    expect(setReleaseVersion('{\n  "version": "4.1.5"\n}\n', "4.3.1", "2026-11-09")).toBeNull();
+  });
+});
+
+describe("resolveReleaseDate", () => {
+  const now = new Date("2026-12-22T10:00:00Z");
+
+  it("defaults to today in UTC", () => {
+    expect(resolveReleaseDate({}, now)).toBe("2026-12-22");
+    expect(resolveReleaseDate({ ATR_RELEASE_DATE: "" }, now)).toBe("2026-12-22");
+  });
+
+  it("takes ATR_RELEASE_DATE when a past release is being recorded late", () => {
+    expect(resolveReleaseDate({ ATR_RELEASE_DATE: "2026-11-09" }, now)).toBe("2026-11-09");
+  });
+
+  it("rejects a value that is not a calendar date", () => {
+    expect(() => resolveReleaseDate({ ATR_RELEASE_DATE: "Nov 9" }, now)).toThrow(/YYYY-MM-DD/);
+    expect(() => resolveReleaseDate({ ATR_RELEASE_DATE: "2026-13-40" }, now)).toThrow(/YYYY-MM-DD/);
+    // Date.parse rolls these over instead of rejecting them.
+    expect(() => resolveReleaseDate({ ATR_RELEASE_DATE: "2026-02-30" }, now)).toThrow(/YYYY-MM-DD/);
+    expect(() => resolveReleaseDate({ ATR_RELEASE_DATE: "2026-04-31" }, now)).toThrow(/YYYY-MM-DD/);
   });
 });
 

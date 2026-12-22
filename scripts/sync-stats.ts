@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 
 import { syncGarakSentence } from './lib/citation-garak.js';
+import { syncCategoryTable } from './lib/readme-category-table.js';
+import { syncReleaseSentence } from './lib/citation-release.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, '..');
@@ -43,6 +45,22 @@ function loadStats(): Stats {
   return JSON.parse(raw) as Stats;
 }
 
+/**
+ * Per-category rule counts live in data/stats.json (rules.byCategory), which
+ * scripts/reconcile-rule-count.mjs derives from the rule directories. The root
+ * stats.json does not carry them, so README's category table reads them here.
+ */
+function loadByCategory(): Readonly<Record<string, number>> {
+  const raw = readFileSync(join(REPO_ROOT, 'data', 'stats.json'), 'utf8');
+  const byCategory = (JSON.parse(raw) as { rules?: { byCategory?: Record<string, number> } }).rules?.byCategory;
+  if (byCategory === undefined || Object.keys(byCategory).length === 0) {
+    throw new Error(
+      'data/stats.json has no rules.byCategory. Fix: node scripts/reconcile-rule-count.mjs, then re-run sync-stats.',
+    );
+  }
+  return byCategory;
+}
+
 interface SyncResult { file: string; changed: boolean; ops: string[]; }
 
 function syncFile(rel: string, transform: (text: string) => string): SyncResult {
@@ -62,7 +80,7 @@ function replaceBadge(text: string, name: string, value: string): string {
 
 function escapeReg(s: string): string { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
-function syncReadme(s: Stats): SyncResult {
+function syncReadme(s: Stats, byCategory: Readonly<Record<string, number>>): SyncResult {
   return syncFile('README.md', (text) => {
     let out = text;
     out = out.replace(
@@ -92,6 +110,10 @@ function syncReadme(s: Stats): SyncResult {
       /(published as a \*\*Working Draft\*\* at version `)[^`]+(`)/,
       `$1${s.version}$2`,
     );
+    // The "Category | Rules" table was typed by hand and summed to 683 with 850
+    // rule files on disk. It is derived now; a table that cannot be found, or a
+    // category without a row, throws instead of leaving old numbers in place.
+    out = syncCategoryTable(out, byCategory);
     return out;
   });
 }
@@ -108,9 +130,9 @@ function syncCitation(s: Stats): SyncResult {
     // sentence wrapped between "10" and "threat" this stopped matching and the
     // count froze (825 at v4.1.0 while the corpus moved on).
     out = out.replace(/\b\d{2,4} rules across \d+(\s+)threat\b/, (_m, ws: string) => `${s.ruleCount.effective ?? s.ruleCount.total} rules across 10${ws}threat`);
-    // The abstract names the version its count belongs to. Left unsynced, it
-    // read "At v4.1.0 it provides 825 rules" with the package at 4.1.4.
-    out = out.replace(/\bAt v\d+\.\d+\.\d+[\w.-]* it provides\b/, `At v${s.version} it provides`);
+    // The release named beside the count; throws when the sentence is gone
+    // (see scripts/lib/citation-release.ts for why it reads "after release").
+    out = syncReleaseSentence(out, s.version);
     // The garak sentence is generated whole: the hunt and enforce lanes, the
     // version they were measured on, and the closed-book caveat. Patching the
     // numbers inside wrapped prose is how it froze before: the version regex
@@ -178,7 +200,7 @@ function syncCrosswalkDocs(s: Stats): SyncResult[] {
 const main = (): void => {
   const stats = loadStats();
   const results: SyncResult[] = [
-    syncReadme(stats),
+    syncReadme(stats, loadByCategory()),
     syncCitation(stats),
     syncPackageJson(stats),
     syncQuickStart(stats),
