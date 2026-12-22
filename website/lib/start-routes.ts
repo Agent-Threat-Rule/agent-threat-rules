@@ -1,4 +1,6 @@
-/** Reader routes for /start and the home page: one sentence and two links each. */
+/** Reader routes for /start: one sentence and two links each. */
+
+import { LAB_NAME, type LabPage } from "./rho-lab";
 
 export type Bilingual = { en: string; zh: string };
 
@@ -6,21 +8,22 @@ export interface StartRoute {
   key: string;
   title: Bilingual;
   body: Bilingual;
-  links: ReadonlyArray<{ href: string; label: Bilingual }>;
+  /** `href` is a path on this site. A link with `lab` set leads to that page of the lab's own site instead. */
+  links: ReadonlyArray<{ href: string; label: Bilingual; lab?: LabPage }>;
 }
 
 // One sentence and two links per reader. Every link points at a page that
-// already exists; this page adds no content of its own.
+// already exists, here or on the lab's site; this page adds no content of its own.
 export const START_ROUTES: ReadonlyArray<StartRoute> = [
   {
     key: "research",
     title: { en: "I want to review the methods or do research together", zh: "我要審查方法，或一起做研究" },
     body: {
-      en: "ATR Lab is the research team. It works on how attacks on agents are detected, how exposure is measured and how expected loss is estimated, and its method drafts go to outside reviewers before they are settled.",
-      zh: "ATR Lab 是做研究的團隊，研究怎麼偵測對 agent 的攻擊、怎麼量曝險、怎麼估預期損失。方法定稿之前，會先請外面的人審。",
+      en: `${LAB_NAME} researches and maintains ATR. It works on how attacks on agents are detected, how exposure is measured and how expected loss is estimated, and its method drafts go to outside reviewers before they are settled. The lab has its own website.`,
+      zh: `${LAB_NAME} 研究並維護 ATR，研究怎麼偵測對 agent 的攻擊、怎麼量曝險、怎麼估預期損失。方法定稿之前，會先請外面的人審。實驗室有自己的網站。`,
     },
     links: [
-      { href: "/lab", label: { en: "ATR Lab", zh: "ATR Lab" } },
+      { href: "/lab#review", lab: "/review", label: { en: "Review the method", zh: "審閱方法" } },
       { href: "/research", label: { en: "Published research", zh: "已發表的研究" } },
     ],
   },
@@ -28,11 +31,11 @@ export const START_ROUTES: ReadonlyArray<StartRoute> = [
     key: "public-sector",
     title: { en: "I represent a government or standards body", zh: "我代表政府或標準組織" },
     body: {
-      en: "The rules and the evaluation run inside your own borders, and the data stays there. Tests in your own language are worked out together with the Lab. The Lab page has an entry for governments, and the governance page says who decides what today.",
-      zh: "規則和評測在境內就能跑，資料留在境內。本國語言的題目，和 Lab 一起研究怎麼寫。Lab 頁有給政府的入口，現在誰決定什麼寫在治理頁。",
+      en: `The rules and the evaluation run inside your own borders, and the data stays there. Tests in your own language are worked out together with ${LAB_NAME}, whose site has a page for governments and standards bodies. The governance page says who decides what today.`,
+      zh: `規則和評測在境內就能跑，資料留在境內。本國語言的題目，和 ${LAB_NAME} 一起研究怎麼寫，實驗室的網站有給政府與標準組織的一頁。現在誰決定什麼寫在治理頁。`,
     },
     links: [
-      { href: "/lab#nations", label: { en: "Entry for governments", zh: "給政府的入口" } },
+      { href: "/lab#nations", lab: "/sovereign", label: { en: "Sovereign security", zh: "主權資安" } },
       { href: "/governance", label: { en: "Governance", zh: "治理" } },
     ],
   },

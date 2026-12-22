@@ -6,6 +6,8 @@
  * (public/_redirects).
  */
 
+import { LAB_NAME } from "./rho-lab";
+
 export type Bilingual = { en: string; zh: string };
 
 export interface NavLink {
@@ -86,7 +88,7 @@ export const NAV_GROUPS: ReadonlyArray<NavGroup> = [
     links: [
       { path: "/about", label: { en: "About ATR", zh: "關於 ATR" } },
       { path: "/research", label: { en: "Research", zh: "研究" } },
-      { path: "/lab", label: { en: "ATR Lab", zh: "ATR Lab" } },
+      { path: "/lab", label: { en: LAB_NAME, zh: LAB_NAME } },
       { path: "/blog", label: { en: "Blog", zh: "部落格" } },
       { path: "/responsible-use", label: { en: "Responsible use", zh: "負責任使用" } },
       { path: "/faq", label: { en: "FAQ", zh: "常見問題" } },
