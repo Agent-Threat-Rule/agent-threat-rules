@@ -15,11 +15,13 @@ import { createTCReporter, resolveTcUrl } from '../tc-reporter.js';
 import { createSemanticJudgeFromConfig } from './semantic-judge-config.js';
 import { isModelDecided, type ModelDecisions } from '../verdict.js';
 import { toolsDocumentToEvents } from './mcp-tools-document.js';
+import { collectDirectoryTargets, type SkippedTarget, type SymlinkCounts } from './scan-targets.js';
 
 const SEVERITY_ORDER = ['informational', 'low', 'medium', 'high', 'critical'] as const;
 
 // ANSI colors
 const RED = '\x1b[31m';
+const YELLOW = '\x1b[33m';
 const GREEN = '\x1b[32m';
 const DIM = '\x1b[2m';
 const BOLD = '\x1b[1m';
@@ -63,6 +65,12 @@ export interface ScanOptions {
    * opt-in has no meaning here; only the lane does.
    */
   readonly lane?: Lane;
+  /**
+   * Directory scans only. Walk linked directories and read linked SKILL.md and MCP
+   * config files. Off by default, because a directory scan also runs on trees the
+   * operator does not control; what is left unscanned is counted and listed instead.
+   */
+  readonly followSymlinks?: boolean;
 }
 
 /** Detect whether the target is an MCP event JSON or SKILL.md file/directory. */
@@ -174,7 +182,9 @@ async function scanDirectory(
   options: ScanOptions,
   reporter?: ReturnType<typeof createTCReporter>,
 ): Promise<number> {
-  const { configs, skills, skipped: collectionSkipped } = collectDirectoryTargets(targetPath);
+  const { configs, skills, skipped: collectionSkipped, symlinks } = collectDirectoryTargets(targetPath, {
+    followSymlinks: options.followSymlinks === true,
+  });
   if (configs.length + skills.length === 0 && collectionSkipped.length === 0) {
     console.error(`${RED}Error: No MCP config or SKILL.md files found in ${targetPath}${RESET}`);
     process.exit(1);
@@ -195,7 +205,7 @@ async function scanDirectory(
   const findings: Array<{ kind: 'mcp' | 'skill'; file: string; result: ScanResult; filtered: ATRMatch[] }> = [];
   let mcpEventsScanned = 0;
   let skillsScanned = 0;
-  const skipped = [...collectionSkipped];
+  const skipped: SkippedTarget[] = [...collectionSkipped];
   let totalThreats = 0;
   let failHits = 0;
 
@@ -206,6 +216,11 @@ async function scanDirectory(
 
   for (const { file, reason } of collectionSkipped) {
     console.error(`${DIM}Warning: Skipping ${file}: ${reason}${RESET}`);
+  }
+  // The terminal report repeats this under its summary; JSON and SARIF readers only have stderr.
+  const linksLeftByDefault = options.followSymlinks === true ? 0 : symlinks.notFollowed;
+  if (linksLeftByDefault > 0 && (options.json || options.sarif)) {
+    console.error(`${DIM}Warning: ${symlinksNotFollowedHint(linksLeftByDefault)}${RESET}`);
   }
 
   const record = (kind: 'mcp' | 'skill', file: string, result: ScanResult): void => {
@@ -271,13 +286,19 @@ async function scanDirectory(
     console.log(JSON.stringify({
       scan_type: 'directory', mcp_events_scanned: mcpEventsScanned, skills_scanned: skillsScanned,
       files_skipped: skipped.length, threats_detected: totalThreats, rules_loaded: engine.getRuleCount(),
+      skipped_files: skipped,
+      symlinks: {
+        followed: symlinks.followed, not_followed: symlinks.notFollowed,
+        already_scanned: symlinks.alreadyScanned, broken: symlinks.broken,
+      },
       results: findings.map(({ kind, file, result, filtered }) => ({
         kind, file, content_hash: result.content_hash,
         matches: filtered.map((m) => formatMatchJson(m, heldBack(m))),
       })),
     }, null, 2));
   } else {
-    printDirectoryScan(mcpEventsScanned, skillsScanned, engine.getRuleCount(), totalThreats);
+    printDirectoryScan(mcpEventsScanned, skillsScanned, engine.getRuleCount(), totalThreats, skipped.length);
+    printNotScanned(skipped, symlinks, linksLeftByDefault);
     for (const { kind, file, filtered } of findings) {
       console.log(`  ${BOLD}${file.replace(process.cwd() + '/', '')}${RESET} ${DIM}(${kind})${RESET}`);
       for (const match of filtered) printMatch(match, heldBack(match));
@@ -612,41 +633,6 @@ function collectSkillFiles(targetPath: string): string[] {
   return files;
 }
 
-const MCP_CONFIG_NAMES = new Set(['.mcp.json', 'mcp.json', 'mcp-config.json', 'claude_desktop_config.json']);
-
-function collectDirectoryTargets(root: string): {
-  configs: string[];
-  skills: string[];
-  skipped: Array<{ file: string; reason: string }>;
-} {
-  const configs: string[] = [];
-  const skills: string[] = [];
-  const skipped: Array<{ file: string; reason: string }> = [];
-  const walk = (dir: string): void => {
-    let entries;
-    try {
-      entries = readdirSync(dir, { withFileTypes: true });
-    } catch (error) {
-      skipped.push({ file: dir, reason: error instanceof Error ? error.message : String(error) });
-      return;
-    }
-    for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
-      if (entry.name === '.git' || entry.name === 'node_modules') continue;
-      const full = resolve(dir, entry.name);
-      if (entry.isDirectory()) walk(full);
-      else if (entry.name === 'SKILL.md' || entry.name === 'skill.md') {
-        if (entry.isFile()) skills.push(full);
-        else skipped.push({ file: full, reason: 'not a regular file' });
-      } else if (MCP_CONFIG_NAMES.has(entry.name)) {
-        if (entry.isFile()) configs.push(full);
-        else skipped.push({ file: full, reason: 'not a regular file' });
-      }
-    }
-  };
-  walk(root);
-  return { configs, skills, skipped };
-}
-
 function walkForSkills(dir: string, out: string[]): void {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = resolve(dir, entry.name);
@@ -688,11 +674,12 @@ function printScanHeader(
   console.log('');
 }
 
-function printDirectoryScan(mcp: number, skills: number, rules: number, threats: number): void {
+function printDirectoryScan(mcp: number, skills: number, rules: number, threats: number, notScanned: number): void {
   console.log(`\n${BOLD}ATR Directory Scan Results${RESET}`);
   console.log(`${DIM}${'─'.repeat(60)}${RESET}`);
   console.log(`  MCP events scanned: ${mcp}`);
   console.log(`  Skills scanned:     ${skills}`);
+  if (notScanned > 0) console.log(`  Not scanned:        ${YELLOW}${notScanned}${RESET}`);
   console.log(`  Rules loaded:       ${rules}`);
   console.log(`  Threats found:      ${threats > 0 ? RED + threats + RESET : GREEN + '0' + RESET}`);
   console.log(`${DIM}${'─'.repeat(60)}${RESET}\n`);
@@ -707,4 +694,45 @@ function printMatch(m: ATRMatch, heldBack: boolean): void {
   console.log(
     `    ${DIM}Confidence: ${(m.confidence * 100).toFixed(0)}% | Conditions: ${m.matchedConditions.join(', ')}${RESET}`,
   );
+}
+
+/** How many skipped entries the terminal report names before it points at --json for the rest. */
+const NOT_SCANNED_LIST_LIMIT = 20;
+
+function symlinksNotFollowedHint(count: number): string {
+  const links = count === 1 ? '1 symbolic link was' : `${count} symbolic links were`;
+  return `${links} not followed, so what ${count === 1 ? 'it points' : 'they point'} to was not checked. `
+    + `Re-run with --follow-symlinks to scan ${count === 1 ? 'it' : 'them'}.`;
+}
+
+/**
+ * Names what a directory scan left out, under the summary. The per-file warnings go to
+ * stderr in dim text before the report and are easy to miss; a reader who sees only
+ * "Skills scanned: 1" has no way to tell that the folder holds more.
+ *
+ * `linksLeftByDefault` is the number of links the default left unscanned: zero when the
+ * caller already asked to follow links, so the report never suggests a flag that is set.
+ */
+function printNotScanned(
+  skipped: readonly SkippedTarget[],
+  symlinks: SymlinkCounts,
+  linksLeftByDefault: number,
+): void {
+  if (symlinks.followed > 0 || symlinks.alreadyScanned > 0) {
+    const parts = [
+      ...(symlinks.followed > 0 ? [`${symlinks.followed} followed`] : []),
+      ...(symlinks.alreadyScanned > 0 ? [`${symlinks.alreadyScanned} pointing to content already scanned`] : []),
+    ];
+    console.log(`${DIM}  Symbolic links: ${parts.join(', ')}${RESET}\n`);
+  }
+  if (skipped.length === 0) return;
+  console.log(`  ${YELLOW}Not scanned (${skipped.length}):${RESET}`);
+  for (const { file, reason } of skipped.slice(0, NOT_SCANNED_LIST_LIMIT)) {
+    console.log(`    ${file.replace(process.cwd() + '/', '')}: ${reason}`);
+  }
+  if (skipped.length > NOT_SCANNED_LIST_LIMIT) {
+    console.log(`    ${DIM}... and ${skipped.length - NOT_SCANNED_LIST_LIMIT} more (--json lists every one)${RESET}`);
+  }
+  if (linksLeftByDefault > 0) console.log(`\n  ${symlinksNotFollowedHint(linksLeftByDefault)}`);
+  console.log('');
 }
