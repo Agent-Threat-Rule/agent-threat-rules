@@ -177,7 +177,7 @@ export default async function CitationsPage({
               </li>
               <li>
                 <strong>
-                  {zh ? "主權 AI 的合規申報與符合規格（符規）宣告" : "Sovereign-AI compliance and conformance filings"}.
+                  {zh ? "主權 AI 的法規申報與符合規格（符規）宣告" : "Sovereign-AI compliance and conformance filings"}.
                 </strong>{" "}
                 {zh
                   ? "交給主管機關的 AI 風險管理或 agent 安全文件，把 ATR 當成偵測規則層的依據來引用，或宣告組織的符規等級。L1 是實作引擎，L2 是用自己的前綴發布規則，L3 是管理一段主權前綴的編號。"
@@ -196,7 +196,7 @@ export default async function CitationsPage({
             </h2>
             <p>
               {zh
-                ? "寫工程論文、政策白皮書、合規文件的人，各有各的引用格式，所以這裡四種都給。BibTeX 是 LaTeX 原生的格式，APA 用在社會科學，IEEE 用在工程，Chicago 常見於人文學科。照目標期刊或機構的要求選一種，四種引的是同一份規格、同一個網址。"
+                ? "寫工程論文、政策白皮書、法規對照文件的人，各有各的引用格式，所以這裡四種都給。BibTeX 是 LaTeX 原生的格式，APA 用在社會科學，IEEE 用在工程，Chicago 常見於人文學科。照目標期刊或機構的要求選一種，四種引的是同一份規格、同一個網址。"
                 : "Engineering papers, policy white papers and compliance filings each use their own citation style, so all four are given here. BibTeX is native to LaTeX. APA is the social-sciences standard. IEEE is the engineering standard. Chicago is common in the humanities. Pick the one your target journal or institution asks for. All four cite the same specification at the same URL."}
             </p>
             <CitationBlock

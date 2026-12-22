@@ -455,7 +455,7 @@ export default async function QualityStandardPage({
       <section className={SECTION}>
         <Reveal>
           <div className={KICKER}>{zh ? "核心差異" : "The differentiator"}</div>
-          <h2 className={H2}>{zh ? "雙維度合規模型" : "Two-dimensional compliance model"}</h2>
+          <h2 className={H2}>{zh ? "雙維度達標模型" : "Two-dimensional compliance model"}</h2>
           <p className={INTRO}>
             {zh
               ? "將「規則有沒有必要 metadata」與「誰驗證的」分開處理。LLM 只在撰寫階段參與；偵測核心本身是 deterministic regex / AST 比對，執行時不呼叫 LLM。"
@@ -467,14 +467,14 @@ export default async function QualityStandardPage({
           <dl className="border-t border-ink mb-10">
             {[
               {
-                title: zh ? "維度 1：技術合規" : "Dimension 1: technical compliance",
+                title: zh ? "維度 1：技術達標" : "Dimension 1: technical compliance",
                 body: zh
                   ? "規則有沒有必要的 metadata？偵測條件、test cases、OWASP + MITRE 對應、false positive 文件。機器可在毫秒內驗證。"
                   : "Does the rule have the required metadata? Detection conditions, test cases, OWASP and MITRE references, false positive documentation. Machine-verifiable in under a millisecond.",
                 code: "validateRuleMeetsStandard(rule)",
               },
               {
-                title: zh ? "維度 2：信任合規" : "Dimension 2: trust compliance",
+                title: zh ? "維度 2：信任達標" : "Dimension 2: trust compliance",
                 body: zh
                   ? <>誰驗證了 metadata？{nowrap("human-reviewed")}、{nowrap("community-contributed")}、{nowrap("auto-generated")} 或 {nowrap("llm-generated")}。升級 stable 要求「已驗證來源」，不只是「有」。</>
                   : <>Who verified the metadata? {nowrap("human-reviewed")}, {nowrap("community-contributed")}, {nowrap("auto-generated")}, or {nowrap("llm-generated")}. Stable promotion requires verified provenance — not just presence.</>,
@@ -500,7 +500,7 @@ export default async function QualityStandardPage({
             <h3 className="font-title text-[22px] text-ink mb-3">{zh ? "為什麼這件事重要" : "Why this matters"}</h3>
             <p className="text-[15px] text-ink leading-[1.75] mb-3">
               {zh
-                ? "傳統的規則標準（Sigma、YARA、OWASP CRS）把合規看成二選一：有 metadata 就過，沒有就不過。結果廠商為了過關而補填 metadata，並沒有真的審核。"
+                ? "傳統的規則標準（Sigma、YARA、OWASP CRS）把達標看成二選一：有 metadata 就過，沒有就不過。結果廠商為了過關而補填 metadata，並沒有真的審核。"
                 : "Traditional rule standards (Sigma, YARA, OWASP CRS) treat compliance as binary — either the metadata is there or it is not. This creates a perverse incentive: vendors pad metadata to pass the check without doing the underlying review work."}
             </p>
             <p className={BODY}>
