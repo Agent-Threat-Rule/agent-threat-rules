@@ -12,8 +12,9 @@ import { clauses } from "@/lib/clauses";
 import { SheetRow } from "@/components/Sheet";
 import Phrased from "@/components/Phrased";
 import { Sign } from "@/components/Sign";
+import { LabDoorList } from "@/components/RhoLab";
 import {
-  LAB_DOORS, LAB_DOORS_TEXT, LAB_HERE, LAB_HERE_TEXT, LAB_HERO, LAB_LOGO, LAB_META, LAB_NAME, labUrl, labUrlLabel, type B,
+  LAB_DOORS, LAB_DOORS_TEXT, LAB_HERE, LAB_HERE_TEXT, LAB_HERO, LAB_LOGO, LAB_META, LAB_NAME, labUrl, type B,
 } from "@/lib/rho-lab";
 
 export function generateStaticParams() {
@@ -69,19 +70,7 @@ export default async function LabPage({ params }: { params: Promise<{ locale: st
         <div className="px-6 md:px-14 py-16 md:py-20">
           <div className={KICKER}><span className="font-title text-ink mr-2" data-nophrase="">§ 1</span>{pick(LAB_DOORS_TEXT.label)}</div>
           <h2 className={`mt-4 ${H2}`}>{title(pick(LAB_DOORS_TEXT.title))}</h2>
-          <ul className="mt-10 border-t border-ink">
-            {LAB_DOORS.map((door) => (
-              <li key={door.id} id={door.id} className="scroll-mt-28 border-b border-fog">
-                <a href={labUrl(locale, door.page)} {...OUT} className="group grid md:grid-cols-[240px_minmax(0,1fr)_auto] gap-x-8 gap-y-2 py-6 md:items-baseline">
-                  <span className="font-title text-[20px] md:text-[22px] leading-snug text-ink group-hover:underline underline-offset-4">{pick(door.title)}</span>
-                  <span className="text-[15px] leading-[1.7] text-graphite text-pretty">{pick(door.body)}</span>
-                  <span className="font-data text-[12px] text-blue whitespace-nowrap inline-flex items-center gap-1.5" data-nophrase="">
-                    {labUrlLabel(locale, door.page)}<Sign name="diple" size={10} />
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <LabDoorList locale={locale} doors={LAB_DOORS} anchors />
         </div>
       </SheetRow>
 

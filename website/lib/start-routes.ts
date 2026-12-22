@@ -91,8 +91,8 @@ export const START_ROUTES: ReadonlyArray<StartRoute> = [
     key: "cite",
     title: { en: "I want to cite ATR", zh: "我要引用 ATR" },
     body: {
-      en: "Cite the specification by version and DOI. The version you cited stays reachable after the standard moves on.",
-      zh: "引用規格時寫上版本和 DOI。標準之後再怎麼改，你引的那一版都還找得到。",
+      en: "Cite the specification by version and DOI. The version you cited stays reachable after the specification moves on.",
+      zh: "引用規格時寫上版本和 DOI。規格之後再怎麼改，你引的那一版都還找得到。",
     },
     links: [
       { href: "/citations", label: { en: "Citation formats", zh: "引用格式" } },

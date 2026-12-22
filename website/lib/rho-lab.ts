@@ -146,3 +146,56 @@ export const LAB_HERE: ReadonlyArray<{ path: string; title: B; body: B }> = [
     body: { en: "Who maintains ATR, and how a change gets merged.", zh: "誰在維護 ATR，改動如何合併。" },
   },
 ];
+
+/** The short section on the home page that says who maintains ATR. */
+export const LAB_HOME = {
+  label: { en: "Who maintains it", zh: "誰在維護" },
+  title: { en: `${LAB_NAME} researches and maintains ATR.`, zh: `ATR 由 ${LAB_NAME} 研究並維護。` },
+  body: {
+    en: "The lab does the research, and ATR is where the results live. The lab has its own website. How a rule gets in, and who can merge it, is on the governance page of this site.",
+    zh: "實驗室做研究，成果放進 ATR。實驗室有自己的網站。規則如何進來、誰能合併，寫在本站的治理頁。",
+  },
+  governance: { en: "Read the governance page", zh: "看治理頁" },
+} as const;
+
+/** The exits the home page shows: the lab itself, then the two rows of /lab that outside readers ask for. */
+export const LAB_HOME_DOORS: ReadonlyArray<LabDoor> = [
+  {
+    id: "lab",
+    page: "",
+    title: { en: "The lab", zh: "實驗室" },
+    body: {
+      en: "Its mission, its research directions and the people behind it.",
+      zh: "使命、研究方向與團隊成員。",
+    },
+  },
+  ...LAB_DOORS.filter((door) => door.id === "review" || door.id === "nations"),
+];
+
+/** Sentences other pages of this site use when they mention the lab. */
+export const LAB_MENTION = {
+  /** What follows the lab's name, so a page can make the name itself the link. */
+  roleAfterName: {
+    en: " researches and maintains ATR, and has its own website.",
+    zh: " 研究並維護 ATR，實驗室有自己的網站。",
+  },
+  merging: {
+    en: "Who can review, merge and release is still as this page says.",
+    zh: "誰能審查、合併與發版，仍照本頁。",
+  },
+  governed: {
+    en: "Review and merging of rules follow the governance described below.",
+    zh: "規則的審查與合併，照下面的治理規定。",
+  },
+  sovereign: {
+    en: "The lab's work on sovereign security, for governments, regulators and standards bodies, is on its website too.",
+    zh: "給政府、監理機關與標準組織的主權資安方向，也在實驗室的網站。",
+  },
+  research: {
+    en: `The research is done by ${LAB_NAME}. Its research directions, and where each one stands, are on the lab's website.`,
+    zh: `研究由 ${LAB_NAME} 進行。研究方向與各項現況，在實驗室的網站。`,
+  },
+  site: { en: `Go to ${LAB_SITE_LABEL}`, zh: `前往 ${LAB_SITE_LABEL}` },
+  sovereignLink: { en: "Sovereign security", zh: "主權資安" },
+  researchLink: { en: "Research directions at the lab", zh: "實驗室的研究方向" },
+} as const;

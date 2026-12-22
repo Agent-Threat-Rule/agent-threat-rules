@@ -66,7 +66,7 @@ export const NAV_GROUPS: ReadonlyArray<NavGroup> = [
     links: [
       { path: "/start", label: { en: "Start here", zh: "從這裡開始" } },
       { path: "/integrate", label: { en: "Integrate", zh: "整合" } },
-      { path: "/compliance", label: { en: "Compliance mappings", zh: "合規對應" } },
+      { path: "/compliance", label: { en: "Compliance mappings", zh: "法規與框架對照" } },
       { path: "/ecosystem", label: { en: "Adopters", zh: "採用者" } },
     ],
   },

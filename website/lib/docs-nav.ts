@@ -65,7 +65,7 @@ export const DOCS_SECTIONS: ReadonlyArray<DocsSection> = [
       { path: "/docs/crosswalks/safe-mcp", label: { en: "SAF-MCP", zh: "SAF-MCP" } },
       { path: "/docs/crosswalks/nsa-mcp", label: { en: "NSA MCP guidance", zh: "NSA MCP 指引" } },
       { path: "/coverage", label: { en: "Coverage overview", zh: "覆蓋總覽" } },
-      { path: "/compliance", label: { en: "Compliance mappings", zh: "合規對應" } },
+      { path: "/compliance", label: { en: "Compliance mappings", zh: "法規與框架對照" } },
       { path: "/compliance#nist-ai-rmf", label: { en: "NIST AI RMF", zh: "NIST AI RMF" } },
     ],
   },

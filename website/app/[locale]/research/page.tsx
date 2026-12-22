@@ -15,6 +15,8 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Phrased from "@/components/Phrased";
 import { Sign } from "@/components/Sign";
+import { LabLink } from "@/components/RhoLab";
+import { LAB_MENTION } from "@/lib/rho-lab";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -80,8 +82,14 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
         </h1>
       </Reveal>
       <Reveal delay={0.2}>
-        <p className="text-base text-stone mb-10">
+        <p className="text-base text-stone mb-4">
           {t(locale, "research.sub")}
+        </p>
+        <p className="text-sm text-stone leading-[1.8] mb-10 max-w-[640px]">
+          {locale === "zh" ? LAB_MENTION.research.zh : LAB_MENTION.research.en}{" "}
+          <LabLink locale={locale} page="/research" className="text-blue hover:underline whitespace-nowrap">
+            {locale === "zh" ? LAB_MENTION.researchLink.zh : LAB_MENTION.researchLink.en}<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
+          </LabLink>
         </p>
       </Reveal>
 
@@ -422,7 +430,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
           <div className="mt-4 pt-4 border-t border-fog space-y-3">
             <div>
               <div className="text-[13px] text-stone mb-1">
-                {locale === "zh" ? "引用這個標準" : "Cite the standard"}
+                {locale === "zh" ? "引用 ATR" : "Cite ATR"}
               </div>
               <p className="text-xs text-mist leading-[1.7]">
                 {locale === "zh"
