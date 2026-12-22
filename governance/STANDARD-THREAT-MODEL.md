@@ -159,8 +159,9 @@ SEO-friendly domain claiming to be the "official" ATR registry.
 - § 8.3: No private namespaces. Companies do not get their own ID
   prefixes. Only sovereign authorities admitted by the TSC receive
   prefixed sub-ranges (`ATR-DE-`, `ATR-SG-`, etc.).
-- Trademark ATR® and ATR-Certified™ are owned by Open Source
-  Collective Inc. on behalf of the project. Trademark enforcement
+- Trademark ATR™ and ATR-Certified™ are owned by Open Source
+  Collective Inc. on behalf of the project. Neither is registered, and
+  as of 2026-12-22 no application has been filed. Trademark enforcement
   (cease-and-desist + UDRP for lookalike domains) is the legal
   backstop.
 - Distribution channels (npm `agent-threat-rules`, PyPI `atr-python`,

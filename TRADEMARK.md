@@ -26,9 +26,11 @@ designations, collectively the "Marks":
 | `Powered by ATR` | Attribution mark | Indicates a product incorporates ATR rules or engine but makes no conformance claim |
 | ATR shield logo | Figurative mark | The graphical identifier of the project |
 
-The Marks are pending registration with the United States Patent and Trademark
-Office (USPTO). Prior to formal registration, this policy is enforced as a
-community norm of the ATR project under common-law usage doctrine.
+The Marks are not registered, and as of 2026-12-22 no application to register
+them has been filed with the United States Patent and Trademark Office (USPTO)
+or any other trademark office. This policy is enforced as a community norm of
+the ATR project under common-law usage doctrine. An earlier version of this
+section said registration was pending; it was not.
 
 ## 2. The Rule and the Marks Are Different Things
 
@@ -82,7 +84,7 @@ c. Selling merchandise (apparel, stickers, hardware) bearing the Marks.
 d. Sponsoring events under a name that incorporates the Marks.
 
 Unauthorized commercial use of the Marks is a violation of this policy and
-may, after formal USPTO registration, also be a violation of trademark law.
+may, if a Mark is later registered, also be a violation of trademark law.
 
 ## 5. The ATR-Certified™ Program
 
@@ -209,6 +211,6 @@ non-substantive changes may be merged by the BDFL without a comment period.
 - BDFL: adam@agentthreatrule.org
 - General: https://github.com/Agent-Threat-Rule/agent-threat-rules
 
-USPTO registration applications for the Marks named in Section 1 are in
-preparation. This document will be updated to reflect application serial
-numbers and registration status as filings progress.
+No registration application for the Marks named in Section 1 has been filed
+(status as of 2026-12-22). If one is filed, this document will be updated with
+the application serial number and its status.
