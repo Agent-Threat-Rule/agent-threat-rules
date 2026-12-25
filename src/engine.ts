@@ -1855,9 +1855,18 @@ export class ATREngine {
     flow: FlowEvaluation;
   }> {
     const layersUsed: string[] = ['layer1-regex'];
-    let matches = this.config.semanticJudge
-      ? await this.evaluateAsync(event)
-      : this.evaluateRaw(event);
+    let matches: ATRMatch[];
+    try {
+      matches = this.config.semanticJudge
+        ? await this.evaluateAsync(event)
+        : this.evaluateRaw(event);
+    } catch (err) {
+      // The input decides how long a scan takes, so a scan the budget stopped
+      // must not also keep the event out of the session's facts: later calls
+      // would be judged as if it had never come in. The error still goes up.
+      if (err instanceof ScanBudgetExceededError) await this.evaluateFlowWithStore(event);
+      throw err;
+    }
     if (this.config.semanticJudge) {
       layersUsed.push('method-semantic');
     }

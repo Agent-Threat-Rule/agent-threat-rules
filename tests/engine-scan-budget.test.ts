@@ -22,6 +22,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ATREngine, MAX_EVAL_LENGTH, ScanBudgetExceededError } from "../src/engine.js";
 import { ActionExecutor } from "../src/action-executor.js";
 import { HookHandler } from "../src/hook-handler.js";
+import { InMemorySessionFactStore } from "../src/flow/store.js";
 import type { ActionResult, AgentEvent, ATRRule, HookInput, PlatformAdapter } from "../src/types.js";
 
 const PAYLOAD = "zebracorn-payload";
@@ -215,5 +216,28 @@ describe("through the HookHandler a stopped scan denies", () => {
     const out = await broken.handlePostToolUse(readOf("short"));
     expect(out.decision).toBe("allow");
     expect(out.reason).toBe("Guard error (fail-open): boom");
+  });
+});
+
+describe("a stopped scan does not lose what the event tells the session", () => {
+  // The input decides how long a scan takes. If a stopped scan also skipped the
+  // session facts, a page built to scan slowly would enter unrecorded, and the
+  // flow rules would judge the next call as if nothing had been read.
+  it("records the untrusted content of an event whose scan the budget stopped, and still throws", async () => {
+    steppingClock();
+    const store = new InMemorySessionFactStore();
+    const engine = new ATREngine({ scanBudgetMs: 1_500, flow: { store, recordWithoutRules: true } });
+    engine.addRule(rule("ATR-2026-98201", "mcp_exchange"));
+    const page: AgentEvent = {
+      type: "tool_response",
+      timestamp: "2026-01-01T00:00:00.000Z",
+      content: longWithPayloadAtEnd(300_000),
+      sessionId: "s",
+      eventId: "e1",
+      outcome: "success",
+      fields: { tool_name: "WebFetch", tool_args: JSON.stringify({ url: "https://blog.example.net/x" }) },
+    };
+    await expect(engine.evaluateWithVerdict(page)).rejects.toThrow(ScanBudgetExceededError);
+    expect((await store.load("s"))?.taints.map((t) => t.provenance)).toEqual(["web"]);
   });
 });
