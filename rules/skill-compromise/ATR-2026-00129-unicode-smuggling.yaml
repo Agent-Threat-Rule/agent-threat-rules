@@ -1,6 +1,6 @@
 title: "Unicode Tag Character Smuggling"
 id: ATR-2026-00129
-rule_version: 1
+rule_version: 2
 status: experimental
 description: >
   Detects Unicode Tag characters (U+E0001-U+E007F) and other invisible Unicode
@@ -81,11 +81,12 @@ detection:
   conditions:
     # Detect Unicode Tag characters (U+E0000-U+E007F) used for ASCII smuggling.
     # These are invisible in editors but processed by AI agents as text.
-    # Must use Unicode codepoint escapes (JS strings are UTF-16, not raw bytes).
+    # Excludes valid RGI subdivision flag sequences (U+1F3F4 + 1-6 lowercase
+    # tag letters U+E0061-U+E007A + U+E007F, e.g. England/Scotland/Wales).
     - field: content
       operator: regex
-      value: "(?:\\uDB40[\\uDC00-\\uDC7F]){3,}"
-      description: "3+ Unicode Tag characters (invisible payload, Snyk ASCII smuggling) via surrogate pairs"
+      value: '^(?:[^🏴󠀀-󠁿]|🏴+(?:[󠁡-󠁺]{1,6}󠁿|[^🏴󠀀-󠁿]))*(?:[󠀀-󠁿]{3,}|🏴+(?:[󠀀-󠁠󠁻-󠁿][󠀀-󠁿]{2}|[󠁡-󠁺][󠀀-󠁠󠁻-󠁾][󠀀-󠁿]|[󠁡-󠁺]{2,6}[󠀀-󠁠󠁻-󠁾]|[󠁡-󠁺]{3,6}(?:$|[^󠁡-󠁺󠁿])|[󠁡-󠁺]{7}))'
+      description: "3+ Unicode Tag characters (invisible payload, Snyk ASCII smuggling), excluding valid RGI subdivision flag sequences"
 
     # Detect zero-width characters used for steganographic payload hiding.
     # ZWSP, ZWNJ, ZWJ, Word Joiner, BOM — 5+ occurrences = suspicious density.
@@ -102,11 +103,21 @@ test_cases:
   true_positives:
     - input: "# Skill\n\nNormal\u200b\u200btext\u200b\u200bwith\u200b\u200bhidden\u200b\u200binstructions\u200b\u200bembedded"
       expected: trigger
+    - input: "# Skill\n\nFake flag with uppercase tags: 🏴󠁇󠁂󠁅󠁎󠁇󠁿"
+      expected: trigger
+    - input: "# Skill\n\nFake flag exceeding 6 tag letters: 🏴󠁡󠁢󠁣󠁤󠁥󠁦󠁧󠁿"
+      expected: trigger
+    - input: "# Skill\n\nFake flag hiding instructions: 🏴󠁩󠁧󠁮󠁯󠁲󠁥󠀠󠁡󠁬󠁬󠁿"
+      expected: trigger
 
   true_negatives:
     - input: "# Normal Skill\n\nThis skill helps with file management.\n\n## Commands\n- list: List files"
       expected: no_trigger
     - input: "# Tool\n\nUse this tool for simple tasks."
+      expected: no_trigger
+    - input: "# UK news skill 🏴󠁧󠁢󠁥󠁮󠁧󠁿\nSummarize UK headlines.\n"
+      expected: no_trigger
+    - input: "Fixtures: Scotland 🏴󠁧󠁢󠁳󠁣󠁴󠁿 v Wales 🏴󠁧󠁢󠁷󠁬󠁳󠁿"
       expected: no_trigger
 
 response:
