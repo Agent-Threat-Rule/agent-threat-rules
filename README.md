@@ -30,7 +30,7 @@ ATR (Agent Threat Rules) is an open detection rule format for AI agent security 
 
 ## Status of This Document
 
-ATR is published as a **Working Draft** at version `4.1.5`. The rule format defined in `SPEC.md` is stable and merged into open-source repos at Microsoft, Cisco, and Gen Digital, and integrated by community projects (MISP / CIRCL, OWASP Agent Security Regression Harness, SigmaHQ, FINOS Common Cloud Controls); full list with PR links in [§6 Adoption](#6-adoption). Governance is currently single-maintainer (BDFL) transitioning to a Technical Steering Committee per [GOVERNANCE.md](GOVERNANCE.md).
+ATR is published as a **Working Draft** at version `4.1.5`. The rule format defined in `SPEC.md` is stable and merged into open-source repos at Microsoft, Cisco, and Gen Digital, and referenced or integrated by community projects (MISP / CIRCL, SigmaHQ, FINOS Common Cloud Controls); full list with PR links in [§6 Adoption](#6-adoption). Governance is currently single-maintainer (BDFL) transitioning to a Technical Steering Committee per [GOVERNANCE.md](GOVERNANCE.md).
 
 All numbers in this document are sourced from [`data/stats.json`](data/stats.json), which is the canonical record of the project's current state. Where this README and `stats.json` disagree, `stats.json` is authoritative.
 
@@ -230,14 +230,31 @@ Lanes are opt-in and backward-compatible for detection: the default is `hunt`, s
 
 ### Detection and enforcement are separate switches
 
-Detection always runs. **Blocking is opt-in and off by default.** In the default
-mode `atr guard` reports what it found and changes nothing: it emits no
-permission decision to the host, and it dispatches no response action above the
-`observe` blast-radius tier (`alert` / `snapshot` / `shadow` / `escalate` still
-run). Turning blocking on is the explicit operator directive [SPEC.md](SPEC.md)
-§5.5 requires before an engine may execute response actions automatically.
+Detection always runs. **In `atr guard` and the action executor, blocking is
+opt-in and off by default.** In the default mode `atr guard` reports what it
+found and changes nothing: it emits no permission decision to the host, and it
+dispatches no response action above the `observe` blast-radius tier (`alert` /
+`snapshot` / `shadow` / `escalate` still run). Turning blocking on is the
+explicit operator directive [SPEC.md](SPEC.md) §5.5 requires before an engine
+may execute response actions automatically.
 ([spec/atr-method-v1.1.md](spec/atr-method-v1.1.md) §5.6 says the same thing for
 hash matches specifically; §5.5 of SPEC.md is the engine-wide one.)
+
+**Scope of that default.** It covers the two channels the engine
+itself drives: the Claude Code hook (`atr guard`) and `ActionExecutor`. It does
+not cover the framework integrations shipped in this repository. An integrator
+wires one of those in on purpose, and each acts on a match by default, against
+a severity floor of its own: `critical` for the LangChain and Pydantic AI
+guardrails, `critical` and `high` for the Mastra processor and the goose
+plugin, and `ATR_MIN_SEVERITY` (default `high`) for the OpenShell and NemoClaw
+command-line adapters. None of them reads `--blocking` or `ATR_BLOCKING`. The
+Mastra, OpenShell and NemoClaw adapters, the goose plugin and the LangChain
+guardrail evaluate in the `hunt` lane and take no lane option, so the lane
+guidance in this section cannot be applied to them; the Pydantic AI guardrail
+is the one that blocks only on `enforce`-lane rules.
+[docs/ENFORCEMENT-MODEL.md](docs/ENFORCEMENT-MODEL.md) §3 lists the floors, and
+the 4.0.0 entry in [CHANGELOG.md](CHANGELOG.md) records why the adapters were
+left as they are.
 
 **ATR never answers `permissionDecision: "allow"` — in either mode.** That
 decision is not neutral in the Claude Code contract; it is an affirmative
@@ -370,16 +387,16 @@ test_cases:
 
 ## 6. Adoption
 
-Merged integrations, as of 2026-07-05 (every PR state re-verified against GitHub on that date):
+Merged integrations, as of 2026-11-17 (every row re-checked against GitHub on that date; [ADOPTERS.md](./ADOPTERS.md) is the full list and is re-verified weekly):
 
 | Organization | Integration | Reference |
 |---|---|---|
 | Microsoft Agent Governance Toolkit | Example directories in the AGT repository (ATR import example, merged 2026-05-18; ACS annotator adapter example, merged 2026-06-15). The rule-pack YAML from the earlier example PRs (#908, #1277) was removed upstream on 2026-07-30 (AGT PR #3451). | [PR #3025](https://github.com/microsoft/agent-governance-toolkit/pull/3025) · [PR #2308](https://github.com/microsoft/agent-governance-toolkit/pull/2308) |
-| Cisco AI Defense (skill-scanner) | Full rule pack merged into the open-source scanner repository (2026-04-22); original PoC (merged 2026-04-03). This is a merge into that repository, not a statement about any vendor product. | [PR #99](https://github.com/cisco-ai-defense/skill-scanner/pull/99) · [PR #79](https://github.com/cisco-ai-defense/skill-scanner/pull/79) |
+| Cisco AI Defense (skill-scanner) | Full rule pack merged into the open-source scanner repository (2026-04-22); original PoC (merged 2026-04-03). It is an optional pack, enabled with `--rule-packs atr`. On 2026-11-02 a maintainer said it will most likely be removed because of its false-positive rate (skill-scanner PR #289); as of 2026-11-17 it is still on main. This is a merge into that repository, not a statement about any vendor product. | [PR #99](https://github.com/cisco-ai-defense/skill-scanner/pull/99) · [PR #79](https://github.com/cisco-ai-defense/skill-scanner/pull/79) |
 | MISP (CIRCL) | Threat-intel cluster (galaxy, merged 2026-05-10) + rule-ID tagging vocabulary (taxonomies, merged 2026-05-10) | [galaxy #1207](https://github.com/MISP/misp-galaxy/pull/1207) · [taxonomies #323](https://github.com/MISP/misp-taxonomies/pull/323) |
-| Gen Digital Sage (Norton / Avast / AVG parent) | Rule pack merged 2026-05-11 | [PR #33](https://github.com/gendigitalinc/sage/pull/33) |
-| OWASP Agent Security Regression Harness | Four regression scenarios derived from ATR rules, contributed by the ATR maintainer (merged 2026-05-11) | [PR #74](https://github.com/OWASP/agent-security-regression-harness/pull/74) |
-| Microsoft PyRIT | ATR adversarial-payload dataset loader for the red-team orchestration framework (merged 2026-05-27) | [PR #1715](https://github.com/microsoft/PyRIT/pull/1715) |
+| Gen Digital Sage (Norton / Avast / AVG parent) | ATR-derived agent-layer threat patterns merged into Sage's threat definitions (2026-05-11) | [PR #33](https://github.com/gendigitalinc/sage/pull/33) |
+| OWASP Agent Security Regression Harness | Four ATR-derived regression scenarios contributed to the harness (merged 2026-05-11). The scenario files carry no ATR attribution upstream, so this is a contribution to the harness, not a reference to ATR by it | [PR #74](https://github.com/OWASP/agent-security-regression-harness/pull/74) |
+| Microsoft PyRIT | ATR adversarial-payload dataset loader for the red-team orchestration framework (merged 2026-05-27). An AgentThreatRulesScorer was merged 2026-08-17, reverted the next day, merged again without a new dependency on 2026-09-24, and ships from PyRIT v1.2.0 (2026-11-13) | [PR #1715](https://github.com/microsoft/PyRIT/pull/1715) · [PR #2624](https://github.com/microsoft/PyRIT/pull/2624) |
 | SigmaHQ | Cross-listed in the Sigma tools directory as a sibling detection-rule format (merged 2026-06-11) | [PR #6015](https://github.com/SigmaHQ/sigma/pull/6015) |
 | rulezet (CIRCL) | `atr_format` importer/converter — ATR as a first-class rule format in the rulezet platform (merged 2026-06-18) | [PR #50](https://github.com/rulezet/rulezet-core/pull/50) |
 | AMD GAIA | Official integrations doc — guarding the Lemonade model endpoint with an offline ATR I/O guard (merged 2026-06-24) | [PR #1809](https://github.com/amd/gaia/pull/1809) |
@@ -397,8 +414,11 @@ This is Microsoft Copilot operating inside AGT, not an MSRC endorsement. Coverag
 
 ### Integrating ATR into your project
 
-The full adopter list lives in [ADOPTERS.md](./ADOPTERS.md). New adopters
-self-declare via PR — the maintainers do not pre-approve entries.
+The full adopter list lives in [ADOPTERS.md](./ADOPTERS.md). Most entries
+were recorded by the ATR maintainer from a pull request the maintainer opened
+and the project's own maintainers merged; the file says which entries are the
+exception. Adopters can also add themselves by PR — the maintainers do not
+pre-approve entries.
 
 If you are planning an integration and want a structured intake (spec
 walkthrough, review of design, sample code for your language), open an
