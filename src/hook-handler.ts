@@ -372,6 +372,9 @@ export function toClaudeCodeUserPromptSubmit(
   };
 }
 
+/** How long a stopped scan's deny waits, at most, to report on the session facts. */
+const STOPPED_SCAN_FACTS_WAIT_MS = 1_000;
+
 /**
  * Run a promise with a timeout. Resolves to the promise result
  * or rejects with a timeout error.
@@ -585,10 +588,14 @@ export class HookHandler {
    */
   private async evaluateAndRespond(event: AgentEvent): Promise<HookOutput> {
     if (this.factsOnly) return this.recordFactsOnly(event);
-    const { verdict, flow } = await withTimeout(
-      this.engine.evaluateWithVerdict(event, this.executor),
-      this.timeoutMs
-    );
+    let evaluated: Awaited<ReturnType<ATREngine['evaluateWithVerdict']>>;
+    try {
+      evaluated = await withTimeout(this.engine.evaluateWithVerdict(event, this.executor), this.timeoutMs);
+    } catch (err) {
+      if (err instanceof ScanBudgetExceededError) return this.scanStopped(err, event);
+      throw err;
+    }
+    const { verdict, flow } = evaluated;
 
     const matchedRules = verdict.matches.map((m) => m.rule.id);
     const judged: HookOutput = Object.freeze({
@@ -604,6 +611,31 @@ export class HookHandler {
         : undefined,
     });
     return this.storeFailure(flow, event, judged) ?? judged;
+  }
+
+  /**
+   * The answer when the scan budget stopped a scan. The deny is settled before
+   * the session facts are looked at: a store that is slow, hangs or fails can
+   * add to the report and can never change the answer.
+   */
+  private async scanStopped(err: ScanBudgetExceededError, event: AgentEvent): Promise<HookOutput> {
+    const denied = this.handleError(err);
+    if (err.flow === undefined) return denied;
+    try {
+      const flow = await withTimeout(err.flow, Math.min(this.timeoutMs, STOPPED_SCAN_FACTS_WAIT_MS));
+      const matched = flow.matches.map((m) => m.rule.id);
+      const reported: HookOutput = Object.freeze({
+        ...denied,
+        ...flowStatusOf(flow),
+        ...unrecordedOf(flow),
+        ...(matched.length > 0 ? { matched_rules: Object.freeze(matched) } : {}),
+      });
+      return this.storeFailure(flow, event, reported) ?? reported;
+    } catch (storeErr) {
+      const why = storeErr instanceof Error ? storeErr.message : String(storeErr);
+      process.stderr.write(`[atr-guard] Session facts for the stopped scan not confirmed: ${why}\n`);
+      return denied;
+    }
   }
 
   /**

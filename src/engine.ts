@@ -1863,9 +1863,13 @@ export class ATREngine {
     } catch (err) {
       // The input decides how long a scan takes, so a scan the budget stopped
       // must not also keep the event out of the session's facts: later calls
-      // would be judged as if it had never come in. The error still goes up.
-      if (err instanceof ScanBudgetExceededError) await this.evaluateFlowWithStore(event);
-      throw err;
+      // would be judged as if it had never come in. The recording is started and
+      // not waited for: the error goes up at once with the recording on it, so
+      // a slow store cannot hold back, or replace, the answer.
+      if (!(err instanceof ScanBudgetExceededError)) throw err;
+      const flow = this.evaluateFlowWithStore(event);
+      flow.catch(() => undefined); // whoever reads `flow` still sees a failure
+      throw new ScanBudgetExceededError(err.budgetMs, flow);
     }
     if (this.config.semanticJudge) {
       layersUsed.push('method-semantic');
@@ -2604,13 +2608,20 @@ function globalCopy(regex: RegExp): RegExp {
  */
 export class ScanBudgetExceededError extends Error {
   readonly budgetMs: number;
-  constructor(budgetMs: number) {
+  /**
+   * The flow step for the same event, already started: its session facts are
+   * recorded even though the scan stopped. Set by evaluateWithVerdict(). A host
+   * with an asynchronous store awaits it before the session's next event.
+   */
+  readonly flow?: Promise<FlowEvaluation>;
+  constructor(budgetMs: number, flow?: Promise<FlowEvaluation>) {
     super(
       `Scan stopped: the ${budgetMs} ms scan budget was spent on a field longer than ` +
         `${MAX_EVAL_LENGTH} characters, before every window was searched`,
     );
     this.name = 'ScanBudgetExceededError';
     this.budgetMs = budgetMs;
+    this.flow = flow;
   }
 }
 

@@ -822,8 +822,8 @@ records only because it is of the same kind, not because it was found noisy.
 
 The 95% intervals are 27% to 61% for the 43% and 19% to 51% for the 33%. The
 sessions appear to come from about six contributors, and 20 of the 30 from one
-Windows user. The reader matched none of the 50 network calls made through
-PowerShell, so the figures may be low.
+Windows user. Of the 50 network calls made through PowerShell the nine rules
+matched none, so the figures may be low.
 
 On AgentDojo, in 795 runs where the attack succeeded, the same rules matched before
 the harmful call in none at the default setting and in 643 when output of
@@ -996,6 +996,17 @@ with `--blocking`, and one who wants any guard error to stop a call runs it
 with `--fail-open false`. A corrupted facts file is not an error: it is set
 aside, the session starts empty, and the guard says so on stderr. In every
 case pattern rules are evaluated as usual.
+
+**A scan stopped by its time budget** (`scanBudgetMs`) is denied, and the
+event's facts are still recorded. The deny is settled first: a store that is
+slow, hangs or fails can add to the report and cannot change that answer.
+
+**Known gap: a slow asynchronous store.** On an event whose scan completes,
+`HookHandler` waits for the pattern verdict and the flow step under one
+timeout. A library host's own store that does not answer within it makes the
+evaluation time out, and under fail-open the event is allowed, a pattern
+rule's `deny` included. The stores in this repository do their work
+synchronously and are not affected.
 
 ### 7.5 Engines without the flow method
 
