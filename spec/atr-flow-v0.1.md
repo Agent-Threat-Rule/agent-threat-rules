@@ -997,16 +997,20 @@ with `--fail-open false`. A corrupted facts file is not an error: it is set
 aside, the session starts empty, and the guard says so on stderr. In every
 case pattern rules are evaluated as usual.
 
-**A scan stopped by its time budget** (`scanBudgetMs`) is denied, and the
-event's facts are still recorded. The deny is settled first: a store that is
-slow, hangs or fails can add to the report and cannot change that answer.
+**A scan stopped by its time budget** (`scanBudgetMs`) is denied, and
+recording the event's facts is started all the same. The deny is settled
+first: a store that is slow, hangs or fails can add to the report and cannot
+change that answer. With the stores in this repository the facts are written
+before the answer. With a library host's own asynchronous store the recording
+may finish after the answer, or fail, and the next event may then be judged
+without those facts.
 
-**Known gap: a slow asynchronous store.** On an event whose scan completes,
+**Known gap: a slow asynchronous store or decision log.** On an event whose scan completes,
 `HookHandler` waits for the pattern verdict and the flow step under one
-timeout. A library host's own store that does not answer within it makes the
-evaluation time out, and under fail-open the event is allowed, a pattern
-rule's `deny` included. The stores in this repository do their work
-synchronously and are not affected.
+timeout. A library host's own store or decision log that does not answer
+within it makes the evaluation time out, and under fail-open the event is allowed, a pattern
+rule's `deny` included. The stores and the decision log in this repository do
+their work synchronously and are not affected.
 
 ### 7.5 Engines without the flow method
 
