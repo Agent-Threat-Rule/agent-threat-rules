@@ -2,17 +2,16 @@
 
 > **STATUS: PROPOSED v1.0 — NOT YET RATIFIED. MARKS NOT YET REGISTERED.**
 > The trademark policy described here is the proposed framework. **The
-> ATR® and ATR-Certified™ marks are NOT currently registered with any
-> trademark office.** OSC (the fiscal sponsor) has not yet filed
-> registration. Anyone using these marks does so at their own risk until
-> registration completes. The policy is published in advance of registration
-> so that adopters can review the proposed permitted/prohibited use
-> framework. See `STANDARDIZATION-STATUS.md` at repo root for full status.
+> ATR™ and ATR-Certified™ marks are NOT currently registered with any
+> trademark office, and as of 2026-12-22 no application to register them
+> has been filed.** Anyone relying on these marks does so on that basis.
+> The policy is published ahead of any registration so that adopters can
+> review the proposed permitted/prohibited use framework. See `STANDARDIZATION-STATUS.md` at repo root for full status.
 
 **Version:** 1.0
 **Effective (proposed):** Bootstrapping under current Numbering Authority; ratified at TSC seating per `governance/CHARTER.md` § 11.
-**Marks claimed (registration pending):** ATR, ATR-Certified, and the ATR project logo (when published)
-**Owner (on registration):** Open Source Collective Inc. (fiscal sponsor) on behalf of the Agent Threat Rules project
+**Marks claimed (unregistered; no application filed as of 2026-12-22):** ATR, ATR-Certified, and the ATR project logo (when published)
+**Proposed owner (if registered):** Open Source Collective Inc. (fiscal sponsor) on behalf of the Agent Threat Rules project
 **License of this document:** MIT
 
 ---
@@ -25,23 +24,23 @@ Trademarks are how the standard's integrity is enforced when other instruments (
 - A bad actor can claim "ATR-conformant" without passing the conformance corpus. The conformance corpus cannot stop that claim absent trademark enforcement.
 - A bad actor can publish a competing "Agent Threat Rules Foundation" that looks legitimate. Without trademark protection on the project name, downstream consumers cannot tell which is canonical.
 
-This policy defines what uses of ATR®, ATR-Certified™, and related marks are permitted; what uses require explicit authorisation; and what uses are prohibited.
+This policy defines what uses of ATR™, ATR-Certified™, and related marks are permitted; what uses require explicit authorisation; and what uses are prohibited.
 
 ---
 
 ## Marks covered
 
-**ATR®** — registered trademark for the Agent Threat Rules project. Filed at the United States Patent and Trademark Office in 2026; registration in process. Used in commerce since 2026-03 (per `governance/CHARTER.md` § 7.3).
+**ATR™** — unregistered word mark for the Agent Threat Rules project. No application has been filed with any trademark office (status as of 2026-12-22; an earlier version of this line said one had been filed at the United States Patent and Trademark Office, which was not the case). Used in commerce since 2026-03 (per `governance/CHARTER.md` § 7.3).
 
 **ATR-Certified™** — trademark for the certification program (per `certification/program-guide.md`). Awarded to products and skills that pass the formal conformance and audit process.
 
-**ATR project logo** (when published) — registered design mark, same owner.
+**ATR project logo** (when published) — unregistered design mark, same proposed owner.
 
 ---
 
 ## Permitted uses (no authorisation needed)
 
-You MAY freely use ATR® and the project name to:
+You MAY freely use ATR™ and the project name to:
 
 - **Reference the project in good faith.** "Our product detects threats using ATR rules." "The ATR project is at github.com/Agent-Threat-Rule/agent-threat-rules." "We contributed rules to ATR."
 - **Cite specific rule IDs.** "Our scanner flagged ATR-2026-00525 on this skill."
