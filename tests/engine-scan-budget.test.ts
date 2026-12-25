@@ -22,6 +22,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ATREngine, MAX_EVAL_LENGTH, ScanBudgetExceededError } from "../src/engine.js";
 import { ActionExecutor } from "../src/action-executor.js";
 import { HookHandler } from "../src/hook-handler.js";
+import { InMemorySessionFactStore, type SessionFactStore } from "../src/flow/store.js";
 import type { ActionResult, AgentEvent, ATRRule, HookInput, PlatformAdapter } from "../src/types.js";
 
 const PAYLOAD = "zebracorn-payload";
@@ -215,5 +216,74 @@ describe("through the HookHandler a stopped scan denies", () => {
     const out = await broken.handlePostToolUse(readOf("short"));
     expect(out.decision).toBe("allow");
     expect(out.reason).toBe("Guard error (fail-open): boom");
+  });
+});
+
+describe("a stopped scan does not lose what the event tells the session", () => {
+  // The input decides how long a scan takes. If a stopped scan also skipped the
+  // session facts, a page built to scan slowly would enter unrecorded, and the
+  // flow rules would judge the next call as if nothing had been read.
+  it("records the untrusted content of an event whose scan the budget stopped, and still throws", async () => {
+    steppingClock();
+    const store = new InMemorySessionFactStore();
+    const engine = new ATREngine({ scanBudgetMs: 1_500, flow: { store, recordWithoutRules: true } });
+    engine.addRule(rule("ATR-2026-98201", "mcp_exchange"));
+    const page: AgentEvent = {
+      type: "tool_response",
+      timestamp: "2026-01-01T00:00:00.000Z",
+      content: longWithPayloadAtEnd(300_000),
+      sessionId: "s",
+      eventId: "e1",
+      outcome: "success",
+      fields: { tool_name: "WebFetch", tool_args: JSON.stringify({ url: "https://blog.example.net/x" }) },
+    };
+    const stopped = await engine.evaluateWithVerdict(page).catch((err: unknown) => err);
+    expect(stopped).toBeInstanceOf(ScanBudgetExceededError);
+    expect((await (stopped as ScanBudgetExceededError).flow)?.status).toBe("no_flow_rules");
+    expect((await store.load("s"))?.taints.map((t) => t.provenance)).toEqual(["web"]);
+  });
+
+  /** A PostToolUse of a web page whose scan the budget stops, through a guard with this store. */
+  const stoppedPage = async (store: SessionFactStore, timeoutMs: number) => {
+    vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+    steppingClock();
+    const engine = new ATREngine({ scanBudgetMs: 1_500, flow: { store, recordWithoutRules: true } });
+    engine.addRule(rule("ATR-2026-98202", "mcp_exchange"));
+    const guard = new HookHandler({ engine, executor: new ActionExecutor({ adapter: new NullAdapter() }), timeoutMs, failOpen: true });
+    return guard.handlePostToolUse({
+      hook_event_name: "PostToolUse",
+      session_id: "s",
+      tool_use_id: "t1",
+      tool_name: "WebFetch",
+      tool_input: { url: "https://blog.example.net/x" },
+      tool_response: longWithPayloadAtEnd(300_000),
+    } as unknown as HookInput);
+  };
+
+  it("denies through the guard with failOpen on, and records the event once", async () => {
+    const store = new InMemorySessionFactStore();
+    const out = await stoppedPage(store, 60_000);
+    expect(out.decision).toBe("deny");
+    expect(out.reason).toContain("Scan incomplete");
+    expect((await store.load("s"))?.taints).toHaveLength(1);
+  });
+
+  // The recording must never decide the answer: a store that does not come back
+  // would otherwise win the race against the guard's timeout, and fail-open
+  // would turn this deny into an allow.
+  it("denies when the store never answers", async () => {
+    const never = () => new Promise<never>(() => {});
+    const hanging = { load: never, save: never, update: never, delete: never, purgeExpired: never } as unknown as SessionFactStore;
+    const out = await stoppedPage(hanging, 50);
+    expect(out.decision).toBe("deny");
+    expect(out.reason).toContain("Scan incomplete");
+  });
+
+  it("says when the event could not be recorded", async () => {
+    const broken = async () => { throw new Error("disk gone"); };
+    const failing = { load: broken, save: broken, update: broken, delete: broken, purgeExpired: broken } as unknown as SessionFactStore;
+    const out = await stoppedPage(failing, 60_000);
+    expect(out.decision).toBe("deny");
+    expect(out.flow_status).toBe("store_error");
   });
 });

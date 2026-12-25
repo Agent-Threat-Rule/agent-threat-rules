@@ -53,6 +53,11 @@ import type { BlacklistProvider } from './tier1-blacklist.js';
 import { buildBlacklistMatch, resolveSkillId as resolveBlacklistSkillId } from './tier1-blacklist.js';
 import type { EmbeddingModule } from './modules/embedding.js';
 import { normalizeRegex, regexConditionSpec } from './regex-dialect.js';
+import { evaluateFlowRules, runFlow, type FlowEvaluation, type FlowRuntimeConfig } from './flow/runtime.js';
+import { validateFlowRule } from './flow/validate.js';
+import type { SessionFacts } from './flow/types.js';
+import { deriveEventFacts, type FactContext } from './flow/event-facts.js';
+import { explainFlow, type FlowExplanation } from './flow/explain.js';
 // Re-exported: scripts and tests import these from the engine.
 export { needsUnicodeFlag, regexConditionSpec } from './regex-dialect.js';
 export type { RegexConditionSpec } from './regex-dialect.js';
@@ -358,6 +363,15 @@ export interface ATREngineConfig {
    * unaffected.
    */
   toolDefinitions?: boolean;
+  /**
+   * The action layer (spec/atr-flow-v0.1.md): where session facts are kept, and
+   * optionally where flow decisions are logged. With a `store`,
+   * evaluateWithVerdict() and evaluateFlowWithStore() record each event's
+   * derived facts under its correlation key and evaluate `detection.method:
+   * flow` rules against them. Without one, flow rules do not fire, and the
+   * evaluation says so (`flow.status: 'no_store'`).
+   */
+  flow?: FlowRuntimeConfig;
   /**
    * Time budget, in milliseconds, for the regex pass over one event, checked only
    * between the windows of a field longer than MAX_EVAL_LENGTH. When it is spent,
@@ -941,6 +955,13 @@ export class ATREngine {
     // unless caller has hashed event.fields appropriately.
     if (method === 'signature') {
       return this.evaluateSignatureMethod(rule, event);
+    }
+
+    // method=flow — predicates over session facts, which this path does not
+    // hold. Flow rules are evaluated by evaluateFlow() / evaluateFlowWithStore()
+    // and, with a store configured, inside evaluateWithVerdict().
+    if (method === 'flow') {
+      return null;
     }
 
     // method=behavioral — windowed metric evaluation. Requires state across
@@ -1831,11 +1852,25 @@ export class ATREngine {
     verdict: ATRVerdict;
     actionResults: readonly ActionResult[];
     layersUsed: readonly string[];
+    flow: FlowEvaluation;
   }> {
     const layersUsed: string[] = ['layer1-regex'];
-    let matches = this.config.semanticJudge
-      ? await this.evaluateAsync(event)
-      : this.evaluateRaw(event);
+    let matches: ATRMatch[];
+    try {
+      matches = this.config.semanticJudge
+        ? await this.evaluateAsync(event)
+        : this.evaluateRaw(event);
+    } catch (err) {
+      // The input decides how long a scan takes, so a scan the budget stopped
+      // must not also keep the event out of the session's facts: later calls
+      // would be judged as if it had never come in. The recording is started and
+      // not waited for: the error goes up at once with the recording on it, so
+      // a slow store cannot hold back, or replace, the answer.
+      if (!(err instanceof ScanBudgetExceededError)) throw err;
+      const flow = this.evaluateFlowWithStore(event);
+      flow.catch(() => undefined); // whoever reads `flow` still sees a failure
+      throw new ScanBudgetExceededError(err.budgetMs, flow);
+    }
     if (this.config.semanticJudge) {
       layersUsed.push('method-semantic');
     }
@@ -1945,6 +1980,12 @@ export class ATREngine {
       }
     }
 
+    // Action layer: flow rules over the session's facts. Runs last so that a
+    // store or log failure cannot disturb the layers above; it never throws.
+    const flow = await this.evaluateFlowWithStore(event);
+    if (flow.status === 'evaluated') layersUsed.push('flow');
+    if (flow.matches.length > 0) matches = [...matches, ...flow.matches];
+
     const verdict = computeVerdict(matches, { modelDecisions: this.modelDecisions });
 
     let actionResults: readonly ActionResult[] = Object.freeze([]);
@@ -1960,7 +2001,47 @@ export class ATREngine {
       actionResults = await executor.execute(context);
     }
 
-    return { verdict, actionResults, layersUsed: Object.freeze(layersUsed) };
+    return { verdict, actionResults, layersUsed: Object.freeze(layersUsed), flow };
+  }
+
+  /** The flow rules this engine evaluates: status and lane allow them, and they are well formed. */
+  getFlowRules(): readonly ATRRule[] {
+    return this.rules.filter(
+      (rule) => rule.detection?.method === 'flow' && this.evaluates(rule) && validateFlowRule(rule).length === 0,
+    );
+  }
+
+  /**
+   * Evaluate flow rules on an event against facts the caller holds. Pure and
+   * synchronous: nothing is read, recorded or logged. For a host that keeps
+   * session facts itself, and for test harnesses.
+   */
+  evaluateFlow(event: AgentEvent, facts: SessionFacts, context?: FactContext): ATRMatch[] {
+    if (event.scanContext === 'skill') return [];
+    const derived = deriveEventFacts(event, context ?? this.config.flow?.context);
+    return [...evaluateFlowRules(this.getFlowRules(), event, facts, derived)];
+  }
+
+  /**
+   * Why each loaded flow rule does or does not match an event, given facts the
+   * caller holds: every predicate's truth and the kinds of fact behind it.
+   * Read-only, like evaluateFlow(): no store, no decision log, no change to
+   * `facts`. For evaluation and debugging (src/flow/explain.ts).
+   */
+  explainFlow(event: AgentEvent, facts: SessionFacts, context?: FactContext): FlowExplanation {
+    return explainFlow(this.getFlowRules(), event, facts, context ?? this.config.flow?.context);
+  }
+
+  /**
+   * Evaluate flow rules on an event against the configured store, record the
+   * event's facts, and log any decision. Never throws: `status` says whether
+   * flow rules were evaluated and, when not, `reason` says why.
+   */
+  async evaluateFlowWithStore(event: AgentEvent): Promise<FlowEvaluation> {
+    if (event.scanContext === 'skill') {
+      return { status: 'no_flow_rules', reason: 'a skill scan is not an event stream', matches: [], rulesEvaluated: 0, decision: null };
+    }
+    return runFlow(this.getFlowRules(), event, this.config.flow ?? {});
   }
 
   /** Get loaded rule count */
@@ -2527,13 +2608,20 @@ function globalCopy(regex: RegExp): RegExp {
  */
 export class ScanBudgetExceededError extends Error {
   readonly budgetMs: number;
-  constructor(budgetMs: number) {
+  /**
+   * The flow step for the same event, already started: its session facts are
+   * recorded even though the scan stopped. Set by evaluateWithVerdict(). A host
+   * with an asynchronous store awaits it before the session's next event.
+   */
+  readonly flow?: Promise<FlowEvaluation>;
+  constructor(budgetMs: number, flow?: Promise<FlowEvaluation>) {
     super(
       `Scan stopped: the ${budgetMs} ms scan budget was spent on a field longer than ` +
         `${MAX_EVAL_LENGTH} characters, before every window was searched`,
     );
     this.name = 'ScanBudgetExceededError';
     this.budgetMs = budgetMs;
+    this.flow = flow;
   }
 }
 
