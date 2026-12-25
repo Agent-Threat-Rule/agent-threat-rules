@@ -5,7 +5,7 @@ Status: Draft for future FINOS AI Governance Framework Informative Reference / P
 Date: 2026-06-12
 Editor: Adam Lin (林冠辛) <adam@agentthreatrule.org>
 Mapped corpus: Agent Threat Rules v3.5.8, a 747-rule corpus in 10 categories (disk==stats.json verified 2026-07-12)
-Corpus today: 847 rules (kept in step with `data/stats.json`)
+Corpus today: 850 rules (kept in step with `data/stats.json`)
 Reference framework: FINOS AI Governance Framework v2 (published 2025-10-20), Risk Catalogue
 Reference framework license: CC-BY-4.0 (finos/ai-governance-framework). Risk and
 mitigation text quoted below is reproduced under that license.

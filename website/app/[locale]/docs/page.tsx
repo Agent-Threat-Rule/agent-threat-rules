@@ -55,8 +55,8 @@ export default async function DocsOverviewPage({ params }: { params: Promise<{ l
       title={zh ? "文件總覽" : "Documentation overview"}
       lead={
         zh
-          ? "ATR（Agent Threat Rules）是偵測 AI agent 攻擊的開放標準。文件主要講三件事，規格怎麼寫、規則有哪些、引擎怎麼證明自己照規格做。"
-          : "ATR (Agent Threat Rules) is an open standard for detecting threats to AI agents with rules. It has a specification and a versioned set of rules. It also has a test suite any engine can run to show it conforms."
+          ? "ATR（Agent Threat Rules）是偵測 AI agent 攻擊的開放規則，正邁向開放標準。文件主要講三件事，規格怎麼寫、規則有哪些、引擎怎麼證明自己照規格做。"
+          : "ATR (Agent Threat Rules) is a set of open rules for detecting threats to AI agents, on its way to an open standard. It has a specification and a versioned set of rules. It also has a test suite any engine can run to show it conforms."
       }
       generatedAt={versions.generatedAt}
     >

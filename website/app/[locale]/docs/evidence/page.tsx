@@ -110,7 +110,7 @@ export default async function EvidencePage({ params }: { params: Promise<{ local
       title={zh ? "證據指南" : "Evidence guide"}
       lead={
         zh
-          ? "跑 ATR 的組織可以拿出八類證據，用在內部審查、客戶問卷或第三方稽核。這些是偵測的證據，不是合規保證。"
+          ? "跑 ATR 的組織可以拿出八類證據，用在內部審查、客戶問卷或第三方稽核。這些是偵測的證據，不保證符合任何法規。"
           : "An organization running ATR can produce eight kinds of evidence, for internal review, customer questionnaires or a third-party audit. This is evidence of detection. It is not a compliance guarantee."
       }
       generatedAt={versions.generatedAt}

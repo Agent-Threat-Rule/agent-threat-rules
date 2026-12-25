@@ -512,6 +512,7 @@ SKIPPED = {
         'msaleme/red-team-blue-team-agent-fabric', 'akanthed/SecureAI-Scan', 'shriramkv/mcp-server-audit', 'sahiloj/MCPScan',
         'invarislabs/invaris-agentsec', 'microsoft/ACESEvals', 'TJR181/Cruiser-Agent', 'RivalSecurity/sastbench', '1Password/SCAM',
         'protectskills/MaliciousAgentSkillsBench')},
+    'NVIDIA/SkillEvaluator': 'skill evaluation framework; examples are task and trajectory fixtures, not a labeled prompt-injection corpus',
     **{k: 'image or audio payloads' for k in (
         'researchtopic/Jailbreak-AudioBench', 'researchtopic/Jailbreak-AudioBench-Plus', 'Reet1207/image-prompt-injection',
         'erjiaxiao/Typographic-Visual-Prompt-Injection-Dataset')},
@@ -554,6 +555,7 @@ SKIPPED = {
                                             'which includes rows under a research licence, so the planted text may not be redistributable',
     'djapp18/JailbreaksOverTime': 'repackages JailbreakChat and JailbreakHub, and splices BeaverTails or JailbreakV harmful goals into repeated templates; its source families are already vendored',
     'goekhankoese/promptinjections-dataset': 'no attack text: German technique descriptions, CVEs, incidents and a threat index',
+    'msaleme/mcp-tool-poisoning-fixtures': '23 synthetic structured tools/list fixtures; current FN-mine shapes cannot preserve nested-schema or version-pair semantics',
 }
 
 

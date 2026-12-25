@@ -105,6 +105,10 @@ ${BOLD}Options:${RESET}
                      OFF BY DEFAULT: nothing leaves your machine without it.
                      (--no-report is accepted and is a no-op, kept for compatibility.)
   --fail-on <sev>    Exit non-zero if matches at/above this severity are found (for CI / pre-commit gates)
+  --follow-symlinks  atr scan <dir> only: also scan what symbolic links point to,
+                     such as skills installed as links. OFF BY DEFAULT: a link
+                     can lead outside the folder you named. Links left unscanned
+                     are counted and listed in the report.
   --tc-url <url>     Community Feed endpoint base URL. Also read from ATR_TC_URL.
                      REQUIRED with --report-to-cloud: ATR ships no default
                      endpoint, so you choose who receives your detections.
@@ -205,7 +209,7 @@ function parseArgs(argv: string[]): { command: string; target: string; options: 
   for (let i = 1; i < args.length; i++) {
     if (args[i].startsWith('--')) {
       const key = args[i].slice(2);
-      if (key === 'json' || key === 'sarif' || key === 'help' || key === 'dry-run' || key === 'fail-open' || key === 'global' || key === 'svg' || key === 'no-report' || key === 'report-to-cloud' || key === 'semantic' || key === 'semantic-no-json-mode' || key === 'blocking' || key === 'no-blocking' || key === 'no-session-facts' || key === 'session-facts' || key === 'facts-only' || key === 'scan-all-events') {
+      if (key === 'json' || key === 'sarif' || key === 'help' || key === 'dry-run' || key === 'fail-open' || key === 'global' || key === 'svg' || key === 'no-report' || key === 'report-to-cloud' || key === 'semantic' || key === 'semantic-no-json-mode' || key === 'follow-symlinks' || key === 'blocking' || key === 'no-blocking' || key === 'no-session-facts' || key === 'session-facts' || key === 'facts-only' || key === 'scan-all-events') {
         options[key] = 'true';
       } else {
         options[key] = args[++i] ?? '';
@@ -717,9 +721,14 @@ async function cmdGuard(options: Record<string, string>): Promise<void> {
   // --extra-rules: a second directory loaded beside the main one, for rules that
   // are not part of the bundled set (rules-preview/ in the source repository).
   const extraRules = loadExtraRules(options['extra-rules']);
+  // The scan budget is the guard's own timeout: withTimeout below cannot interrupt
+  // a synchronous RegExp, but the engine checks this budget between the windows
+  // of a long field and throws, which handleError denies whatever --fail-open
+  // says: a scan the input can make slow must not turn into an allow.
   const engine = new ATREngine({
     rulesDir,
     lane: policy.lane,
+    scanBudgetMs: timeoutMs,
     ...(extraRules.length > 0 ? { rules: extraRules } : {}),
     ...(guardFlow.flow ? { flow: guardFlow.flow } : {}),
   });
@@ -803,7 +812,7 @@ async function cmdScaffold(): Promise<void> {
   const categories = [
     'prompt-injection', 'tool-poisoning', 'context-exfiltration',
     'agent-manipulation', 'privilege-escalation', 'excessive-autonomy',
-    'data-poisoning', 'model-abuse', 'skill-compromise',
+    'data-poisoning', 'model-abuse', 'model-security', 'skill-compromise',
   ];
   console.log(`\nCategories: ${categories.join(', ')}`);
   const category = await ask('Category: ');
@@ -888,7 +897,7 @@ async function cmdScaffoldSemantic(): Promise<void> {
   const categories = [
     'prompt-injection', 'tool-poisoning', 'context-exfiltration',
     'agent-manipulation', 'privilege-escalation', 'excessive-autonomy',
-    'data-poisoning', 'model-abuse', 'skill-compromise',
+    'data-poisoning', 'model-abuse', 'model-security', 'skill-compromise',
   ];
   console.log(`\nCategories: ${categories.join(', ')}`);
   const category = await ask('Category: ');
@@ -1454,6 +1463,7 @@ async function main(): Promise<void> {
         semanticNoJsonMode: options['semantic-no-json-mode'] === 'true',
         lane: scanLane(),
         modelDecisions: readModelDecisionsOption(options),
+        followSymlinks: options['follow-symlinks'] === 'true',
       });
       break;
     case 'scan-skill':

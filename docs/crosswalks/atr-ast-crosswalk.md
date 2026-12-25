@@ -11,7 +11,7 @@ This is a **curated thematic mapping**, not an id-equality join. ATR carries no 
 
 Regenerate with `python3 scripts/generate-ast-crosswalk.py`. CI runs `--check` so a stale copy fails the build.
 
-Rules in corpus at generation time: **847**.
+Rules in corpus at generation time: **850**.
 
 ## Coverage by AST control
 
@@ -21,21 +21,21 @@ Rule counts are split by maturity, because the lanes differ: the enforce lane (t
 |-----|-------|-----------|--------|------|--------------|-------|-------------------------------|
 | AST01 | Malicious Skills | 216 | 21 | 166 | 19 | 10 | ASI05 (79), ASI04 (69), ASI01 (62) |
 | AST02 | Supply Chain Compromise | 58 | 1 | 53 | 4 | 0 | ASI04 (31), ASI05 (15), ASI01 (12) |
-| AST03 | Over-Privileged Skills | 258 | 44 | 180 | 30 | 4 | ASI03 (95), ASI01 (90), ASI02 (75) |
+| AST03 | Over-Privileged Skills | 260 | 44 | 182 | 30 | 4 | ASI03 (96), ASI01 (90), ASI02 (75) |
 | AST04 | Insecure Metadata | 124 | 12 | 85 | 17 | 10 | ASI05 (63), ASI02 (45), ASI04 (39) |
-| AST05 | Untrusted External Instructions | 362 | 38 | 304 | 13 | 7 | ASI01 (341), ASI04 (15), ASI06 (15) |
-| AST06 | Weak Isolation | 138 | 30 | 97 | 10 | 1 | ASI01 (73), ASI03 (46), ASI02 (31) |
+| AST05 | Untrusted External Instructions | 363 | 38 | 305 | 13 | 7 | ASI01 (342), ASI04 (15), ASI06 (15) |
+| AST06 | Weak Isolation | 139 | 30 | 98 | 10 | 1 | ASI01 (73), ASI03 (47), ASI02 (31) |
 | AST07 | Update Drift | 0 | 0 | 0 | 0 | 0 | - |
 | AST08 | Poor Scanning | 0 | 0 | 0 | 0 | 0 | - |
-| AST09 | No Governance | 40 | 11 | 26 | 2 | 1 | ASI02 (16), ASI01 (15), ASI03 (13) |
+| AST09 | No Governance | 41 | 11 | 27 | 2 | 1 | ASI02 (16), ASI01 (15), ASI03 (13) |
 | AST10 | Cross-Platform Reuse | 0 | 0 | 0 | 0 | 0 | - |
 
 ## Category -> AST mapping (the editorial join table)
 
 | ATR category | Rules | AST control(s) | Rationale |
 |--------------|-------|----------------|-----------|
-| prompt-injection (254) | 254 | AST05 Untrusted External Instructions | Injected/untrusted instructions are exactly the AST05 external-instruction class. |
-| context-exfiltration (138) | 138 | AST03 Over-Privileged Skills | Reading/exfiltrating data beyond the skill's need is over-privilege. |
+| prompt-injection (255) | 255 | AST05 Untrusted External Instructions | Injected/untrusted instructions are exactly the AST05 external-instruction class. |
+| context-exfiltration (139) | 139 | AST03 Over-Privileged Skills | Reading/exfiltrating data beyond the skill's need is over-privilege. |
 |  |  | AST06 Weak Isolation | Cross-context data leakage indicates weak isolation between skills/sessions. |
 | tool-poisoning (124) | 124 | AST01 Malicious Skills | A poisoned tool/skill is a malicious skill at the point of use. |
 |  |  | AST04 Insecure Metadata | Tool-description / metadata poisoning is the AST04 insecure-metadata surface. |
@@ -44,7 +44,7 @@ Rule counts are split by maturity, because the lanes differ: the enforce lane (t
 | skill-compromise (48) | 48 | AST01 Malicious Skills | A compromised skill is a malicious skill. |
 |  |  | AST02 Supply Chain Compromise | Skill compromise via a tampered upstream is supply-chain compromise. |
 | model-abuse (44) | 44 | AST01 Malicious Skills | Coercing the model into attacker-chosen behaviour manifests as a malicious skill action. |
-| excessive-autonomy (40) | 40 | AST03 Over-Privileged Skills | Unbounded action authority is an over-privilege condition. |
+| excessive-autonomy (41) | 41 | AST03 Over-Privileged Skills | Unbounded action authority is an over-privilege condition. |
 |  |  | AST09 No Governance | Autonomy without checks is the AST09 governance gap. |
 | data-poisoning (10) | 10 | AST02 Supply Chain Compromise | Poisoned training/reference data enters through the supply chain. |
 

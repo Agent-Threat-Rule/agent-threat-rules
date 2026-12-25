@@ -78,6 +78,23 @@ Production-ready rules validated on real-world data. Safe for blocking actions i
 | `wild_samples` field | Number of real-world samples tested |
 | Known evasions documented | All known bypass techniques in `evasion_tests` |
 
+**Checking benign corpus coverage for the enforce lane:** Use the live
+[corpus visibility gate](../scripts/gate-corpus-visibility.ts), rather than
+joining the historical visibility and enforce-evidence baselines:
+
+```sh
+npx tsx scripts/gate-corpus-visibility.ts --json | jq '
+  .enforceLaneDebt as $ids |
+  reduce (.rules[] | select(.id as $id | $ids | index($id))) as $rule
+    ({blind: 0, thin: 0}; .[$rule.tier] += 1) |
+  . + {total: (.blind + .thin)}'
+```
+
+A `blind` rule has no candidate in the measured benign corpus. A `thin` rule
+has some candidates, but fewer than the visibility floor. Neither tier gives
+strong evidence of precision from zero observed false positives. Visibility
+is a coverage check, not a substitute for the STABLE wild-FP requirement.
+
 **Demotion criteria (STABLE -> EXPERIMENTAL):**
 
 | Trigger | Action |

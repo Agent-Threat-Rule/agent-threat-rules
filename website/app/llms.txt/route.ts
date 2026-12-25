@@ -49,7 +49,7 @@ async function buildLlmsTxt(): Promise<string> {
   const lines: string[] = [
     "# ATR (Agent Threat Rules)",
     "",
-    "> An open detection rule standard for AI agent security threats: YAML rules with permanent ATR-YYYY-NNNNN identifiers, a written core specification, and a reference engine. MIT licensed.",
+    "> Open detection rules for AI agent security threats, on the way to an open standard: YAML rules with permanent ATR-YYYY-NNNNN identifiers, a written core specification, and a reference engine. MIT licensed.",
     "",
     `Figures below are as of ${index.generated_at.slice(0, 10)}, when this file was generated, and each says what it counts.`,
     "",

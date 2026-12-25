@@ -12,7 +12,7 @@ import { SLACK_INTAKE_FORM } from "@/lib/community-links";
 import { SLACK_HINT, SLACK_ROOMS } from "@/lib/slack-rooms";
 import { STAGES } from "@/lib/community-path";
 import { BUILDERS, CONTEXT, INVITATION } from "@/lib/community-context";
-import { PrecedentTimeline } from "@/components/lab/PrecedentTimeline";
+import { PrecedentTimeline } from "@/components/PrecedentTimeline";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));

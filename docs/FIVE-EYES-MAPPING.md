@@ -1,6 +1,6 @@
 # ATR → Five Eyes "Careful Adoption of Agentic AI Services" Mapping
 
-- **ATR corpus today:** 847 rules across 10 detection-rule categories (kept in step with `data/stats.json`)
+- **ATR corpus today:** 850 rules across 10 detection-rule categories (kept in step with `data/stats.json`)
 - **Mapping snapshot:** the per-cluster rule counts in the body were taken at v3.1.1, a 462-rule corpus, on 2026-06-05. The rule-ID list was last enumerated at v3.5.0, a 652-rule corpus, on 2026-06-16.
 - **Five Eyes guidance:** "Careful Adoption of Agentic AI Services", published 2026-04-30 on media.defense.gov, jointly authored by CISA (US) + NSA (US) + ASD-ACSC (Australia) + CCCS (Canada) + NCSC-UK + NCSC-NZ
 - **Document date:** 2026-06-05

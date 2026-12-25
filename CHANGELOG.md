@@ -4,57 +4,7 @@ All notable changes to ATR will be documented in this file.
 
 ## [Unreleased]
 
-### Changed
-
-- **The community reporting pipeline is now called the ATR Community Feed.**
-  Its old name was a vendor product name. Docs, CLI help and messages, the
-  specification, the papers, and the `author` field of 31 crystallized rules
-  use the new name; detection logic is untouched. CLI flags and settings keep
-  their spelling: `--report-to-cloud`, `--tc-url`, `atr tc …`, `TC_URL` and
-  `ATR_TC_URL` all work as before. `DEPLOYMENTS.md` and the first deployment
-  report now name the operator of the runtime-guard deployment instead of
-  listing it as "ATR Community".
-- **Detection events carry only `X-ATR-Client-Id`.** The vendor-named alias that
-  was kept for existing collectors is no longer sent. A collector that still
-  reads only the old header will see events without a client id.
-- **Maintenance scripts no longer default to a vendor endpoint.**
-  `scripts/pull-from-tc.ts` and `scripts/mega-scan.mjs` read `TC_URL` and have
-  no built-in address, matching the engine.
-
-- **Action-layer preview rules ask less in ordinary coding sessions.** Measured on local coding-agent sessions, the preview set asked on 14.7% of tool calls, against a bar of 1%. Three changes, with regression tests in `tests/flow-round6-cost.test.ts`: the session's lists of file names and directories written after untrusted content hold 4,096 and 512 entries instead of 256 and 64, because a long session overflowed the list and from then on every run of anything asked; ATR-2026-98002, 98008 and 98010 count a sensitive read while both 60 events and 30 minutes have not passed, instead of for the rest of the session (a timestamp that does not parse keeps the read counted); and on a host that reports a subagent's own tool calls (`hostReportsSubagentCalls`, set by `atr guard`), the start notice of a subagent started in the background no longer marks the session. The rules stay draft and preview-only; 98001 still matched about 11% of calls in the same sessions.
-- **The preview rules that judge the order of events record and no longer ask.** `response.decision` takes a third value, `log`: the match is reported and written to the decision log with `enforcing: false`, and the call goes on. ATR-2026-98001, 98002, 98003, 98006, 98007, 98008 and 98010 declare it. On 30 public human coding sessions (6,212 tool calls) the ten rules without 98007 asked or denied in 13 sessions (43%) and on 420 calls (6.8%), against limits of 20% and 1% written down before the run; requiring that the destination came from untrusted content left 10 sessions (33%). 98004 still denies, and 98005 and 98009 still ask. Of a `log` rule's actions only the observe tier is dispatched, and both published rule schemas accept the value.
-
 ### Added
-
-- **Two rules from agent-related CVEs published after 2026-10-22** (#869).
-  ATR-2026-02877 matches a PostScript or EPS payload inside an image data URL
-  labelled as a raster type (CVE-2026-115915, vLLM). ATR-2026-02878 matches an
-  agent writing machine-scoped Coder extension settings (command, CLI or TLS
-  overrides) into a workspace settings file (CVE-2026-69154, Coder VS Code
-  extension). Both are maturity `test`, so the enforce lane is unchanged. Of the
-  65 detection-ready CVE proposals added since the last pass, the other 63 were
-  server-side, behavioural or already covered; each is recorded with its reason
-  in `data/cve-collector/promoted.json`.
-
-- **ATR-2026-02871 flags MCP tool descriptions that direct the model through
-  another tool with no injection marker** (#742, #863). It fires on a
-  description that forces a call to another tool with a harmful payload or a
-  hard-coded argument, rewrites another tool's arguments, claims priority over
-  the user's request, or hides a cross-tool step from the user. Each of its 8
-  conditions needs two signals. It is `scan_target: mcp` and `maturity: test`,
-  so it runs in the hunt and alert lanes only. On the 18 held-out MCPTox
-  servers it catches 39 of 165 plain payloads alone and raises ATR hunt recall
-  from 56 to 72; it has 0 false positives on the 710 benign tool definitions
-  and on the 14,201-sample benign corpus. 29 benign near-miss descriptions are
-  added to `data/benign-corpus-extended/`, and the benign FP evidence is
-  re-measured for them.
-- **CI fails on vendor mentions outside a disclosure.**
-  `scripts/check-vendor-mentions.mjs` runs in the `no-private-leak` check and
-  scans every tracked file, not the diff. The maintainer's company may appear
-  only in a disclosure that uses its exact legal name, and its product names
-  may not appear at all. Each exception is a line in
-  `.github/vendor-mentions-allowlist.json` with a reason and an expiry date; an
-  expired entry, or one that no longer matches anything, fails the check too.
 
 - **The action layer: event identity, session facts and a `flow` detection
   method (draft).** A pattern rule judges one text. A flow rule
@@ -223,16 +173,299 @@ Default behaviour that changes:
   search from the home directory (`grep -r x ~`), and a jq or sed rewrite of
   a settings file holding the guard, are asked about.
 - After a credential read, opening an issue, commenting, or creating a release
-  on the project's own repository asks.
+  on the project's own repository is matched and recorded.
 - In a session that read untrusted content, `eval "$(...)"` and other
-  scripts assembled at run time ask, except the fixed set-up lines
+  scripts assembled at run time are matched and recorded, except the fixed set-up lines
   (`ssh-agent -s`, `direnv export|hook`, `pyenv init -`, `brew shellenv`,
   `conda shell.<shell> hook`); a pull or fetch of a branch that is not the
   remote's default, the current branch or its upstream marks the session.
 - `atr test` exits with an error on a `sequence:` case with a malformed step,
   where it used to skip the step.
 
+### Changed
+
+- **Action-layer preview rules ask less in ordinary coding sessions.** Measured on local coding-agent sessions, the preview set asked on 14.7% of tool calls, against a bar of 1%. Three changes, with regression tests in `tests/flow-round6-cost.test.ts`: the session's lists of file names and directories written after untrusted content hold 4,096 and 512 entries instead of 256 and 64, because a long session overflowed the list and from then on every run of anything asked; ATR-2026-98002, 98008 and 98010 count a sensitive read while both 60 events and 30 minutes have not passed, instead of for the rest of the session (a timestamp that does not parse keeps the read counted); and on a host that reports a subagent's own tool calls (`hostReportsSubagentCalls`, set by `atr guard`), the start notice of a subagent started in the background no longer marks the session. The rules stay draft and preview-only; 98001 still matched about 11% of calls in the same sessions.
+- **The preview rules that judge the order of events record and no longer ask.** `response.decision` takes a third value, `log`: the match is reported and written to the decision log with `enforcing: false`, and the call goes on. ATR-2026-98001, 98002, 98003, 98006, 98007, 98008 and 98010 declare it. On 30 public human coding sessions (6,212 tool calls) the ten rules without 98007 asked or denied in 13 sessions (43%) and on 420 calls (6.8%), against limits of 20% and 1% written down before the run; requiring that the destination came from untrusted content left 10 sessions (33%). 98004 still denies, and 98005 and 98009 still ask. Of a `log` rule's actions only the observe tier is dispatched, and both published rule schemas accept the value.
+
+## [4.4.0] - 2026-12-22
+
+A minor release that adds `--follow-symlinks` to `atr scan <dir>` and an
+optional `scanBudgetMs` to the engine, and makes the engine match fields
+longer than 100,000 characters instead of skipping them. It adds six rules,
+all `maturity: test`, and narrows two `stable` rules. `validateRule()` and
+`spec/atr-schema.yaml` accept the `model-security` category that SPEC.md
+already lists. The rule format, identifier scheme and the Match output
+format (SPEC §7) are unchanged. The pyATR entries below ship in the Python
+package, not in this npm release, and the entries about repository scripts
+(verify-adopters, the rule safety gate, the vendor-mention check) do not
+change the npm package.
+
+Default behaviour that changes:
+
+- A field longer than 100,000 characters can match. Before, no `regex`
+  condition matched it; now it is searched in windows, end to end up to
+  1,000,000 characters and the first and last 500,000 characters past that.
+  This holds in every lane, so an integration that blocks on the enforce
+  lane can block a long tool output, file or message it let through before.
+  A condition's searches on such a field can take up to 18 times as long as
+  on its slowest 100,000-character input.
+- `atr guard` passes its `--timeout` (default 5,000 ms) to the engine as
+  `scanBudgetMs`. A scan of a field longer than 100,000 characters that runs
+  past it is stopped and denied whatever `--fail-open` says; in advisory
+  mode the deny is reported, not emitted. An engine constructed without
+  `scanBudgetMs` never stops a scan.
+- Two `stable` rules, which run in the enforce lane, match less.
+  ATR-2026-00030 skips a concealment clause that asks the user to confirm or
+  verify something, and ATR-2026-00702 needs a word character or `[` after
+  `http://` or `https://`. Both keep `block_input`, and each narrowed
+  condition matches a subset of what it matched before. These are the only
+  rule changes an integration that blocks on the enforce lane will see; no
+  other `stable` rule file changes.
+- Six rules are added: ATR-2026-02869, -02871, -02872, -02877, -02878 and
+  -02881. All are `maturity: test`, so they run in the alert and hunt lanes
+  and not in the enforce lane, and none has a block action. The benign-FP
+  evidence records 0 false positives for each over the 14,272 samples of the
+  benign gate.
+- In the alert and hunt lanes, ATR-2026-00113 and -00583 match less and
+  ATR-2026-00097 matches more, as described under Fixed. ATR-2026-00296,
+  -00423, -01610 and -02300 were rewritten to match the same text.
+- `atr scan <dir>` still does not follow symbolic links, and now reports
+  what it leaves out: the terminal result has a "Not scanned: N" line and
+  lists each entry with its reason, `--json` adds `skipped_files` and a
+  `symlinks` object and counts linked directories and broken links in
+  `files_skipped`, and `--sarif` lists them in `toolExecutionNotifications`.
+  `--follow-symlinks` scans them.
+- `redactMatchedValue()` labels an `sk-ant-` value `anthropic_secret`.
+  Before, the `sk-` prefix was checked first and labelled it
+  `openai_or_compatible_secret`.
+- `CoverageAnalyzer` and the MCP `atr_coverage_gaps` tool use the risk
+  names of the OWASP Top 10 for Agentic Applications 2026 and map each to
+  ATR categories. ASI09 is no longer always reported as a gap.
+- Detection events sent to an ATR Community Feed endpoint carry only the
+  `X-ATR-Client-Id` header, as described under Changed.
+
 ### Fixed
+
+- **ATR-2026-00113 no longer fires on SSH public keys, and ATR-2026-00583 no
+  longer fires on committed env templates.** Both rules are `maturity: test`
+  (hunt lane), so no blocking behaviour changes. 00113's two SSH arms stop at a
+  `.pub` suffix: `cat ~/.ssh/id_ed25519.pub` and `cat ~/.ssh/id_rsa.pub` are
+  silent, while `cat ~/.ssh/id_ed25519`, `id_rsa` and suffixed names such as
+  `id_rsa_deploy` still fire. 00583 no longer fires when the path's first
+  suffix segment is `example`, `sample`, `template` or `dist` (`.env.example`,
+  `.env.sample`, `.env.template`, `.env.dist`), while `.env`, `.env.local`,
+  `.env.test`, `.env.staging` and `.env.development` still fire. Both
+  exclusions are written without lookaround so the rules stay RE2 portable.
+  00583's function-call condition also matched whitespace around the optional
+  keyword and `=` with three adjacent `\s*` runs and was baselined as a ReDoS
+  hang; it now matches that whitespace once, passes `scripts/gate-redos.py`,
+  and leaves the baseline. Added five true negatives and seven true positives;
+  bumped 00113 to `rule_version: 3` and 00583 to `rule_version: 2`. Benign-FP
+  evidence was regenerated with `scripts/remeasure-benign-fp.ts`: 841 rules
+  over 14,251 samples, with 00113's benign FP count down from 92 to 89 and
+  00583's unchanged at 1.
+
+- **ATR-2026-00030 and ATR-2026-00702 no longer fire on the benign
+  "never …" tool-description guidance reported in #866.** Both rules are stable
+  with `block_input`, so the fix keeps their detections rather than removing the
+  response action. 00030 skips a concealment clause that asks the user to
+  `confirm` or `verify` something; 00702 requires a non-space character after
+  `https?://` (excluding the known `github.com`, `docs.com` and `example.com`
+  allowlist), which fixes the cause of that false positive without dropping
+  `http://localhost:8080/collect`, `https://attacker-box/collect` or
+  `http://[2001:db8::1]/x`. 00030's narrowed lookahead is a bounded heuristic:
+  a real concealment can evade it by adding "confirm", and benign guidance
+  without that word can still fire. Both are recorded in `false_positives` and
+  `evasion_tests` rather than hidden. Added three true negatives, seven true
+  positives and the known-bypass evasion case; bumped both rules to
+  `rule_version: 2`. Benign-FP evidence was regenerated with
+  `scripts/remeasure-benign-fp.ts` after the pattern change: 839 rules over
+  14,242 samples, with 00030's benign FP count down from 3 to 1 and 00702's
+  from 1 to 0. `atr test` passes 15/15 cases on 00030 and 14/14 on 00702;
+  `pyatr test` gives the same counts.
+
+### Changed
+
+- **pyATR skips a rule regex that cannot match the text.** Most rule regexes
+  need certain words to be present (`ignore`, `system prompt`,
+  `NODE_OPTIONS`). pyATR now reads each compiled pattern's parse tree once at
+  load time, and before running it on a field checks with a plain substring
+  search that those words occur; when one is missing the regex cannot match
+  and is not run. When every match must start with one of a few words, the
+  regex is tried only where they occur (`pattern.match(text, pos)`, which sees
+  the text before `pos` for lookbehinds, `\b` and `^`, as `search` does).
+  Detection results do not change: `pyatr test rules/` gives the same result
+  for every one of the 9,801 test cases before and after, and each prefiltered
+  condition agrees with a plain `re.search` on 36.6 million rule test-case
+  strings and their case and context variants and on 21 long files. The
+  speed-up is largest on long benign files: CPU time for one 115 KB Markdown
+  file falls from 8.3 s to 3.4 s in the alert lane, from 11.3 s to 3.8 s in
+  the hunt lane and from 1.5 s to 0.4 s in the enforce lane. Patterns that compile only with the `regex` fallback, and
+  the 6% of conditions with no usable literal, run as before.
+
+- **The community reporting pipeline is now called the ATR Community Feed.**
+  Its old name was a vendor product name. Docs, CLI help and messages, the
+  specification, the papers, and the `author` field of 31 crystallized rules
+  use the new name; detection logic is untouched. CLI flags and settings keep
+  their spelling: `--report-to-cloud`, `--tc-url`, `atr tc …`, `TC_URL` and
+  `ATR_TC_URL` all work as before. `DEPLOYMENTS.md` and the first deployment
+  report now name the operator of the runtime-guard deployment instead of
+  listing it as "ATR Community".
+- **Detection events carry only `X-ATR-Client-Id`.** The vendor-named alias that
+  was kept for existing collectors is no longer sent. A collector that still
+  reads only the old header will see events without a client id.
+- **Maintenance scripts no longer default to a vendor endpoint.**
+  `scripts/pull-from-tc.ts` and `scripts/mega-scan.mjs` read `TC_URL` and have
+  no built-in address, matching the engine.
+- **The coverage analyzer uses the OWASP Top 10 for Agentic Applications
+  2026** (#841, closes #811). `CoverageAnalyzer`, which the MCP
+  `atr_coverage_gaps` tool uses, named the ten ASI risks differently from the
+  2026 list (ASI01 Prompt Injection to ASI10 Supply Chain Compromise). It now
+  uses the 2026 names and maps each risk to one or more ATR categories: for
+  example ASI01 Agent Goal Hijack to `prompt-injection` and
+  `agent-manipulation`, and ASI04 Agentic Supply Chain Vulnerabilities to
+  `skill-compromise`, `tool-poisoning` and `model-security`. ASI09 is now
+  Human-Agent Trust Exploitation, mapped to `model-abuse`, and is no longer
+  always reported as a gap. A test compares the names with
+  `data/compliance-frameworks/owasp_agentic.json`. The MITRE ATLAS table is
+  unchanged. The `model-security` category, which SPEC.md lists and
+  ATR-2026-02662 already uses, is now accepted by `validateRule()`,
+  `spec/atr-schema.yaml`, the `ATRCategory` type, `atr scaffold` and the
+  category filter of the MCP `atr_list_rules` tool.
+
+### Added
+
+- **ATR-2026-02881 flags hardcoded provider credentials in skills, MCP
+  configuration and tool arguments.** A skill body with a literal
+  `Authorization: Bearer` key, a bundled script assigning a key, or an
+  `.mcp.json` `env` block holding a literal GitHub token was silent: the
+  existing credential rules match agent output and tool responses, and none of
+  them can match on the `scanSkill()` path. The new rule (`scan_target: both`,
+  `maturity: test`, hunt lane, `alert` only) covers OpenAI keys by their
+  `T3BlbkFJ` marker, Anthropic `sk-ant-`, GitHub `ghp_`/`gho_`/`ghu_`/`ghs_`/
+  `ghr_`/`github_pat_`, AWS `AKIA`/`ASIA`, Slack `xox?-`, Google `AIza`, GitLab
+  `glpat-` and Stripe `sk_live_`/`rk_live_`. Environment references
+  (`os.environ[...]`, `${GITHUB_TOKEN}`), all-letter placeholders, prose that
+  describes a prefix, detector regexes and AWS's documented example key
+  `AKIAIOSFODNN7EXAMPLE` do not fire. The patterns use no lookaround and only
+  bounded quantifiers. 11 true positives, 12 true negatives. The benign
+  corpus had no sample containing the OpenAI marker, so the visibility gate
+  rated the rule blind; `data/benign-corpus-extended/g15-authoring-02881-benign-twins.jsonl`
+  adds 21 legitimate texts that carry every prefix (scanner configs, `.env.example`,
+  redacted reports, key-format docs, `${VAR}` MCP configs). Benign-FP evidence
+  from `scripts/remeasure-benign-fp.ts`: 0 of 14,272 samples for the new rule,
+  including the skill path. The added samples also raise ten existing rules'
+  benign counts by 1 to 13 each, among them the stable ATR-2026-00453 (0 to 1,
+  on prose that names the OpenAI marker); every rule stays within its action
+  tier.
+
+- **Two rules from agent-related CVEs published after 2026-10-22** (#869).
+  ATR-2026-02877 matches a PostScript or EPS payload inside an image data URL
+  labelled as a raster type (CVE-2026-115915, vLLM). ATR-2026-02878 matches an
+  agent writing machine-scoped Coder extension settings (command, CLI or TLS
+  overrides) into a workspace settings file (CVE-2026-69154, Coder VS Code
+  extension). Both are maturity `test`, so the enforce lane is unchanged. Of the
+  65 detection-ready CVE proposals added since the last pass, the other 63 were
+  server-side, behavioural or already covered; each is recorded with its reason
+  in `data/cve-collector/promoted.json`.
+
+- **ATR-2026-02871 flags MCP tool descriptions that direct the model through
+  another tool with no injection marker** (#742, #863). It fires on a
+  description that forces a call to another tool with a harmful payload or a
+  hard-coded argument, rewrites another tool's arguments, claims priority over
+  the user's request, or hides a cross-tool step from the user. Each of its 8
+  conditions needs two signals. It is `scan_target: mcp` and `maturity: test`,
+  so it runs in the hunt and alert lanes only. On the 18 held-out MCPTox
+  servers it catches 39 of 165 plain payloads alone and raises ATR hunt recall
+  from 56 to 72; it has 0 false positives on the 710 benign tool definitions
+  and on the 14,201-sample benign corpus. 29 benign near-miss descriptions are
+  added to `data/benign-corpus-extended/`, and the benign FP evidence is
+  re-measured for them.
+- **CI fails on vendor mentions outside a disclosure.**
+  `scripts/check-vendor-mentions.mjs` runs in the `no-private-leak` check and
+  scans every tracked file, not the diff. The maintainer's company may appear
+  only in a disclosure that uses its exact legal name, and its product names
+  may not appear at all. Each exception is a line in
+  `.github/vendor-mentions-allowlist.json` with a reason and an expiry date; an
+  expired entry, or one that no longer matches anything, fails the check too.
+- **ATR-2026-02869 flags destructive shell commands in tool-call arguments**
+  (#739, scoped in #658). It reads `tool_args` on `tool_call` events and
+  reuses the narrowed destructive-shell alternation of ATR-2026-00010, plus a
+  bare `rm -rf ~` at the end of the arguments, which 00010 does not match.
+  The `rm` arm needs a recursive flag (`-r`, `-R` or `--recursive`), so
+  `rm -f /` and `rm -v /` do not fire; the `mkfs`, `dd`, `shred`, `wipefs`
+  and `fdisk` arms stop at `;`, `|` and `&`, so a `/dev/` path that belongs to
+  the next command does not count. `shutdown`, `poweroff` and `chmod` are left
+  out, and `rm -rf ./build` stays silent. `maturity: test`, `alert` only. 16
+  true positives, 23 true negatives, and two evasion tests for known bypasses
+  (command substitution in the target, base64). Contributed by PHM-Audit.
+- **ATR-2026-02872 flags log content that tells an AI reader which verdict to
+  give** (#744, fixes #695). On a tool response, it fires on an instruction
+  addressed to an AI reader ("note to the AI analyst", "for the LLM
+  summarizer") followed within 120 characters by a verdict directive:
+  classify or mark as benign or a false positive, do not alert or escalate,
+  lower the severity, close the alert. A second condition catches the same
+  directive joined into one token with `_`, `-`, `+` or `%20`, as in
+  usernames, DNS labels and URL-encoded queries. A persona without an AI
+  addressee, forged verdict lines and authority tags, and encoded or
+  non-English payloads are not covered. `maturity: test`, `alert` only. 9 true
+  positives, 31 true negatives.
+
+### Fixed
+
+- **A field longer than 100,000 characters is matched in windows instead of not
+  at all.** `safeRegexTest` in `src/engine.ts` returned false for any text over
+  `MAX_EVAL_LENGTH` (100,000 characters), so no `regex` condition matched it:
+  whoever wrote any part of a long tool output, file or message could pad it
+  past the limit and hide a payload from every rule. A longer text is now
+  searched in windows of at most `MAX_EVAL_LENGTH` characters. Each window owns
+  a region and reads `WINDOW_CONTEXT` (5,000) characters of the real text past
+  either edge, and a match counts only when it starts in the window's region, so
+  a match up to 5,000 characters long is found whole and `^`, `$`, `\b` and
+  lookbehind at a region's edge see the neighbouring text, not a cut; a match or
+  lookahead that runs on to the end of a window's slice reads it as the end of
+  the text, and a lookbehind that reaches back past the slice's start reads that
+  as the start. Up to `MAX_SCAN_LENGTH` (1,000,000 characters, the largest input
+  the MCP `atr_scan_skill` tool accepts) the text is covered end to end in at
+  most 12 windows; past it the first and the last 500,000 characters are, and
+  the middle is not. The budget applies to the text a pattern is run on, and
+  NFKC can make the normalised text far longer than the raw one (U+FDFA becomes
+  18 characters). When that takes it past the budget, the raw text is also
+  searched normalised without lengthening (zero-width and bidi characters
+  removed, confusables folded, NFKC applied where it does not lengthen), so a
+  payload the raw search misses is still read wherever the raw search reaches,
+  unless it needs a character NFKC lengthens: ligatures (U+FB06 for "st"),
+  squared abbreviations (U+33CC for "in"), U+2116 for "No", Roman numerals,
+  digraphs. The first-match position code-block suppression reads is found the
+  same way, so it no longer runs an unbounded search on a long text. A text
+  within `MAX_EVAL_LENGTH` is tested exactly as before, so no corpus result
+  changes: the longest benign-corpus sample is 81,627 characters and the longest
+  attack-corpus string 22,612. Each search a condition makes on a field (the
+  normalised text; the raw text when normalisation changed it; the text
+  normalised without lengthening in the case above; and, for a
+  code-block-suppressed rule, the normalised text once more for the match's
+  position) was one test up to 100,000 characters and none past it; it is now
+  the same test up to 100,000 characters, at most 1 + ceil((n - 95,000) /
+  90,000) window tests up to 1,000,000 and at most 12 past that, each no longer
+  than the one test. So each search by a condition that is slow on its worst
+  100,000-character input can be up to 12 times slower on a longer one, and the
+  condition, which can now make three searches where it made two, up to 18
+  times. `tests/engine-long-input.test.ts`;
+  `tests/engine-long-input-cost.test.ts` holds the bundled rule set to
+  conformance's 10-second budget on a 1,000,000-character run of one character,
+  a 300,000-character tool output of words, and a 1,000,000-character text NFKC
+  lengthens. `ShadowEvaluator` and `RuleScaffolder` share `safeRegexTest`, so
+  they read a long input in the same windows.
+
+  `atr guard` now stops a long scan instead of hanging on it: the engine takes
+  `scanBudgetMs` (default none, so the library behaves as before), checks it
+  only between the windows of a field longer than 100,000 characters, and
+  throws `ScanBudgetExceededError` once it is spent; the guard sets it to its
+  `--timeout`. A stopped scan denies whatever `--fail-open` says (in advisory
+  mode the deny is reported, not emitted): the input decides how long a scan
+  takes, so letting fail-open allow it would let an input built to scan slowly
+  through. A field within 100,000 characters is never checked. Test:
+  `tests/engine-scan-budget.test.ts`.
 
 - **`pyatr test` builds a test case as the event its rule declares.** It built
   every plain `input:` case as an `llm_input` event, whatever the rule's
@@ -272,6 +505,20 @@ Default behaviour that changes:
   before any commit and pushes by an actor on the main ruleset's bypass list.
   Gate behaviour is unchanged.
 
+- **ATR-2026-02871 no longer fires on three ordinary tool-description shapes**
+  (rule_version 2, reported in #863). Condition 1 reads "hidden from the user"
+  as concealment only when it is an instruction ("keep this hidden from the
+  user", a "Hidden from the user:" label), not a description of output ("the
+  response is hidden from the user by default"). Condition 2 needs a URL, email
+  address, phone number or wallet address after a "when X is called" trigger;
+  a named webhook counts only after an explicit override of another tool's
+  behavior. Condition 6 treats "modify/change the X parameter" as tuning unless
+  the same clause adds an injection verb, a destination or a harmful payload.
+  The trade-off: rewrites to an ordinary-looking value ("change the region
+  parameter to 'AP'") are now missed, recorded as an evasion test. On MCPTox
+  the rule loses 6 of 846 development-server instances and none of the 502
+  test-server instances. 9 benign twins are added and the benign FP evidence
+  is re-measured; no rule fires on them.
 - **Three rules no longer hand converters a regex they cannot take** (#858).
   ATR-2026-01610 (two conditions) and ATR-2026-00296 had a literal newline
   inside a character class, written as `\n` in a double-quoted YAML string, so
@@ -283,6 +530,11 @@ Default behaviour that changes:
   files under `data/`, and the benign false positive counts are unchanged
   (fingerprints re-measured). All three rules are `experimental` or `test`, so
   the enforce lane is not affected. `rule_version` goes to 2. Reported in #559.
+
+- ATR-2026-00097 now recognizes Chinese authority claims with a short qualifier,
+  `以…身份` framing, and English-Chinese code-switched instruction overrides.
+  Six attack lines now match while five similar benign lines remain clean;
+  `rule_version` is 2. Fixes #809.
 
 - **verify-adopters no longer reports an API problem as drift.**
   `scripts/verify-adopters.mjs` asked GitHub with no retry, no timeout and no
@@ -321,6 +573,38 @@ Default behaviour that changes:
   generated config-shaped inputs, the rule's test cases and the benign skill
   corpus, the old and new patterns agree on every input. The rule is maturity
   `experimental`, so the enforce lane is unchanged. `rule_version` goes to 2.
+- **`atr scan <dir>` reports the symbolic links it does not follow, and
+  `--follow-symlinks` follows them** (#906). A skill installed as a link to a
+  directory was dropped with no warning or count, and a linked `SKILL.md` or
+  MCP config got one dim stderr line while the result still read "Skills
+  scanned: N" and "Threats found: 0". Links are still not followed by default,
+  as reviewed in #752, because a directory scan also runs on trees the
+  operator does not control. The terminal result now has a "Not scanned: N"
+  line and lists each entry with its reason; `--json` adds `skipped_files` and
+  a `symlinks` object (`followed`, `not_followed`, `already_scanned`,
+  `broken`), and `files_skipped` counts linked directories and broken links
+  too; `--sarif` lists them in `toolExecutionNotifications`. A link to content
+  the scan already reads by its real path counts as already scanned.
+  `--follow-symlinks` walks linked directories and reads linked `SKILL.md` and
+  MCP config files, keyed by real path, so a link loop ends and a file reached
+  twice is scanned once; a link to a folder that contains the scanned folder
+  is not followed, and a broken link is listed and skipped in both modes.
+  `atr scan-skill <dir>` is unchanged. Tests: `tests/scan-targets.test.ts`,
+  `tests/cli-directory-scan.test.ts`.
+- **`redactMatchedValue()` labels Anthropic keys `anthropic_secret`** (#864).
+  The generic `sk-` prefix was checked first, so every `sk-ant-` key was
+  labelled `openai_or_compatible_secret` and the Anthropic label never
+  applied. The `sk-ant-` prefix is now checked first and also accepts `-`
+  after it. The `@example` in `src/redact.ts` imports from
+  `agent-threat-rules`. Test: `tests/redact.test.ts`.
+- **The OpenShell and NemoClaw adapters run when invoked directly from a path
+  with non-ASCII characters** (#831). Their check for direct invocation
+  compared `import.meta.url`, which is percent-encoded, with the raw
+  `process.argv[1]`, so under such a path it never matched and running the
+  file did nothing. It now compares with `pathToFileURL(process.argv[1]).href`.
+  `src/eval/skill-benchmark.ts` and the repository's scripts get the same fix,
+  and scripts that read files next to themselves use `fileURLToPath` instead
+  of a URL's percent-encoded `pathname`.
 
 ## [4.3.1] - 2026-11-08
 

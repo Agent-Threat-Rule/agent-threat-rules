@@ -9,6 +9,8 @@ import { CONTACTS, REPO_URL } from "@/lib/legal";
 import { SLACK_PATH } from "@/lib/slack-rooms";
 import { DocsShell } from "@/components/DocsShell";
 import Phrased from "@/components/Phrased";
+import { LabLink } from "@/components/RhoLab";
+import { LAB_MENTION, LAB_NAME } from "@/lib/rho-lab";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -41,8 +43,8 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
     {
       q: zh ? "ATR 是什麼？" : "What is ATR?",
       a: zh
-        ? <>一套開放標準，用規則抓出對 AI agent 的攻擊。有一份<Link href={`${p}/spec`} className={a}>規格</Link>，有一組帶版本的 YAML 規則，也有一套公開的測試，引擎跑過就知道自己合不合規格。</>
-        : <>An open detection-rule standard for AI agent threats: a <Link href={`${p}/spec`} className={a}>specification</Link>, a versioned set of YAML rules, and a test suite any engine can use to show it conforms.</>,
+        ? <>一套開放的偵測規則，用來抓出對 AI agent 的攻擊，目標是成為開放標準。有一份<Link href={`${p}/spec`} className={a}>規格</Link>，有一組帶版本的 YAML 規則，也有一套公開的測試，引擎跑過就知道自己合不合規格。</>
+        : <>Open detection rules for AI agent threats, on their way to an open standard: a <Link href={`${p}/spec`} className={a}>specification</Link>, a versioned set of YAML rules, and a test suite any engine can use to show it conforms.</>,
     },
     {
       q: zh ? "要錢嗎？" : "Does it cost anything?",
@@ -53,8 +55,8 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
     {
       q: zh ? "誰在維護？" : "Who maintains it?",
       a: zh
-        ? <>三個人。發起人 Adam Lin 最後拍板，另外兩位也審查和合併。技術指導委員會（TSC）目前兩位。誰決定什麼，寫在<Link href={`${p}/governance`} className={a}>治理</Link>和<Link href={`${p}/charter`} className={a}>章程</Link>。</>
-        : <>Three people. Adam Lin, who started the project, makes the final call, and the other two also review and merge. The Technical Steering Committee has two members today. The <Link href={`${p}/governance`} className={a}>governance</Link> page and the <Link href={`${p}/charter`} className={a}>charter</Link> say who decides what.</>,
+        ? <>三個人。發起人 Adam Lin 最後拍板，另外兩位也審查和合併。技術指導委員會（TSC）目前兩位。誰決定什麼，寫在<Link href={`${p}/governance`} className={a}>治理</Link>和<Link href={`${p}/charter`} className={a}>章程</Link>。<LabLink locale={locale} className={a}>{LAB_NAME}</LabLink>{LAB_MENTION.roleAfterName.zh}</>
+        : <>Three people. Adam Lin, who started the project, makes the final call, and the other two also review and merge. The Technical Steering Committee has two members today. The <Link href={`${p}/governance`} className={a}>governance</Link> page and the <Link href={`${p}/charter`} className={a}>charter</Link> say who decides what. <LabLink locale={locale} className={a}>{LAB_NAME}</LabLink>{LAB_MENTION.roleAfterName.en}</>,
     },
     {
       q: zh ? "ATR 會認證產品或組織嗎？" : "Does ATR certify products or organizations?",

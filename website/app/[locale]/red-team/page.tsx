@@ -23,9 +23,9 @@ export async function generateMetadata({
   return pageMetadata({
     locale,
     path: "/red-team",
-    title: "Red Team: your attack becomes the standard",
+    title: "Red Team: your attack becomes a rule",
     description:
-      "ATR is an open detection standard fed by red-team research. A probe becomes a versioned rule with an ID that never changes, and the finder's name can go on its author line.",
+      "ATR is a set of open detection rules fed by red-team research. A probe becomes a versioned rule with an ID that never changes, and the finder's name can go on its author line.",
   });
 }
 
@@ -387,7 +387,7 @@ export default async function RedTeamPage({
       ============================================================ */}
       <section className={SECTION}>
         <Reveal>
-          <div className={KICKER}>{zh ? "攻擊為什麼該寫進標準" : "Why an attack belongs in the standard"}</div>
+          <div className={KICKER}>{zh ? "攻擊為什麼該寫成規則" : "Why an attack belongs in the rules"}</div>
         </Reveal>
         <dl className="border-t border-ink">
           {ATTRIBUTION_STATS.map((s, i) => (
@@ -417,8 +417,8 @@ export default async function RedTeamPage({
           <div className={KICKER}>{zh ? "你能拿到什麼" : "What you get"}</div>
           <h2 className={H2}>
             {zh
-              ? "攻擊進了標準之後，你手上會留下什麼，要看你是誰。"
-              : "What you get once your attack is in the standard depends on who you are."}
+              ? "攻擊寫成規則之後，你手上會留下什麼，要看你是誰。"
+              : "What you get once your attack is in the rules depends on who you are."}
           </h2>
         </Reveal>
         <div className="border-t border-ink mt-8">
@@ -508,8 +508,8 @@ export default async function RedTeamPage({
           <div className={KICKER}>{zh ? "攻擊方的工具和語料" : "Offensive tools and corpora"}</div>
           <h2 className={H2}>
             {zh
-              ? "這些攻擊工具和語料，已經在替標準添規則。下一個可以是你的工具。"
-              : "These offensive tools and corpora already feed the standard. Yours could be next."}
+              ? "這些攻擊工具和語料，已經在替 ATR 添規則。下一個可以是你的工具。"
+              : "These offensive tools and corpora already feed the rules. Yours could be next."}
           </h2>
           <p className={`${INTRO} mb-10`}>
             {zh
@@ -550,7 +550,7 @@ export default async function RedTeamPage({
           <p className={`${NOTE} mb-10`}>
             {zh
               ? `規則來自 CVE 與安全公告、benchmark 漏抓的樣本，還有貢獻者送進來的。每一條都要透過維護者合併的 pull request 才進得了 main。從六月到現在，標準從 462 條長到 ${stats.ruleCount} 條，以 agent-threat-rules 發布在 npm 上。`
-              : `Rules now come from CVE and advisory sweeps, mining benchmark misses, and contributors. Each one reaches main through a pull request a maintainer merges. Since June the standard has grown from 462 to ${stats.ruleCount} rules, published on npm as agent-threat-rules.`}
+              : `Rules now come from CVE and advisory sweeps, mining benchmark misses, and contributors. Each one reaches main through a pull request a maintainer merges. Since June the ruleset has grown from 462 to ${stats.ruleCount} rules, published on npm as agent-threat-rules.`}
           </p>
         </Reveal>
         <Reveal delay={0.1}>

@@ -40,7 +40,7 @@ const KEEP = [
   "用得上", "安全機制", "共同編號", "SQL 注入",
   "工作組", "具備來源", "雙重用途", "講的是", "對到", "哪一家", "任何一家", "一家廠商", "主權 AI", "AI agent", "agent skill", "pull request", "NIST AI RMF", "Semantic Kernel", "Anthropic API key",
   "Palo Alto Unit 42", "Five Eyes", "Cisco AI Defense", "OWASP Agentic", "MITRE ATLAS", "Open Source Collective",
-  "ATR Lab", "ATR Rules", "ATR Eval", "ATR Router", "ATR Pricing Model",
+  "Rho Security Lab", "ATR Rules", "ATR Eval", "ATR Router", "ATR Pricing Model",
 ];
 
 let segmenter: Intl.Segmenter | null = null;

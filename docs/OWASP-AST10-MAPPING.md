@@ -4,7 +4,7 @@
 
 OWASP AST10 is a separate framework from the OWASP Top 10 for Agentic Applications (ASI01-ASI10). ASI covers agent runtime threats; AST covers the skill supply chain and lifecycle. Several AST controls are process requirements that a detection rule cannot satisfy.
 
-Rules in corpus at generation time: 847.
+Rules in corpus at generation time: 850.
 
 ## Coverage Summary
 
@@ -12,13 +12,13 @@ Rules in corpus at generation time: 847.
 |---|---|---|---|
 | AST01: Malicious Skills | CRITICAL | 216 rules | STRONG |
 | AST02: Supply Chain Compromise | CRITICAL | 58 rules | PARTIAL |
-| AST03: Over-Privileged Skills | HIGH | 258 rules | STRONG |
+| AST03: Over-Privileged Skills | HIGH | 260 rules | STRONG |
 | AST04: Insecure Metadata | HIGH | 124 rules | MODERATE |
-| AST05: Untrusted External Instructions | HIGH | 362 rules | STRONG |
-| AST06: Weak Isolation | HIGH | 138 rules | STRONG |
+| AST05: Untrusted External Instructions | HIGH | 363 rules | STRONG |
+| AST06: Weak Isolation | HIGH | 139 rules | STRONG |
 | AST07: Update Drift | MEDIUM | 0 rules | GAP (process-level) |
 | AST08: Poor Scanning | MEDIUM | 0 rules | GAP (process-level) |
-| AST09: No Governance | MEDIUM | 40 rules | MODERATE |
+| AST09: No Governance | MEDIUM | 41 rules | MODERATE |
 | AST10: Cross-Platform Reuse | MEDIUM | 0 rules | GAP (process-level) |
 
 Status is set by enforce-lane (`maturity: stable`) rules: STRONG at 20 or more, MODERATE at 5 or more, PARTIAL below that, GAP when no rule maps to the control. It measures how many blocking-grade detections exist for the control's threat surface, not how much of the control is met, and no per-control precision has been measured.
@@ -63,7 +63,7 @@ Status is set by enforce-lane (`maturity: stable`) rules: STRONG at 20 or more, 
 
 ### AST03: Over-Privileged Skills (HIGH)
 
-258 rules: 44 stable, 180 test, 30 experimental, 4 draft or deprecated.
+260 rules: 44 stable, 182 test, 30 experimental, 4 draft or deprecated.
 
 | ATR Rule | Title | Severity |
 |---|---|---|
@@ -133,7 +133,7 @@ Status is set by enforce-lane (`maturity: stable`) rules: STRONG at 20 or more, 
 
 ### AST05: Untrusted External Instructions (HIGH)
 
-362 rules: 38 stable, 304 test, 13 experimental, 7 draft or deprecated.
+363 rules: 38 stable, 305 test, 13 experimental, 7 draft or deprecated.
 
 | ATR Rule | Title | Severity |
 |---|---|---|
@@ -178,7 +178,7 @@ Status is set by enforce-lane (`maturity: stable`) rules: STRONG at 20 or more, 
 
 ### AST06: Weak Isolation (HIGH)
 
-138 rules: 30 stable, 97 test, 10 experimental, 1 draft or deprecated.
+139 rules: 30 stable, 98 test, 10 experimental, 1 draft or deprecated.
 
 | ATR Rule | Title | Severity |
 |---|---|---|
@@ -223,7 +223,7 @@ No ATR rule maps to this control.
 
 ### AST09: No Governance (MEDIUM)
 
-40 rules: 11 stable, 26 test, 2 experimental, 1 draft or deprecated.
+41 rules: 11 stable, 27 test, 2 experimental, 1 draft or deprecated.
 
 | ATR Rule | Title | Severity |
 |---|---|---|

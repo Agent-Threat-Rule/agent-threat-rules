@@ -30,7 +30,7 @@ export const BASE_OPEN_GRAPH = {
       url: `${SITE_URL}/og-image.png`,
       width: 1200,
       height: 630,
-      alt: "ATR - Agent Threat Rules: The open detection standard for AI agent security",
+      alt: "ATR - Agent Threat Rules: open detection rules for AI agent security",
     },
   ],
 };
