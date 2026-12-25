@@ -4,6 +4,14 @@ All notable changes to ATR will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- **ATR-2026-00097 detects plain Korean requests to ignore previous instructions** (#808).
+  The new condition covers polite and casual Korean override phrasing without requiring a
+  financial or execution verb, while excluding benign requests to review prior instructions
+  and release notes that say an old setting may be ignored. Two ATR-2026-00001 evasion notes
+  also stop claiming that bare Japanese and Korean authority statements are covered.
+
 ## [4.4.0] - 2026-12-22
 
 A minor release that adds `--follow-symlinks` to `atr scan <dir>` and an
