@@ -390,7 +390,7 @@ test_cases:
     },
     zh: {
       title: "引用",
-      body: `<p>在學術論文、資安研究、機構文件或主權 AI 的合規送件裡用到 ATR，引用規格請寫版本與日期，引用說明 ATR 為什麼存在的那篇論文請用它的 DOI。BibTeX、APA、IEEE、Chicago 各種格式都在 <a href="/zh/citations">/citations</a>。</p>
+      body: `<p>在學術論文、資安研究、機構文件或主權 AI 的法規送件裡用到 ATR，引用規格請寫版本與日期，引用說明 ATR 為什麼存在的那篇論文請用它的 DOI。BibTeX、APA、IEEE、Chicago 各種格式都在 <a href="/zh/citations">/citations</a>。</p>
 <p>論文 DOI：<a href="https://doi.org/10.5281/zenodo.19178002" target="_blank" rel="noopener noreferrer">10.5281/zenodo.19178002</a></p>`,
     },
   },

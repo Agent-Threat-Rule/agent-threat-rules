@@ -1,7 +1,7 @@
 /* ATR home page. Hero: three agent sessions with ATR's real verdicts. Then
  * the open-source projects that merged what ATR sent, why it matters now, how one real incident became a
  * rule, what the rules cover, the frameworks they map to, the three tools,
- * where to start, and the latest. Every number is read at build time. */
+ * where to start, who maintains it, and the latest. Every number is read at build time. */
 import Link from "next/link";
 import type { Metadata } from "next";
 import { locales, type Locale } from "@/lib/i18n";
@@ -26,6 +26,8 @@ import { clauses } from "@/lib/clauses";
 import Phrased from "@/components/Phrased";
 import { Sign } from "@/components/Sign";
 import { SLACK_PATH } from "@/lib/slack-rooms";
+import { LabDoorList } from "@/components/RhoLab";
+import { LAB_HOME, LAB_HOME_DOORS } from "@/lib/rho-lab";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -145,7 +147,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <div className="grid lg:grid-cols-[1fr_1.08fr] gap-12 lg:gap-14 items-center px-6 md:px-14 pt-14 md:pt-20 pb-16">
           <div className="min-w-0">
             <div className={KICKER}>
-              {zh ? "開放標準 · Agent Threat Rules" : "Open standard · Agent Threat Rules"}
+              {zh ? "邁向開放標準 · Agent Threat Rules" : "Toward an open standard · Agent Threat Rules"}
             </div>
             <h1 className="mt-6 text-[42px] sm:text-[56px] lg:text-[64px] leading-[1.06] tracking-[-0.01em] text-ink">
               {zh ? <>AI agent 的<br />資安規則。</> : <>Security rules<br />for AI agents.</>}
@@ -344,11 +346,24 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
       </SheetRow>
 
+      {/* Who maintains it */}
+      <SheetRow>
+        <div className="px-6 md:px-14 py-20 md:py-24">
+          <div className={KICKER}><span className="font-title text-ink mr-2">§ 7</span>{pick(LAB_HOME.label)}</div>
+          <h2 className={`mt-4 ${H2} max-w-[820px]`}>{title(pick(LAB_HOME.title))}</h2>
+          <p className="mt-6 text-[16px] leading-[1.8] text-graphite max-w-[660px] text-pretty">
+            {pick(LAB_HOME.body)}{" "}
+            <Link href={`${prefix}/governance`} className="text-ink underline underline-offset-[6px] decoration-ink/30 hover:decoration-ink whitespace-nowrap">{pick(LAB_HOME.governance)}</Link>
+          </p>
+          <LabDoorList locale={locale} doors={LAB_HOME_DOORS} />
+        </div>
+      </SheetRow>
+
       {/* Latest */}
       <SheetRow>
         <div className="px-6 md:px-14 pt-20 pb-8 flex items-end justify-between gap-6">
           <div>
-            <div className={KICKER}><span className="font-title text-ink mr-2">§ 7</span>{zh ? "最新" : "Latest"}</div>
+            <div className={KICKER}><span className="font-title text-ink mr-2">§ 8</span>{zh ? "最新" : "Latest"}</div>
             <h2 className={`mt-4 ${H2}`}>{zh ? "最近發生的事" : "Recent work"}</h2>
           </div>
           <Link href={`${prefix}/blog`} className="text-[13px] text-ink hover:underline underline-offset-4 whitespace-nowrap">{zh ? "全部文章" : "All posts"}<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" /></Link>

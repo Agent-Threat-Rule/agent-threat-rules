@@ -72,7 +72,7 @@ export async function Footer({ locale }: { locale: Locale }) {
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1">
               <Link href={`${prefix}/rules`} className="hover:text-ink">{zh ? `${stats.ruleCount} 條生效規則` : `${stats.ruleCount} effective rules`}</Link>
-              <span>{zh ? "MIT 授權 · 開放標準" : "MIT licensed · open standard"}</span>
+              <span>{zh ? "MIT 授權 · 邁向開放標準" : "MIT licensed · toward an open standard"}</span>
               <a href="mailto:contact@agentthreatrule.org" className="hover:text-ink">contact@agentthreatrule.org</a>
             </div>
           </div>

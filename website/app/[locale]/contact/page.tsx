@@ -6,6 +6,7 @@ import { pageMetadata } from "@/lib/seo";
 import { loadVersionLabels } from "@/lib/versions";
 import { CONTACTS, REPO_URL } from "@/lib/legal";
 import { SLACK_PATH } from "@/lib/slack-rooms";
+import { LAB_NAME, labUrl } from "@/lib/rho-lab";
 import { DocsShell } from "@/components/DocsShell";
 import Phrased from "@/components/Phrased";
 
@@ -49,7 +50,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
     },
     {
       reason: zh ? "政府與標準組織" : "Governments and standards bodies",
-      channel: <a href={`${p}/lab#nations`} className={a}>{zh ? "ATR Lab 的政府入口" : "ATR Lab, entry for governments"}</a>,
+      channel: <a href={labUrl(locale, "/sovereign")} target="_blank" rel="noopener noreferrer" className={a}>{zh ? `${LAB_NAME} 的主權資安頁` : `${LAB_NAME}, sovereign security`}</a>,
       note: zh ? "自己先測、審查方法、用本國的語言出題" : "Test it yourselves, review the methods, write tests in your language",
     },
   ];

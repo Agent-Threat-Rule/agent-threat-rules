@@ -1,5 +1,5 @@
 import Phrased from "@/components/Phrased";
-import { PRECEDENTS, TIMELINE, TIMELINE_TEXT, type B, type Precedent } from "@/lib/lab";
+import { PRECEDENTS, TIMELINE, TIMELINE_TEXT, type B, type Precedent } from "@/lib/precedents";
 
 const SPAN = TIMELINE.to - TIMELINE.from;
 /** Position of a year along the axis, as a percentage of its width. */

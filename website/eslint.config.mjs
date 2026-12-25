@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Retired pages kept for reference; nothing imports them.
+    "retired/**",
   ]),
 ]);
 

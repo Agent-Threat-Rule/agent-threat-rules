@@ -8,6 +8,7 @@ import Phrased from "@/components/Phrased";
 import { MAINTAINER_APPLICATION, SLACK_INTAKE_FORM } from "@/lib/community-links";
 import { CONTEXT } from "@/lib/community-context";
 import { CONTACTS } from "@/lib/legal";
+import { LAB_NAME } from "@/lib/rho-lab";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -169,8 +170,8 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
       </p>
       <p className="mt-5 text-[17px] leading-[1.6] text-graphite max-w-[620px] text-pretty">
         {zh
-          ? "ATR 是一份開放標準。寫規則的人、用規則做決定的人，都可以加入，不用錢。"
-          : "ATR is an open standard. People who write rules and people who make decisions with them can both join, and joining is free."}
+          ? "ATR 是開放的，正邁向開放標準。寫規則的人、用規則做決定的人，都可以加入，不用錢。"
+          : "ATR is open and on its way to an open standard. People who write rules and people who make decisions with them can both join, and joining is free."}
       </p>
 
       <section className="mt-12" aria-labelledby="tiers-heading">
@@ -262,8 +263,8 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
       </section>
 
       <p id="lab" className="mt-14 border-t border-ink pt-6 text-[14px] leading-[1.6] text-graphite max-w-[620px] scroll-mt-24">
-        {zh ? "研究團隊 ATR Lab 不在這兩種身分裡，有自己的一頁。" : "ATR Lab is the research team. It is separate from these two roles and has its own page."}{" "}
-        <Link href={`${prefix}/lab`} className="text-blue hover:underline underline-offset-4">{zh ? "看 ATR Lab" : "See ATR Lab"}</Link>
+        {zh ? `${LAB_NAME} 研究並維護 ATR，不在這兩種身分裡，有自己的網站。` : `${LAB_NAME} researches and maintains ATR. It is separate from these two roles and has its own website.`}{" "}
+        <Link href={`${prefix}/lab`} className="text-blue hover:underline underline-offset-4">{zh ? `看 ${LAB_NAME}` : `See ${LAB_NAME}`}</Link>
       </p>
 
       <section className="mt-14">

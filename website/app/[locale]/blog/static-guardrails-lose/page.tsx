@@ -88,7 +88,7 @@ export default async function StaticGuardrailsPostPage({
 
           <h2 className="font-display text-xl font-bold text-ink pt-4">持續更新的規則層長什麼樣</h2>
           <p>
-            Agent Threat Rules（ATR）是為這個問題做的開放標準。它是一套可以執行的偵測規則，用 YAML 和
+            Agent Threat Rules（ATR）是為這個問題做的開放規則。它是一套可以執行的偵測規則，用 YAML 和
             JSON 寫，agent 攻擊發生時命中。這篇文章寫成時有 652 條規則（v3.5.0），每條都標了 OWASP Agentic
             與 LLM Top 10、MITRE ATLAS、NIST AI RMF、ISO 42001 與 EU AI Act 的對應，所以每一次偵測都能
             對回團隊本來就在用的框架。
@@ -184,7 +184,7 @@ export default async function StaticGuardrailsPostPage({
 
           <h2 className="font-display text-xl font-bold text-ink pt-4">What a continuously-updated rules layer looks like</h2>
           <p>
-            Agent Threat Rules (ATR) is an open standard built for that question. It is a set of
+            Agent Threat Rules (ATR) is an open rule set built for that question. It is a set of
             executable detection rules, in YAML and JSON, that match when an agent
             attack happens. It had 652 rules when this post was written (v3.5.0), mapped to OWASP Agentic and LLM Top 10, MITRE ATLAS,
             NIST AI RMF, ISO 42001, and the EU AI Act, so a detection traces back to the framework a
