@@ -930,7 +930,7 @@ ATR is currently single-maintainer (BDFL) under Adam Lin, transitioning to a Tec
 | Phase 0 — Core spec, reference engine, initial rule corpus | Done |
 | Phase 1 — Distribution surfaces (npm, PyPI, GitHub Action, SARIF, MCP server) | Done |
 | Phase 2 — Downstream integrations (Cisco skill-scanner, MISP, Gen Digital Sage, Microsoft AGT examples) | In progress |
-| Phase 3 — Community contribution flywheel (issue-to-proposal automation, CVE-collector pipeline) | In progress |
+| Phase 3 — Community contribution intake (issue-to-proposal automation; CVE proposals posted daily to `proposals/` by a collector that runs outside this repository) | In progress |
 | Phase 4 — TSC seating; second-engine implementation; submission to a standards body | Planned |
 
 ## 10. Security
@@ -1011,7 +1011,7 @@ The TSC seating process is open per [GOVERNANCE.md](GOVERNANCE.md).
 
 ## 15. Sponsorship
 
-ATR's rules, engine, and pipeline are MIT licensed in perpetuity. Maintenance — CVE-class response, weekly cross-ecosystem sync, the auto-review pipeline — runs on community sponsorship through [Open Source Collective, Inc.](https://opencollective.com/opensource) (501(c)(6), EIN 82-2037583).
+ATR's rules and engine are MIT licensed in perpetuity. Maintenance — CVE-class response, weekly cross-ecosystem sync, the auto-review pipeline — runs on community sponsorship through [Open Source Collective, Inc.](https://opencollective.com/opensource) (501(c)(6), EIN 82-2037583).
 
 **Sponsor page: [opencollective.com/agent-threat-rules](https://opencollective.com/agent-threat-rules)**
 

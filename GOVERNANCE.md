@@ -56,10 +56,13 @@ adoption grows (see Roadmap below).
    a rule with `id: ATR-YYYY-DRAFT-<hex>` (draft ID). On merge, the
    maintainer assigns the next available `ATR-YYYY-NNNNN` number.
 
-2. **Community Feed crystallization**: the automated pipeline generates
-   rules with `id: ATR-YYYY-DRAFT-<hex>`. On promotion through the
-   canary gate and PR-back to the main repo, the maintainer assigns a
-   permanent number.
+2. **Community Feed crystallization** (not operating as of 2026-12-22):
+   when this path runs, an automated pipeline outside this repository
+   generates rules with `id: ATR-YYYY-DRAFT-<hex>`. On promotion through
+   the canary gate and PR-back to the main repo, the maintainer assigns
+   a permanent number. The feed instance that fed this repository has
+   been offline since October 2026, so no ID is being assigned by this
+   path.
 
 3. **Vendor-contributed packs**: when an external vendor (Cisco, Microsoft,
    NVIDIA, etc.) contributes a batch of rules, the maintainer reserves a
@@ -102,9 +105,11 @@ The quality gate is enforced by:
 
 - **CI**: the `ATR Rule Quality` GitHub Actions check runs
   `validateRuleMeetsStandard()` on every PR.
-- **Community Feed v2**: the crystallization pipeline runs the same function
-  plus self-test (L1) and tool-use deduplication before inserting a
-  proposal into the database.
+- **Community Feed v2** (not operating as of 2026-12-22): by design, the
+  crystallization pipeline runs the same function plus self-test (L1) and
+  tool-use deduplication before inserting a proposal into its database.
+  The feed instance that fed this repository is offline, so this gate is
+  not running there.
 - **Reference implementation**: `src/quality/quality-gate.ts` is the
   canonical code. Any vendor can import it via
   `@agent-threat-rules/quality`.
@@ -152,7 +157,10 @@ Merged rules are:
 - Included in the next release of `agent-threat-rules`, which CI stages on npm
   and a maintainer approves with 2FA (CONTRIBUTING.md, "How a release reaches
   npm")
-- Synced to the Community Feed for distribution to runtime guards that subscribe to it
+- Not currently synced to a Community Feed. The feed instance that
+  distributed merged rules to subscribed runtime guards has been offline
+  since October 2026; rules reach users through the package release above
+  and this repository.
 - Reflected on the ATR website
 
 ---
@@ -162,9 +170,9 @@ Merged rules are:
 | Path | Who | Flow |
 |------|-----|------|
 | **Pull request** | Anyone | Fork → write rule → open PR → CI validates → maintainer reviews → merge |
-| **Community Feed v2** | Runtime guard operators | A runtime guard detects → the feed aggregates → LLM crystallizes (with tool use: dedup + research grounding) → canary 24h → auto-PR → maintainer reviews → merge |
+| **Community Feed v2** (not operating as of 2026-12-22) | Runtime guard operators | Design, not a running process: a runtime guard detects → the feed aggregates → LLM crystallizes (with tool use: dedup + research grounding) → canary 24h → auto-PR → maintainer reviews → merge |
 | **Vendor pack** | Cisco, Microsoft, etc. | Vendor writes rules in own format → adapter converts to ATR YAML → vendor opens PR → CI validates → maintainer reviews → merge |
-| **Autoresearch** | ATR pipeline | Adversarial generator creates attack samples → the feed crystallizes → same as Community Feed path |
+| **Autoresearch** (not operating as of 2026-12-22) | ATR pipeline | Depends on the Community Feed path above, which is offline: adversarial generator creates attack samples → the feed crystallizes → same as Community Feed path |
 
 ---
 
