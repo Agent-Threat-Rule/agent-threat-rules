@@ -216,6 +216,7 @@ export type {
   HookEventName,
   ATRFlowDetection,
   ATRFlowDecision,
+  ATRFlowRestraint,
   ATRFlowPredicate,
   ATRTestSequenceStep,
   ATRAction,

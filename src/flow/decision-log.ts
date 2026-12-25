@@ -1,6 +1,6 @@
 /**
- * The decision log: one JSON line for every flow rule that asked or denied,
- * and one when the tool call it was made on is later seen to have run.
+ * The decision log: one JSON line for every flow rule that asked, denied or
+ * (`decision: log`) only recorded its match, and one when the tool call it was made on is later seen to have run.
  *
  * It is the record of what the action layer decided and why, in a form that
  * can leave the machine: a record holds identifiers, classes and a decision,
@@ -33,7 +33,7 @@ export { safeIdentifier, eventIdHash } from './store.js';
 export const DECISION_LOG_ENV_VAR = 'ATR_DECISION_LOG';
 export const DECISION_LOG_VERSION = 1;
 
-/** A flow rule asked or denied. */
+/** A flow rule asked, denied, or recorded its match (`log`). */
 export interface DecisionRecord {
   readonly v: typeof DECISION_LOG_VERSION;
   readonly type: 'decision';
@@ -48,7 +48,7 @@ export interface DecisionRecord {
   readonly fact_kinds: readonly string[];
   /** The agent host that produced the event, for example `claude-code`. */
   readonly host: string;
-  /** Whether the host was set to act on the decision (blocking on) when it was made. */
+  /** Whether the host was set to act on the decision (blocking on) when it was made. Always false for `log`. */
   readonly enforcing: boolean;
 }
 

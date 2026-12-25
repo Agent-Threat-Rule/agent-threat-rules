@@ -313,7 +313,7 @@ export interface SessionFacts {
   readonly writtenPaths: readonly string[];
   /** Hashes of the ids of subagents whose own events reached this session's facts. */
   readonly subagents: readonly string[];
-  /** Ask and deny decisions whose tool call has not been seen to run or not run yet. */
+  /** Decisions (ask, deny and log) whose tool call has not been seen to run or not run yet. */
   readonly pendingDecisions: readonly PendingDecision[];
   readonly counters: SessionCounters;
 }
@@ -332,8 +332,14 @@ export interface PendingDecision {
 // The flow method
 // ---------------------------------------------------------------------------
 
-/** The decision a flow rule may declare in `response.decision`. */
-export type ATRFlowDecision = 'ask' | 'deny';
+/**
+ * The decision a flow rule may declare in `response.decision`. `log` records
+ * the match and holds nothing back.
+ */
+export type ATRFlowDecision = 'ask' | 'deny' | 'log';
+
+/** The decisions a host has something to do about. */
+export type ATRFlowRestraint = Exclude<ATRFlowDecision, 'log'>;
 
 export interface FlowWindow {
   /** Only marks at most this many recorded events back. */

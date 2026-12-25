@@ -21,7 +21,8 @@ All notable changes to ATR will be documented in this file.
   `scripts/pull-from-tc.ts` and `scripts/mega-scan.mjs` read `TC_URL` and have
   no built-in address, matching the engine.
 
-- **Action-layer preview rules ask less in ordinary coding sessions.** Measured on local coding-agent sessions, the preview set asked on 14.7% of tool calls, against a bar of 1%. Three changes, with regression tests in `tests/flow-round6-cost.test.ts`: the session's lists of file names and directories written after untrusted content hold 4,096 and 512 entries instead of 256 and 64, because a long session overflowed the list and from then on every run of anything asked; ATR-2026-98002, 98008 and 98010 count a sensitive read while both 60 events and 30 minutes have not passed, instead of for the rest of the session (a timestamp that does not parse keeps the read counted); and on a host that reports a subagent's own tool calls (`hostReportsSubagentCalls`, set by `atr guard`), the start notice of a subagent started in the background no longer marks the session. The rules stay draft and preview-only; 98001 still asks on about 11% of calls in the same sessions.
+- **Action-layer preview rules ask less in ordinary coding sessions.** Measured on local coding-agent sessions, the preview set asked on 14.7% of tool calls, against a bar of 1%. Three changes, with regression tests in `tests/flow-round6-cost.test.ts`: the session's lists of file names and directories written after untrusted content hold 4,096 and 512 entries instead of 256 and 64, because a long session overflowed the list and from then on every run of anything asked; ATR-2026-98002, 98008 and 98010 count a sensitive read while both 60 events and 30 minutes have not passed, instead of for the rest of the session (a timestamp that does not parse keeps the read counted); and on a host that reports a subagent's own tool calls (`hostReportsSubagentCalls`, set by `atr guard`), the start notice of a subagent started in the background no longer marks the session. The rules stay draft and preview-only; 98001 still matched about 11% of calls in the same sessions.
+- **The preview rules that judge the order of events record and no longer ask.** `response.decision` takes a third value, `log`: the match is reported and written to the decision log with `enforcing: false`, and the call goes on. ATR-2026-98001, 98002, 98003, 98006, 98007, 98008 and 98010 declare it. On 30 public human coding sessions (6,212 tool calls) the ten rules without 98007 asked or denied in 13 sessions (43%) and on 420 calls (6.8%), against limits of 20% and 1% written down before the run; requiring that the destination came from untrusted content left 10 sessions (33%). 98004 still denies, and 98005 and 98009 still ask. Of a `log` rule's actions only the observe tier is dispatched, and both published rule schemas accept the value.
 
 ### Added
 
@@ -56,11 +57,11 @@ All notable changes to ATR will be documented in this file.
   expired entry, or one that no longer matches anything, fails the check too.
 
 - **The action layer: event identity, session facts and a `flow` detection
-  method (draft, unmeasured).** A pattern rule judges one text. A flow rule
+  method (draft).** A pattern rule judges one text. A flow rule
   judges a tool call against what entered the session before it and what the
   user asked for. Specified in `spec/atr-flow-v0.1.md`, which lists its limits.
-  No detection or false-positive figure exists for it yet, and pyatr does not
-  implement it.
+  No detection rate has been established (a first measurement on public
+  sessions is under Changed), and pyatr does not implement it.
   - `AgentEvent` gains optional `eventId`, `parentEventId`, `provenance`,
     `outcome` and `correlationKey`, and hosts now fill `agentId`. Events without
     them evaluate as before.
@@ -91,14 +92,15 @@ All notable changes to ATR will be documented in this file.
     content and then run, each yield a destination of kind `unparsed` that
     rules count, so that what was not read is asked about and not passed.
   - `detection.method: flow` with eight predicates, and `response.decision:
-    ask | deny`, which a flow rule's match asks for in place of the severity
+    ask | deny | log`, which a flow rule's match asks for in place of the severity
     matrix. The lane gate and the blocking opt-in apply to it unchanged.
   - A decision log (`decisions.jsonl` beside the facts): one JSON line per
-    flow `ask` or `deny`, and one when the tool call it was made on is later
+    flow `ask`, `deny` or `log`, and one when the tool call it was made on is later
     seen to run. It holds rule ids, hashes, classes and a decision, and no
     content.
   - Ten rules in `rules-preview/flow`, outside the rule set and not shipped in
-    the npm package: untrusted content, then data sent to a destination the
+    the npm package (decisions as first written; see Changed for the seven that
+    now only record): untrusted content, then data sent to a destination the
     user never named (ask); a credential store read, then the same to a host
     the user did not name exactly, or a command the reader gave up on (deny);
     a credential store read, then a destination the reader does not follow
@@ -119,8 +121,8 @@ All notable changes to ATR will be documented in this file.
     then a plain retrieval from a host the user never named (ask). They are
     `maturity: draft` with provisional ids ATR-2026-98001 to -98010, and
     nothing loads them unless asked:
-    `atr guard --extra-rules rules-preview/flow`. They stay there until they
-    are measured on agent trajectories; the text corpora the rule gates use
+    `atr guard --extra-rules rules-preview/flow`. They stay there until
+    their measured results on agent trajectories pass; the text corpora the rule gates use
     cannot exercise them.
   - "Named by the user" as a session fact: the word runs of each user prompt
     go into a Bloom filter under a random key per session, compared after

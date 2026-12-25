@@ -40,6 +40,7 @@ export type ATRConfidence = "high" | "medium" | "low";
 export type {
   ATRFlowDetection,
   ATRFlowDecision,
+  ATRFlowRestraint,
   ATRFlowPredicate,
   ATRTestSequenceStep,
 } from "./flow/types.js";
@@ -298,7 +299,8 @@ export interface ATRTrace {
 export interface ATRResponse {
   actions: ATRAction[];
   /**
-   * The permission decision a flow rule asks for when it matches
+   * The permission decision a flow rule asks for when it matches, or `log` to
+   * record the match and hold nothing back
    * (spec/atr-flow-v0.1.md §6). Read only on a rule with detection.method
    * `flow`; the loader refuses it on any other method. It replaces the
    * severity and confidence matrix for that match and nothing else: the lane
@@ -521,6 +523,7 @@ export interface ATRVerdict {
   readonly outcome: VerdictOutcome;
   readonly reason: string;
   readonly matchCount: number;
+  /** The highest severity among the matches, flow matches that only record included. */
   readonly highestSeverity: ATRSeverity | null;
   readonly highestConfidence: number;
   readonly actions: readonly ATRAction[];

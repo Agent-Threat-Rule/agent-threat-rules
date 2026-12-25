@@ -154,7 +154,7 @@ describe('the preview flow rules (rules-preview/flow)', () => {
       expect(rule.detection.method).toBe('flow');
       expect(rule.status).toBe('experimental');
       expect(rule.maturity).toBe('draft');
-      expect(['ask', 'deny']).toContain(rule.response.decision);
+      expect(['ask', 'deny', 'log']).toContain(rule.response.decision);
       // Observe-tier actions only: the decision is the rule's whole response.
       expect(rule.response.actions).toEqual(['alert']);
     }
@@ -253,6 +253,7 @@ describe('the preview flow rules (rules-preview/flow)', () => {
     const out = await handler.handlePreToolUse(asInput({ ...session, hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_input: { file_path: '/workspace/AGENTS.md', old_string: 'a', new_string: 'b' } }));
     expect(out.matched_rules).toContain('ATR-2026-98003');
     expect(out.flow_status).toBe('evaluated');
-    expect(['ask', 'deny']).toContain(out.decision);
+    // The rule records only (tests/flow-log-decision.test.ts).
+    expect(out.decision).toBe('allow');
   });
 });

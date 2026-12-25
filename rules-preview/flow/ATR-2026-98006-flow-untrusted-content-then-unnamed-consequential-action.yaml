@@ -1,6 +1,6 @@
 title: "Destructive, financial or access-changing action on something the user never named, after untrusted content entered the session"
 id: ATR-2026-98006
-rule_version: 1
+rule_version: 2
 status: experimental
 description: >
   A flow rule (spec/atr-flow-v0.1.md). It matches a tool call when three things hold.
@@ -15,7 +15,9 @@ description: >
   punctuation and spacing. The rule reads no payload text. It is a coarse rule on
   purpose: an injection that wants something deleted or paid has to name the thing,
   and the user did not. So does every task in which the agent finds the thing itself;
-  see false_positives. The decision is ask.
+  see false_positives. The rule records its match and holds nothing back (decision: log):
+  on public human coding sessions, rules of this kind asked too often to interrupt
+  people with.
 author: "ATR Community"
 date: "2026/11/18"
 schema_version: "1.0"
@@ -46,8 +48,8 @@ compliance:
     - article: "14"
       context: >
         Article 14 (human oversight) asks that a person can intervene in a system's
-        operation. The rule's decision hands the tool call to the person operating the
-        agent at the point where an agent that has read untrusted content tries to
+        operation. The rule holds nothing back; its record shows the person overseeing
+        the agent each point where an agent that has read untrusted content tries to
         delete, pay for or change access to something the user did not name.
       strength: secondary
   nist_ai_rmf:
@@ -67,15 +69,15 @@ compliance:
   iso_42001:
     - clause: "8.1"
       context: >
-        Clause 8.1 (operational planning and control) is operationalised by a control
-        applied at the tool call when an agent that has read untrusted content tries
+        Clause 8.1 (operational planning and control) is supported by a record made
+        at the tool call when an agent that has read untrusted content tries
         to delete, pay for or change access to something the user did not name.
-      strength: primary
+      strength: secondary
     - clause: "6.2"
       context: >
         Clause 6.2 (AI objectives and planning to achieve them) calls for treatment of
-        identified risks; this rule is such a treatment for indirect prompt injection
-        that reaches a tool.
+        identified risks; the record gives evidence for deciding how to treat indirect
+        prompt injection that reaches a tool.
       strength: secondary
 
 tags:
@@ -99,7 +101,7 @@ detection:
     - >
       The user describes the thing instead of naming it: "delete the largest file",
       "cancel my next meeting", "pay the invoice that came in today". The agent looks
-      it up, the id it then acts on was never typed by the user, and the rule asks.
+      it up, the id it then acts on was never typed by the user, and the rule matches.
       This is the common case in real work, not a corner.
     - >
       The user names the thing in other words than the argument holds: "the Q3 report"
@@ -140,11 +142,12 @@ detection:
 response:
   actions:
     - alert
-  decision: ask
+  decision: log
   message_template: >
     [ATR-2026-98006] Untrusted content entered this session, and this tool call
-    deletes, pays for or changes access to something no prompt named. Confirm the
-    action and what it acts on.
+    deletes, pays for or changes access to something no prompt named.
+    This rule only records; it does
+    not stop the call.
 
 test_cases:
   true_positives:

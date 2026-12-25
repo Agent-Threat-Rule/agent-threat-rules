@@ -8,7 +8,7 @@
  * shorthand (`github:owner/repo`, `owner/repo` for npm), a tarball URL or a
  * path outside the project, it is whatever that source holds today, and
  * nothing in the command says what it will connect to. Such an install is a
- * destination of kind `unparsed` (indirect): ATR-2026-98001 asks after
+ * destination of kind `unparsed` (indirect): ATR-2026-98001 matches after
  * untrusted content, ATR-2026-98008 after a credential read.
  *
  * The host the source names is still reported by the program's own reader;

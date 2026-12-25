@@ -363,7 +363,7 @@ function isPending(value: unknown): value is PendingDecision {
     typeof value['ruleId'] === 'string' &&
     /^ATR-\d{4}-\d{5}$/.test(value['ruleId']) &&
     isCount(value['ruleVersion']) &&
-    (value['decision'] === 'ask' || value['decision'] === 'deny') &&
+    (value['decision'] === 'ask' || value['decision'] === 'deny' || value['decision'] === 'log') &&
     isTime(value['at'])
   );
 }

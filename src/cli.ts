@@ -129,7 +129,7 @@ ${BOLD}Options:${RESET}
                    prompt or tool text) once a flow rule is loaded. Default
                    ~/.atr/sessions. Overrides ATR_SESSION_DIR.
   --decision-log <file>
-                   Where flow ask/deny decisions are logged, one JSON line each.
+                   Where flow ask/deny/log decisions are logged, one JSON line each.
                    Default <session-dir>/decisions.jsonl. Overrides ATR_DECISION_LOG.
   --facts-only     Guard mode: keep session facts and evaluate flow rules for the
                    event, and emit no pattern-rule verdict and no block from it.

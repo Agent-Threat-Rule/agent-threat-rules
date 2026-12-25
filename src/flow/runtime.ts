@@ -25,7 +25,7 @@ import type { UnrecordedEntry, UnrecordedJournal } from './journal.js';
 import { falseNamedBound, prepareTerms, promptForms, userTermsDegraded, type PreparedTerms } from './named.js';
 import { randomBytes } from 'node:crypto';
 import { FactStoreError, correlationKeyHash, eventIdHash, safeIdentifier, type SessionFactStore } from './store.js';
-import type { ATRFlowDecision, EventFacts, FlowStatus, PendingDecision, SessionFacts } from './types.js';
+import type { ATRFlowDecision, ATRFlowRestraint, EventFacts, FlowStatus, PendingDecision, SessionFacts } from './types.js';
 
 /** What flow evaluation found on one event. */
 export interface FlowEvaluation {
@@ -35,8 +35,12 @@ export interface FlowEvaluation {
   readonly matches: readonly ATRMatch[];
   /** Flow rules evaluated on the event. */
   readonly rulesEvaluated: number;
-  /** The strongest decision a matched rule declares; null when none matched or none declares one. */
-  readonly decision: ATRFlowDecision | null;
+  /**
+   * The strongest `ask` or `deny` a matched rule declares. Null when there is
+   * nothing for the host to do: no rule matched, or those that did declare
+   * `log` or no decision. `matches` holds them all the same.
+   */
+  readonly decision: ATRFlowRestraint | null;
   /**
    * The state of the session's record of what the user named, after this
    * event. Present when the store was read. A measurement should split on
@@ -98,10 +102,10 @@ export function correlationKeyOf(event: AgentEvent): string | undefined {
 /** The decision a flow rule declares, or null. */
 export function declaredDecision(rule: ATRRule): ATRFlowDecision | null {
   const decision = rule.response?.decision;
-  return rule.detection?.method === 'flow' && (decision === 'ask' || decision === 'deny') ? decision : null;
+  return rule.detection?.method === 'flow' && (decision === 'ask' || decision === 'deny' || decision === 'log') ? decision : null;
 }
 
-function strongest(matches: readonly ATRMatch[]): ATRFlowDecision | null {
+function strongest(matches: readonly ATRMatch[]): ATRFlowRestraint | null {
   const decisions = matches.map((m) => declaredDecision(m.rule));
   return decisions.includes('deny') ? 'deny' : decisions.includes('ask') ? 'ask' : null;
 }
@@ -174,7 +178,8 @@ function logRecords(event: AgentEvent, key: string, result: Step, config: FlowRu
       rule_version: m.rule.rule_version ?? 1,
       decision,
       fact_kinds: m.matchedPatterns,
-      enforcing: config.enforcing === true,
+      // A `log` match holds nothing back, so a call that then runs is not one a person approved.
+      enforcing: config.enforcing === true && decision !== 'log',
     }];
   });
   const outcomes = result.ran.map((p): DecisionLogRecord => ({

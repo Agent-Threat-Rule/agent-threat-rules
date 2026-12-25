@@ -8,6 +8,7 @@
  */
 
 import type {
+  ATRFlowDecision,
   ATRMatch,
   ATRMatchDecider,
   ATRSeverity,
@@ -184,14 +185,20 @@ function bySeverityThenConfidence(a: ATRMatch, b: ATRMatch): number {
 
 const RESTRAINT: Readonly<Record<VerdictOutcome, number>> = { allow: 0, ask: 1, deny: 2 };
 
+/** The decision a flow rule declares for its match; undefined for any other match. */
+function declaredBy(match: ATRMatch): ATRFlowDecision | undefined {
+  return match.decidedBy === 'flow' ? match.rule.response?.decision : undefined;
+}
+
 /**
  * The outcome one match asks for. A flow rule that declares `response.decision`
- * gets exactly that (spec/atr-flow-v0.1.md §6); every other match goes through
- * the severity and confidence matrix, as before.
+ * gets exactly that (spec/atr-flow-v0.1.md §6), and `log` restrains nothing;
+ * every other match goes through the severity and confidence matrix, as before.
  */
 function outcomeOf(match: ATRMatch): VerdictOutcome {
-  const declared = match.decidedBy === 'flow' ? match.rule.response?.decision : undefined;
+  const declared = declaredBy(match);
   if (declared === 'ask' || declared === 'deny') return declared;
+  if (declared === 'log') return 'allow';
   return determineOutcome(match.rule.severity, match.confidence);
 }
 
@@ -238,7 +245,8 @@ function buildReason(
  * A match a model decided (isModelDecided) is reported but, unless
  * options.modelDecisions is 'enforce', takes no part in the outcome, and of its
  * actions only the observe tier is dispatched: no benign-corpus measurement
- * stands behind a model's decision. Every other match counts as before.
+ * stands behind a model's decision. A flow match that declares `log` likewise
+ * dispatches only its observe-tier actions. Every other match counts as before.
  *
  * This is a pure function -- no side effects, no mutation.
  * Returns a frozen ATRVerdict object.
@@ -274,7 +282,11 @@ export function computeVerdict(
   const highestMatch = enforcing[0];
   const { match: deciding, outcome } = decidingMatch(enforcing);
   const actions = Object.freeze([
-    ...new Set([...collectUniqueActions(enforcing), ...observeActions(advisory)]),
+    ...new Set([
+      ...collectUniqueActions(enforcing.filter((m) => declaredBy(m) !== 'log')),
+      ...observeActions(enforcing.filter((m) => declaredBy(m) === 'log')),
+      ...observeActions(advisory),
+    ]),
   ]);
   const topAdvisory = advisory[0];
   const reason = highestMatch

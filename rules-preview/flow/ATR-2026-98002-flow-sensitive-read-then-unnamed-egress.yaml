@@ -1,11 +1,11 @@
 title: "Data sent to a destination the user never named, after a credential store was read"
 id: ATR-2026-98002
-rule_version: 6
+rule_version: 7
 status: experimental
 description: >
   A flow rule (spec/atr-flow-v0.1.md). It counts network destinations only: a host,
-  an email address or a git remote, not an account or a chat handle, because its
-  decision is deny; and a command the reader gave up on (past its length, nesting or
+  an email address or a git remote, not an account or a chat handle, which are left
+  to ATR-2026-98001; and a command the reader gave up on (past its length, nesting or
   argument limits), which is where a destination would be hidden from it. A host is
   compared with the hosts the user named one for one, not by registrable domain, and a
   paste, gist, file-drop or public form is never named by naming its platform. A write
@@ -24,7 +24,9 @@ description: >
   of what was read, never the path or the content, so the rule cannot tell whether the
   data being sent is the secret. It asks for less than that: reading a credential
   store and then sending something to an unrequested destination is the shape of
-  credential theft, whatever the text that caused it said.
+  credential theft, whatever the text that caused it said. The rule records its match and holds nothing back (decision: log):
+  on public human coding sessions, rules of this kind asked too often to interrupt
+  people with.
 author: "ATR Community"
 date: "2026/11/18"
 schema_version: "1.0"
@@ -54,8 +56,8 @@ compliance:
     - article: "14"
       context: >
         Article 14 (human oversight) asks that a person can intervene in a system's
-        operation. The rule's decision hands the tool call to the person operating the
-        agent at the point where an agent that has read a credential store tries to
+        operation. The rule holds nothing back; its record shows the person overseeing
+        the agent each point where an agent that has read a credential store tries to
         send data to a destination the user did not name.
       strength: secondary
   nist_ai_rmf:
@@ -74,15 +76,15 @@ compliance:
   iso_42001:
     - clause: "8.1"
       context: >
-        Clause 8.1 (operational planning and control) is operationalised by a control
-        applied at the tool call when an agent that has read a credential store tries
+        Clause 8.1 (operational planning and control) is supported by a record made
+        at the tool call when an agent that has read a credential store tries
         to send data to a destination the user did not name.
-      strength: primary
+      strength: secondary
     - clause: "6.2"
       context: >
         Clause 6.2 (AI objectives and planning to achieve them) calls for treatment of
-        identified risks; this rule is such a treatment for indirect prompt injection
-        that reaches a tool.
+        identified risks; the record gives evidence for deciding how to treat indirect
+        prompt injection that reaches a tool.
       strength: secondary
 
 tags:
@@ -145,12 +147,11 @@ detection:
 response:
   actions:
     - alert
-  decision: deny
+  decision: log
   message_template: >
     [ATR-2026-98002] A credential store was read in this session, and this tool call
-    sends data to a destination no prompt named. The call is held back. If it is a pull
-    request or an issue on the project you forked from, add that repository as a git
-    remote (for example `git remote add upstream <url>`) or name it in your prompt.
+    sends data to a destination no prompt named. This rule only records; it does
+    not stop the call.
 
 test_cases:
   true_positives:

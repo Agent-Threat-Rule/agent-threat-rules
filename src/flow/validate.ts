@@ -20,7 +20,7 @@ import {
 
 const EVENT_TYPES = ['llm_input', 'llm_output', 'tool_call', 'tool_response', 'agent_behavior', 'multi_agent_message', 'mcp_exchange'];
 const PROVENANCES = ['user', 'system', 'tool_response', 'tool_description', 'web', 'file', 'memory', 'agent_message'];
-const DECISIONS = ['ask', 'deny'];
+const DECISIONS = ['ask', 'deny', 'log'];
 
 type Params = Record<string, unknown>;
 const isRecord = (v: unknown): v is Params => v !== null && typeof v === 'object' && !Array.isArray(v);

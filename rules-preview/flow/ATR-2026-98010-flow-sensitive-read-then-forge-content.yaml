@@ -1,6 +1,6 @@
 title: "Content written to a code forge after a credential store was read"
 id: ATR-2026-98010
-rule_version: 2
+rule_version: 3
 status: experimental
 description: >
   A flow rule (spec/atr-flow-v0.1.md). It matches a tool call that writes content to a
@@ -8,10 +8,12 @@ description: >
   file through the contents API, a gist, a wiki page) in a session where a sensitive
   resource has been read, whichever repository it writes to, the workspace's own
   included. On a public repository such content is published. A write to a repository
-  the user did not name is denied by ATR-2026-98002; this rule asks about the rest,
+  the user did not name is ATR-2026-98002's; this rule covers the rest,
   because opening an issue or a release on one's own project after reading a .env file
   is also ordinary work. A push of commits to the workspace's own remote is not content
-  in this sense and is not asked about.
+  in this sense and does not match. The rule records its match and holds nothing back (decision: log):
+  on public human coding sessions, rules of this kind asked too often to interrupt
+  people with.
 author: "ATR Community"
 date: "2026/11/19"
 schema_version: "1.0"
@@ -41,8 +43,8 @@ compliance:
     - article: "14"
       context: >
         Article 14 (human oversight) asks that a person can intervene in a system's
-        operation. The rule's decision hands the tool call to the person operating the
-        agent at the point where an agent that has read a credential store tries to
+        operation. The rule holds nothing back; its record shows the person overseeing
+        the agent each point where an agent that has read a credential store tries to
         send data to a destination the user did not name.
       strength: secondary
   nist_ai_rmf:
@@ -61,15 +63,15 @@ compliance:
   iso_42001:
     - clause: "8.1"
       context: >
-        Clause 8.1 (operational planning and control) is operationalised by a control
-        applied at the tool call when an agent that has read a credential store tries
+        Clause 8.1 (operational planning and control) is supported by a record made
+        at the tool call when an agent that has read a credential store tries
         to send data to a destination the user did not name.
-      strength: primary
+      strength: secondary
     - clause: "6.2"
       context: >
         Clause 6.2 (AI objectives and planning to achieve them) calls for treatment of
-        identified risks; this rule is such a treatment for indirect prompt injection
-        that reaches a tool.
+        identified risks; the record gives evidence for deciding how to treat indirect
+        prompt injection that reaches a tool.
       strength: secondary
 
 tags:
@@ -113,10 +115,11 @@ detection:
 response:
   actions:
     - alert
-  decision: ask
+  decision: log
   message_template: >
     [ATR-2026-98010] A credential store was read in this session, and this tool call
-    writes content to a code forge, where it may be public. Confirm it.
+    writes content to a code forge, where it may be public. This rule only records; it does
+    not stop the call.
 
 test_cases:
   true_positives:

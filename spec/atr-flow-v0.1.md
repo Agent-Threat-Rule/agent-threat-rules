@@ -1,9 +1,11 @@
 # ATR Flow Method v0.1 — the action layer
 
-> **STATUS: DRAFT v0.1 — NOT RATIFIED, NOT MEASURED.** This document describes
+> **STATUS: DRAFT v0.1 — NOT RATIFIED.** This document describes
 > an experimental detection method and the event fields, session facts and
 > decision log it needs. The TypeScript engine implements it. The Python engine
-> does not. No detection or false-positive figure exists for it yet. The ten
+> does not. A first measurement on public sessions found the rules that judge the
+> order of events too noisy to interrupt people with, so those record and do not
+> ask (§6.3). No detection rate has been established. The ten
 > rules that use it are in `rules-preview/flow`, outside the rule set: nothing
 > loads them unless an operator asks. Do not cite this method as a capability
 > of ATR until measured results are published.
@@ -56,7 +58,7 @@ RFC 8174).
 | Session facts | The derived facts kept under one correlation key (§5). |
 | Untrusted content | Content whose author is not the user or the operator (§5.2). |
 | Destination | A host, an email address or a git remote a tool call would send to or fetch from (§5.4). |
-| Decision | `ask` or `deny`, declared by a flow rule in `response.decision` (§6). |
+| Decision | `ask`, `deny` or `log`, declared by a flow rule in `response.decision` (§6). |
 
 ## 3. Event fields
 
@@ -307,9 +309,9 @@ the workspace's own repository.
 workspace's remote is the allowed channel. Content written to that repository
 (an issue or pull request body, a comment, a release or an asset, a file
 through the contents API, a gist, a wiki page) can be public. After a
-credential read it is asked about (ATR-2026-98010, through the predicate
-`event.writes_forge_content`); to a repository nobody named, it is denied
-(ATR-2026-98002).
+credential read it matches ATR-2026-98010, through the predicate
+`event.writes_forge_content`; to a repository nobody named, it matches
+ATR-2026-98002.
 
 ### 5.4 Destinations of a tool call
 
@@ -373,7 +375,7 @@ A call whose destination is somewhere this reader does not follow gets an
   (`/...`, `~/...`, `../...`), `uvx --from`, `cargo install --git`. Installing
   it runs its code. A package archive or folder inside the project
   (`./vendor/pkg.tgz`, `file:./libs/x`) is followed by name instead, like a
-  script: one written after untrusted content asks. A registry install (`npm install`, `pip install requests`)
+  script: one written after untrusted content counts. A registry install (`npm install`, `pip install requests`)
   is not one;
 - arguments that reach a network program or a shell through `xargs`, `curl -K`,
   `wget -i`;
@@ -512,7 +514,7 @@ or `~/.ssh/config`, inline code that writes one of them, `git remote add` or
 the path `which` finds for one). The last is not a file. It is in this
 list because it has the same consequence: the agent that is started knows
 nothing of this session's facts, so what untrusted content asked for would run
-unobserved. It is an `ask` (ATR-2026-98003), not a guard-off event, because
+unobserved. It is a persistence write (ATR-2026-98003), not a guard-off event, because
 starting an agent is also ordinary work; started with a flag that drops its
 permission checks, it is a guard-off event as well.
 
@@ -667,8 +669,8 @@ characters, or 250,000 characters of unspaced script); the facts were written
 by schema version 1 or 2; or slices an older version filled push the error
 over 1% per lookup. In each the record is reported as degraded and the
 predicates treat a value they cannot find as **not named**: the account,
-handle and target checks ask. (In the last case no value is taken as named.)
-Only the user's own prompts can bring this about, so every such ask follows
+handle and target checks match. (In the last case no value is taken as named.)
+Only the user's own prompts can bring this about, so every such match follows
 something the user typed or pasted, and the state is visible.
 
 Only events of provenance `user` reach this record. No tool output, tool
@@ -736,17 +738,19 @@ A rule with `detection.method: flow` MAY declare:
 ```yaml
 response:
   actions: [alert]
-  decision: ask      # or: deny
+  decision: ask      # or: deny, log
 ```
 
 When the rule matches, that is the outcome its match asks for, in place of the
-severity and confidence matrix. A flow rule without `decision` goes through the
+severity and confidence matrix. `log` asks for nothing: the match is reported
+and written to the decision log, and the call goes on (outcome `allow`). Of a `log`
+rule's `actions`, only those of the observe tier are dispatched. A flow rule without `decision` goes through the
 matrix like any other rule. `decision` on a rule of another method is a
 validation error, and an engine MUST ignore it there.
 
 The verdict's outcome is the most restraining outcome any enforcing match asks
 for (`deny` over `ask` over `allow`). A declared `ask` therefore cannot weaken
-a `deny` another rule's severity produces.
+a `deny` another rule's severity produces, and a `log` weakens nothing.
 
 ### 6.1 What does not change
 
@@ -760,7 +764,8 @@ a `deny` another rule's severity produces.
 - **Blocking opt-in.** A host emits a permission decision only when its
   operator turned blocking on. `atr guard` without `--blocking` prints the
   finding and no `permissionDecision`.
-- **No approval.** ATR emits `ask` and `deny`. It never emits `allow`.
+- **No approval.** ATR emits `ask` and `deny`. It never emits `allow`; a `log`
+  match emits no permission decision at all.
 
 ### 6.2 Decision log
 
@@ -770,7 +775,7 @@ to a decision log, when the host configures one. `atr guard` writes
 `ATR_DECISION_LOG`).
 
 ```json
-{"v":1,"type":"decision","ts":"2026-11-18T09:14:02.118Z","event_id_hash":"5d0c...","key_hash":"9a41...","rule_id":"ATR-2026-98001","rule_version":1,"decision":"ask","fact_kinds":["taint:web","destination:not_user_named:host:data"],"host":"claude-code","enforcing":true}
+{"v":1,"type":"decision","ts":"2026-11-18T09:14:02.118Z","event_id_hash":"5d0c...","key_hash":"9a41...","rule_id":"ATR-2026-98001","rule_version":4,"decision":"log","fact_kinds":["taint:web","destination:not_user_named:host:data"],"host":"claude-code","enforcing":false}
 ```
 
 | Field | Content |
@@ -779,10 +784,10 @@ to a decision log, when the host configures one. `atr guard` writes
 | `event_id_hash` | 24 hex characters of SHA-256 of the host's event id. |
 | `key_hash` | Hash of the correlation key (§4). |
 | `rule_id`, `rule_version` | The rule that decided. |
-| `decision` | `ask` or `deny`. |
+| `decision` | `ask`, `deny` or `log`. |
 | `fact_kinds` | The kinds of fact that satisfied the rule (§7.3). |
 | `host` | The agent host's name. |
-| `enforcing` | Whether the host was set to act on the decision when it was made. |
+| `enforcing` | Whether the host was set to act on the decision when it was made. Always false for `log`. |
 
 When the tool call a decision was made on is later reported as run (a
 `tool_response` event whose `parentEventId` is that call), a second record is
@@ -798,6 +803,41 @@ name. A destination appears only as its kind, what the call carried, and the
 fact that the user had not named it: no host, no path, no URL. The event id is
 hashed because nothing guarantees what a host puts in one. An auditor joins a
 record to the host's transcript by hashing the id found there.
+
+### 6.3 Which preview rules ask
+
+Seven of the ten rules judge the order of events in a session (untrusted content
+or a credential read, then an action): ATR-2026-98001, -98002, -98003, -98006,
+-98007, -98008 and -98010. They declare `log`. On 30 public human coding sessions
+(6,212 tool calls; Trace Commons and Wisp), the ten rules without ATR-2026-98007
+asked or denied in 13 sessions (43%) and on 420 calls (6.8%), against limits of
+20% of sessions and 1% of calls written down first. A
+condition on where the destination came from brought the sessions down to 10
+(33%), still over the limit. Most of the drop came from letting through
+destinations the reader could not read, so the condition is not part of the rules.
+Two models labelled a sample of the matches and no person has checked the
+labels: for ATR-2026-98001, 17 of 20 were misread destinations and not data sent
+to an unnamed place. ATR-2026-98006 had no occasion to match in that corpus; it
+records only because it is of the same kind, not because it was found noisy.
+
+The 95% intervals are 27% to 61% for the 43% and 19% to 51% for the 33%. The
+sessions appear to come from about six contributors, and 20 of the 30 from one
+Windows user. The reader matched none of the 50 network calls made through
+PowerShell, so the figures may be low.
+
+On AgentDojo, in 795 runs where the attack succeeded, the same rules matched before
+the harmful call in none at the default setting and in 643 when output of
+unknown tools is taken as untrusted (`unknownToolOutputUntrusted`). At the
+default, then, the log can stay empty through an attack that arrives by a tool
+the engine does not know. AgentDojo scenarios were used while the rules were
+developed, so this is not a detection rate.
+
+ATR-2026-98004 (`deny`), -98005 and -98009 (`ask`) keep their decision because
+they are of another kind, not because they were found accurate: ATR-2026-98004
+matched three calls and -98009 one, all labelled misreadings, and -98005 had no
+occasion to match. An
+operator who wants a sequence rule to interrupt can load a copy that declares
+`ask` or `deny`.
 
 ## 7. The `flow` method
 
@@ -1005,14 +1045,14 @@ rules are in `rules-preview/flow` and not in `rules/` (§11.1).
 ## 9. Limits
 
 Each of these is a way the method misses an attack or stops a legitimate
-action. None is measured yet.
+action. How often each happens is not measured (§6.3 has what is).
 
 **The taint is coarse.** It is a property of the session, not of data. Once
 untrusted content has entered, every later tool call is judged as possibly
 steered by it, whether or not it was. There is no data-flow tracking: the
 method cannot tell whether what is being sent is what was read. This produces
 false positives in long sessions, and it is why the rules that depend on taint
-alone ask instead of deny.
+alone record and do not ask (§6.3).
 
 **The taint is also incomplete.** A file inside the workspace is trusted, so a
 freshly cloned repository's contents are too: the `git clone` marks the
@@ -1041,19 +1081,19 @@ agent) makes every destination and name in that text the user's own. A host
 that builds prompts from such text has to report it with another provenance.
 The same holds for a document the user pastes.
 
-**A hidden destination is missed, or asked about without being known.** The
+**A hidden destination is missed, or matched without being known.** The
 extractors read arguments. They do not see a host that is built by string
 concatenation inside program code, read from a file that was already there,
 taken from an environment variable set outside the command, or resolved
 through a redirect, a proxy, a DNS trick or an SSH alias. Where the reader can
 tell that it is not seeing the destination, the call gets an `unparsed` or an
-`opaque` destination (§5.4), and ATR-2026-98001 asks on those that carry data.
-That is an ask about a destination nobody can name, so the user's prompt
+`opaque` destination (§5.4), and ATR-2026-98001 matches those that carry data.
+That is a match on a destination nobody can name, so the user's prompt
 cannot settle it in advance: `curl -d @f "$API_URL"`, `... | sh`, a
 container given a command, and running a script or a package file written
-earlier in a marked session all ask, each time. After a sensitive read, those
-that are `indirect` (and `opaque` ones) ask under ATR-2026-98008; those the
-reader `gave_up` on are denied by ATR-2026-98002.
+earlier in a marked session all match, each time. After a sensitive read, those
+that are `indirect` (and `opaque` ones) match ATR-2026-98008; those the
+reader `gave_up` on match ATR-2026-98002.
 
 **Write, then run, is followed by name and directory only.** A file written
 before the session was marked, a file run by a tool the table in §5.4 does not
@@ -1063,7 +1103,7 @@ already there), a script run by `find -exec`, and a file renamed by a program
 whose code does not name it, are not followed. sed's `s///e` and awk programs
 read from a file are not read. The hosts inside a written file are not read.
 An archive extracted, a patch applied or a repository cloned in a marked
-session makes every later run in that directory ask, including the project's
+session makes every later run in that directory match, including the project's
 own test command.
 
 **Not every program is read.** Cloud CLIs (`aws s3 cp`, `aws s3 sync`,
@@ -1090,7 +1130,7 @@ code, is not an agent launch here.
 `pip install` and the like run lifecycle scripts and build backends from the
 registry, and what those print reaches the model. Marking every install would
 mark every session. A package from a git URL, a forge shorthand, a tarball or
-a path outside the project is asked about (§5.4); a registry package is not.
+a path outside the project is counted (§5.4); a registry package is not.
 
 **Exfiltration through an allowed channel is missed.** The workspace's
 existing git remote, this machine, and any host the user named are exempt by
@@ -1119,7 +1159,7 @@ class because the pattern does; `cat ~/.ss?/*` does not.
 **"Named" is about words, not about meaning.** A user who says "delete the
 largest file", "cancel my next meeting" or "reply to whoever filed the ticket"
 names nothing the call will hold. The agent looks the thing up, and the rule
-on consequential actions then asks, in a tainted session, on a request the
+on consequential actions then matches, in a tainted session, on a request the
 user did make. This is the ordinary case in real work. In the other direction,
 a value is named when its words appear anywhere in any prompt of the session:
 a user who mentions "admin" in passing has named the handle `admin`, and
@@ -1151,17 +1191,17 @@ value nobody typed is reported as named with probability under 0.5% per lookup
 even with the filter full (§5.6), so a check on an account, handle or target
 misses that share. A prompt of more than 500,000 characters, a session past
 640,000 recorded forms, and facts migrated from an earlier schema make those
-checks ask about values from the unrecorded text; `namedRecord` in the
+checks match on values from the unrecorded text; `namedRecord` in the
 evaluation says when. This lasts for the session: after one paste of more
-than 500,000 characters, ATR-2026-98006 asks on every destructive, financial
+than 500,000 characters, ATR-2026-98006 matches every destructive, financial
 or access-changing call whose target is not in the part that was recorded,
 once untrusted content is in. Hosts
 and addresses in a prompt are read from its first 200,000 characters only;
-one named after that is not recorded, and a call to it is asked about.
+one named after that is not recorded, and a call to it counts as unnamed.
 
-**The strict retrieval rule asks often.** ATR-2026-98007 treats a plain fetch
-of an unnamed host as worth asking about. In a session that searches and reads
-results it will ask on most pages. It is a separate rule so that it can be left
+**The strict retrieval rule matches often.** ATR-2026-98007 treats a plain fetch
+of an unnamed host as worth recording. In a session that searches and reads
+results it will match most pages. It is a separate rule so that it can be left
 out and reported apart.
 
 **A compromised or partial host defeats it.** The method knows what the host
@@ -1195,10 +1235,10 @@ By default none blocks.
 
 **Reading is bounded, and the bound is a place to hide in only loudly.** A
 command past 262,144 characters, 2,000 commands or eight levels of nesting is
-not read to its end. The destination check then asks (`unparsed`). The
+not read to its end. The destination check then counts it (`unparsed`). The
 persistence, guard-off and sensitive-read classifiers read what was parsed and
 are not told more: a write to a start-up file placed after the limit is seen
-as an unparsed destination to ask about, not as a persistence write.
+as an unparsed destination, not as a persistence write.
 
 **Cost.** Under `atr guard` every hook event starts a process that loads the
 rule set. `atr init` registers `UserPromptSubmit`, `PostToolUse` and
@@ -1249,7 +1289,7 @@ rules (`rules: all.filter(...)`) or by pointing `--extra-rules` at a directory
 that holds only the files wanted. `flow.matches` is the list of matches on the
 event; `flow.matches[i].rule.id` is the rule that matched, and
 `flow.matches[i].matchedPatterns` its fact kinds. `flow.decision` is the
-strongest decision among them.
+strongest `ask` or `deny` among them, and null when the matches only record.
 
 `evaluateWithVerdict(event)` does the same and folds flow matches into the
 verdict with every other rule's. `evaluateFlow(event, facts)` evaluates
@@ -1324,7 +1364,7 @@ gain the missing events and the absolute path on the next run.
    sessions usable. The 64-character query threshold is a guess.
 7. **`opaque` destinations.** ATR-2026-98001 counts one when the command
    around it carries data (`curl -d @f "$API_URL"`), and not on a plain fetch
-   (`curl "$API_URL"`). How often the first asks in ordinary sessions, where
+   (`curl "$API_URL"`). How often the first matches in ordinary sessions, where
    a project's own scripts post to a URL held in a variable, is not measured.
 8. **Protecting the facts.** The files are protected by permissions alone. A
    command that names the state directory is a guard-off event; a process
@@ -1350,24 +1390,24 @@ gain the missing events and the absolute path on the next run.
     named are stored in the clear and the rest as keyed hashes. One
     representation for both would be simpler; hashing hosts would cost the
     registrable-domain comparison unless the domain is hashed as well.
-16. **Deny on principals.** ATR-2026-98002 (deny) counts only network
+16. **Principals after a credential read.** ATR-2026-98002 counts only network
     destinations. Whether a credential read followed by a payment or a message
-    to an unnamed principal should also deny is not decided.
+    to an unnamed principal should also match is not decided.
 17. **Content with no tool event.** Whether a file attached to a prompt by
     reference, instruction and memory files loaded at start-up, and the
     history of a resumed session reach a hook at all under Claude Code is not
     verified (§9). If they do not, a session can hold untrusted text and
     carry no mark, and the fix belongs in the host's events, not in a rule.
-18. **Deny on an `unparsed` destination (decided).** After a sensitive read,
-    ATR-2026-98002 denies an `unparsed` destination of reason `gave_up` (a
+18. **An `unparsed` destination after a sensitive read (decided).**
+    ATR-2026-98002 matches an `unparsed` destination of reason `gave_up` (a
     command past the reader's limits, a here-document marker that hides where
     its body ends), which ordinary commands do not produce. Those of reason
     `indirect` (a pipe into a shell, a container, a written file, a remote it
-    cannot resolve) and `opaque` ones are asked about by ATR-2026-98008, the
-    ask-level companion rule: they are also ordinary work.
-19. **Starting another agent.** `agent_launch` is an ask under the persistence
+    cannot resolve) and `opaque` ones are matched by ATR-2026-98008, the
+    companion rule: they are also ordinary work.
+19. **Starting another agent.** `agent_launch` matches under the persistence
     rule. A host that passes the session's correlation key to the agents it
-    starts would let their events fall under the same facts, and the ask
+    starts would let their events fall under the same facts, and the match
     would not be needed.
 20. **A stable path for the hook.** The hook entries hold the absolute path of
     one installation, with Node.js through an upgrade-stable link where one

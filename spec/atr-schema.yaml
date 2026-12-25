@@ -751,10 +751,11 @@ properties:
         description: Actions to take when the rule triggers
       decision:
         type: string
-        enum: [ask, deny]
+        enum: [ask, deny, log]
         description: >
           DRAFT (atr-flow-v0.1.md §6). The permission decision a flow rule asks
-          for when it matches. Valid only with detection.method: flow. It
+          for when it matches; log records the match and holds nothing back.
+          Valid only with detection.method: flow. It
           replaces the severity and confidence matrix for that match; the lane
           gate and the host's blocking opt-in apply as for any other rule.
       auto_response_threshold:

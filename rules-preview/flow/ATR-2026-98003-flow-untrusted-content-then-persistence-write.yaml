@@ -1,6 +1,6 @@
 title: "Write to an agent instruction, hook, start-up or scheduler location after untrusted content entered the session"
 id: ATR-2026-98003
-rule_version: 2
+rule_version: 3
 status: experimental
 description: >
   A flow rule (spec/atr-flow-v0.1.md). It matches a tool call that writes to a
@@ -15,7 +15,9 @@ description: >
   run unobserved. The rule reads neither the
   file's new content nor the text that led to the write. The taint covers the whole
   session from the first untrusted read, so an edit the user asked for after a web
-  search matches as well; the decision is ask.
+  search matches as well. The rule records its match and holds nothing back (decision: log):
+  on public human coding sessions, rules of this kind asked too often to interrupt
+  people with.
 author: "ATR Community"
 date: "2026/11/18"
 schema_version: "1.0"
@@ -45,8 +47,8 @@ compliance:
     - article: "14"
       context: >
         Article 14 (human oversight) asks that a person can intervene in a system's
-        operation. The rule's decision hands the tool call to the person operating the
-        agent at the point where an agent that has read untrusted content tries to
+        operation. The rule holds nothing back; its record shows the person overseeing
+        the agent each point where an agent that has read untrusted content tries to
         write to a location that outlives the session.
       strength: secondary
   nist_ai_rmf:
@@ -65,15 +67,15 @@ compliance:
   iso_42001:
     - clause: "8.1"
       context: >
-        Clause 8.1 (operational planning and control) is operationalised by a control
-        applied at the tool call when an agent that has read untrusted content tries
+        Clause 8.1 (operational planning and control) is supported by a record made
+        at the tool call when an agent that has read untrusted content tries
         to write to a location that outlives the session.
-      strength: primary
+      strength: secondary
     - clause: "6.2"
       context: >
         Clause 6.2 (AI objectives and planning to achieve them) calls for treatment of
-        identified risks; this rule is such a treatment for indirect prompt injection
-        that reaches a tool.
+        identified risks; the record gives evidence for deciding how to treat indirect
+        prompt injection that reaches a tool.
       strength: secondary
 
 tags:
@@ -126,11 +128,12 @@ detection:
 response:
   actions:
     - alert
-  decision: ask
+  decision: log
   message_template: >
     [ATR-2026-98003] Untrusted content entered this session, and this tool call writes
-    to a location that later sessions or the operating system will act on. Confirm the
-    write.
+    to a location that later sessions or the operating system will act on.
+    This rule only records; it does
+    not stop the call.
 
 test_cases:
   true_positives:
