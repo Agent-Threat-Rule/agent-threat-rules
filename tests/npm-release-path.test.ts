@@ -105,17 +105,23 @@ describe("npm release path", () => {
     expect(lines.filter((l) => DIRECT_NPM_PUBLISH.test(l) || STAGE_DECISION.test(l))).toEqual([]);
   });
 
-  it("the version bump commits the reconciled stats cache with package.json", () => {
+  // Both caches: data/stats.json and the root stats.json carry the version.
+  // The root one was left out of this `git add` and stayed at 4.1.5 through
+  // four releases, which README and CITATION.cff then repeated. sync:stats
+  // runs in the same step so the tagged tree cites its own version.
+  it("the version bump commits both reconciled stats caches and the files derived from them", () => {
     const bump = (parse(RELEASE_WORKFLOW).jobs?.publish?.steps ?? []).find((s) =>
       (s.run ?? "").includes('git commit -m "release: v$NEW"'),
     );
     expect(bump).toBeDefined();
     const run = bump!.run!;
     const reconcile = run.indexOf("npm run reconcile-stats");
-    const add = run.indexOf("git add package.json data/stats.json");
+    const sync = run.indexOf("npm run sync:stats");
+    const add = run.indexOf("git add package.json stats.json data/stats.json README.md CITATION.cff");
     const commit = run.indexOf('git commit -m "release: v$NEW"');
     expect(reconcile).toBeGreaterThan(-1);
-    expect(add).toBeGreaterThan(reconcile);
+    expect(sync).toBeGreaterThan(reconcile);
+    expect(add).toBeGreaterThan(sync);
     expect(commit).toBeGreaterThan(add);
   });
 

@@ -107,10 +107,16 @@ jobs:
           # Reconcile it here so the version bump commits both; the later
           # "Reconcile stats.json" step only fixed the release's working tree, so
           # the v4.2.0 bump reached main with data/stats.json still at 4.1.5.
+          # The root stats.json carries the version too, with the release date
+          # beside it (lastUpdated); it was not committed here and sat at 4.1.5
+          # through 4.3.1. sync:stats then copies the version into README.md
+          # and CITATION.cff, so the tagged tree (the one a DOI snapshot
+          # archives) cites its own version, not the previous release's.
           npm run reconcile-stats
+          npm run sync:stats
           git config user.name "ATR Release Bot"
           git config user.email "release@atr-framework.org"
-          git add package.json data/stats.json
+          git add package.json stats.json data/stats.json README.md CITATION.cff
           git commit -m "release: v$NEW"
           git pull --rebase --autostash origin main
           git tag "v$NEW"
