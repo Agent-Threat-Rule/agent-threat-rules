@@ -232,10 +232,12 @@ Expand to 5 seats by adding:
       contribution; track IANA media-type registration in parallel.
 - [ ] Federated Community Feed: multiple TC instances sync rules through
       a shared protocol.
-- [x] ATR Engine Conformance Test Suite v1.0 in `conformance/` (Spec §12);
-      "ATR-Compatible L1/L2/L3" badge program live (suite skeleton shipped
-      2026-05-16; first three independent engines passing L2 still
-      open).
+- [x] ATR Engine Conformance Test Suite v1.0 published in `conformance/`
+      (Spec §12; shipped 2026-05-16).
+- [ ] First three independent engines passing the suite at L2. The
+      registry in `conformance/v1.0/registry/` lists no verified
+      implementation, and no badge or mark has been issued. (An earlier
+      version of this item called a badge program "live". It was not.)
 
 ---
 
@@ -281,22 +283,29 @@ one is.
 
 ## ATR Standards Membership
 
-ATR provides two community programs that define the project's relationship with
-the broader security industry. See also [docs/BDFL-charter.md](docs/BDFL-charter.md).
+Earlier versions of this document described two programs under this
+heading. Neither is open.
 
-### ATR Certified Skill — Free
+### Skill designation — not offered
 
-ATR Certified Skill is a community designation indicating that an MCP skill has been
-reviewed against the current ATR rule corpus and passes with zero critical findings.
+Earlier versions of this document described an "ATR Certified Skill"
+designation: a free, community-run review after which a skill that passed
+the rule corpus with zero critical findings would carry the designation
+for 90 days. That program was never opened: no skill has been reviewed
+under it, no designation has been issued, and the issue label and
+registry it depended on were never created. It is withdrawn as written.
 
-- Cost: Zero. No fee, no commercial relationship required.
-- Process: community review via GitHub Issue; CI is the authority.
-- Validity: 90 days or until a new ATR release affecting relevant rule categories.
-- Model: MITRE ATT&CK / Let's Encrypt transparency model. Quality decisions
-  are made by the community and enforced by CI — not by any commercial entity.
+What remains true:
 
-The ATR Numbering Authority does not charge for, influence, or gatekeep skill
-certification outcomes. The CI output is the authoritative source.
+- Anyone can run the ATR rules against a skill at no cost. The output is
+  the scanner's findings for that version of the skill and that version
+  of the rules.
+- A scan with no findings is not a designation, a review or an approval
+  by the ATR project, and should not be described as one.
+
+[docs/BDFL-charter.md](docs/BDFL-charter.md) still carries the earlier
+description of this program. Where the two documents disagree, this
+section is the current one.
 
 ### Organizational membership — not open
 
