@@ -8,6 +8,7 @@
  */
 
 import type {
+  ATRFlowDecision,
   ATRMatch,
   ATRMatchDecider,
   ATRSeverity,
@@ -30,6 +31,7 @@ const DETERMINISTIC_DECIDERS: ReadonlySet<string> = new Set<ATRMatchDecider>([
   'pattern',
   'signature',
   'trace',
+  'flow',
   'semantic-fallback',
   'invariant',
   'blacklist',
@@ -181,6 +183,40 @@ function bySeverityThenConfidence(a: ATRMatch, b: ATRMatch): number {
   return bySeverity !== 0 ? bySeverity : b.confidence - a.confidence;
 }
 
+const RESTRAINT: Readonly<Record<VerdictOutcome, number>> = { allow: 0, ask: 1, deny: 2 };
+
+/** The decision a flow rule declares for its match; undefined for any other match. */
+function declaredBy(match: ATRMatch): ATRFlowDecision | undefined {
+  return match.decidedBy === 'flow' ? match.rule.response?.decision : undefined;
+}
+
+/**
+ * The outcome one match asks for. A flow rule that declares `response.decision`
+ * gets exactly that (spec/atr-flow-v0.1.md §6), and `log` restrains nothing;
+ * every other match goes through the severity and confidence matrix, as before.
+ */
+function outcomeOf(match: ATRMatch): VerdictOutcome {
+  const declared = declaredBy(match);
+  if (declared === 'ask' || declared === 'deny') return declared;
+  if (declared === 'log') return 'allow';
+  return determineOutcome(match.rule.severity, match.confidence);
+}
+
+/**
+ * The match the outcome comes from, among matches sorted by severity then
+ * confidence: the first that asks for the most restraining outcome. Without a
+ * declared decision the matrix is monotone in that order, so this is the first
+ * match, as it always was.
+ */
+function decidingMatch(sorted: readonly ATRMatch[]): { match: ATRMatch | undefined; outcome: VerdictOutcome } {
+  let best: { match: ATRMatch | undefined; outcome: VerdictOutcome } = { match: sorted[0], outcome: 'allow' };
+  sorted.forEach((match, i) => {
+    const outcome = outcomeOf(match);
+    if (i === 0 || RESTRAINT[outcome] > RESTRAINT[best.outcome]) best = { match, outcome };
+  });
+  return best;
+}
+
 /**
  * Build a human-readable reason string from the highest severity match.
  */
@@ -209,7 +245,8 @@ function buildReason(
  * A match a model decided (isModelDecided) is reported but, unless
  * options.modelDecisions is 'enforce', takes no part in the outcome, and of its
  * actions only the observe tier is dispatched: no benign-corpus measurement
- * stands behind a model's decision. Every other match counts as before.
+ * stands behind a model's decision. A flow match that declares `log` likewise
+ * dispatches only its observe-tier actions. Every other match counts as before.
  *
  * This is a pure function -- no side effects, no mutation.
  * Returns a frozen ATRVerdict object.
@@ -240,14 +277,20 @@ export function computeVerdict(
   const advisory = modelDecisions === 'advisory' ? sorted.filter(isModelDecided) : [];
   const enforcing = advisory.length === 0 ? sorted : sorted.filter((m) => !isModelDecided(m));
 
+  // The reason names the match the outcome came from; highestSeverity and
+  // highestConfidence stay those of the first match, as before.
   const highestMatch = enforcing[0];
-  const outcome = highestMatch ? determineOutcome(highestMatch.rule.severity, highestMatch.confidence) : 'allow';
+  const { match: deciding, outcome } = decidingMatch(enforcing);
   const actions = Object.freeze([
-    ...new Set([...collectUniqueActions(enforcing), ...observeActions(advisory)]),
+    ...new Set([
+      ...collectUniqueActions(enforcing.filter((m) => declaredBy(m) !== 'log')),
+      ...observeActions(enforcing.filter((m) => declaredBy(m) === 'log')),
+      ...observeActions(advisory),
+    ]),
   ]);
   const topAdvisory = advisory[0];
   const reason = highestMatch
-    ? buildReason(highestMatch, outcome, matches.length) + advisoryNote(advisory.length)
+    ? buildReason(deciding ?? highestMatch, outcome, matches.length) + advisoryNote(advisory.length)
     : `ALLOW: ${topAdvisory!.rule.title} [${topAdvisory!.rule.severity}/` +
       `${Math.round(topAdvisory!.confidence * 100)}% confidence, decided by ` +
       `${topAdvisory!.decidedBy}]: ${advisory.length} model-decided ` +

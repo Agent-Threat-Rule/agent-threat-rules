@@ -309,7 +309,7 @@ export function isEvaluable(rule: ATRRule): boolean {
  * out as well regardless of how their agent_source.type reads.
  */
 export function isCorpusCovered(rule: ATRRule): boolean {
-  if (rule.detection?.method === "trace") return false;
+  if (rule.detection?.method === "trace" || rule.detection?.method === "flow") return false;
   return CORPUS_SOURCE_TYPES.has(rule.agent_source?.type ?? "");
 }
 

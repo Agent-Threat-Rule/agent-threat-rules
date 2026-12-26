@@ -1,7 +1,12 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
+    // `atr guard` keeps session facts under ATR_HOME (default ~/.atr). Tests that
+    // spawn it must not write into the home directory of whoever runs them.
+    env: { ATR_HOME: join(tmpdir(), 'atr-test-home') },
     testTimeout: 180_000,
     hookTimeout: 60_000,
     pool: 'threads',

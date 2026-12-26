@@ -119,11 +119,14 @@ export const UNMEASURABLE_FIELDS: ReadonlyMap<string, string> = Object.freeze(
 export const TRACE_FIELD_PREFIX = "trace.";
 /** A behavioral condition needs a numeric metric window, which text cannot supply. */
 export const BEHAVIORAL_FIELD_PREFIX = "behavioral.";
+/** A flow-method rule reads session facts built from a sequence of events, which one text cannot supply. */
+export const FLOW_FIELD_PREFIX = "flow.";
 
 /** True when a condition field can be measured with a text corpus. */
 export function isMeasurableField(field: string): boolean {
   if (field.startsWith(TRACE_FIELD_PREFIX)) return false;
   if (field.startsWith(BEHAVIORAL_FIELD_PREFIX)) return false;
+  if (field.startsWith(FLOW_FIELD_PREFIX)) return false;
   return MEASURED_FIELDS.includes(field);
 }
 
@@ -135,6 +138,9 @@ export function unmeasurableReason(field: string): string | null {
   }
   if (field.startsWith(BEHAVIORAL_FIELD_PREFIX)) {
     return "behavioral condition: needs a numeric metric window, which a text corpus cannot supply";
+  }
+  if (field.startsWith(FLOW_FIELD_PREFIX)) {
+    return "flow-method rule: needs session facts built from a sequence of events, which a text corpus cannot supply";
   }
   return (
     UNMEASURABLE_FIELDS.get(field) ??

@@ -27,6 +27,7 @@ import { normalizeMaturity } from "../../src/quality/rule-contract.js";
 import type { AgentEvent, ATRRule } from "../../src/types.js";
 import {
   BEHAVIORAL_FIELD_PREFIX,
+  FLOW_FIELD_PREFIX,
   TRACE_FIELD_PREFIX,
   UNMEASURABLE_FIELDS,
   conditionFields,
@@ -238,13 +239,14 @@ export function matchesOnCorpusShapes(
   return payloadTexts(tc).some((text) => matchedRuleIds(engine, text).has(ruleId));
 }
 
-const SYNC_BLIND_METHODS: ReadonlySet<string> = new Set(["trace", "behavioral", "signature"]);
+const SYNC_BLIND_METHODS: ReadonlySet<string> = new Set(["trace", "behavioral", "signature", "flow"]);
 
 /** A field name the engine knows how to resolve; any other one is read from event metadata. */
 const isKnownField = (field: string): boolean =>
   UNMEASURABLE_FIELDS.has(field) ||
   field.startsWith(TRACE_FIELD_PREFIX) ||
-  field.startsWith(BEHAVIORAL_FIELD_PREFIX);
+  field.startsWith(BEHAVIORAL_FIELD_PREFIX) ||
+  field.startsWith(FLOW_FIELD_PREFIX);
 
 const describeField = (field: string): string =>
   isKnownField(field) ? field : `${field}, a field name read from event metadata`;

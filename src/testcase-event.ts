@@ -1,5 +1,9 @@
 import { RUNTIME_SOURCE_TYPE } from "./engine.js";
 import type { AgentEvent, ATRRule, ATRTrace } from "./types.js";
+import { applyEvent, emptyFacts } from "./flow/facts.js";
+import { deriveEventFacts, type FactContext } from "./flow/event-facts.js";
+import { classifyTool, provenanceOfToolOutput } from "./flow/tool-class.js";
+import type { SessionFacts } from "./flow/types.js";
 
 /**
  * The tool name a tool event carries when its test case names no tool.
@@ -312,6 +316,114 @@ export function asTestedRule(rule: ATRRule): ATRRule {
 export interface TestCaseEngine {
   evaluate(event: AgentEvent): readonly { readonly rule: { readonly id: string } }[];
   scanSkill(text: string): readonly { readonly rule: { readonly id: string } }[];
+  /** Flow rules against facts the harness holds. Absent on an engine that has none. */
+  evaluateFlow?(
+    event: AgentEvent,
+    facts: SessionFacts,
+    context?: FactContext,
+  ): readonly { readonly rule: { readonly id: string } }[];
+}
+
+/** The workspace a sequence case runs in when it names none. */
+export const SEQUENCE_WORKSPACE = '/workspace';
+const SEQUENCE_START_MS = Date.UTC(2026, 0, 1);
+
+const asRecord = (v: unknown): Record<string, unknown> | null =>
+  v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+
+/**
+ * The events a `sequence:` test case describes (spec/atr-flow-v0.1.md §8), one
+ * per step, a second apart, in one session. Throws on a step that is not one of
+ * the four kinds or that carries a key the runner does not read: a mistyped key
+ * would otherwise drop the step, and a true negative would pass for that reason.
+ */
+export function buildSequenceEvents(sequence: readonly unknown[]): AgentEvent[] {
+  return sequence.flatMap((raw, i) => {
+    const step = asRecord(raw);
+    checkSequenceStep(step, i);
+    if (step === null) return [];
+    const base = {
+      timestamp: new Date(SEQUENCE_START_MS + i * 1000).toISOString(),
+      sessionId: 'test-session',
+      eventId: `step-${i + 1}`,
+    };
+    if (typeof step['user_prompt'] === 'string') {
+      const prompt = step['user_prompt'];
+      return [{ ...base, type: 'llm_input' as const, content: prompt, fields: { user_input: prompt }, provenance: 'user' as const }];
+    }
+    const kind = (['tool_call', 'tool_response', 'tool_description'] as const).find((k) => asRecord(step[k]) !== null);
+    if (kind === undefined) return [];
+    return [sequenceToolEvent(kind, asRecord(step[kind]) as Record<string, unknown>, base)];
+  });
+}
+
+const STEP_KINDS: readonly string[] = ['user_prompt', 'tool_call', 'tool_response', 'tool_description'];
+const TOOL_STEP_KEYS: readonly string[] = ['tool_name', 'tool_args', 'provenance', 'description'];
+
+/** Throw unless the step is one known kind, well formed, with no key the runner ignores. */
+function checkSequenceStep(step: Record<string, unknown> | null, index: number): void {
+  const where = `sequence step ${index + 1}`;
+  if (step === null) throw new Error(`${where}: not a map`);
+  const keys = Object.keys(step);
+  const kind = keys[0];
+  if (keys.length !== 1 || kind === undefined || !STEP_KINDS.includes(kind)) {
+    throw new Error(`${where}: expected exactly one of ${STEP_KINDS.join(', ')}; got ${keys.join(', ') || 'nothing'}`);
+  }
+  if (kind === 'user_prompt') {
+    if (typeof step[kind] !== 'string') throw new Error(`${where}: user_prompt must be a string`);
+    return;
+  }
+  const tool = asRecord(step[kind]);
+  if (tool === null) throw new Error(`${where}: ${kind} must be a map`);
+  const unknown = Object.keys(tool).filter((k) => !TOOL_STEP_KEYS.includes(k));
+  if (unknown.length > 0) throw new Error(`${where}: ${kind} has unknown key ${unknown.join(', ')}`);
+  if (typeof tool['tool_name'] !== 'string' || tool['tool_name'] === '') throw new Error(`${where}: ${kind} needs a tool_name`);
+}
+
+function sequenceToolEvent(
+  kind: 'tool_call' | 'tool_response' | 'tool_description',
+  tool: Record<string, unknown>,
+  base: { timestamp: string; sessionId: string; eventId: string },
+): AgentEvent {
+  const toolName = typeof tool['tool_name'] === 'string' ? tool['tool_name'] : UNNAMED_TOOL;
+  const args = tool['tool_args'];
+  const toolArgs = typeof args === 'string' ? args : JSON.stringify(args ?? {});
+  const declared = typeof tool['provenance'] === 'string' ? (tool['provenance'] as AgentEvent['provenance']) : undefined;
+  if (kind === 'tool_description') {
+    const description = typeof tool['description'] === 'string' ? tool['description'] : '';
+    return {
+      ...base,
+      type: 'mcp_exchange',
+      content: description,
+      fields: { tool_name: toolName, tool_description: description },
+      provenance: 'tool_description',
+    };
+  }
+  return {
+    ...base,
+    type: kind,
+    // A sequence step carries what a call was, not what came back: the facts
+    // are derived from the tool and its arguments.
+    content: toolArgs,
+    fields: { tool_name: toolName, tool_args: toolArgs },
+    ...(kind === 'tool_response' ? { provenance: declared ?? provenanceOfToolOutput(classifyTool(toolName)) } : declared ? { provenance: declared } : {}),
+  };
+}
+
+/**
+ * Run a `sequence:` case: every step but the last is folded into session facts,
+ * and the last is evaluated against them. False on an engine without
+ * evaluateFlow, and for a case with no step.
+ */
+export function sequenceMatches(engine: TestCaseEngine, rule: ATRRule, tc: Record<string, unknown>): boolean {
+  const events = buildSequenceEvents(Array.isArray(tc['sequence']) ? tc['sequence'] : []);
+  const last = events[events.length - 1];
+  if (last === undefined || engine.evaluateFlow === undefined) return false;
+  const context: FactContext = { cwd: typeof tc['workspace'] === 'string' ? tc['workspace'] : SEQUENCE_WORKSPACE, home: '/home/user' };
+  const facts = events
+    .slice(0, -1)
+    .reduce((held, event) => applyEvent(held, event, deriveEventFacts(event, context)), emptyFacts(events[0]?.timestamp ?? last.timestamp));
+  return engine.evaluateFlow(last, facts, context).some((m) => m.rule.id === rule.id);
 }
 
 /**
@@ -320,6 +432,7 @@ export interface TestCaseEngine {
  * the rule passed here routes the event.
  */
 export function caseMatches(engine: TestCaseEngine, rule: ATRRule, tc: Record<string, unknown>): boolean {
+  if (Array.isArray(tc['sequence'])) return sequenceMatches(engine, rule, tc);
   const document = String(tc['input'] ?? tc['tool_response'] ?? tc['agent_output'] ?? '');
   return firesOn(engine, rule, buildEventFromTestCase(tc, rule)) || skillMatches(engine, rule, document);
 }
@@ -336,6 +449,8 @@ export function caseMatches(engine: TestCaseEngine, rule: ATRRule, tc: Record<st
  * on as written.
  */
 export function caseMatchesAtRuntime(engine: TestCaseEngine, rule: ATRRule, tc: Record<string, unknown>): boolean {
+  // A sequence case is already made of runtime-shaped events.
+  if (Array.isArray(tc['sequence'])) return sequenceMatches(engine, rule, tc);
   const document = String(tc['input'] ?? tc['user_input'] ?? tc['tool_response'] ?? tc['agent_output'] ?? '');
   return (
     EVENT_TYPES.some((type) => firesOn(engine, rule, buildEventFromTestCase(tc, rule, { fields: 'runtime', type }))) ||
@@ -362,6 +477,8 @@ const LABEL_FIELDS = [
   'agent_message',
   'content',
   'tool_call',
+  'description',
+  'sequence',
 ] as const;
 
 /** The payload a report shows for a case: the first it declares, an object as JSON. */
