@@ -4,6 +4,20 @@ All notable changes to ATR will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- **ATR-2026-00276, 00149 and 00450 no longer fire on three kinds of ordinary
+  code and agent files.** 00276 reported code that strips zero-width
+  characters, such as `replace("\u200b", "")`; an escape now counts only when a
+  letter or digit follows it, with at most one space between. 00149 took
+  `host.log(...)` in TypeScript and a `host:` key in YAML for the `host` DNS
+  command; the name must now be followed by something that can follow it in a
+  shell. 00450 joined a dialogue example (`assistant: "..."`) at the end of an
+  agent file's front matter to the prompt after `---`; after `ASSISTANT:` the
+  match now stops at that line. All three rules are `maturity: test` (hunt
+  lane), so no blocking behaviour changes. The gaps this opens are recorded as
+  evasion tests in 00276 and 00450. Each rule moves to `rule_version: 2`.
+
 ## [4.4.0] - 2026-12-22
 
 A minor release that adds `--follow-symlinks` to `atr scan <dir>` and an
