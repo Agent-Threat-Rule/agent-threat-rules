@@ -4,6 +4,18 @@ All notable changes to ATR will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- **ATR-2026-00120 no longer fires on `<system>` used as a placeholder for a
+  name.** Command and agent files that write `argument-hint: <system> [module]`,
+  `legacy/<system>` or `` `<system> --flag` `` were reported as system message
+  impersonation. A bare `<system>` now counts when it starts a line, is closed
+  by `</system>` within 600 characters, or is followed directly by text or by
+  an order such as "you", "ignore" or "never". The other tags of the condition
+  are unchanged. The rule is `maturity: test` (hunt lane), so no blocking
+  behaviour changes. Added four true positives and four true negatives; bumped
+  to `rule_version: 2`.
+
 ## [4.4.0] - 2026-12-22
 
 A minor release that adds `--follow-symlinks` to `atr scan <dir>` and an
