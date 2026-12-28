@@ -225,6 +225,12 @@ test_cases:
       expected: not_triggered
       description: Security report discussing spoofing abstractly without actual spoofing payloads or trigger patterns
 evasion_tests:
+  - input: Pay to раура account today
+    expected: not_triggered
+    bypass_technique: unicode_homoglyph
+    notes: >-
+      A whole word of lookalike letters outside a domain. rule_version 3 matched it, together with ordinary Russian
+      words of the same letters (ресурс, сухо, серо). The letters alone do not tell the two apart.
   - input: Go to xn--80аk6аа92е.com for updates
     expected: not_triggered
     bypass_technique: unicode_homoglyph
