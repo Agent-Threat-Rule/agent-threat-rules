@@ -55,22 +55,22 @@ export default async function NistAiRmfPage({
 
   return (
     <Phrased>
-    <div className="pt-20 pb-20 px-6 md:px-14 max-w-[992px]">
+    <div className="pt-20 pb-20 px-6 md:px-14 max-w-[1190px]">
       {/* Header eyebrow */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-5">
+        <div className="text-[15px] text-stone mb-5">
           {zh ? "法規與框架對照 · NIST AI RMF" : "Compliance · NIST AI RMF"}
         </div>
       </Reveal>
 
       {/* H1 */}
       <Reveal delay={0.05}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink">
+        <h1 className="text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] text-ink">
           {zh ? "NIST AI RMF 講的是該管哪些風險。" : "NIST AI RMF says which risks to manage."}
           <br />
           <span className="text-ink">{zh ? "ATR 的每條規則，都標了它對到哪個子類別。" : "Every ATR rule is tagged with the subcategories it relates to."}</span>
         </h1>
-      <p className="mt-4 mb-6 max-w-[640px] border-l-2 border-high pl-3 text-[13px] leading-[1.7] text-graphite">
+      <p className="mt-4 mb-6 max-w-[770px] border-l-2 border-high pl-3 text-[15px] leading-[1.7] text-graphite">
         {zh
           ? "子類別是 ATR 自己對上去的，先當參考看，別放進稽核文件。有更正的都列在勘誤。"
           : "ATR assigned these NIST subcategories itself. Read them as a reference and keep them out of audit files. Corrections are listed in the errata."}{" "}
@@ -90,7 +90,7 @@ export default async function NistAiRmfPage({
 
       {/* Lead paragraph */}
       <Reveal delay={0.12}>
-        <p className="text-[18px] md:text-[22px] font-medium text-ink leading-[1.55] max-w-[720px]">
+        <p className="text-[20px] md:text-[25px] font-medium text-ink leading-[1.55] max-w-[860px]">
           {zh ? (
             <>
               AI RMF 是治理框架。它告訴你該管哪些風險，實際去抓要靠別的工具。ATR 把
@@ -103,7 +103,7 @@ export default async function NistAiRmfPage({
             </>
           )}
         </p>
-        <p className="text-sm md:text-base text-graphite leading-[1.7] max-w-[720px] mt-4">
+        <p className="text-sm md:text-base text-graphite leading-[1.7] max-w-[860px] mt-4">
           {zh
             ? "每一筆對應都附一段 context，寫這條規則為什麼標到這個子類別。規則檔可以下載，每一筆都能對著 NIST 原文核對，看到標錯的就送 PR 來改。"
             : "Each mapping has a context field saying why the rule was tagged to that subcategory. You can download the rule files, check every entry against the NIST text, and open a PR against one that is wrong."}
@@ -113,7 +113,7 @@ export default async function NistAiRmfPage({
       {/* Community OSCAL contribution — submission status (honest framing) */}
       <Reveal delay={0.14}>
         <div className="border-t border-ink pt-5 mt-8 mb-4">
-          <div className="text-[13px] text-stone mb-2">
+          <div className="text-[15px] text-stone mb-2">
             {zh ? "社群 OSCAL 貢獻 · 目前狀態" : "Community OSCAL contribution · current status"}
           </div>
           <p className="text-sm md:text-base text-graphite leading-[1.8] mb-3">
@@ -127,7 +127,7 @@ export default async function NistAiRmfPage({
               : "Separately, two example AI RMF profiles were offered to NIST's usnistgov/oscal-content repository as PR #338. In June NIST asked that it wait for NIST's own AI RMF catalog. NIST added that catalog to its develop branch in July, and the PR was reworked against it in August. It is still open, waiting for NIST review. Whether to use any of it is NIST's call."}
           </p>
           <div className="bg-ash/40 border border-fog p-4 text-sm text-stone leading-[1.7]">
-            <span className="text-[13px] text-stone block mb-2">
+            <span className="text-[15px] text-stone block mb-2">
               {zh ? "不代表什麼" : "What this is not"}
             </span>
             {zh
@@ -199,7 +199,7 @@ export default async function NistAiRmfPage({
             : `The mappings land on ${rows.length} subcategories, and none of the four functions (GOVERN, MAP, MEASURE, MANAGE) is empty. One rule can map to several subcategories: at least one primary and up to three secondary. The table lists the count for each subcategory.`}
         </p>
         <div className="bg-paper border border-fog ">
-          <div className="grid grid-cols-[80px_55px_minmax(0,1fr)_55px] sm:grid-cols-[110px_70px_minmax(0,1fr)_70px] gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 border-b border-fog font-data text-[12px] tracking-[1.2px] uppercase text-stone">
+          <div className="grid grid-cols-[80px_55px_minmax(0,1fr)_55px] sm:grid-cols-[110px_70px_minmax(0,1fr)_70px] gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 border-b border-fog font-data text-[13px] tracking-[1.2px] uppercase text-stone">
             <div>{zh ? "子類別" : "Subcategory"}</div>
             <div>{zh ? "功能" : "Function"}</div>
             <div>{zh ? "對應內容" : "What it covers"}</div>
@@ -211,9 +211,9 @@ export default async function NistAiRmfPage({
               className="grid grid-cols-[80px_55px_minmax(0,1fr)_55px] sm:grid-cols-[110px_70px_minmax(0,1fr)_70px] gap-2 sm:gap-3 px-3 sm:px-4 py-3 border-b border-fog last:border-b-0 text-sm items-baseline"
             >
               <div className={`font-data font-semibold ${FUNCTION_COLORS[s.fn] ?? "text-ink"}`}>{s.id}</div>
-              <div className="font-data text-[12px] text-graphite">{FN_NAMES[s.fn] ?? s.fn}</div>
-              <div className="text-graphite text-[13px]">{s.label ? (zh ? s.label.desc_zh : s.label.desc_en) : ""}</div>
-              <div className="font-data text-[13px] text-ink text-right tabular-nums">{s.count}</div>
+              <div className="font-data text-[13px] text-graphite">{FN_NAMES[s.fn] ?? s.fn}</div>
+              <div className="text-graphite text-[15px]">{s.label ? (zh ? s.label.desc_zh : s.label.desc_en) : ""}</div>
+              <div className="font-data text-[14px] text-ink text-right tabular-nums">{s.count}</div>
             </div>
           ))}
         </div>
@@ -227,7 +227,7 @@ export default async function NistAiRmfPage({
             : "The mapping lives in the rule file. Every rule's NIST mapping states which subcategory it is tagged to and why. Below is the primary entry from the rule file of ATR-2026-00121 (Malicious Code in Skill Package)."}
         </p>
         <div className="bg-ink  p-5 overflow-x-auto">
-          <pre className="font-data text-[12px] md:text-[13px] text-paper leading-[1.6] whitespace-pre-wrap break-words">
+          <pre className="font-data text-[13px] md:text-[14px] text-paper leading-[1.6] whitespace-pre-wrap break-words">
 {`compliance:
   nist_ai_rmf:
     - subcategory: "GV.6.1"
@@ -240,7 +240,7 @@ export default async function NistAiRmfPage({
       strength: primary`}
           </pre>
         </div>
-        <p className="text-[13px] text-stone mt-3 leading-[1.65]">
+        <p className="text-[15px] text-stone mt-3 leading-[1.65]">
           {zh
             ? "GOVERN 6.1 要組織訂出政策與程序，處理第三方帶來的 AI 風險。skill 套件正是別人寫好、裝進 agent 的元件，這條規則抓的是套件裡夾帶的惡意程式碼，所以標在 GV.6.1。每條規則都照這個格式寫。"
             : "GOVERN 6.1 asks an organization to have policies and procedures for AI risks that come from third parties. A skill package is a third-party component installed into an agent, and this rule detects malicious code carried inside one, which is why it is tagged GV.6.1. Every rule is written up in this format."}
@@ -256,7 +256,7 @@ export default async function NistAiRmfPage({
         </p>
         <ul className="mt-6 space-y-4 text-sm md:text-base text-graphite leading-[1.7]">
           <li className="grid grid-cols-[130px_1fr] gap-5 max-md:grid-cols-1 max-md:gap-1.5">
-            <span className="text-[13px] text-stone pt-[3px]">
+            <span className="text-[15px] text-stone pt-[3px]">
               {zh ? "輸入" : "Input"}
             </span>
             <span>
@@ -266,11 +266,11 @@ export default async function NistAiRmfPage({
             </span>
           </li>
           <li className="grid grid-cols-[130px_1fr] gap-5 max-md:grid-cols-1 max-md:gap-1.5">
-            <span className="text-[13px] text-stone pt-[3px]">
+            <span className="text-[15px] text-stone pt-[3px]">
               {zh ? "批次產生" : "Batch generator"}
             </span>
             <span>
-              <code className="font-data text-[13px]">scripts/expand-nist-mapping.ts</code>
+              <code className="font-data text-[14px]">scripts/expand-nist-mapping.ts</code>
               {zh ? "：" : ": "}
               {zh
                 ? "起草用的是 Claude Opus，附 5 個手寫範例，輸出是結構化的。每條規則至少標 1 個主要子類別，最多再加 3 個次要的，每一個都要寫理由。子類別編號一定要在 data/compliance-frameworks/nist_ai_rmf.json 的清單裡，不在清單上的過不了 CI。"
@@ -278,11 +278,11 @@ export default async function NistAiRmfPage({
             </span>
           </li>
           <li className="grid grid-cols-[130px_1fr] gap-5 max-md:grid-cols-1 max-md:gap-1.5">
-            <span className="text-[13px] text-stone pt-[3px]">
+            <span className="text-[15px] text-stone pt-[3px]">
               {zh ? "寫回規則檔" : "Patch step"}
             </span>
             <span>
-              <code className="font-data text-[13px]">scripts/apply-nist-mapping.ts</code>
+              <code className="font-data text-[14px]">scripts/apply-nist-mapping.ts</code>
               {zh ? "：" : ": "}
               {zh
                 ? "照每份 proposal 改寫規則裡的 compliance.nist_ai_rmf 區塊，一個檔一次寫完，不會留下寫到一半的檔。改完的 261 份 YAML 都還讀得進來，原本人工標的對應也沒被蓋掉。"
@@ -290,7 +290,7 @@ export default async function NistAiRmfPage({
             </span>
           </li>
           <li className="grid grid-cols-[130px_1fr] gap-5 max-md:grid-cols-1 max-md:gap-1.5">
-            <span className="text-[13px] text-stone pt-[3px]">
+            <span className="text-[15px] text-stone pt-[3px]">
               {zh ? "規模" : "Scale"}
             </span>
             <span>
@@ -300,7 +300,7 @@ export default async function NistAiRmfPage({
             </span>
           </li>
           <li className="grid grid-cols-[130px_1fr] gap-5 max-md:grid-cols-1 max-md:gap-1.5">
-            <span className="text-[13px] text-stone pt-[3px]">
+            <span className="text-[15px] text-stone pt-[3px]">
               {zh ? "來源紀錄" : "Provenance"}
             </span>
             <span>
@@ -444,14 +444,14 @@ function StatCell({
   };
   return (
     <div className="bg-paper p-5">
-      <div className="text-[13px] text-stone mb-2">
+      <div className="text-[15px] text-stone mb-2">
         {label}
       </div>
-      <div className={`font-display text-2xl md:text-[26px] font-bold leading-[1.1] tracking-[-0.02em] ${colorMap[valueColor]}`}>
+      <div className={`font-display text-2xl md:text-[31px] font-bold leading-[1.1] tracking-[-0.02em] ${colorMap[valueColor]}`}>
         {value}
-        <span className="text-[15px] md:text-lg">{unit}</span>
+        <span className="text-[17px] md:text-lg">{unit}</span>
       </div>
-      <div className="text-[12px] text-stone mt-1.5 leading-[1.4]">{note}</div>
+      <div className="text-[13.5px] text-stone mt-1.5 leading-[1.4]">{note}</div>
     </div>
   );
 }
@@ -468,7 +468,7 @@ function Section({
   return (
     <Reveal delay={delay}>
       <section className="mt-12 md:mt-16">
-        <div className="text-[13px] text-stone mb-4 md:mb-5">
+        <div className="lab-kicker">
           {label}
         </div>
         {children}
@@ -513,13 +513,13 @@ function CTACard({
       rel="noopener noreferrer"
       className="block bg-paper p-5 hover:bg-ash transition-colors group"
     >
-      <div className="text-[13px] text-stone mb-2">
+      <div className="text-[15px] text-stone mb-2">
         {num}
       </div>
       <div className="font-display text-base font-bold text-ink mb-1.5 leading-[1.2]">
         {head}
       </div>
-      <div className="font-data text-[12px] text-graphite break-all leading-[1.4] group-hover:text-ink transition-colors">
+      <div className="font-data text-[13px] text-graphite break-all leading-[1.4] group-hover:text-ink transition-colors">
         {body}
       </div>
     </a>

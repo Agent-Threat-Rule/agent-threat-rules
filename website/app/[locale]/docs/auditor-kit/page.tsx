@@ -118,16 +118,16 @@ export default async function AuditorKitPage({ params }: { params: Promise<{ loc
       <ol className="mt-12 border-t border-fog">
         {QUESTIONS.map((x, i) => (
           <li key={x.ev + i} className="py-6 border-b border-fog grid md:grid-cols-[48px_1fr] gap-3">
-            <span className="font-data text-[12px] text-mist">{String(i + 1).padStart(2, "0")}</span>
+            <span className="font-data text-[13px] text-mist">{String(i + 1).padStart(2, "0")}</span>
             <div>
-              <h2 className="text-[17px] text-ink">{pick(x.q)}</h2>
-              <dl className="mt-3 grid sm:grid-cols-[110px_1fr] gap-x-4 gap-y-2 text-[14px] leading-[1.6]">
+              <h2 className="text-[19px] text-ink">{pick(x.q)}</h2>
+              <dl className="mt-3 grid sm:grid-cols-[110px_1fr] gap-x-4 gap-y-2 text-[16px] leading-[1.6]">
                 <dt className="text-stone">{zh ? "索取" : "Request"}</dt>
                 <dd className="text-graphite">{pick(x.request)}</dd>
                 <dt className="text-stone">{zh ? "驗證" : "Verify"}</dt>
                 <dd className="text-graphite">{pick(x.verify)}</dd>
                 <dt className="text-stone">{zh ? "證據" : "Evidence"}</dt>
-                <dd><Link href={`${prefix}/docs/evidence`} className="font-data text-[12px] text-blue hover:underline underline-offset-4">{x.ev}</Link></dd>
+                <dd><Link href={`${prefix}/docs/evidence`} className="font-data text-[13px] text-blue hover:underline underline-offset-4">{x.ev}</Link></dd>
               </dl>
             </div>
           </li>

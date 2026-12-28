@@ -3,6 +3,7 @@
  * rule, what the rules cover, the frameworks they map to, the three tools,
  * where to start, who maintains it, and the latest. Every number is read at build time. */
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { locales, type Locale } from "@/lib/i18n";
 import { loadSiteStats } from "@/lib/stats";
@@ -20,13 +21,17 @@ import { CategoryFrieze } from "@/components/classical/CategoryFrieze";
 import { AgentConsole } from "@/components/home/AgentConsole";
 import { RuleBirth, type BirthRule } from "@/components/home/RuleBirth";
 import { HomeSection, SectionLabel } from "@/components/home/HomeSection";
+import { BirthTimeline } from "@/components/home/BirthTimeline";
+import { ToolDrawing } from "@/components/home/ToolDrawings";
+import { PrecedentTimeline } from "@/components/PrecedentTimeline";
+import { Draw } from "@/components/Draw";
 import { AdoptGuide } from "@/components/AdoptGuide";
 import { TOOLS } from "@/lib/adopt-guide";
 import { clauses } from "@/lib/clauses";
 import Phrased from "@/components/Phrased";
 import { SLACK_PATH } from "@/lib/slack-rooms";
-import { LabDoorList } from "@/components/RhoLab";
-import { LAB_HOME, LAB_HOME_DOORS } from "@/lib/rho-lab";
+import { LabDoorList, LabLink } from "@/components/RhoLab";
+import { LAB_HOME, LAB_HOME_DOORS, LAB_LOGO } from "@/lib/rho-lab";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -79,6 +84,7 @@ function laneSentence(lanes: ReadonlyArray<Lane>, maturity: string, zh: boolean)
 const REFERENCES = ["MITRE ATLAS", "OWASP Agentic", "OWASP LLM", "NIST AI RMF", "EU AI Act", "ISO/IEC 42001"];
 
 const ROMAN = ["I", "II", "III"];
+const order = (i: number) => ({ "--i": i }) as CSSProperties;
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
@@ -164,14 +170,16 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       {/* The four figures, hanging on one line */}
       <section className="px-6 md:px-14 pt-14 md:pt-20">
+        <Draw>
         <dl className="lab-figures">
-          {figures.map(([value, label]) => (
-            <div key={label} className="flex flex-col-reverse justify-end">
+          {figures.map(([value, label], i) => (
+            <div key={label} className="flex flex-col-reverse justify-end" data-d="fade" style={order(i * 1.5)}>
               <dt>{label}</dt>
               <dd className="tabular-nums text-ink">{value}</dd>
             </div>
           ))}
         </dl>
+        </Draw>
       </section>
 
       {/* Where ATR was sent and merged: organisation, then the repositories */}
@@ -221,7 +229,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </HomeSection>
 
       {/* Why now */}
-      <section className="lab-sec px-6 md:px-14 grid lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-20 xl:gap-28">
+      <section className="lab-band bg-ash mt-[clamp(88px,10vw,168px)]">
+      <div className="px-6 md:px-14 py-[clamp(64px,7.5vw,128px)]">
+      <div className="grid lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-20 xl:gap-28">
         <div>
           <SectionLabel n={2}>{zh ? "為什麼是現在" : "Why now"}</SectionLabel>
           <h2 className="lab-h2">{title(zh ? "以前，我們有幾十年可以慢慢來。" : "We used to have decades.")}</h2>
@@ -243,6 +253,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               : "ATR does one small thing: it writes down documented attacks so the next person can spot the same trick."}
           </p>
         </div>
+      </div>
+      <div className="mt-14 md:mt-20">
+        <PrecedentTimeline locale={locale} thisYear={new Date().getUTCFullYear()} caption={false} />
+      </div>
+      </div>
       </section>
 
       {/* How a rule is born */}
@@ -258,6 +273,17 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             </>
           }
         >
+          <div className="mt-12 md:mt-16">
+            <BirthTimeline
+              unit={zh ? "天" : "days"}
+              caption={zh ? "從有人回報，到使用者更新就拿得到。每個日期都查得到出處。" : "From the report to the release users can install. Every date has a public record."}
+              marks={[
+                { date: birth.reported, label: zh ? "回報" : "Reported" },
+                { date: birth.mergedToMain, label: zh ? "合進 main" : "Reached main" },
+                { date: birth.firstNpmDate, label: zh ? `npm ${birth.firstNpmVersion}` : `npm ${birth.firstNpmVersion}` },
+              ]}
+            />
+          </div>
           <RuleBirth locale={locale} rule={birth} />
         </HomeSection>
       )}
@@ -310,13 +336,18 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             const tool = TOOLS[key];
             return (
               <li key={key} className="border-b border-fog md:border-b-0">
+                <Draw className="h-full">
                 <Link href={`${prefix}${tool.href}`} className="group flex flex-col h-full py-7 md:pt-8 md:pb-0">
+                  <span className="block bg-ash px-5 py-6 mb-7 transition-colors group-hover:bg-brand-tint">
+                    <ToolDrawing tool={key} />
+                  </span>
                   <span className="text-[18px] text-navy" aria-hidden="true">{ROMAN[i]}</span>
                   <span className="mt-3 text-[28px] md:text-[34px] leading-[1.15] text-ink group-hover:underline underline-offset-[6px] decoration-1">{tool.name}</span>
                   <span className="mt-2 text-[15px] text-stone">{tool.state ? (zh ? tool.state.zh : tool.state.en) : tool.released ? (zh ? "已發布" : "Released") : zh ? "開發中" : "In development"}</span>
                   <p className="mt-5 text-[19px] leading-[1.5] text-ink">{pick(tool.line)}</p>
                   <p className="mt-2 lab-note flex-1">{pick(tool.body)}</p>
                 </Link>
+                </Draw>
               </li>
             );
           })}
@@ -336,20 +367,24 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </p>
       </HomeSection>
 
-      {/* Who maintains it */}
-      <HomeSection
-        n={7}
-        label={pick(LAB_HOME.label)}
-        title={title(pick(LAB_HOME.title))}
-        lede={
-          <>
-            {pick(LAB_HOME.body)}{" "}
-            <Link href={`${prefix}/governance`} className="text-ink underline underline-offset-4 decoration-1 decoration-stone hover:decoration-ink whitespace-nowrap">{pick(LAB_HOME.governance)}</Link>
-          </>
-        }
-      >
+      {/* Who maintains it: the statement on the left, the lab's own mark on the right */}
+      <section className="lab-sec px-6 md:px-14">
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] gap-10 lg:gap-20 items-end">
+          <div>
+            <SectionLabel n={7}>{pick(LAB_HOME.label)}</SectionLabel>
+            <h2 className="lab-h2">{title(pick(LAB_HOME.title))}</h2>
+            <p className="lab-lede">
+              {pick(LAB_HOME.body)}{" "}
+              <Link href={`${prefix}/governance`} className="text-ink underline underline-offset-4 decoration-1 decoration-stone hover:decoration-ink whitespace-nowrap">{pick(LAB_HOME.governance)}</Link>
+            </p>
+          </div>
+          <LabLink locale={locale} className="lab-panel flex items-center justify-center min-h-[200px] transition-colors hover:bg-brand-tint">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG; the export has no image optimiser */}
+            <img src={LAB_LOGO} alt="Rho Security Lab" width={1562} height={448} className="w-full max-w-[330px] h-auto" />
+          </LabLink>
+        </div>
         <LabDoorList locale={locale} doors={LAB_HOME_DOORS} />
-      </HomeSection>
+      </section>
 
       {/* Latest */}
       <section className="lab-sec px-6 md:px-14">
@@ -370,17 +405,19 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </ul>
       </section>
 
-      {/* Close */}
-      <section className="lab-sec px-6 md:px-14">
-        <p className="lab-h2 font-title text-navy !max-w-[19em] text-balance">
-          {title(zh ? "規則公開，免費使用，不接受付費收錄。" : "The rules are public and free to use. No rule is accepted for payment.")}
-        </p>
-        <p className="mt-6 font-data text-[13px] text-stone">
-          {zh ? "規格" : "Specification"} {specVersion} · {zh ? "論文 DOI" : "Paper DOI"} 10.5281/zenodo.19178002 · MIT
-        </p>
-        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-          <Link href={`${prefix}/spec`} className="lab-act">{zh ? "讀規格全文" : "Read the specification"}</Link>
-          <Link href={`${prefix}/contribute`} className="lab-link">{zh ? "寫一條規則" : "Write a rule"}</Link>
+      {/* Close: the second navy band, so the page ends as it began */}
+      <section className="lab-band tone-navy mt-[clamp(88px,10vw,168px)]">
+        <div className="px-6 md:px-14 py-[clamp(72px,8.5vw,144px)]">
+          <p className="lab-h2 font-title !max-w-[19em] text-balance">
+            {title(zh ? "規則公開，免費使用，不接受付費收錄。" : "The rules are public and free to use. No rule is accepted for payment.")}
+          </p>
+          <p className="mt-6 font-data text-[13px] text-stone">
+            {zh ? "規格" : "Specification"} {specVersion} · {zh ? "論文 DOI" : "Paper DOI"} 10.5281/zenodo.19178002 · MIT
+          </p>
+          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <Link href={`${prefix}/spec`} className="lab-act">{zh ? "讀規格全文" : "Read the specification"}</Link>
+            <Link href={`${prefix}/contribute`} className="lab-link">{zh ? "寫一條規則" : "Write a rule"}</Link>
+          </div>
         </div>
       </section>
     </>

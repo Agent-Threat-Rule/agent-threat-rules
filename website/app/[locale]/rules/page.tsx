@@ -37,17 +37,17 @@ export default async function RulesPage({ params }: { params: Promise<{ locale: 
     <Phrased>
     <div className="pt-20 pb-16 px-6 md:px-14">
       <div className="mb-8">
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {t(locale, "rules.label")}
         </div>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] mb-5 text-balance">
+        <h1 className="text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] mb-5 text-balance">
           {t(locale, "rules.heading", { count: String(stats.ruleCount) })}
         </h1>
         <p className="text-base text-stone">
           {t(locale, "rules.sub")}
         </p>
         {/* What each count counts. Same calibers as stats.json ruleCount. */}
-        <p className="mt-4 text-[13px] text-stone leading-[1.8] max-w-[860px] tabular-nums">
+        <p className="mt-4 text-[15px] text-stone leading-[1.8] max-w-[1030px] tabular-nums">
           {zh
             ? `main 上有 ${stats.ruleFileCount} 個規則檔。${stats.ruleCount} 條生效，至少有一條車道會載入；另外 ${stats.ruleInertCount} 條是 draft 或 deprecated，哪條車道都不載入。enforce 載入 ${lanes.enforce} 條，只收 stable；alert 載入 ${lanes.alert} 條，收 stable 和 test；hunt 是預設，載入全部 ${lanes.hunt} 條生效規則。`
             : `${stats.ruleFileCount} rule files on main. ${stats.ruleCount} are effective, which means at least one lane loads them. The other ${stats.ruleInertCount} are draft or deprecated, and no lane loads them. Enforce loads ${lanes.enforce} rules, stable only. Alert loads ${lanes.alert}, stable and test. Hunt is the default and loads all ${lanes.hunt} effective rules.`}

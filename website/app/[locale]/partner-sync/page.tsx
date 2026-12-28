@@ -29,10 +29,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   });
 }
 
-const H2 = "text-[26px] md:text-[32px] leading-[1.2] tracking-[-0.02em] font-medium text-ink text-balance";
-const BODY = "text-[17px] leading-[1.8] text-graphite max-w-[620px]";
+const H2 = "text-[31px] md:text-[40px] leading-[1.2] tracking-[-0.02em] font-medium text-ink text-balance";
+const BODY = "text-[19px] leading-[1.8] text-graphite max-w-[740px]";
 const LINK = "text-ink underline underline-offset-4 decoration-fog hover:decoration-ink";
-const CODE = "block font-data text-[13px] bg-ash text-ink px-3 py-2 select-all";
+const CODE = "block font-data text-[14px] bg-ash text-ink px-3 py-2 select-all";
 
 export default async function PartnerSyncPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
@@ -101,7 +101,7 @@ export default async function PartnerSyncPage({ params }: { params: Promise<{ lo
       </ToolLimits>
 
       <SheetRow>
-        <div className="px-6 md:px-14 py-12 flex flex-wrap gap-x-10 gap-y-3 text-[15px]">
+        <div className="px-6 md:px-14 py-12 flex flex-wrap gap-x-10 gap-y-3 text-[17px]">
           <Link className={LINK} href={`/${locale}/integrate`}>{zh ? "其他整合方式" : "Other ways to integrate"}</Link>
           <Link className={LINK} href={`/${locale}/changelog`}>{zh ? "版本紀錄" : "Changelog"}</Link>
         </div>

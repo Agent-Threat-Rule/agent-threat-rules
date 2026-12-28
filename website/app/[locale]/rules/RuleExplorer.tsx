@@ -195,8 +195,8 @@ export function RuleExplorer({ rules, categories, locale }: Props) {
                 className="w-full text-left flex flex-wrap items-baseline gap-x-4 gap-y-1 py-4 lg:py-0 lg:grid lg:items-stretch lg:gap-0 lg:grid-cols-[150px_1fr_130px_90px_100px_90px_160px] border-b border-fog hover:bg-ash/60 transition-colors"
               >
                 <div className="w-full lg:w-auto lg:px-4 lg:py-3 font-data text-sm text-blue">{rule.id}</div>
-                <div className="w-full lg:w-auto lg:px-4 lg:py-3 text-[15px] lg:text-sm text-ink">{rule.title}</div>
-                <div className="lg:px-4 lg:py-3 text-[13px] text-stone"><span className="font-spec text-[15px] text-ink mr-2">{categoryLetter(rule.category)}</span>{categoryDisplayName(rule.category, locale)}</div>
+                <div className="w-full lg:w-auto lg:px-4 lg:py-3 text-[17px] lg:text-sm text-ink">{rule.title}</div>
+                <div className="lg:px-4 lg:py-3 text-[15px] text-stone"><span className="font-spec text-[17px] text-ink mr-2">{categoryLetter(rule.category)}</span>{categoryDisplayName(rule.category, locale)}</div>
                 <div className="lg:px-4 lg:py-3">
                   <span className={`font-data text-xs uppercase tracking-wide ${SEVERITY_COLORS[rule.severity] ?? "text-stone"}`}>
                     {rule.severity}
@@ -222,12 +222,12 @@ export function RuleExplorer({ rules, categories, locale }: Props) {
                 <div className="bg-ash border-b border-fog px-6 py-5">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <div className="text-[13px] text-stone mb-1">{t(locale, "rules.col.desc")}</div>
+                      <div className="text-[15px] text-stone mb-1">{t(locale, "rules.col.desc")}</div>
                       <p className="text-sm text-graphite leading-relaxed">{rule.description}</p>
                     </div>
                     <div className="space-y-4">
                       <div>
-                        <div className="text-[13px] text-stone mb-1">{zh ? "載入此規則的車道" : "Lanes that load this rule"}</div>
+                        <div className="text-[15px] text-stone mb-1">{zh ? "載入此規則的車道" : "Lanes that load this rule"}</div>
                         <div className="font-data text-xs text-ink">
                           {(lanesById.get(rule.id) ?? []).length > 0
                             ? (lanesById.get(rule.id) ?? []).join(", ")
@@ -236,19 +236,19 @@ export function RuleExplorer({ rules, categories, locale }: Props) {
                       </div>
                       {rule.owaspAgentic.length > 0 && (
                         <div>
-                          <div className="text-[13px] text-stone flex items-center gap-1.5 mb-1"><Sign name="asteriskos" size={11} className="text-ink" />OWASP Agentic</div>
+                          <div className="text-[15px] text-stone flex items-center gap-1.5 mb-1"><Sign name="asteriskos" size={11} className="text-ink" />OWASP Agentic</div>
                           <div className="font-data text-xs text-ink">{rule.owaspAgentic.join(", ")}</div>
                         </div>
                       )}
                       {rule.mitreAtlas.length > 0 && (
                         <div>
-                          <div className="text-[13px] text-stone flex items-center gap-1.5 mb-1"><Sign name="asteriskos" size={11} className="text-ink" />MITRE ATLAS</div>
+                          <div className="text-[15px] text-stone flex items-center gap-1.5 mb-1"><Sign name="asteriskos" size={11} className="text-ink" />MITRE ATLAS</div>
                           <div className="font-data text-xs text-ink">{rule.mitreAtlas.join(", ")}</div>
                         </div>
                       )}
                       {rule.cves.length > 0 && (
                         <div>
-                          <div className="text-[13px] text-stone mb-1">CVEs</div>
+                          <div className="text-[15px] text-stone mb-1">CVEs</div>
                           <div className="font-data text-xs text-ink">{rule.cves.join(", ")}</div>
                         </div>
                       )}

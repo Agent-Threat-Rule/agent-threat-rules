@@ -58,6 +58,18 @@
   color: var(--ink);
 }
 
+/* Named sizes, lifted to sit with the 17px serif body. */
+@theme {
+  --text-xs: 13.5px;
+  --text-sm: 15.5px;
+  --text-base: 17px;
+  --text-lg: 20px;
+  --text-xl: 23px;
+  --text-2xl: 29px;
+  --text-3xl: 38px;
+  --text-4xl: 46px;
+}
+
 @theme inline {
   --color-paper: var(--paper);
   /* There is no pure white on the site: `bg-white` and `text-white` resolve
@@ -92,10 +104,6 @@
   --font-data: var(--font-geist-mono);
   --font-spec: var(--serif);
   --font-spec-tc: var(--serif);
-  --text-xs--line-height: 1.6;
-  --text-sm--line-height: 1.7;
-  --text-base--line-height: 1.7;
-  --text-lg--line-height: 1.7;
 }
 
 :root {
@@ -1001,8 +1009,8 @@ samp {
   margin-inline: calc(50% - 50vw);
   padding-inline: calc(50vw - 50%);
 }
-.lab-band .lab-kicker { color: var(--stone); }
-.lab-band .lab-lede { color: var(--graphite); max-width: 24em; }
+.tone-navy .lab-kicker { color: var(--stone); }
+.tone-navy .lab-lede { color: var(--graphite); max-width: 24em; }
 
 /* Figures hanging on one line: a large numeral over its label. */
 .lab-figures {
@@ -1026,4 +1034,68 @@ samp {
   font-size: clamp(16px, 1.2vw, 19px);
   line-height: 1.45;
   color: var(--stone);
+}
+
+/* ══════════════════════════════════════════
+   Figures that draw themselves (components/Draw.tsx). A part marked data-d
+   is hidden once its figure is armed and plays when the figure scrolls into
+   view; --i orders the parts. Lines need pathLength="1" on the SVG element.
+   ══════════════════════════════════════════ */
+.fig-armed [data-d] {
+  opacity: 0;
+}
+.fig-armed.fig-play [data-d] {
+  opacity: 1;
+  animation-delay: calc(var(--i, 0) * 110ms);
+  animation-fill-mode: backwards;
+}
+.fig-play [data-d="line"] {
+  stroke-dasharray: 1;
+  animation-name: fig-line;
+  animation-duration: 0.8s;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+.fig-play [data-d="fade"] {
+  animation-name: fig-fade;
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+}
+.fig-play [data-d="pop"] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-name: fig-pop;
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fig-play [data-d="grow"] {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation-name: fig-grow;
+  animation-duration: 0.9s;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+@keyframes fig-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes fig-fade { from { opacity: 0; transform: translateY(8px); } }
+@keyframes fig-pop { from { opacity: 0; transform: scale(0.8); } }
+@keyframes fig-grow { from { transform: scaleX(0); } }
+
+/* A figure's ground: the lab's darker paper, never a card with a shadow. */
+.lab-panel {
+  background: var(--ash);
+  padding: clamp(22px, 3.2vw, 56px);
+}
+
+/* Chinese headings need more air between lines than the Latin setting gives. */
+main:lang(zh) h1:not(.lab-h1) { line-height: 1.2; }
+main:lang(zh) h2:not(.lab-h2) { line-height: 1.3; }
+
+/* A section label inside an ink panel takes the paper colour; navy would not show. */
+.bg-ink .lab-kicker { color: rgba(250, 248, 243, 0.72); }
+
+/* Pages that are mostly prose: the page is as wide as the sheet, the lines are not. */
+.lab-page :is(p, dd, li:not([class])) { max-width: 48em; }
+
+/* On paper a figure is simply there. */
+@media print {
+  .fig-armed [data-d] { opacity: 1 !important; animation: none !important; }
 }

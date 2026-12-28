@@ -30,7 +30,7 @@ export async function generateMetadata({
 
 function Code({ children }: { children: React.ReactNode }) {
   return (
-    <code className="font-data text-[13px] bg-ash px-1.5 py-0.5">{children}</code>
+    <code className="font-data text-[14px] bg-ash px-1.5 py-0.5">{children}</code>
   );
 }
 
@@ -45,7 +45,7 @@ export default async function FiveEyesPostPage({
 
   return (
     <Phrased>
-    <div className="pt-20 pb-20 px-6 md:px-14 max-w-[872px]">
+    <div className="pt-20 pb-20 px-6 md:px-14 max-w-[1050px]">
       <Reveal>
         <Link
           href={`/${locale}/blog`}
@@ -58,13 +58,13 @@ export default async function FiveEyesPostPage({
         <div className="font-data text-xs text-mist mt-6 mb-3">{post.date}</div>
       </Reveal>
       <Reveal delay={0.1}>
-        <h1 className="text-[26px] md:text-[34px] leading-[1.18] tracking-[-0.01em] font-medium text-ink mb-10">
+        <h1 className="text-[31px] md:text-[46px] leading-[1.12] tracking-[-0.01em] text-ink mb-10">
           {zh ? post.title.zh : post.title.en}
         </h1>
       </Reveal>
 
       {zh ? (
-        <article className="text-[15px] text-graphite leading-[1.9] space-y-5">
+        <article className="text-[17px] text-graphite leading-[1.9] space-y-5">
           <p>
             2026 年 4 月底，Five Eyes 的網路安全機構（美國 CISA 與 NSA、澳洲 ASD-ACSC、
             加拿大 Cyber Centre，以及英國與紐西蘭的 NCSC）發布了《Careful Adoption of
@@ -94,7 +94,7 @@ export default async function FiveEyesPostPage({
             對 malware 做了同樣的事。這次是政府機構先把缺口講出來，ATR 把它寫成大家都能跑的規則。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">指引點名的風險，規則怎麼對</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">指引點名的風險，規則怎麼對</h2>
           <p>
             4 月那次掃描之後，規則庫補上了指引點名的幾類元件。第一類是不安全或被入侵的 MCP server，
             沒認證就能從遠端執行命令。<Code>ATR-2026-00531</Code>（PraisonAI 未認證 agent API，CVE-2026-44338）、
@@ -109,8 +109,8 @@ export default async function FiveEyesPostPage({
             指引要你建立「第三方元件驗證」，這一層今天就能跑起來，指令在下面。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">跑起來</h2>
-          <pre className="bg-ink text-paper font-data text-[13px] p-4 overflow-x-auto">
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">跑起來</h2>
+          <pre className="bg-ink text-paper font-data text-[14px] p-4 overflow-x-auto">
             <code>npm install -g agent-threat-rules{"\n"}npx agent-threat-rules scan .</code>
           </pre>
           <p>
@@ -118,14 +118,14 @@ export default async function FiveEyesPostPage({
             處理完再讓 agent 接上去。規則是公開的。拿去讀、拿去測，發現我們漏掉的變體就寄過來。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">來源</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">來源</h2>
           <ul className="space-y-2">
             <li>
               <a
                 href="https://www.cyber.gov.au/business-government/secure-design/artificial-intelligence/careful-adoption-of-agentic-ai-services"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 Five Eyes: Careful Adoption of Agentic AI Services (2026-04-30)
               </a>
@@ -133,7 +133,7 @@ export default async function FiveEyesPostPage({
             <li>
               <Link
                 href={`/${locale}/research`}
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 ATR: large-scale ecosystem scan of agent skills and MCP definitions
               </Link>
@@ -141,7 +141,7 @@ export default async function FiveEyesPostPage({
           </ul>
         </article>
       ) : (
-        <article className="text-[15px] text-graphite leading-[1.9] space-y-5">
+        <article className="text-[17px] text-graphite leading-[1.9] space-y-5">
           <p>
             In late April 2026 the Five Eyes cyber agencies (CISA and NSA in the US, Australia&rsquo;s
             ASD-ACSC, Canada&rsquo;s Cyber Centre, and the UK and New Zealand NCSCs) published{" "}
@@ -174,7 +174,7 @@ export default async function FiveEyesPostPage({
             This time the agencies named the gap, and ATR turns it into rules anyone can run.
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">
             The risks the guidance names, and the rules for them
           </h2>
           <p>
@@ -196,8 +196,8 @@ export default async function FiveEyesPostPage({
             and this layer is one you can run today with the command below.
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">Run it</h2>
-          <pre className="bg-ink text-paper font-data text-[13px] p-4 overflow-x-auto">
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">Run it</h2>
+          <pre className="bg-ink text-paper font-data text-[14px] p-4 overflow-x-auto">
             <code>npm install -g agent-threat-rules{"\n"}npx agent-threat-rules scan .</code>
           </pre>
           <p>
@@ -206,14 +206,14 @@ export default async function FiveEyesPostPage({
             The rules are public. Read them and test them, and send us any variant we miss.
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">Sources</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">Sources</h2>
           <ul className="space-y-2">
             <li>
               <a
                 href="https://www.cyber.gov.au/business-government/secure-design/artificial-intelligence/careful-adoption-of-agentic-ai-services"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 Five Eyes: Careful Adoption of Agentic AI Services (2026-04-30)
               </a>
@@ -221,7 +221,7 @@ export default async function FiveEyesPostPage({
             <li>
               <Link
                 href={`/${locale}/research`}
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 ATR: large-scale ecosystem scan of agent skills and MCP definitions
               </Link>

@@ -80,21 +80,21 @@ export default async function MembershipPage({ params }: { params: Promise<{ loc
     <>
       <SheetRow grid>
       <div className="max-w-[1072px] px-6 md:px-14 pt-24 pb-24">
-      <div className="font-data text-[12px] uppercase tracking-[0.1em] text-stone mb-6">
+      <div className="font-data text-[13px] uppercase tracking-[0.1em] text-stone mb-6">
         <Link href={`${prefix}/community`} className="hover:text-ink">{zh ? "社群" : "Community"}</Link> <span className="text-mist">/ {zh ? "機構會員" : "Membership"}</span>
       </div>
-      <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink text-balance">
+      <h1 className="text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] text-ink text-balance">
         {zh ? "機構會員" : "Organization membership"}
       </h1>
-      <p className="mt-5 text-[17px] leading-[1.6] text-graphite max-w-[640px] text-pretty">
+      <p className="mt-5 text-[19px] leading-[1.6] text-graphite max-w-[770px] text-pretty">
         {zh
           ? "會員年費用在規則的維護、量測和審查。年費依全集團員工數分級。錢買得到曝光和一個建議席位，買不到任何一條規則的結果。"
           : "Dues pay for maintaining, measuring and reviewing the rules. They scale with an organization's consolidated headcount. Money buys visibility and an advisory seat. It never buys the outcome of a rule."}
       </p>
 
       {!MEMBERSHIP_OPEN && (
-        <div className="mt-8 border border-fog bg-ash px-5 py-4 text-[14px] leading-[1.6] text-graphite">
-          <span className="font-data text-[12px] uppercase tracking-[0.08em] text-high mr-2">{zh ? "尚未開放" : "Not yet open"}</span>
+        <div className="mt-8 border border-fog bg-ash px-5 py-4 text-[16px] leading-[1.6] text-graphite">
+          <span className="font-data text-[13px] uppercase tracking-[0.08em] text-high mr-2">{zh ? "尚未開放" : "Not yet open"}</span>
           {zh
             ? `會員費要等財務託管方 Open Source Collective 書面確認收取方式後才開始收。有興趣的單位請先寫信到 ${CONTACT}。`
             : `Dues will be invoiced once the fiscal host, Open Source Collective, has confirmed in writing how they are received. Interested organizations can write to ${CONTACT} in the meantime.`}
@@ -102,10 +102,10 @@ export default async function MembershipPage({ params }: { params: Promise<{ loc
       )}
 
       <section className="mt-12" aria-labelledby="tiers-heading">
-        <h2 id="tiers-heading" className="font-data text-[12px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "年費（美元）" : "Annual dues (USD)"}</h2>
+        <h2 id="tiers-heading" className="font-data text-[13px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "年費（美元）" : "Annual dues (USD)"}</h2>
         <table className="w-full text-left border-t border-fog">
           <thead>
-            <tr className="border-b border-fog font-data text-[12px] uppercase tracking-[0.08em] text-mist">
+            <tr className="border-b border-fog font-data text-[13px] uppercase tracking-[0.08em] text-mist">
               <th className="py-3 font-normal">{zh ? "級別" : "Tier"}</th>
               <th className="py-3 font-normal">{zh ? "適用" : "Who"}</th>
               <th className="py-3 font-normal text-right">{zh ? "年費" : "Per year"}</th>
@@ -114,14 +114,14 @@ export default async function MembershipPage({ params }: { params: Promise<{ loc
           <tbody>
             {TIERS.map((tier) => (
               <tr key={tier.name} className="border-b border-fog">
-                <td className="py-4 pr-4 text-[15px] text-ink">{tier.name}</td>
-                <td className="py-4 pr-4 text-[14px] text-graphite">{pick(tier.who)}</td>
-                <td className="py-4 text-[15px] text-ink text-right tabular-nums">{tier.fee}</td>
+                <td className="py-4 pr-4 text-[17px] text-ink">{tier.name}</td>
+                <td className="py-4 pr-4 text-[16px] text-graphite">{pick(tier.who)}</td>
+                <td className="py-4 text-[17px] text-ink text-right tabular-nums">{tier.fee}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <ul className="mt-4 flex flex-col gap-1.5 text-[13px] leading-[1.6] text-stone">
+        <ul className="mt-4 flex flex-col gap-1.5 text-[15px] leading-[1.6] text-stone">
           <li>{zh ? "員工數以全集團計算，含母公司與關係企業，不含約聘。" : "Headcount is consolidated: parent and affiliates included, contractors excluded."}</li>
           <li>{zh ? "總部位於世界銀行列為低所得或中低所得國家的單位，Startup 到 Medium 級付 40%。" : "Organizations headquartered in a World Bank low or lower-middle income country pay 40% of the Startup to Medium rates."}</li>
           <li>{zh ? "國家版的語系或規則包屬於專案工作，另外報價，與會員資格無關。" : "National locale packs or rule packs are project work, quoted separately from membership."}</li>
@@ -132,15 +132,15 @@ export default async function MembershipPage({ params }: { params: Promise<{ loc
       <div className="mt-14 grid md:grid-cols-3 gap-10">
         <section>
           <SectionHead mark="§1" label={zh ? "永遠免費" : "Always free"} title={zh ? "不需要會員" : "No membership needed"} />
-          <ul className="flex flex-col gap-3">{FREE.map((f) => <li key={f.en} className="text-[14px] leading-[1.6] text-graphite border-t border-fog pt-3">{pick(f)}</li>)}</ul>
+          <ul className="flex flex-col gap-3">{FREE.map((f) => <li key={f.en} className="text-[16px] leading-[1.6] text-graphite border-t border-fog pt-3">{pick(f)}</li>)}</ul>
         </section>
         <section>
           <SectionHead mark="§2" label={zh ? "會員得到" : "Members get"} title={zh ? "做得到的承諾" : "Promises that can be kept"} />
-          <ul className="flex flex-col gap-3">{BENEFITS.map((f) => <li key={f.en} className="text-[14px] leading-[1.6] text-graphite border-t border-fog pt-3">{pick(f)}</li>)}</ul>
+          <ul className="flex flex-col gap-3">{BENEFITS.map((f) => <li key={f.en} className="text-[16px] leading-[1.6] text-graphite border-t border-fog pt-3">{pick(f)}</li>)}</ul>
         </section>
         <section>
           <SectionHead mark="§3" label={zh ? "不賣" : "Not for sale"} title={zh ? "付錢也拿不到" : "At any price"} />
-          <ul className="flex flex-col gap-3">{NOT_FOR_SALE.map((f) => <li key={f.en} className="text-[14px] leading-[1.6] text-graphite border-t border-fog pt-3">{pick(f)}</li>)}</ul>
+          <ul className="flex flex-col gap-3">{NOT_FOR_SALE.map((f) => <li key={f.en} className="text-[16px] leading-[1.6] text-graphite border-t border-fog pt-3">{pick(f)}</li>)}</ul>
         </section>
       </div>
 

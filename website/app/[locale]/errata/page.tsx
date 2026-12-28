@@ -93,13 +93,13 @@ export default async function ErrataPage({
       {/* Header */}
       <header className="mb-8 md:mb-10 max-w-3xl">
         <p
-          className="text-[13px] text-stone mb-3"
+          className="lab-kicker"
           style={{ fontFamily: "var(--font-data)" }}
         >
           {zh ? "勘誤 — Errata" : "Errata"}
         </p>
         <h1
-          className="text-[32px] md:text-[48px] font-bold text-navy-ink mb-4 leading-[1.1]"
+          className="text-[40px] md:text-[60px] font-bold text-navy-ink mb-4 leading-[1.1]"
           style={{
             fontFamily: "var(--font-display)",
             letterSpacing: "-0.02em",
@@ -108,7 +108,7 @@ export default async function ErrataPage({
           {t(locale, "errata.title")}
         </h1>
         <p
-          className="text-base md:text-[18px] text-graphite leading-[1.7] mb-6"
+          className="text-base md:text-[20px] text-graphite leading-[1.7] mb-6"
           style={{ fontFamily: "var(--font-body)", maxWidth: "42em" }}
         >
           {t(locale, "errata.subtitle")}
@@ -122,7 +122,7 @@ export default async function ErrataPage({
         <aside aria-label="Table of contents" className="lg:order-first">
           <nav className="spec-toc" aria-label={t(locale, "spec.toc_aria")}>
             <p
-              className="text-[13px] text-stone mb-3"
+              className="lab-kicker"
               style={{ fontFamily: "var(--font-body)" }}
             >
               {t(locale, "spec.toc")}
@@ -163,21 +163,21 @@ export default async function ErrataPage({
                     const key = e.id ?? `${e.version}-${i}`;
                     return (
                       <div key={key} id={`erratum-${key}`} className="grid md:grid-cols-[170px_minmax(0,1fr)] gap-x-8 gap-y-2 py-6 border-b border-fog scroll-mt-24">
-                        <div className="text-[13px] leading-[1.7] text-stone">
+                        <div className="text-[15px] leading-[1.7] text-stone">
                           <div className="font-data tnum">{e.date}</div>
                           <div className="font-data tnum">{e.version}</div>
                           <div className="[overflow-wrap:anywhere]">{e.section}</div>
                         </div>
-                        <div className="min-w-0 text-[15px] leading-[1.75] text-graphite [overflow-wrap:anywhere]">
+                        <div className="min-w-0 text-[17px] leading-[1.75] text-graphite [overflow-wrap:anywhere]">
                           <p className="text-ink">{lead}</p>
                           {rest && (
                             <details className="mt-2">
-                              <summary className="cursor-pointer text-[14px] text-stone">{zh ? "完整說明" : "Full note"}</summary>
+                              <summary className="cursor-pointer text-[16px] text-stone">{zh ? "完整說明" : "Full note"}</summary>
                               <p className="mt-3">{rest}</p>
                             </details>
                           )}
                           {e.url && (
-                            <a href={e.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-[14px] text-blue hover:underline underline-offset-4">
+                            <a href={e.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-[16px] text-blue hover:underline underline-offset-4">
                               {zh ? "查看勘誤" : "View erratum"}<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
                             </a>
                           )}

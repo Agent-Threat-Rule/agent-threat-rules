@@ -30,7 +30,7 @@ export async function generateMetadata({
 
 function Code({ children }: { children: React.ReactNode }) {
   return (
-    <code className="font-data text-[13px] bg-ash px-1.5 py-0.5">{children}</code>
+    <code className="font-data text-[14px] bg-ash px-1.5 py-0.5">{children}</code>
   );
 }
 
@@ -50,7 +50,7 @@ export default async function NsaMcpPostPage({
 
   return (
     <Phrased>
-    <div className="pt-20 pb-20 px-6 md:px-14 max-w-[872px]">
+    <div className="pt-20 pb-20 px-6 md:px-14 max-w-[1050px]">
       <Reveal>
         <Link
           href={`/${locale}/blog`}
@@ -63,13 +63,13 @@ export default async function NsaMcpPostPage({
         <div className="font-data text-xs text-mist mt-6 mb-3">{post.date}</div>
       </Reveal>
       <Reveal delay={0.1}>
-        <h1 className="text-[26px] md:text-[34px] leading-[1.18] tracking-[-0.01em] font-medium text-ink mb-10">
+        <h1 className="text-[31px] md:text-[46px] leading-[1.12] tracking-[-0.01em] text-ink mb-10">
           {zh ? post.title.zh : post.title.en}
         </h1>
       </Reveal>
 
       {zh ? (
-        <article className="text-[15px] text-graphite leading-[1.9] space-y-5">
+        <article className="text-[17px] text-graphite leading-[1.9] space-y-5">
           <p>
             2026 年 5 月，NSA 的人工智慧安全中心發布了《Model Context Protocol (MCP):
             Security Design Considerations for AI-Driven Automation》。它把 MCP 的風險分成
@@ -99,7 +99,7 @@ export default async function NsaMcpPostPage({
             <Code>ATR-2026-00002</Code>（間接 prompt 注入）、<Code>ATR-2026-00010</Code>（惡意工具回應）。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">其餘七條，ATR 做到哪裡</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">其餘七條，ATR 做到哪裡</h2>
           <p>
             ATR 做什麼、不做什麼，要分清楚。CSI 也說要「掃描你的本地網路、找出開放或有漏洞的
             MCP server」，並點名了 MCP Scanner、Ramparts、CyberMCP、Proximity 這幾個掃描工具。
@@ -122,8 +122,8 @@ export default async function NsaMcpPostPage({
             。這份對應是 ATR 自己做的，NSA 沒有審查，也沒有背書。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">跑起來</h2>
-          <pre className="bg-ink text-paper font-data text-[13px] p-4 overflow-x-auto">
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">跑起來</h2>
+          <pre className="bg-ink text-paper font-data text-[14px] p-4 overflow-x-auto">
             <code>npm install -g agent-threat-rules{"\n"}npx agent-threat-rules scan .</code>
           </pre>
           <p>
@@ -131,14 +131,14 @@ export default async function NsaMcpPostPage({
             拿去讀、拿去測，發現我們漏掉的變體就寄過來。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">來源</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">來源</h2>
           <ul className="space-y-2">
             <li>
               <a
                 href={csiUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 NSA: Model Context Protocol (MCP) Security Design Considerations (May 2026 Ver. 1.0)
               </a>
@@ -148,7 +148,7 @@ export default async function NsaMcpPostPage({
                 href={mappingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 ATR → NSA MCP CSI mapping (8 concerns + 9 recommendations, per-rule)
               </a>
@@ -156,7 +156,7 @@ export default async function NsaMcpPostPage({
           </ul>
         </article>
       ) : (
-        <article className="text-[15px] text-graphite leading-[1.9] space-y-5">
+        <article className="text-[17px] text-graphite leading-[1.9] space-y-5">
           <p>
             In May 2026 the NSA&rsquo;s Artificial Intelligence Security center published{" "}
             <em>Model Context Protocol (MCP): Security Design Considerations for AI-Driven
@@ -197,7 +197,7 @@ export default async function NsaMcpPostPage({
             (malicious tool response).
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">
             The other seven, and where ATR stops
           </h2>
           <p>
@@ -223,8 +223,8 @@ export default async function NsaMcpPostPage({
             . The mapping is ATR&rsquo;s own work. The NSA has not reviewed or endorsed it.
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">Run it</h2>
-          <pre className="bg-ink text-paper font-data text-[13px] p-4 overflow-x-auto">
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">Run it</h2>
+          <pre className="bg-ink text-paper font-data text-[14px] p-4 overflow-x-auto">
             <code>npm install -g agent-threat-rules{"\n"}npx agent-threat-rules scan .</code>
           </pre>
           <p>
@@ -232,14 +232,14 @@ export default async function NsaMcpPostPage({
             and MIT-licensed. Read them and test them, and send us any variant we miss.
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">Sources</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">Sources</h2>
           <ul className="space-y-2">
             <li>
               <a
                 href={csiUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 NSA: Model Context Protocol (MCP) Security Design Considerations (May 2026 Ver. 1.0)
               </a>
@@ -249,7 +249,7 @@ export default async function NsaMcpPostPage({
                 href={mappingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 ATR → NSA MCP CSI mapping (8 concerns + 9 recommendations, per-rule)
               </a>

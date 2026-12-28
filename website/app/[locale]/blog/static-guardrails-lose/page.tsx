@@ -39,7 +39,7 @@ export default async function StaticGuardrailsPostPage({
 
   return (
     <Phrased>
-    <div className="pt-20 pb-20 px-6 md:px-14 max-w-[872px]">
+    <div className="pt-20 pb-20 px-6 md:px-14 max-w-[1050px]">
       <Reveal>
         <Link
           href={`/${locale}/blog`}
@@ -52,13 +52,13 @@ export default async function StaticGuardrailsPostPage({
         <div className="font-data text-xs text-mist mt-6 mb-3">{post.date}</div>
       </Reveal>
       <Reveal delay={0.1}>
-        <h1 className="text-[26px] md:text-[34px] leading-[1.18] tracking-[-0.01em] font-medium text-ink mb-10">
+        <h1 className="text-[31px] md:text-[46px] leading-[1.12] tracking-[-0.01em] text-ink mb-10">
           {zh ? post.title.zh : post.title.en}
         </h1>
       </Reveal>
 
       {zh ? (
-        <article className="text-[15px] text-graphite leading-[1.9] space-y-5">
+        <article className="text-[17px] text-graphite leading-[1.9] space-y-5">
           <p>
             NIST 資深科學家 Apostol Vassilev 在期刊 IEEE Security and Privacy 發表論文，NIST
             在 2026 年 6 月 9 日公布。論文用數學證明了一件事，guardrail 不管加幾條，只要數量有限，
@@ -75,7 +75,7 @@ export default async function StaticGuardrailsPostPage({
             一定有縫，這是證明過的。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">這個方向，業界已經在走</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">這個方向，業界已經在走</h2>
           <p>
             不只論文這樣講。2026 年 6 月 16 日，NVIDIA 發布了 SkillSpector，一個開源
             掃描器，在 agent skill 安裝前先檢查有沒有惡意模式。連全球最大的 AI 硬體公司都在做
@@ -86,7 +86,7 @@ export default async function StaticGuardrailsPostPage({
             <strong className="text-ink">你拿什麼規則掃，新攻擊出來時規則多快跟上</strong>。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">持續更新的規則層長什麼樣</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">持續更新的規則層長什麼樣</h2>
           <p>
             Agent Threat Rules（ATR）是為這個問題做的開放規則。它是一套可以執行的偵測規則，用 YAML 和
             JSON 寫，agent 攻擊發生時命中。這篇文章寫成時有 652 條規則（v3.5.0），每條都標了 OWASP Agentic
@@ -107,7 +107,7 @@ export default async function StaticGuardrailsPostPage({
             ，每個都標了語料、版本和量測日期。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">結論</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">結論</h2>
           <p>
             防禦要撐得久，就得更新得跟攻擊一樣快。這件事現在有數學證明，NVIDIA 也下來做了。
             ATR 是這裡面公開的那一層規則，MIT 授權，免費，持續更新，每條都標了框架對應。
@@ -116,14 +116,14 @@ export default async function StaticGuardrailsPostPage({
             下一篇，我們拿它對本週這批 MCP CVE 做實測。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">來源</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">來源</h2>
           <ul className="space-y-2">
             <li>
               <a
                 href="https://www.nist.gov/news-events/news/2026/06/nist-mathematical-proof-supports-transition-continuous-monitor-and-update"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 NIST: Mathematical Proof Supports Transition to Continuous Monitor-and-Update (2026-06-09)
               </a>
@@ -133,7 +133,7 @@ export default async function StaticGuardrailsPostPage({
                 href="https://github.com/NVIDIA/SkillSpector"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 NVIDIA SkillSpector — install-time agent-skill scanner (2026-06)
               </a>
@@ -141,7 +141,7 @@ export default async function StaticGuardrailsPostPage({
             <li>
               <Link
                 href={`/${locale}/research`}
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 ATR: large-scale ecosystem scan of agent skills and MCP definitions
               </Link>
@@ -149,7 +149,7 @@ export default async function StaticGuardrailsPostPage({
           </ul>
         </article>
       ) : (
-        <article className="text-[15px] text-graphite leading-[1.9] space-y-5">
+        <article className="text-[17px] text-graphite leading-[1.9] space-y-5">
           <p>
             In a paper in the journal IEEE Security and Privacy, which NIST announced on June 9,
             2026, NIST senior scientist Apostol Vassilev published a mathematical proof that no finite
@@ -167,7 +167,7 @@ export default async function StaticGuardrailsPostPage({
             leave has a gap, and that is now proven.
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">The industry is already moving this way</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">The industry is already moving this way</h2>
           <p>
             The paper is not the only sign. On June 16, 2026, NVIDIA shipped SkillSpector, an
             open-source scanner that inspects agent skills for malicious patterns before they
@@ -182,7 +182,7 @@ export default async function StaticGuardrailsPostPage({
             when a new attack appears.
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">What a continuously-updated rules layer looks like</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">What a continuously-updated rules layer looks like</h2>
           <p>
             Agent Threat Rules (ATR) is an open rule set built for that question. It is a set of
             executable detection rules, in YAML and JSON, that match when an agent
@@ -208,7 +208,7 @@ export default async function StaticGuardrailsPostPage({
             , each with its corpus, version and measurement date.
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">The takeaway</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">The takeaway</h2>
           <p>
             A defense that lasts has to update as fast as the attacks. That now has a mathematical
             proof behind it, and NVIDIA is doing it too. ATR is the public rules layer for it. It is
@@ -216,14 +216,14 @@ export default async function StaticGuardrailsPostPage({
           </p>
           <p>Next post: we put that to the test against this week&rsquo;s batch of MCP CVEs.</p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">Sources</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">Sources</h2>
           <ul className="space-y-2">
             <li>
               <a
                 href="https://www.nist.gov/news-events/news/2026/06/nist-mathematical-proof-supports-transition-continuous-monitor-and-update"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 NIST: Mathematical Proof Supports Transition to Continuous Monitor-and-Update (2026-06-09)
               </a>
@@ -233,7 +233,7 @@ export default async function StaticGuardrailsPostPage({
                 href="https://github.com/NVIDIA/SkillSpector"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 NVIDIA SkillSpector — install-time agent-skill scanner (2026-06)
               </a>
@@ -241,7 +241,7 @@ export default async function StaticGuardrailsPostPage({
             <li>
               <Link
                 href={`/${locale}/research`}
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 ATR: large-scale ecosystem scan of agent skills and MCP definitions
               </Link>

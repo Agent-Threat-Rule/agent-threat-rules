@@ -122,23 +122,23 @@ export default async function CompliancePage({
     <Phrased>
     <div className="pt-20 pb-20 px-6 md:px-14">
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "法規與框架對照" : "Compliance coverage"}
         </div>
       </Reveal>
       <Reveal delay={0.05}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink mb-5">
+        <h1 className="text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] text-ink mb-5">
           {zh ? "每條規則都標了 6 個框架的對應條目。" : "Every rule is tagged against 6 frameworks."}
         </h1>
       </Reveal>
       <Reveal delay={0.1}>
-        <p className="text-[17px] text-ink max-w-[720px] leading-[1.7] mb-6">
+        <p className="text-[19px] text-ink max-w-[860px] leading-[1.7] mb-6">
           {zh
             ? `法規要你管好 AI agent 的風險，卻沒說怎麼在真實的檔案上證明你做了。ATR 的 ${stats.ruleCount} 條規則，每一條都標了 OWASP LLM、OWASP Agentic、MITRE ATLAS、NIST AI RMF、EU AI Act、ISO 42001 六個框架的條目。規則直接跑在 SKILL.md、MCP 工具說明和 agent 設定檔上，命中的時候，這些標記告訴你這次偵測可能跟哪幾項要求有關。SAF-MCP 另外按技術對應，目前是候選（${stats.safeMcp}，SAF 還沒驗證）。全部 metadata 都是 MIT 授權，可以下載，每一筆都能自己核對。`
             : `Regulations ask you to manage AI agent risk. They do not say how to prove it on a real artifact. Each of ATR's ${stats.ruleCount} rules is tagged against six frameworks: OWASP LLM, OWASP Agentic, MITRE ATLAS, NIST AI RMF, EU AI Act and ISO 42001. Each rule's detection runs on a SKILL.md file, an MCP tool description or an agent config, and when it fires the tags tell you which requirements that detection may relate to. SAF-MCP is mapped per technique, as candidate mappings (${stats.safeMcp}, not validated by SAF). All of the metadata is MIT-licensed. You can download it and check every entry yourself.`}
         </p>
       </Reveal>
-      <div className="mb-8 max-w-[720px] border-y border-fog py-4 space-y-3 text-[13px] leading-[1.7] text-graphite">
+      <div className="mb-8 max-w-[860px] border-y border-fog py-4 space-y-3 text-[15px] leading-[1.7] text-graphite">
       <p>
         {zh
           ? "這些對應是 ATR 自己標的，請當成參考，不要拿去當稽核證據。有更正的都列在勘誤。"
@@ -159,7 +159,7 @@ export default async function CompliancePage({
       <Reveal delay={0.15}>
         <div className="border-y border-ink py-5 md:py-6 mb-10 flex flex-col md:flex-row md:items-center md:gap-8">
           <div className="flex-1 mb-4 md:mb-0">
-            <div className="text-[13px] text-stone mb-2">
+            <div className="text-[15px] text-stone mb-2">
               {zh ? "給採購團隊" : "For procurement teams"}
             </div>
             <p className="text-sm text-graphite leading-[1.7]">
@@ -173,7 +173,7 @@ export default async function CompliancePage({
               href="https://github.com/Agent-Threat-Rule/agent-threat-rules/blob/main/docs/COMPLIANCE-COVERAGE-POLICY.md"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[14px] text-ink underline underline-offset-[6px] decoration-ink/30 hover:decoration-ink"
+              className="text-[16px] text-ink underline underline-offset-[6px] decoration-ink/30 hover:decoration-ink"
             >
               {zh ? "讀對照政策" : "Read the coverage policy"}<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
             </a>
@@ -181,7 +181,7 @@ export default async function CompliancePage({
               href="https://github.com/Agent-Threat-Rule/agent-threat-rules/tree/main/data/compliance-frameworks"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[13px] text-stone hover:text-ink"
+              className="text-[15px] text-stone hover:text-ink"
             >
               {zh ? "在 GitHub 看各框架的編號清單" : "Framework identifier lists on GitHub"}<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
             </a>
@@ -191,7 +191,7 @@ export default async function CompliancePage({
 
       {/* Crosswalk disclaimer */}
       <Reveal delay={0.18}>
-        <p className="text-xs text-stone leading-[1.7] max-w-[720px] mb-4">
+        <p className="text-xs text-stone leading-[1.7] max-w-[860px] mb-4">
           {zh
             ? "下面列到的機構都沒有替這些對應背書。"
             : "None of these mappings is endorsed by the bodies named here."}
@@ -206,10 +206,10 @@ export default async function CompliancePage({
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
                 <div className="md:col-span-3">
                   <div className="font-display text-base font-bold text-ink mb-1">{fw.id}</div>
-                  <div className="font-data text-[14px] text-ink">{zh ? fw.coverage_zh : fw.coverage}</div>
+                  <div className="font-data text-[15px] text-ink">{zh ? fw.coverage_zh : fw.coverage}</div>
                 </div>
                 <div className="md:col-span-9">
-                  <p className="text-sm text-graphite leading-[1.7] max-w-[620px]">
+                  <p className="text-sm text-graphite leading-[1.7] max-w-[740px]">
                     {zh ? fw.desc_zh : fw.desc_en}
                   </p>
                   {fw.links && (
@@ -232,7 +232,7 @@ export default async function CompliancePage({
       {/* Per-rule verifiability note */}
       <Reveal>
         <div className="border-t border-ink pt-5 mb-8">
-          <div className="text-[13px] text-stone mb-2">
+          <div className="text-[15px] text-stone mb-2">
             {zh ? "每一條都能驗" : "Check it rule by rule"}
           </div>
           <p className="text-sm text-graphite leading-[1.7] mb-3">

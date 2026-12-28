@@ -30,7 +30,7 @@ export function EcosystemWall({
   return (
     <div ref={ref}>
       {/* Merged — logo wall */}
-      <div className="text-[13px] text-stone mb-4">
+      <div className="text-[15px] text-stone mb-4">
         {zh ? "已合併" : "Merged"}
       </div>
       <div className="flex flex-wrap gap-4 mb-8">
@@ -65,7 +65,7 @@ export function EcosystemWall({
       </div>
 
       {/* Open PRs — compact list */}
-      <div className="text-[13px] text-stone mb-3">
+      <div className="lab-kicker">
         {zh ? "審查中" : "In review"} ({open.length})
       </div>
       <div className="flex flex-wrap gap-2">

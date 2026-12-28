@@ -302,12 +302,12 @@ const RFC_URL =
 
 /* Shared type scale for this page (inner page: 48px title, serif section
    titles, sans body in ink and graphite, mono only for figures and code). */
-const KICKER = "text-[13px] text-stone mb-3";
-const H2 = "text-[30px] md:text-[36px] leading-[1.2] tracking-[-0.01em] text-ink mb-4 max-w-[760px]";
-const INTRO = "text-[16px] text-graphite leading-[1.75] max-w-[720px] mb-8";
-const BODY = "text-[15px] text-graphite leading-[1.75]";
-const SUBHEAD = "text-[13px] text-stone mb-2";
-const LINK = "text-[15px] text-blue underline underline-offset-[5px] decoration-1 hover:text-blue-hover";
+const KICKER = "lab-kicker";
+const H2 = "text-[36px] md:text-[44px] leading-[1.2] tracking-[-0.01em] text-ink mb-4 max-w-[910px]";
+const INTRO = "text-[18px] text-graphite leading-[1.75] max-w-[860px] mb-8";
+const BODY = "text-[17px] text-graphite leading-[1.75]";
+const SUBHEAD = "text-[15px] text-stone mb-2";
+const LINK = "text-[17px] text-blue underline underline-offset-[5px] decoration-1 hover:text-blue-hover";
 const SECTION = "mb-20 md:mb-24";
 const isFigure = (s: string) => /\d/.test(s);
 const nowrap = (text: string) => <span className="whitespace-nowrap">{text}</span>;
@@ -335,7 +335,7 @@ export default async function QualityStandardPage({
           <div className={KICKER}>{zh ? "RFC-001 · 品質標準" : "RFC-001 · Quality Standard"}</div>
         </Reveal>
         <Reveal delay={0.1}>
-          <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] text-ink mb-6 max-w-[860px] text-wrap">
+          <h1 className="text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] text-ink mb-6 max-w-[1220px] text-wrap">
             {zh ? (
               <>
                 具備來源追溯的 <span className="whitespace-nowrap">AI agent</span> 規則品質標準
@@ -346,7 +346,7 @@ export default async function QualityStandardPage({
           </h1>
         </Reveal>
         <Reveal delay={0.2}>
-          <p className="text-[17px] text-graphite leading-[1.75] max-w-[720px] mb-8">
+          <p className="text-[19px] text-graphite leading-[1.75] max-w-[860px] mb-8">
             {zh
               ? "每條規則都有可以自己算的信心分數。現在規則要往上升一階，得先拿出那一階要求的證據。規則對應到哪個框架，可以在規則檔裡記下是誰標的。公式公開，程式碼開源，誰都能重算。"
               : "Every rule has a confidence score you can compute yourself, and under the current gates a rule moves up a level only on the evidence that level asks for. A rule file can record who set each framework mapping. The formula is public and the code is open source, so anyone can recompute it."}
@@ -365,7 +365,7 @@ export default async function QualityStandardPage({
               {zh ? "閱讀 RFC-001" : "Read RFC-001"}
               <Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
             </a>
-            <code className="font-data text-[13px] text-stone break-all">{`npm install ${installSpec}`}</code>
+            <code className="font-data text-[14px] text-stone break-all">{`npm install ${installSpec}`}</code>
           </div>
         </Reveal>
       </section>
@@ -380,7 +380,7 @@ export default async function QualityStandardPage({
                 key={e.label}
                 className="grid grid-cols-1 md:grid-cols-[200px_minmax(0,1fr)] gap-x-6 gap-y-1 py-4 border-b border-fog items-baseline"
               >
-                <dt className={isFigure(stat) ? "font-data text-[15px] text-ink tabular-nums" : "text-[15px] text-ink"}>
+                <dt className={isFigure(stat) ? "font-data text-[16px] text-ink tabular-nums" : "text-[17px] text-ink"}>
                   {stat}
                 </dt>
                 <dd className={BODY}>{zh ? e.labelZh : e.label}</dd>
@@ -406,7 +406,7 @@ export default async function QualityStandardPage({
 
         <Reveal delay={0.1}>
           <div className="border-t border-ink py-4 overflow-x-auto">
-            <code className="font-data text-[14px] text-ink whitespace-nowrap">
+            <code className="font-data text-[15px] text-ink whitespace-nowrap">
               confidence = 0.4 × precision + 0.3 × wild + 0.2 × coverage + 0.1 × evasion
             </code>
           </div>
@@ -414,7 +414,7 @@ export default async function QualityStandardPage({
 
         <Reveal delay={0.15}>
           <div className="border-t border-fog mb-10">
-            <div className="hidden md:grid md:grid-cols-[200px_72px_320px_minmax(0,1fr)] gap-x-6 py-2 border-b border-fog text-[13px] text-stone">
+            <div className="hidden md:grid md:grid-cols-[200px_72px_320px_minmax(0,1fr)] gap-x-6 py-2 border-b border-fog text-[15px] text-stone">
               <span>{zh ? "組成" : "Component"}</span>
               <span>{zh ? "權重" : "Weight"}</span>
               <span>{zh ? "計算" : "Computed as"}</span>
@@ -425,9 +425,9 @@ export default async function QualityStandardPage({
                 key={c.name}
                 className="grid grid-cols-[minmax(0,1fr)_56px] md:grid-cols-[200px_72px_320px_minmax(0,1fr)] gap-x-6 gap-y-1 py-4 border-b border-fog items-baseline"
               >
-                <div className="text-[15px] text-ink">{zh ? c.nameZh : c.name}</div>
-                <div className="font-data text-[14px] text-ink tabular-nums text-right md:text-left">{c.weight}</div>
-                <code className="font-data text-[13px] text-graphite col-span-2 md:col-span-1 break-words">{c.formula}</code>
+                <div className="text-[17px] text-ink">{zh ? c.nameZh : c.name}</div>
+                <div className="font-data text-[15px] text-ink tabular-nums text-right md:text-left">{c.weight}</div>
+                <code className="font-data text-[14px] text-graphite col-span-2 md:col-span-1 break-words">{c.formula}</code>
                 <p className={`${BODY} col-span-2 md:col-span-1`}>{zh ? c.meaningZh : c.meaning}</p>
               </div>
             ))}
@@ -442,9 +442,9 @@ export default async function QualityStandardPage({
                 key={b.range}
                 className="grid grid-cols-[96px_minmax(0,1fr)] md:grid-cols-[200px_160px_minmax(0,1fr)] gap-x-6 gap-y-1 py-3 border-b border-fog items-baseline"
               >
-                <dt className="font-data text-[14px] text-ink tabular-nums">{b.range}</dt>
-                <dd className="text-[15px] text-stone">{zh ? b.bandZh : b.band}</dd>
-                <dd className="text-[15px] text-ink col-start-2 md:col-start-auto">{zh ? b.useZh : b.use}</dd>
+                <dt className="font-data text-[15px] text-ink tabular-nums">{b.range}</dt>
+                <dd className="text-[17px] text-stone">{zh ? b.bandZh : b.band}</dd>
+                <dd className="text-[17px] text-ink col-start-2 md:col-start-auto">{zh ? b.useZh : b.use}</dd>
               </div>
             ))}
           </dl>
@@ -485,10 +485,10 @@ export default async function QualityStandardPage({
                 key={d.code}
                 className="grid grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)] gap-x-6 gap-y-2 py-5 border-b border-fog"
               >
-                <dt className="text-[15px] text-ink">{d.title}</dt>
+                <dt className="text-[17px] text-ink">{d.title}</dt>
                 <dd>
                   <p className={`${BODY} mb-2`}>{d.body}</p>
-                  <code className="font-data text-[13px] text-stone break-words">{d.code}</code>
+                  <code className="font-data text-[14px] text-stone break-words">{d.code}</code>
                 </dd>
               </div>
             ))}
@@ -496,9 +496,9 @@ export default async function QualityStandardPage({
         </Reveal>
 
         <Reveal>
-          <div className="max-w-[720px]">
-            <h3 className="font-title text-[22px] text-ink mb-3">{zh ? "為什麼這件事重要" : "Why this matters"}</h3>
-            <p className="text-[15px] text-ink leading-[1.75] mb-3">
+          <div className="max-w-[860px]">
+            <h3 className="font-title text-[25px] text-ink mb-3">{zh ? "為什麼這件事重要" : "Why this matters"}</h3>
+            <p className="text-[17px] text-ink leading-[1.75] mb-3">
               {zh
                 ? "傳統的規則標準（Sigma、YARA、OWASP CRS）把達標看成二選一：有 metadata 就過，沒有就不過。結果廠商為了過關而補填 metadata，並沒有真的審核。"
                 : "Traditional rule standards (Sigma, YARA, OWASP CRS) treat compliance as binary — either the metadata is there or it is not. This creates a perverse incentive: vendors pad metadata to pass the check without doing the underlying review work."}
@@ -528,7 +528,7 @@ export default async function QualityStandardPage({
 
         <Reveal delay={0.1}>
           <div className="border-t border-ink mb-10">
-            <div className="hidden md:grid md:grid-cols-[160px_minmax(0,1fr)_240px] gap-x-6 py-2 border-b border-fog text-[13px] text-stone">
+            <div className="hidden md:grid md:grid-cols-[160px_minmax(0,1fr)_240px] gap-x-6 py-2 border-b border-fog text-[15px] text-stone">
               <span>{zh ? "成熟度" : "Maturity"}</span>
               <span>{zh ? "晉升門檻" : "Promotion gate"}</span>
               <span>{zh ? "部署建議" : "Deployment guidance"}</span>
@@ -538,13 +538,13 @@ export default async function QualityStandardPage({
                 key={m.label}
                 className="grid grid-cols-1 md:grid-cols-[160px_minmax(0,1fr)_240px] gap-x-6 gap-y-1.5 py-4 border-b border-fog items-baseline"
               >
-                <div className="font-data text-[14px] text-ink">{m.label}</div>
-                <p className="text-[15px] text-ink leading-[1.7]">
-                  <span className="md:hidden text-[13px] text-stone mr-2">{zh ? "晉升門檻" : "Gate"}</span>
+                <div className="font-data text-[15px] text-ink">{m.label}</div>
+                <p className="text-[17px] text-ink leading-[1.7]">
+                  <span className="md:hidden text-[15px] text-stone mr-2">{zh ? "晉升門檻" : "Gate"}</span>
                   {zh ? m.gateZh : m.gate}
                 </p>
-                <p className="text-[15px] text-graphite leading-[1.7]">
-                  <span className="md:hidden text-[13px] text-stone mr-2">{zh ? "部署" : "Deploy"}</span>
+                <p className="text-[17px] text-graphite leading-[1.7]">
+                  <span className="md:hidden text-[15px] text-stone mr-2">{zh ? "部署" : "Deploy"}</span>
                   {zh ? m.deployZh : m.deploy}
                 </p>
               </div>
@@ -553,8 +553,8 @@ export default async function QualityStandardPage({
         </Reveal>
 
         <Reveal>
-          <div className="max-w-[720px]">
-            <h3 className="font-title text-[22px] text-ink mb-3">{zh ? "降級" : "Demotion"}</h3>
+          <div className="max-w-[860px]">
+            <h3 className="font-title text-[25px] text-ink mb-3">{zh ? "降級" : "Demotion"}</h3>
             <p className={BODY}>
               {zh
                 ? "每週把每條 stable 規則對目前整份良性語料重跑一次。只要命中任何一筆良性樣本，就自動開 PR 把它從 stable 降到 test，退出封鎖車道，但仍在 alert 和 hunt 車道告警。這個 PR 跟其他規則改動一樣，要過 CI、由人審查後才合併。良性語料會收進確認過的誤報回報，所以會一直變大。"
@@ -587,12 +587,12 @@ export default async function QualityStandardPage({
                 className="grid grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)] gap-x-6 gap-y-2 py-5 border-b border-fog"
               >
                 <dt>
-                  <div className="text-[15px] text-ink">
+                  <div className="text-[17px] text-ink">
                     <span className="font-data">{l.lane}</span>
                     {zh ? " 車道" : " lane"}
                     <span className="text-stone">{" · "}{zh ? l.wordZh : l.word}</span>
                   </div>
-                  <div className="text-[13px] text-stone mt-1">{zh ? l.admitsZh : l.admits}</div>
+                  <div className="text-[15px] text-stone mt-1">{zh ? l.admitsZh : l.admits}</div>
                 </dt>
                 <dd className={BODY}>{zh ? l.detailZh : l.detail}</dd>
               </div>
@@ -623,8 +623,8 @@ export default async function QualityStandardPage({
                 key={s.stage}
                 className="grid grid-cols-[40px_minmax(0,1fr)] md:grid-cols-[48px_212px_minmax(0,1fr)] gap-x-6 gap-y-1 py-4 border-b border-fog items-baseline"
               >
-                <span className="font-data text-[14px] text-stone tabular-nums">{s.stage}</span>
-                <h3 className="text-[15px] text-ink font-normal">{zh ? s.titleZh : s.title}</h3>
+                <span className="font-data text-[15px] text-stone tabular-nums">{s.stage}</span>
+                <h3 className="text-[17px] text-ink font-normal">{zh ? s.titleZh : s.title}</h3>
                 <p className={`${BODY} col-start-2 md:col-start-auto`}>{zh ? s.detailZh : s.detail}</p>
               </li>
             ))}
@@ -651,9 +651,9 @@ export default async function QualityStandardPage({
           <table className="hidden md:table w-full border-t border-ink mb-5">
             <thead>
               <tr className="border-b border-fog">
-                <th className="text-left text-[13px] text-stone font-normal py-2 pr-6">{zh ? "功能" : "Feature"}</th>
+                <th className="text-left text-[15px] text-stone font-normal py-2 pr-6">{zh ? "功能" : "Feature"}</th>
                 {STANDARDS.map((s) => (
-                  <th key={s.key} className="text-left text-[13px] text-stone font-normal py-2 px-3 whitespace-nowrap">
+                  <th key={s.key} className="text-left text-[15px] text-stone font-normal py-2 px-3 whitespace-nowrap">
                     {s.name}
                   </th>
                 ))}
@@ -662,9 +662,9 @@ export default async function QualityStandardPage({
             <tbody>
               {COMPARISON.map((row) => (
                 <tr key={row.feature} className="border-b border-fog">
-                  <td className="py-3 pr-6 text-[15px] text-ink">{zh ? row.featureZh : row.feature}</td>
+                  <td className="py-3 pr-6 text-[17px] text-ink">{zh ? row.featureZh : row.feature}</td>
                   {STANDARDS.map((s) => (
-                    <td key={s.key} className="py-3 px-3 text-[15px]">
+                    <td key={s.key} className="py-3 px-3 text-[17px]">
                       <SupportWord v={row[s.key]} zh={zh} />
                     </td>
                   ))}
@@ -675,8 +675,8 @@ export default async function QualityStandardPage({
           <dl className="md:hidden border-t border-ink mb-5">
             {COMPARISON.map((row) => (
               <div key={row.feature} className="py-4 border-b border-fog">
-                <dt className="text-[15px] text-ink mb-2">{zh ? row.featureZh : row.feature}</dt>
-                <dd className="grid grid-cols-[112px_minmax(0,1fr)] gap-y-0.5 text-[14px]">
+                <dt className="text-[17px] text-ink mb-2">{zh ? row.featureZh : row.feature}</dt>
+                <dd className="grid grid-cols-[112px_minmax(0,1fr)] gap-y-0.5 text-[16px]">
                   {STANDARDS.map((s) => (
                     <div key={s.key} className="contents">
                       <span className="text-stone">{s.name}</span>
@@ -687,7 +687,7 @@ export default async function QualityStandardPage({
               </div>
             ))}
           </dl>
-          <p className="text-[14px] text-stone leading-[1.7] max-w-[720px]">
+          <p className="text-[16px] text-stone leading-[1.7] max-w-[860px]">
             {zh
               ? "標成「部分」的三項，是 RFC-001 寫了要求、規則還在補齊的地方。降級要開 PR，由人審過才合併。"
               : "The three marked partial are requirements in RFC-001 that the rules are still being brought up to. Demotion goes through a pull request that a person reviews."}{" "}
@@ -710,11 +710,11 @@ export default async function QualityStandardPage({
 
         <Reveal>
           <div className={SUBHEAD}>{zh ? "安裝" : "Install"}</div>
-          <pre className="font-data text-[13px] md:text-[14px] text-ink border-t border-b border-fog py-4 mb-8 overflow-x-auto">
+          <pre className="font-data text-[14px] md:text-[15px] text-ink border-t border-b border-fog py-4 mb-8 overflow-x-auto">
             {`npm install ${installSpec}`}
           </pre>
           <div className={SUBHEAD}>{zh ? "為任何規則計算分數" : "Score any rule"}</div>
-          <pre className="font-data text-[13px] md:text-[14px] text-ink border-t border-b border-fog py-4 overflow-x-auto leading-relaxed">
+          <pre className="font-data text-[14px] md:text-[15px] text-ink border-t border-b border-fog py-4 overflow-x-auto leading-relaxed">
 {`import {
   parseATRRule,
   computeConfidence,
@@ -738,7 +738,7 @@ console.log('Issues:', gate.issues);`}
           <h2 className={H2}>
             {zh ? "公式公開，人人可以重算。" : "The formula is public, and anyone can recompute it."}
           </h2>
-          <p className="text-[16px] text-graphite leading-[1.75] max-w-[720px] mb-6">
+          <p className="text-[18px] text-graphite leading-[1.75] max-w-[860px] mb-6">
             {zh
               ? "公式和計分函式庫都公開。任何掃描器都能用同一個函式庫、同樣的維度替規則計分，自己驗證結果。"
               : "The formula and the scoring library are public. Any scanner can score rules on the same axes with the same library and check the result itself."}
@@ -753,7 +753,7 @@ console.log('Issues:', gate.issues);`}
               <Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
             </a>
           </div>
-          <p className="text-[13px] text-stone leading-[1.7] mt-10 max-w-[720px]">
+          <p className="text-[15px] text-stone leading-[1.7] mt-10 max-w-[860px]">
             {zh
               ? "利益揭露：維護者創辦並控制 PANGUARD AI, INC.，這家公司販售以 ATR 為基礎的 agent 資安產品。"
               : "Interests: the maintainer founded and controls PANGUARD AI, INC., which sells AI agent security products built on ATR."}

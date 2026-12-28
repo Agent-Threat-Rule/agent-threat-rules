@@ -11,11 +11,11 @@ export function NistSubcategories({ zh }: { zh: boolean }) {
   return (
     <Phrased>
     <details className="group mt-5">
-      <summary className="cursor-pointer list-none text-[14px] text-ink underline underline-offset-[6px] decoration-ink/30 hover:decoration-ink w-fit">
+      <summary className="cursor-pointer list-none text-[16px] text-ink underline underline-offset-[6px] decoration-ink/30 hover:decoration-ink w-fit">
         {zh ? `看 ${rows.length} 個子類別各有幾筆對應` : `See the mappings on each of ${rows.length} subcategories`}
       </summary>
       <div className="mt-5 border-t border-ink">
-        <div className={`${ROW} py-2 border-b border-fog text-[13px] text-stone`}>
+        <div className={`${ROW} py-2 border-b border-fog text-[15px] text-stone`}>
           <span>{zh ? "子類別" : "Subcategory"}</span>
           <span className="hidden md:block">{zh ? "功能" : "Function"}</span>
           <span>{zh ? "內容" : "What it covers"}</span>
@@ -25,10 +25,10 @@ export function NistSubcategories({ zh }: { zh: boolean }) {
           const label = labels.get(row.id);
           return (
             <div key={row.id} className={`${ROW} py-2.5 border-b border-fog`}>
-              <span className="font-data text-[13px] text-ink">{row.id}</span>
-              <span className="hidden md:block text-[13px] text-stone">{NIST_FUNCTIONS[row.id.slice(0, 2)] ?? ""}</span>
-              <span className="text-[14px] leading-[1.6] text-graphite">{label ? (zh ? label.desc_zh : label.desc_en) : ""}</span>
-              <span className="font-data text-[13px] text-ink text-right tabular-nums">{row.count}</span>
+              <span className="font-data text-[14px] text-ink">{row.id}</span>
+              <span className="hidden md:block text-[15px] text-stone">{NIST_FUNCTIONS[row.id.slice(0, 2)] ?? ""}</span>
+              <span className="text-[16px] leading-[1.6] text-graphite">{label ? (zh ? label.desc_zh : label.desc_en) : ""}</span>
+              <span className="font-data text-[14px] text-ink text-right tabular-nums">{row.count}</span>
             </div>
           );
         })}

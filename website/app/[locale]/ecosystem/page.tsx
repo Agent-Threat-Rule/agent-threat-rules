@@ -96,24 +96,24 @@ export default async function EcosystemPage({ params }: { params: Promise<{ loca
     <div className="pt-20 pb-16 px-6 md:px-14">
       {/* Header */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "生態系" : "Ecosystem"}
         </div>
       </Reveal>
       <Reveal delay={0.1}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium mb-5">
+        <h1 className="text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] mb-5">
           {zh ? "ATR 進了哪些開源專案。" : "Where ATR has been merged."}
         </h1>
       </Reveal>
       <Reveal delay={0.2}>
-        <p className="text-base text-stone mb-3 max-w-[640px]">
+        <p className="text-base text-stone mb-3 max-w-[770px]">
           {zh
             ? "Cisco、Microsoft、Gen Digital 的開源專案裡，現在都有 ATR 的東西，是那些專案自己的維護者看過以後收進去的。下面分三種。對方真的把 ATR 的東西收進自己專案的，排最前面。別人拿 ATR 做出來的工具其次。只在文件或清單裡提到的，放最後。每一筆都附公開的 pull request 或 repo 連結，點進去就能自己查。"
             : "Open-source projects at Cisco, Microsoft and Gen Digital now carry ATR work, merged by those projects' own maintainers. The entries below come in three kinds. First, the projects that took ATR rules, patterns, mappings or code into their own repository. Then the tools others built on ATR. Last, the docs and lists that name it. Every entry links to a public pull request or repository you can check yourself."}
         </p>
       </Reveal>
       <Reveal delay={0.22}>
-        <p className="text-base text-stone mb-3 max-w-[640px]">
+        <p className="text-base text-stone mb-3 max-w-[770px]">
           {zh
             ? "清單整理自 ADOPTERS.md，每張卡片都標了 PR 是誰開的。"
             : "The list is drawn from ADOPTERS.md, and every card says who opened the pull request."}
@@ -169,7 +169,7 @@ export default async function EcosystemPage({ params }: { params: Promise<{ loca
 
       {/* Integration-shape legend — the Type field decoded for engineers */}
       <Reveal delay={0.28}>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-3 mb-10 max-w-[820px]">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-3 mb-10 max-w-[980px]">
           {(
             [
               "engine",
@@ -187,10 +187,10 @@ export default async function EcosystemPage({ params }: { params: Promise<{ loca
                 className="text-stone mt-[3px] shrink-0"
               />
               <div>
-                <span className="font-data text-[12px] text-ink">
+                <span className="font-data text-[13px] text-ink">
                   {integrationTypeLabel(ty, locale)}
                 </span>
-                <span className="block text-[12px] text-stone leading-snug">
+                <span className="block text-[13.5px] text-stone leading-snug">
                   {integrationTypeHint(ty, locale)}
                 </span>
               </div>
@@ -202,23 +202,23 @@ export default async function EcosystemPage({ params }: { params: Promise<{ loca
       {/* Which part of ATR each listed project uses (lib/integration-matrix.ts). */}
       <section id="components" className="mb-12 scroll-mt-28">
         <Reveal>
-          <div className="text-[13px] text-stone mb-1">{zh ? "接的是 ATR 的哪一塊" : "Which part of ATR they use"}</div>
+          <div className="text-[15px] text-stone mb-1">{zh ? "接的是 ATR 的哪一塊" : "Which part of ATR they use"}</div>
         </Reveal>
         <Reveal delay={0.05}>
           <dl className="mt-4 border-t border-ink">
             {byComponent.map(({ component, names }) => (
               <div key={component.key} className="grid md:grid-cols-[240px_minmax(0,1fr)] gap-x-8 gap-y-1 py-4 border-b border-fog">
                 <dt>
-                  <div className="text-[16px] leading-snug text-ink">{zh ? component.label.zh : component.label.en}</div>
+                  <div className="text-[18px] leading-snug text-ink">{zh ? component.label.zh : component.label.en}</div>
                   {component.repoPath && (
-                    <a href={`https://github.com/Agent-Threat-Rule/agent-threat-rules/tree/main/${component.repoPath}`} target="_blank" rel="noopener noreferrer" className="font-data text-[12px] text-stone hover:text-ink hover:underline">
+                    <a href={`https://github.com/Agent-Threat-Rule/agent-threat-rules/tree/main/${component.repoPath}`} target="_blank" rel="noopener noreferrer" className="font-data text-[13px] text-stone hover:text-ink hover:underline">
                       {component.repoPath}/
                     </a>
                   )}
                 </dt>
-                <dd className="max-w-[640px]">
-                  <p className="text-[15px] leading-[1.7] text-graphite">{zh ? component.note.zh : component.note.en}</p>
-                  <p className="mt-1 text-[14px] leading-[1.7] text-ink">{names.join(zh ? "、" : ", ")}</p>
+                <dd className="max-w-[770px]">
+                  <p className="text-[17px] leading-[1.7] text-graphite">{zh ? component.note.zh : component.note.en}</p>
+                  <p className="mt-1 text-[16px] leading-[1.7] text-ink">{names.join(zh ? "、" : ", ")}</p>
                 </dd>
               </div>
             ))}
@@ -230,12 +230,12 @@ export default async function EcosystemPage({ params }: { params: Promise<{ loca
       {sections.map(({ kind, entries }) => (
         <section key={kind} className="mb-12">
           <Reveal>
-            <div className="text-[13px] text-stone mb-1">
+            <div className="text-[15px] text-stone mb-1">
               {kindLabel(kind, locale)} ({entries.length})
             </div>
           </Reveal>
           <Reveal delay={0.05}>
-            <p className="text-sm text-stone mb-5 max-w-[680px]">
+            <p className="text-sm text-stone mb-5 max-w-[820px]">
               {kindDescription(kind, locale)}
             </p>
           </Reveal>
@@ -277,7 +277,7 @@ export default async function EcosystemPage({ params }: { params: Promise<{ loca
                       </h2>
                       <StatusBadge kind={adoptionKind(a)} zh={zh} />
                     </div>
-                    <p className="text-[13px] leading-[1.7] text-stone mb-3">
+                    <p className="text-[15px] leading-[1.7] text-stone mb-3">
                       {a.org}
                       {a.since && (
                         <>
@@ -321,11 +321,11 @@ export default async function EcosystemPage({ params }: { params: Promise<{ loca
                         </>
                       )}
                     </p>
-                    <p className="text-[15px] text-graphite leading-[1.7] mb-4">
+                    <p className="text-[17px] text-graphite leading-[1.7] mb-4">
                       {adopterIntegrationText(a, locale)}
                     </p>
                     {a.categories && a.categories.length > 0 && (
-                      <p className="font-data text-[12px] text-stone mb-2">
+                      <p className="font-data text-[13px] text-stone mb-2">
                         {zh ? "類別：" : "Categories:"}{" "}
                         {a.categories.map((c) => (
                           <span key={c} className="text-ink mr-2">
@@ -354,12 +354,12 @@ export default async function EcosystemPage({ params }: { params: Promise<{ loca
       {commercial.length > 0 && (
         <section className="border-t border-fog pt-10 mt-4 mb-12">
           <Reveal>
-            <div className="text-[13px] text-stone mb-1">
+            <div className="text-[15px] text-stone mb-1">
               {kindLabel("commercial", locale)} ({commercial.length})
             </div>
           </Reveal>
           <Reveal delay={0.05}>
-            <p className="text-sm text-stone mb-5 max-w-[680px]">
+            <p className="text-sm text-stone mb-5 max-w-[820px]">
               {kindDescription("commercial", locale)}
             </p>
           </Reveal>
@@ -384,7 +384,7 @@ export default async function EcosystemPage({ params }: { params: Promise<{ loca
                     </h2>
                     <StatusBadge kind={adoptionKind(a)} zh={zh} />
                   </div>
-                  <p className="text-[13px] leading-[1.7] text-stone mb-3">
+                  <p className="text-[15px] leading-[1.7] text-stone mb-3">
                     {a.org}
                   </p>
                   <p className="text-sm text-stone leading-relaxed mb-3">{adopterIntegrationText(a, locale)}</p>
@@ -406,8 +406,8 @@ export default async function EcosystemPage({ params }: { params: Promise<{ loca
       {/* How an engine declares conformance: the full procedure is on the conformance page. */}
       <Reveal>
         <div id="self-certify" className="mt-12 border-t border-ink pt-6 scroll-mt-28">
-          <h3 className="font-title text-[22px] text-ink">{zh ? "你的引擎要宣告符合規格" : "Declaring that your engine conforms"}</h3>
-          <p className="mt-3 text-[15px] leading-[1.75] text-graphite max-w-[640px]">
+          <h3 className="font-title text-[25px] text-ink">{zh ? "你的引擎要宣告符合規格" : "Declaring that your engine conforms"}</h3>
+          <p className="mt-3 text-[17px] leading-[1.75] text-graphite max-w-[770px]">
             {zh
               ? "先在自己的機器上跑完符規測試套件，再送 PR 到 ADOPTERS.md，寫上規格版本、整合日期、公開的證據連結和你宣告的等級。不用送審，也不收費。"
               : "Run the conformance suite on your own machine, then open a pull request against ADOPTERS.md with the spec version, the integration date, a public evidence link and the level you declare. There is no review board and no fee."}{" "}
@@ -420,7 +420,7 @@ export default async function EcosystemPage({ params }: { params: Promise<{ loca
       <Reveal>
         <div className="mt-12 border border-fog px-6 py-6 grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <div className="text-[13px] text-stone mb-2">
+            <div className="text-[15px] text-stone mb-2">
               {zh ? "正在規劃整合" : "Planning an integration"}
             </div>
             <h3 className="font-display text-base font-semibold text-ink mb-2">
@@ -441,7 +441,7 @@ export default async function EcosystemPage({ params }: { params: Promise<{ loca
             </a>
           </div>
           <div>
-            <div className="text-[13px] text-stone mb-2">
+            <div className="text-[15px] text-stone mb-2">
               {zh ? "已經公開" : "Already public"}
             </div>
             <h3 className="font-display text-base font-semibold text-ink mb-2">
@@ -467,10 +467,10 @@ export default async function EcosystemPage({ params }: { params: Promise<{ loca
       {/* Badge */}
       <Reveal>
         <div className="mt-10 mb-3">
-          <div className="text-[13px] text-stone mb-2">
+          <div className="text-[15px] text-stone mb-2">
             {zh ? "徽章" : "Badge"}
           </div>
-          <p className="text-sm text-stone mb-3 max-w-[480px]">
+          <p className="text-sm text-stone mb-3 max-w-[580px]">
             {zh
               ? "你的專案已經內建 ATR 了嗎？把這個徽章放進 README，用你專案的人就知道，你的偵測跟的是一套有版本、誰都能審的公開標準。"
               : "Does your project ship ATR? Add this badge to your README. It tells downstream users that your detections track a versioned standard that peers can review."}
@@ -509,8 +509,8 @@ function BreakableName({ name }: { name: string }) {
 }
 
 function StatusBadge({ kind, zh }: { kind: AdoptionKind; zh: boolean }) {
-  const LIVE = "font-data text-[12px] text-green bg-green/10 px-2 py-0.5 mt-1 shrink-0 whitespace-nowrap";
-  const PENDING = "font-data text-[12px] text-stone bg-fog/40 px-2 py-0.5 mt-1 shrink-0 whitespace-nowrap";
+  const LIVE = "font-data text-[13px] text-green bg-green/10 px-2 py-0.5 mt-1 shrink-0 whitespace-nowrap";
+  const PENDING = "font-data text-[13px] text-stone bg-fog/40 px-2 py-0.5 mt-1 shrink-0 whitespace-nowrap";
   const badges: Record<AdoptionKind, { en: string; zh: string; className: string }> = {
     merged: { en: "merged", zh: "已合併", className: LIVE },
     independent: { en: "published", zh: "已發布", className: LIVE },

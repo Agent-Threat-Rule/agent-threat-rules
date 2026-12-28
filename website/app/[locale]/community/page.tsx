@@ -111,28 +111,28 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       <SheetRow grid>
       <section className="grid lg:grid-cols-[1.3fr_1fr] gap-12 px-6 md:px-14 pt-24 pb-20">
         <div>
-          <div className="font-data text-[12px] uppercase tracking-[0.1em] text-stone mb-6">{pick(CONTEXT.kicker)}</div>
-          <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink max-w-[620px] text-balance">
+          <div className="font-data text-[13px] uppercase tracking-[0.1em] text-stone mb-6">{pick(CONTEXT.kicker)}</div>
+          <h1 className="text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] text-ink max-w-[880px] text-balance">
             {pick(CONTEXT.title)}
           </h1>
-          <p className="mt-6 text-[17px] leading-[1.6] text-graphite max-w-[560px] text-pretty">
+          <p className="mt-6 text-[19px] leading-[1.6] text-graphite max-w-[670px] text-pretty">
             {pick(CONTEXT.premise)}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <a href={SLACK_INTAKE_FORM} target="_blank" rel="noopener noreferrer" className="bg-ink text-paper px-5 py-2.5 text-[14px] hover:opacity-90 transition-opacity">
+            <a href={SLACK_INTAKE_FORM} target="_blank" rel="noopener noreferrer" className="bg-ink text-paper px-5 py-2.5 text-[16px] hover:opacity-90 transition-opacity">
               {zh ? "加入 Slack" : "Join the Slack"}
             </a>
-            <a href={`/${locale}/community/join`} className="border border-ink text-ink px-5 py-2.5 text-[14px] hover:bg-ash transition-colors">
+            <a href={`/${locale}/community/join`} className="border border-ink text-ink px-5 py-2.5 text-[16px] hover:bg-ash transition-colors">
               {zh ? "申請加入" : "Apply to join"}
             </a>
-            <a href="#invitation" className="text-[14px] text-blue hover:underline underline-offset-4">
+            <a href="#invitation" className="text-[16px] text-blue hover:underline underline-offset-4">
               {pick(INVITATION.label)}
               <Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
             </a>
           </div>
-          <p className="mt-4 text-[13px] text-stone">{pick(SLACK_HINT)}</p>
+          <p className="mt-4 text-[15px] text-stone">{pick(SLACK_HINT)}</p>
         </div>
-        <div className="self-end border-t border-fog pt-4 font-data text-[12px] leading-[1.7] text-stone">
+        <div className="self-end border-t border-fog pt-4 font-data text-[13px] leading-[1.7] text-stone">
           <div className="text-ink mb-2">{zh ? "名錄 · 2026 年 11 月開放" : "Directory · opened November 2026"}</div>
           {zh
             ? "名錄只列本人同意公開的人，文字也經過本人確認。列出所屬單位，不代表該單位背書。要求移除，不問理由。"
@@ -145,8 +145,8 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
       <section className="px-6 md:px-14 py-16 md:py-20">
         <PrecedentTimeline locale={locale} thisYear={new Date().getUTCFullYear()} />
         <div className="mt-12 grid lg:grid-cols-[1.3fr_1fr] gap-8 lg:gap-12">
-          <p className="font-title text-[20px] md:text-[24px] leading-[1.6] text-ink max-w-[680px]">{pick(CONTEXT.seed)}</p>
-          <div className="self-end text-[14px] leading-[1.7] text-stone">
+          <p className="font-title text-[23px] md:text-[28px] leading-[1.6] text-ink max-w-[820px]">{pick(CONTEXT.seed)}</p>
+          <div className="self-end text-[16px] leading-[1.7] text-stone">
             <p>
               {pick(CONTEXT.status)}{" "}
               <a href={`/${locale}/governance`} className="text-blue hover:underline underline-offset-4">{zh ? "治理頁" : "Governance"}</a>
@@ -169,15 +169,15 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
           <dl className="border-t border-ink">
             {INVITATION.to.map((row) => (
               <div key={row.who.en} className="border-b border-fog py-5">
-                <dt className="text-[13px] text-stone">{pick(row.who)}</dt>
-                <dd className="mt-1.5 font-title text-[20px] md:text-[22px] leading-[1.5] text-ink">{pick(row.ask)}</dd>
+                <dt className="text-[15px] text-stone">{pick(row.who)}</dt>
+                <dd className="mt-1.5 font-title text-[23px] md:text-[25px] leading-[1.5] text-ink">{pick(row.ask)}</dd>
               </div>
             ))}
           </dl>
           <ul className="self-start border-t border-ink">
             {INVITATION.ways.map((way) => (
               <li key={way.path} className="border-b border-fog py-4">
-                <a href={`/${locale}${way.path}`} className="text-[16px] text-ink hover:underline underline-offset-4">
+                <a href={`/${locale}${way.path}`} className="text-[18px] text-ink hover:underline underline-offset-4">
                   {pick(way.what)}
                   <Sign name="diple" size={10} className="ml-1.5 align-[-1px] text-blue" />
                 </a>
@@ -204,30 +204,30 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
         <dl className="border-t border-fog">
           {FIRST_STEPS.map((step) => (
             <div key={step.time.en} className="border-b border-fog py-4 grid grid-cols-[72px_minmax(0,1fr)] md:grid-cols-[96px_minmax(0,1fr)] gap-4">
-              <dt className="font-data text-[12px] uppercase tracking-[0.08em] text-stone pt-0.5">{pick(step.time)}</dt>
-              <dd className="text-[14px] leading-[1.6] text-graphite">
+              <dt className="font-data text-[13px] uppercase tracking-[0.08em] text-stone pt-0.5">{pick(step.time)}</dt>
+              <dd className="text-[16px] leading-[1.6] text-graphite">
                 <a href={step.href} target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-4">
                   {pick(step.what)}
                   <Sign name="diple" size={10} className="ml-1.5 align-[-1px] text-blue" />
                 </a>
                 {step.command && (
-                  <code className="mt-2 block w-fit max-w-full border border-fog bg-white px-2.5 py-1.5 font-data text-[12px] text-ink [overflow-wrap:anywhere]" data-nophrase="">{step.command}</code>
+                  <code className="mt-2 block w-fit max-w-full border border-fog bg-white px-2.5 py-1.5 font-data text-[13px] text-ink [overflow-wrap:anywhere]" data-nophrase="">{step.command}</code>
                 )}
               </dd>
             </div>
           ))}
         </dl>
         <div id="slack" className="scroll-mt-28">
-          <h3 className="text-[17px] text-ink">{zh ? "Slack 裡有什麼" : "What is in the Slack"}</h3>
+          <h3 className="text-[19px] text-ink">{zh ? "Slack 裡有什麼" : "What is in the Slack"}</h3>
           <dl className="mt-4 border-t border-fog">
             {SLACK_ROOMS.map((room) => (
               <div key={room.channel} className="border-b border-fog py-3 grid sm:grid-cols-[150px_minmax(0,1fr)] gap-x-4 gap-y-1">
-                <dt className="font-data text-[13px] text-ink">#{room.channel}</dt>
-                <dd className="text-[14px] leading-[1.6] text-graphite">{pick(room.what)}</dd>
+                <dt className="font-data text-[14px] text-ink">#{room.channel}</dt>
+                <dd className="text-[16px] leading-[1.6] text-graphite">{pick(room.what)}</dd>
               </div>
             ))}
           </dl>
-          <a href={SLACK_INTAKE_FORM} target="_blank" rel="noopener noreferrer" className="mt-5 inline-block border border-ink text-ink px-5 py-2.5 text-[14px] hover:bg-ash transition-colors">
+          <a href={SLACK_INTAKE_FORM} target="_blank" rel="noopener noreferrer" className="mt-5 inline-block border border-ink text-ink px-5 py-2.5 text-[16px] hover:bg-ash transition-colors">
             {zh ? "加入 Slack" : "Join the Slack"}
           </a>
         </div>
@@ -244,7 +244,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
           body={zh ? "每一階寫了怎麼進來、做什麼、誰決定。不必照順序走完，停在哪一階都可以。來審查方法或談合作的專家不用照這張表走，直接看上面的邀請。" : "Each stage says how you get in, what you do there and who decides. You do not have to go through all of them; stopping at any stage is fine. Experts who come to review the methods or to discuss working together need not follow this table: see the invitation above."}
         />
         <div className="border-t border-ink">
-          <div className="hidden md:grid grid-cols-[40px_190px_1fr_1fr_1fr] gap-x-6 py-2.5 border-b border-fog text-[13px] text-stone">
+          <div className="hidden md:grid grid-cols-[40px_190px_1fr_1fr_1fr] gap-x-6 py-2.5 border-b border-fog text-[15px] text-stone">
             <span />
             <span>{zh ? "階段" : "Stage"}</span>
             <span>{zh ? "怎麼進來" : "How you get in"}</span>
@@ -252,9 +252,9 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
             <span>{zh ? "誰決定" : "Who decides"}</span>
           </div>
           {STAGES.map((stage, i) => (
-            <div key={stage.key} className="grid md:grid-cols-[40px_190px_1fr_1fr_1fr] gap-x-6 gap-y-1 py-4 border-b border-fog text-[14px] leading-[1.6]">
-              <span className="font-data text-[12px] text-mist pt-0.5">{i + 1}</span>
-              <a href={stage.href.startsWith("#") ? stage.href : `/${locale}${stage.href}`} className="text-[15px] text-ink hover:underline underline-offset-4">{pick(stage.name)}</a>
+            <div key={stage.key} className="grid md:grid-cols-[40px_190px_1fr_1fr_1fr] gap-x-6 gap-y-1 py-4 border-b border-fog text-[16px] leading-[1.6]">
+              <span className="font-data text-[13px] text-mist pt-0.5">{i + 1}</span>
+              <a href={stage.href.startsWith("#") ? stage.href : `/${locale}${stage.href}`} className="text-[17px] text-ink hover:underline underline-offset-4">{pick(stage.name)}</a>
               <span className="text-graphite">{pick(stage.entry)}</span>
               <span className="text-graphite">{pick(stage.work)}</span>
               <span className="text-stone">{pick(stage.decides)}</span>
@@ -283,12 +283,12 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
             return (
               <div key={area.id} className="border-b border-fog py-6 md:pr-10">
                 <div className="flex items-baseline justify-between gap-4">
-                  <div className="text-[15px] text-ink">{pick(area.name)}</div>
-                  <div className="font-data text-[12px] text-stone">
+                  <div className="text-[17px] text-ink">{pick(area.name)}</div>
+                  <div className="font-data text-[13px] text-stone">
                     {area.channel ? `#${area.channel}` : ""}
                   </div>
                 </div>
-                <p className="mt-1 text-[13px] leading-[1.6] text-stone">
+                <p className="mt-1 text-[15px] leading-[1.6] text-stone">
                   {pick(area.covers)}
                   {area.repo === "atr-eval" && (
                     <>
@@ -301,15 +301,15 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
                 </p>
                 <ul className="mt-4 flex flex-col gap-1.5">
                   {area.now.map((item) => (
-                    <li key={item.en} className="grid grid-cols-[96px_1fr] gap-3 text-[13px] leading-[1.6]">
-                      <span className={`font-data text-[12px] pt-0.5 ${item.state === "needs-help" ? "text-blue" : "text-stone"}`}>
+                    <li key={item.en} className="grid grid-cols-[96px_1fr] gap-3 text-[15px] leading-[1.6]">
+                      <span className={`font-data text-[13px] pt-0.5 ${item.state === "needs-help" ? "text-blue" : "text-stone"}`}>
                         {pick(states[item.state])}
                       </span>
                       <span className="text-graphite">{pick(item)}</span>
                     </li>
                   ))}
                 </ul>
-                <div className="mt-4 text-[13px]">
+                <div className="mt-4 text-[15px]">
                   {issues ? (
                     <a href={issues} target="_blank" rel="noopener noreferrer" className="text-blue hover:underline underline-offset-4">
                       {zh ? "這一區開著的題目" : "Open issues in this area"}
@@ -359,8 +359,8 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
                 <a href={c.profile} className="flex items-center gap-3 group" target="_blank" rel="noopener noreferrer">
                   {c.avatar && <img src={`${c.avatar}&s=80`} alt="" className="w-9 h-9 rounded-full grayscale" loading="lazy" />}
                   <span>
-                    <span className="block text-[13px] text-ink group-hover:underline underline-offset-4">{c.login}</span>
-                    <span className="block font-data text-[12px] text-stone">{c.contributions} {zh ? "次提交" : c.contributions === 1 ? "commit" : "commits"}</span>
+                    <span className="block text-[15px] text-ink group-hover:underline underline-offset-4">{c.login}</span>
+                    <span className="block font-data text-[13px] text-stone">{c.contributions} {zh ? "次提交" : c.contributions === 1 ? "commit" : "commits"}</span>
                   </span>
                 </a>
               </li>
@@ -383,10 +383,10 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
           {WORKING_GROUPS.map((wg) => (
             <li key={wg.name.en} className="border-b border-fog py-5 grid sm:grid-cols-[1fr_auto] gap-2">
               <div>
-                <div className="text-[15px] text-ink">{pick(wg.name)}</div>
-                <p className="mt-1 text-[13px] leading-[1.6] text-stone">{pick(wg.scope)}</p>
+                <div className="text-[17px] text-ink">{pick(wg.name)}</div>
+                <p className="mt-1 text-[15px] leading-[1.6] text-stone">{pick(wg.scope)}</p>
               </div>
-              <div className="font-data text-[12px] text-high sm:text-right">{zh ? "規劃中" : "Planned"}</div>
+              <div className="font-data text-[13px] text-high sm:text-right">{zh ? "規劃中" : "Planned"}</div>
             </li>
           ))}
         </ul>
@@ -404,12 +404,12 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
         <dl className="border-t border-fog">
           {CADENCE.map((c) => (
             <div key={c.when.en} className="border-b border-fog py-4 grid grid-cols-[120px_1fr] gap-4">
-              <dt className="font-data text-[12px] uppercase tracking-[0.08em] text-stone pt-0.5">{pick(c.when)}</dt>
-              <dd className="text-[14px] leading-[1.6] text-graphite">{pick(c.what)}</dd>
+              <dt className="font-data text-[13px] uppercase tracking-[0.08em] text-stone pt-0.5">{pick(c.when)}</dt>
+              <dd className="text-[16px] leading-[1.6] text-graphite">{pick(c.what)}</dd>
             </div>
           ))}
           <div className="py-4">
-            <a href={DISCUSSIONS} className="text-[13px] text-blue hover:underline underline-offset-4">GitHub Discussions<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" /></a>
+            <a href={DISCUSSIONS} className="text-[15px] text-blue hover:underline underline-offset-4">GitHub Discussions<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" /></a>
           </div>
         </dl>
       </section>

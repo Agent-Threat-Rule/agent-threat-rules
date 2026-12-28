@@ -86,13 +86,13 @@ export default async function ConformancePage({
       {/* Header */}
       <header className="mb-8 md:mb-10 max-w-3xl">
         <p
-          className="text-[13px] text-stone mb-3"
+          className="lab-kicker"
           style={{ fontFamily: "var(--font-data)" }}
         >
           {zh ? "符規" : "Conformance"}
         </p>
         <h1
-          className="text-[32px] md:text-[48px] font-bold text-navy-ink mb-4 leading-[1.1]"
+          className="text-[40px] md:text-[60px] font-bold text-navy-ink mb-4 leading-[1.1]"
           style={{
             fontFamily: "var(--font-display)",
             letterSpacing: "-0.02em",
@@ -101,7 +101,7 @@ export default async function ConformancePage({
           {t(locale, "conformance.title")}
         </h1>
         <p
-          className="text-base md:text-[18px] text-graphite leading-[1.7] mb-6"
+          className="text-base md:text-[20px] text-graphite leading-[1.7] mb-6"
           style={{ fontFamily: "var(--font-body)", maxWidth: "42em" }}
         >
           {zh
@@ -117,7 +117,7 @@ export default async function ConformancePage({
         <aside aria-label="Table of contents" className="lg:order-first">
           <nav className="spec-toc" aria-label={t(locale, "spec.toc_aria")}>
             <p
-              className="text-[13px] text-stone mb-3"
+              className="lab-kicker"
               style={{ fontFamily: "var(--font-body)" }}
             >
               {t(locale, "spec.toc")}
@@ -156,7 +156,7 @@ export default async function ConformancePage({
             </ol>
             <hr className="my-5 border-fog" />
             <p
-              className="text-[13px] text-stone mb-2"
+              className="text-[15px] text-stone mb-2"
               style={{ fontFamily: "var(--font-body)" }}
             >
               {zh ? "完整規格" : "Full specification"}

@@ -63,10 +63,10 @@ export default async function SovereignAIDefensePage({
 
   return (
     <Phrased>
-    <div className="pt-20 pb-20 px-6 md:px-14 max-w-[992px]">
+    <div className="pt-20 pb-20 px-6 md:px-14 max-w-[1190px]">
       {/* Header eyebrow */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-5">
+        <div className="text-[15px] text-stone mb-5">
 {zh ? "主權 AI · 中立標準" : "Sovereign AI · A Neutral Standard"}
         </div>
       </Reveal>
@@ -74,7 +74,7 @@ export default async function SovereignAIDefensePage({
       {/* Slogan callout */}
       <Reveal delay={0.03}>
         <div className="mb-8">
-          <p className="font-display font-title text-[18px] md:text-[20px] italic leading-[1.4] text-stone">
+          <p className="font-display font-title text-[20px] md:text-[23px] italic leading-[1.4] text-stone">
             &ldquo;Sovereign AI without Sovereign Defense is just Sovereign Risk.&rdquo;
           </p>
         </div>
@@ -82,7 +82,7 @@ export default async function SovereignAIDefensePage({
 
       {/* H1 */}
       <Reveal delay={0.08}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink">
+        <h1 className="text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] text-ink">
           {zh ? "每個國家都在做自己的主權 AI。" : "Every country is building sovereign AI."}
           <br />
           {zh ? "保護它的偵測規則，不該握在哪一家廠商手上。" : "The detection rules that defend it should belong to no single vendor."}
@@ -98,7 +98,7 @@ export default async function SovereignAIDefensePage({
 
       {/* Declarative opening */}
       <Reveal delay={0.15}>
-        <p className="text-[18px] md:text-[22px] font-medium text-ink leading-[1.5] max-w-[720px]">
+        <p className="text-[20px] md:text-[25px] font-medium text-ink leading-[1.5] max-w-[860px]">
           {zh ? (
             <>
               各國都在砸大錢，做自己管得住的主權 AI。可是保護這些 agent 的偵測規則，
@@ -112,7 +112,7 @@ export default async function SovereignAIDefensePage({
             </>
           )}
         </p>
-        <p className="text-sm md:text-base text-graphite leading-[1.55] max-w-[720px] mt-3">
+        <p className="text-sm md:text-base text-graphite leading-[1.55] max-w-[860px] mt-3">
           {zh ? (
             <>
               ATR 要做的是這一層的<strong className="text-ink">中立基礎建設</strong>。它是 MIT 授權，有 {ruleCount} 條機器讀得懂的偵測規則，
@@ -132,7 +132,7 @@ export default async function SovereignAIDefensePage({
 
       {/* Stats bar */}
       <Reveal delay={0.2}>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-[2px] bg-fog border border-fog mt-9">
+        <div className={`grid grid-cols-1 ${garak ? "md:grid-cols-2" : ""} gap-[2px] bg-fog border border-fog mt-9 max-w-[860px]`}>
           <StatCell
             label="RULES"
             value={String(ruleCount)}
@@ -160,7 +160,7 @@ export default async function SovereignAIDefensePage({
 
       {/* 01 · The moment */}
       <Section label={zh ? "01 · 時機" : "01 · THE MOMENT"} delay={0.05}>
-        <h2 className="font-display text-2xl md:text-[28px] font-bold tracking-[-0.01em] text-ink mb-5">
+        <h2 className="font-display text-[30px] md:text-[42px] font-bold tracking-[-0.01em] text-ink mb-5">
           {zh
             ? "為什麼各國都把主權 AI 當成國家大事"
             : "Why Sovereign AI became a national imperative"}
@@ -196,7 +196,7 @@ export default async function SovereignAIDefensePage({
               codify the language, the data of your culture into your own large language model.&rdquo;
             </>
           )}
-          <span className="text-[13px] text-stone block mt-3">
+          <span className="text-[15px] text-stone block mt-3">
             Jensen Huang · World Governments Summit · {zh ? "杜拜 2024" : "Dubai 2024"}
           </span>
         </Callout>
@@ -204,7 +204,7 @@ export default async function SovereignAIDefensePage({
 
       {/* 02 · The gap */}
       <Section label={zh ? "02 · 中立性的難題" : "02 · THE NEUTRALITY PROBLEM"} delay={0.05}>
-        <h2 className="font-display text-2xl md:text-[28px] font-bold tracking-[-0.01em] text-ink mb-5">
+        <h2 className="font-display text-[30px] md:text-[42px] font-bold tracking-[-0.01em] text-ink mb-5">
           {zh
             ? "模型握在自己手上不難，難的是保護它的那套偵測規則"
             : "A country can own its model and still not own the detection rules that defend it."}
@@ -259,7 +259,7 @@ export default async function SovereignAIDefensePage({
             href="https://www.nist.gov/news-events/news/2026/01/caisi-issues-request-information-about-securing-ai-agent-systems"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[13px] text-stone block mt-3 hover:underline"
+            className="text-[15px] text-stone block mt-3 hover:underline"
           >
             NIST · {zh ? "2026-01-12 新聞稿：CAISI 發布 AI agent 系統安全 RFI" : "News release, 2026-01-12: CAISI's RFI on securing AI agent systems"}
           </a>
@@ -268,7 +268,7 @@ export default async function SovereignAIDefensePage({
 
       {/* 03 · Why a neutral standard fits */}
       <Section label={zh ? "03 · 為什麼需要中立標準" : "03 · WHY A NEUTRAL STANDARD"} delay={0.05}>
-        <h2 className="font-display text-2xl md:text-[28px] font-bold tracking-[-0.01em] text-ink mb-5">
+        <h2 className="font-display text-[30px] md:text-[42px] font-bold tracking-[-0.01em] text-ink mb-5">
           {zh
             ? "這件事要靠開放標準，多一個產品解決不了"
             : "Why this calls for an open standard"}
@@ -302,7 +302,7 @@ export default async function SovereignAIDefensePage({
 
       {/* 03b · Interoperable with existing SOC tooling */}
       <Section label={zh ? "03B · 與既有工具互通" : "03B · INTEROPERABLE WITH EXISTING TOOLING"} delay={0.05}>
-        <h2 className="font-display text-2xl md:text-[28px] font-bold tracking-[-0.01em] text-ink mb-5">
+        <h2 className="font-display text-[30px] md:text-[42px] font-bold tracking-[-0.01em] text-ink mb-5">
           {zh ? "不必丟掉現有的 SOC 工具鏈" : "No need to replace your existing SOC tooling"}
         </h2>
         <p className="text-sm md:text-base text-graphite leading-[1.8]">
@@ -345,7 +345,7 @@ export default async function SovereignAIDefensePage({
             </>
           )}
         </p>
-        <pre className="mt-7 bg-ink text-paper  p-5 text-[13px] md:text-[13px] leading-[1.7] overflow-x-auto font-data whitespace-pre">
+        <pre className="mt-7 bg-ink text-paper  p-5 text-[14px] md:text-[14px] leading-[1.7] overflow-x-auto font-data whitespace-pre">
           <code>{`# Open reference CLI (MIT) — export ATR rules into existing tooling
 atr convert splunk --output ./atr-rules.spl`}</code>
         </pre>
@@ -353,7 +353,7 @@ atr convert splunk --output ./atr-rules.spl`}</code>
 
       {/* 04 · Ecosystem */}
       <Section label={zh ? "04 · 生態系" : "04 · ECOSYSTEM"} delay={0.05}>
-        <h2 className="font-display text-2xl md:text-[28px] font-bold tracking-[-0.01em] text-ink mb-5">
+        <h2 className="font-display text-[30px] md:text-[42px] font-bold tracking-[-0.01em] text-ink mb-5">
           {zh ? "已合併進公開 repo 的整合" : "Integrations merged into public repositories"}
         </h2>
         <div className="border-t border-fog">
@@ -392,7 +392,7 @@ atr convert splunk --output ./atr-rules.spl`}</code>
 
       {/* 05 · Public process */}
       <Section label={zh ? "05 · 公開流程" : "05 · PUBLIC PROCESS"} delay={0.05}>
-        <h2 className="font-display text-2xl md:text-[28px] font-bold tracking-[-0.01em] text-ink mb-5">
+        <h2 className="font-display text-[30px] md:text-[42px] font-bold tracking-[-0.01em] text-ink mb-5">
           {zh ? "規則怎麼進來，全程公開" : "An open standard with a public process"}
         </h2>
         <p className="text-sm md:text-base text-graphite leading-[1.8]">
@@ -449,10 +449,10 @@ atr convert splunk --output ./atr-rules.spl`}</code>
 
       {/* 06 · How any country adopts it */}
       <Section label={zh ? "06 · 各國如何採用" : "06 · HOW ANY COUNTRY ADOPTS IT"} delay={0.05}>
-        <h2 className="font-display text-2xl md:text-[28px] font-bold tracking-[-0.01em] text-ink mb-5">
+        <h2 className="font-display text-[30px] md:text-[42px] font-bold tracking-[-0.01em] text-ink mb-5">
           {zh ? "一個國家要怎麼用這套標準" : "How any country adopts a public-good standard"}
         </h2>
-        <p className="text-[17px] md:text-lg text-graphite leading-[1.55] mb-7">
+        <p className="text-[19px] md:text-lg text-graphite leading-[1.55] mb-7">
           {zh ? (
             <>
               <strong className="text-ink">這個標準不歸哪個國家所有，哪個國家都能用</strong>。
@@ -521,7 +521,7 @@ atr convert splunk --output ./atr-rules.spl`}</code>
             ? "要採用，打三行指令就好。不用找誰授權，不用跑採購，也不用等誰點頭："
             : "Adopting it takes three commands. There is no license to request, no procurement and no one to ask:"}
         </p>
-        <pre className="mt-4 bg-ink text-paper  p-5 text-[13px] md:text-[13px] leading-[1.7] overflow-x-auto font-data whitespace-pre">
+        <pre className="mt-4 bg-ink text-paper  p-5 text-[14px] md:text-[14px] leading-[1.7] overflow-x-auto font-data whitespace-pre">
           <code>{`# Adopt the open standard — MIT, no fee, no geopolitical strings
 npm install -g agent-threat-rules
 atr scan ./agent-config.json     # audit your own agents against ${ruleCount} rules
@@ -533,10 +533,10 @@ atr convert splunk               # or export into the SOC you already run`}</cod
       <Reveal delay={0.05}>
         <section className="mt-12 md:mt-16">
           <div className="bg-ink text-paper  p-10 md:p-12">
-            <div className="text-[13px] text-stone mb-3">
+            <div className="lab-kicker">
               07 · OPEN CALL
             </div>
-            <h2 className="font-display text-2xl md:text-[28px] font-bold tracking-[-0.01em] text-paper mb-4">
+            <h2 className="font-display text-[30px] md:text-[42px] font-bold tracking-[-0.01em] text-paper mb-4">
               {zh ? "誰能參與這個標準" : "Who can take part"}
             </h2>
             <p className="text-sm md:text-base text-[#D8D8D3] leading-[1.6] mb-5">
@@ -588,7 +588,7 @@ atr convert splunk               # or export into the SOC you already run`}</cod
 
       {/* Share */}
       <Section label={zh ? "分享" : "SHARE"} delay={0.05}>
-        <h2 className="font-display text-xl md:text-2xl font-bold tracking-[-0.01em] text-ink mb-3">
+        <h2 className="font-display text-[26px] md:text-[34px] font-bold tracking-[-0.01em] text-ink mb-3">
           {zh ? "轉給同行" : "Pass this on"}
         </h2>
         <p className="text-sm text-stone mb-5">
@@ -633,10 +633,10 @@ atr convert splunk               # or export into the SOC you already run`}</cod
                 adam@agentthreatrule.org
               </a>
             </div>
-            <div className="text-[13px] text-stone mt-3">
+            <div className="text-[15px] text-stone mt-3">
               MIT License · Open Standard
             </div>
-            <p className="mt-3 max-w-[420px]">
+            <p className="mt-3 max-w-[500px]">
               {zh
                 ? "利益揭露：維護者創辦並控制 PANGUARD AI, INC.，這家公司販售以 ATR 為基礎的 agent 資安產品。"
                 : "Interests: the maintainer founded and controls PANGUARD AI, INC., which sells AI agent security products built on ATR."}
@@ -646,7 +646,7 @@ atr convert splunk               # or export into the SOC you already run`}</cod
             <a href="https://agentthreatrule.org" className="font-display font-semibold text-sm text-blue hover:underline">
               agentthreatrule.org
             </a>
-            <div className="text-[13px] text-stone mt-3">
+            <div className="text-[15px] text-stone mt-3">
               {zh
                 ? `${ruleCount} 條生效規則 · NIST AI RMF 對應 · Spec ${specVersion}（Working Draft）`
                 : `${ruleCount} Effective Rules · NIST AI RMF mappings · Spec ${specVersion} (Working Draft)`}
@@ -673,7 +673,7 @@ function Section({
   return (
     <Reveal delay={delay}>
       <section className="mt-12 md:mt-16">
-        <div className="text-[13px] text-stone mb-4 md:mb-5">
+        <div className="lab-kicker">
           {label}
         </div>
         {children}
@@ -702,14 +702,14 @@ function StatCell({
   };
   return (
     <div className="bg-paper p-5">
-      <div className="text-[13px] text-stone mb-2">
+      <div className="text-[15px] text-stone mb-2">
         {label}
       </div>
-      <div className={`font-display text-2xl md:text-[26px] font-bold leading-[1.1] tracking-[-0.02em] ${colorMap[valueColor]}`}>
+      <div className={`font-display text-2xl md:text-[31px] font-bold leading-[1.1] tracking-[-0.02em] ${colorMap[valueColor]}`}>
         {value}
-        <span className="text-[15px] md:text-lg">{unit}</span>
+        <span className="text-[17px] md:text-lg">{unit}</span>
       </div>
-      <div className="text-[12px] text-stone mt-1.5 leading-[1.4]">{note}</div>
+      <div className="text-[13.5px] text-stone mt-1.5 leading-[1.4]">{note}</div>
     </div>
   );
 }
@@ -746,7 +746,7 @@ function TractionRow({
   return (
     <div className="grid grid-cols-[160px_140px_1fr] gap-4 py-4 border-b border-fog items-center max-md:grid-cols-1 max-md:gap-1.5">
       <div className="font-display font-semibold text-ink">{org}</div>
-      <div className={`text-[13px] ${statusClass}`}>
+      <div className={`text-[15px] ${statusClass}`}>
         {status}
       </div>
       <div className="text-graphite text-sm leading-[1.5]">{desc}</div>
@@ -757,9 +757,9 @@ function TractionRow({
 function ConditionCard({ num, head, body }: { num: string; head: string; body: string }) {
   return (
     <div className="p-6 border border-fog  bg-paper">
-      <div className="font-data text-[12px] text-stone mb-2">{num}</div>
-      <div className="font-display text-[17px] font-bold text-ink mb-2">{head}</div>
-      <div className="text-[14px] text-graphite leading-[1.55]">{body}</div>
+      <div className="font-data text-[13px] text-stone mb-2">{num}</div>
+      <div className="font-display text-[19px] font-bold text-ink mb-2">{head}</div>
+      <div className="text-[16px] text-graphite leading-[1.55]">{body}</div>
     </div>
   );
 }

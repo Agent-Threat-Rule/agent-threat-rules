@@ -30,7 +30,7 @@ export async function generateMetadata({
 
 function Code({ children }: { children: React.ReactNode }) {
   return (
-    <code className="font-data text-[13px] bg-ash px-1.5 py-0.5">{children}</code>
+    <code className="font-data text-[14px] bg-ash px-1.5 py-0.5">{children}</code>
   );
 }
 
@@ -45,7 +45,7 @@ export default async function HadesPostPage({
 
   return (
     <Phrased>
-    <div className="pt-20 pb-20 px-6 md:px-14 max-w-[872px]">
+    <div className="pt-20 pb-20 px-6 md:px-14 max-w-[1050px]">
       <Reveal>
         <Link
           href={`/${locale}/blog`}
@@ -58,13 +58,13 @@ export default async function HadesPostPage({
         <div className="font-data text-xs text-mist mt-6 mb-3">{post.date}</div>
       </Reveal>
       <Reveal delay={0.1}>
-        <h1 className="text-[26px] md:text-[34px] leading-[1.18] tracking-[-0.01em] font-medium text-ink mb-10">
+        <h1 className="text-[31px] md:text-[46px] leading-[1.12] tracking-[-0.01em] text-ink mb-10">
           {zh ? post.title.zh : post.title.en}
         </h1>
       </Reveal>
 
       {zh ? (
-        <article className="text-[15px] text-graphite leading-[1.9] space-y-5">
+        <article className="text-[17px] text-graphite leading-[1.9] space-y-5">
           <p>
             2026 年 6 月 8 日，Socket 標記了 Shai-Hulud 蠕蟲的新一波攻擊——追蹤代號
             「Hades」/ Mini-Shai-Hulud / Miasma。6 月 9 日媒體跟進。新的部分，也是這裡要談的原因：
@@ -84,7 +84,7 @@ export default async function HadesPostPage({
             AI agent 開發者隨手放著的那些檔案，現在就是獎品。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">ATR 偵測什麼</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">ATR 偵測什麼</h2>
           <p>
             ATR 是 AI agent 威脅的開放、廠商中立偵測規則——652 條機器可讀規則，MIT 授權，
             一經發布 ID 永不更動，任何符合規範的引擎都能評估。當一個攻擊活動每隔幾天就換套件名，
@@ -111,8 +111,8 @@ export default async function HadesPostPage({
             字面 token 根本不出現。Pattern 偵測抓的是已知形狀。把它當其中一層，不是唯一一層。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">跑起來</h2>
-          <pre className="bg-ink text-paper font-data text-[13px] p-4 overflow-x-auto">
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">跑起來</h2>
+          <pre className="bg-ink text-paper font-data text-[14px] p-4 overflow-x-auto">
             <code>npm install -g agent-threat-rules{"\n"}npx agent-threat-rules scan .</code>
           </pre>
           <p>
@@ -122,14 +122,14 @@ export default async function HadesPostPage({
           </p>
           <p>規則是開放的。讀它、測它、把我們漏掉的變種寄給我們。</p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">來源</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">來源</h2>
           <ul className="space-y-2">
             <li>
               <a
                 href="https://socket.dev/blog/mini-shai-hulud-miasma-and-hades-worms-target-bioinformatics-and-mcp-developers-via-malicious"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 Socket: Mini-Shai-Hulud, Miasma and Hades worms target MCP developers
               </a>
@@ -139,7 +139,7 @@ export default async function HadesPostPage({
                 href="https://thehackernews.com/2026/06/hades-pypi-attack-19-packages-poisoned.html"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 The Hacker News: Hades PyPI attack — 19 packages poisoned
               </a>
@@ -147,7 +147,7 @@ export default async function HadesPostPage({
           </ul>
         </article>
       ) : (
-        <article className="text-[15px] text-graphite leading-[1.9] space-y-5">
+        <article className="text-[17px] text-graphite leading-[1.9] space-y-5">
           <p>
             On June 8, 2026, Socket flagged a new wave of the Shai-Hulud worm — tracked as
             &ldquo;Hades&rdquo; / Mini-Shai-Hulud / Miasma. By June 9 the press had it. The novel
@@ -168,7 +168,7 @@ export default async function HadesPostPage({
             AI-agent developer has lying around are now the prize.
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">What ATR detects</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">What ATR detects</h2>
           <p>
             ATR is an open, vendor-neutral set of detection rules for AI agent threats — 652
             machine-readable rules, MIT licensed, with IDs that never change once published and
@@ -200,8 +200,8 @@ export default async function HadesPostPage({
             only one.
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">Run it</h2>
-          <pre className="bg-ink text-paper font-data text-[13px] p-4 overflow-x-auto">
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">Run it</h2>
+          <pre className="bg-ink text-paper font-data text-[14px] p-4 overflow-x-auto">
             <code>npm install -g agent-threat-rules{"\n"}npx agent-threat-rules scan .</code>
           </pre>
           <p>
@@ -212,14 +212,14 @@ export default async function HadesPostPage({
           </p>
           <p>The rules are open. Read them, test them, send us a variant we miss.</p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">Sources</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">Sources</h2>
           <ul className="space-y-2">
             <li>
               <a
                 href="https://socket.dev/blog/mini-shai-hulud-miasma-and-hades-worms-target-bioinformatics-and-mcp-developers-via-malicious"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 Socket: Mini-Shai-Hulud, Miasma and Hades worms target MCP developers
               </a>
@@ -229,7 +229,7 @@ export default async function HadesPostPage({
                 href="https://thehackernews.com/2026/06/hades-pypi-attack-19-packages-poisoned.html"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 The Hacker News: Hades PyPI attack — 19 packages poisoned
               </a>

@@ -30,7 +30,7 @@ export async function generateMetadata({
 
 function Code({ children }: { children: React.ReactNode }) {
   return (
-    <code className="font-data text-[13px] bg-ash px-1.5 py-0.5">{children}</code>
+    <code className="font-data text-[14px] bg-ash px-1.5 py-0.5">{children}</code>
   );
 }
 
@@ -45,7 +45,7 @@ export default async function ThisWeeksMcpCvesPostPage({
 
   return (
     <Phrased>
-    <div className="pt-20 pb-20 px-6 md:px-14 max-w-[872px]">
+    <div className="pt-20 pb-20 px-6 md:px-14 max-w-[1050px]">
       <Reveal>
         <Link
           href={`/${locale}/blog`}
@@ -58,13 +58,13 @@ export default async function ThisWeeksMcpCvesPostPage({
         <div className="font-data text-xs text-mist mt-6 mb-3">{post.date}</div>
       </Reveal>
       <Reveal delay={0.1}>
-        <h1 className="text-[26px] md:text-[34px] leading-[1.18] tracking-[-0.01em] font-medium text-ink mb-10">
+        <h1 className="text-[31px] md:text-[46px] leading-[1.12] tracking-[-0.01em] text-ink mb-10">
           {zh ? post.title.zh : post.title.en}
         </h1>
       </Reveal>
 
       {zh ? (
-        <article className="text-[15px] text-graphite leading-[1.9] space-y-5">
+        <article className="text-[17px] text-graphite leading-[1.9] space-y-5">
           <p>
             說自己「持續更新」很容易，要驗也不難，看這個規則庫抓不抓得到
             <strong className="text-ink">這禮拜</strong>的攻擊就知道。所以我們拿 ATR 跑了一次。
@@ -90,7 +90,7 @@ export default async function ThisWeeksMcpCvesPostPage({
             <strong className="text-ink">只要你的規則夠新</strong>。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">
             現在每一個都有規則，各是哪一天加的
           </h2>
           <ul className="space-y-2 list-disc pl-5">
@@ -115,7 +115,7 @@ export default async function ThisWeeksMcpCvesPostPage({
             另外三條在 2026-07-05 加入。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">該看的數字是隔了幾天</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">該看的數字是隔了幾天</h2>
           <p>
             CVE 揭露之後多久有專屬規則，是 agent 安全該看的指標，因為同一種攻擊模式會在不同工具上
             一再出現。這一批裡 CVE-2026-44338 隔了 6 天，agentic-flow、network-ai、dbt-mcp 三條在
@@ -127,14 +127,14 @@ export default async function ThisWeeksMcpCvesPostPage({
             規則是公開的，MIT 授權，免費。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">來源</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">來源</h2>
           <ul className="space-y-2">
             <li>
               <a
                 href="https://github.com/advisories/GHSA-4h5r-5jm8-jxjm"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 gemini-mcp-tool — CVE-2026-0755 (GitHub Advisory)
               </a>
@@ -144,7 +144,7 @@ export default async function ThisWeeksMcpCvesPostPage({
                 href="https://github.com/advisories/GHSA-vcv2-r9jh-99m5"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 agentic-flow — GHSA-vcv2-r9jh-99m5 (GitHub Advisory)
               </a>
@@ -152,7 +152,7 @@ export default async function ThisWeeksMcpCvesPostPage({
             <li>
               <Link
                 href={`/${locale}/blog/static-guardrails-lose`}
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 Part 1: The math says static guardrails lose
               </Link>
@@ -160,7 +160,7 @@ export default async function ThisWeeksMcpCvesPostPage({
           </ul>
         </article>
       ) : (
-        <article className="text-[15px] text-graphite leading-[1.9] space-y-5">
+        <article className="text-[17px] text-graphite leading-[1.9] space-y-5">
           <p>
             Anyone can claim their rules are kept current. To check, ask whether the ruleset
             already sees <strong className="text-ink">this week&rsquo;s</strong>{" "}
@@ -192,7 +192,7 @@ export default async function ThisWeeksMcpCvesPostPage({
             <strong className="text-ink">if your rules are current</strong>.
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">
             Every one now has a rule, and when each was added
           </h2>
           <ul className="space-y-2 list-disc pl-5">
@@ -220,7 +220,7 @@ export default async function ThisWeeksMcpCvesPostPage({
             2026-07-05.
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">The number to watch is the gap in days</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">The number to watch is the gap in days</h2>
           <p>
             Watch the number of days between a CVE being disclosed and a dedicated rule shipping,
             because the same attack pattern repeats across tools. In this
@@ -234,14 +234,14 @@ export default async function ThisWeeksMcpCvesPostPage({
             each framework. The rules are public, MIT-licensed and free.
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">Sources</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">Sources</h2>
           <ul className="space-y-2">
             <li>
               <a
                 href="https://github.com/advisories/GHSA-4h5r-5jm8-jxjm"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 gemini-mcp-tool — CVE-2026-0755 (GitHub Advisory)
               </a>
@@ -251,7 +251,7 @@ export default async function ThisWeeksMcpCvesPostPage({
                 href="https://github.com/advisories/GHSA-vcv2-r9jh-99m5"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 agentic-flow — GHSA-vcv2-r9jh-99m5 (GitHub Advisory)
               </a>
@@ -259,7 +259,7 @@ export default async function ThisWeeksMcpCvesPostPage({
             <li>
               <Link
                 href={`/${locale}/blog/static-guardrails-lose`}
-                className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
+                className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]"
               >
                 Part 1: The math says static guardrails lose
               </Link>

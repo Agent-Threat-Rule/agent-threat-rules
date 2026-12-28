@@ -157,72 +157,72 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
     <Phrased>
     <>
       <SheetRow>
-      <div className="max-w-[972px] px-6 md:px-14 pt-24 pb-24">
-      <div className="font-data text-[12px] uppercase tracking-[0.1em] text-stone mb-6">
+      <div className="lab-page px-6 md:px-14 pt-24 pb-24">
+      <div className="font-data text-[13px] uppercase tracking-[0.1em] text-stone mb-6">
         <Link href={`${prefix}/community`} className="hover:text-ink">{zh ? "社群" : "Community"}</Link> <span className="text-mist">/ {zh ? "加入" : "Join"}</span>
       </div>
-      <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink text-balance">
+      <h1 className="text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] text-ink text-balance">
         {zh ? "加入 ATR 社群" : "Join the ATR community"}
       </h1>
-      <p className="mt-5 font-title text-[20px] md:text-[22px] leading-[1.6] text-ink max-w-[680px]">
+      <p className="mt-5 font-title text-[23px] md:text-[25px] leading-[1.6] text-ink max-w-[820px]">
         {pick(CONTEXT.seed)}{" "}
-        <Link href={`${prefix}/community`} className="font-body text-[14px] text-blue hover:underline underline-offset-4 whitespace-nowrap">{zh ? "為什麼是現在" : "Why now"}</Link>
+        <Link href={`${prefix}/community`} className="font-body text-[16px] text-blue hover:underline underline-offset-4 whitespace-nowrap">{zh ? "為什麼是現在" : "Why now"}</Link>
       </p>
-      <p className="mt-5 text-[17px] leading-[1.6] text-graphite max-w-[620px] text-pretty">
+      <p className="mt-5 text-[19px] leading-[1.6] text-graphite max-w-[740px] text-pretty">
         {zh
           ? "ATR 是開放的，正邁向開放標準。寫規則的人、用規則做決定的人，都可以加入，不用錢。"
           : "ATR is open and on its way to an open standard. People who write rules and people who make decisions with them can both join, and joining is free."}
       </p>
 
       <section className="mt-12" aria-labelledby="tiers-heading">
-        <h2 id="tiers-heading" className="font-data text-[12px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "兩種身分" : "Two ways to take part"}</h2>
+        <h2 id="tiers-heading" className="font-data text-[13px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "兩種身分" : "Two ways to take part"}</h2>
         <div className="border-t border-fog">
-          <div className="hidden md:grid grid-cols-[100px_1fr_1fr] gap-4 py-3 border-b border-fog text-[14px] text-ink">
+          <div className="hidden md:grid grid-cols-[100px_1fr_1fr] gap-4 py-3 border-b border-fog text-[16px] text-ink">
             <span />
             <span>{zh ? "專家" : "Expert"}</span>
             <span>{zh ? "貢獻者" : "Contributor"}</span>
           </div>
           {ROWS.map((row) => (
             <div key={row.label.en} className="grid md:grid-cols-[100px_1fr_1fr] gap-x-4 gap-y-3 py-5 md:py-4 border-b border-fog">
-              <span className="font-data text-[12px] uppercase tracking-[0.08em] text-stone pt-0.5">{pick(row.label)}</span>
-              <span className="text-[14px] leading-[1.6] text-graphite">
-                <span className="md:hidden block text-[12px] text-stone mb-0.5">{zh ? "專家" : "Expert"}</span>
+              <span className="font-data text-[13px] uppercase tracking-[0.08em] text-stone pt-0.5">{pick(row.label)}</span>
+              <span className="text-[16px] leading-[1.6] text-graphite">
+                <span className="md:hidden block text-[13.5px] text-stone mb-0.5">{zh ? "專家" : "Expert"}</span>
                 {pick(row.expert)}
               </span>
-              <span className="text-[14px] leading-[1.6] text-graphite">
-                <span className="md:hidden block text-[12px] text-stone mb-0.5">{zh ? "貢獻者" : "Contributor"}</span>
+              <span className="text-[16px] leading-[1.6] text-graphite">
+                <span className="md:hidden block text-[13.5px] text-stone mb-0.5">{zh ? "貢獻者" : "Contributor"}</span>
                 {pick(row.contributor)}
               </span>
             </div>
           ))}
         </div>
-        <p className="mt-4 text-[13px] text-stone">
+        <p className="mt-4 text-[15px] text-stone">
           {zh ? "維護者可以申請，條件和流程在下面。技術指導委員會（TSC）的席次照章程提名，不開放申請。" : "You can apply to become a maintainer; the criteria and the steps are below. Seats on the Technical Steering Committee follow the charter and are filled by nomination, not by application."}
         </p>
       </section>
 
       <section className="mt-14 border-t border-ink pt-6" aria-labelledby="apply-heading">
-        <h2 id="apply-heading" className="font-data text-[12px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "申請" : "Apply"}</h2>
+        <h2 id="apply-heading" className="font-data text-[13px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "申請" : "Apply"}</h2>
         <div className="flex flex-wrap gap-3">
-          <a href={APPLY_GITHUB} className="inline-flex items-center px-5 py-2.5 bg-ink text-paper text-[14px] hover:opacity-90">
+          <a href={APPLY_GITHUB} className="inline-flex items-center px-5 py-2.5 bg-ink text-paper text-[16px] hover:opacity-90">
             {zh ? "用 GitHub 申請（公開）" : "Apply on GitHub (public)"}
           </a>
-          <span className="inline-flex items-center px-5 py-2.5 border border-fog text-[14px] text-ink select-all">
+          <span className="inline-flex items-center px-5 py-2.5 border border-fog text-[16px] text-ink select-all">
             {CONTACT}
           </span>
         </div>
-        <p className="mt-3 text-[13px] text-stone">
+        <p className="mt-3 text-[15px] text-stone">
           {zh ? "想私下申請，寄信到上面的地址，內容照 GitHub 表單的欄位寫即可。申請前請先看下面「你的資料怎麼處理」。" : "To apply privately, email the address above with the same fields as the GitHub form. Please read how your data is handled, below, before you apply."}
         </p>
       </section>
 
       <section id="slack" className="mt-14 border-t border-ink pt-6 scroll-mt-24" aria-labelledby="slack-heading">
-        <h2 id="slack-heading" className="font-data text-[12px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "只想先加入 Slack" : "Just joining the Slack"}</h2>
-        <p className="text-[14px] leading-[1.6] text-graphite max-w-[620px]">
+        <h2 id="slack-heading" className="font-data text-[13px] uppercase tracking-[0.1em] text-stone mb-4">{zh ? "只想先加入 Slack" : "Just joining the Slack"}</h2>
+        <p className="text-[16px] leading-[1.6] text-graphite max-w-[740px]">
           {zh ? "不用申請列名。填入群問卷，最後一頁就是邀請連結。問卷是英文的，四題必填。" : "To join the Slack you do not need to apply for a listing. Fill in the intake form; its last page gives you the invite. Four questions are required."}
         </p>
         <div className="mt-4">
-          <a href={SLACK_INTAKE_FORM} target="_blank" rel="noopener noreferrer" className="inline-flex items-center px-5 py-2.5 border border-ink text-[14px] text-ink hover:bg-ash">
+          <a href={SLACK_INTAKE_FORM} target="_blank" rel="noopener noreferrer" className="inline-flex items-center px-5 py-2.5 border border-ink text-[16px] text-ink hover:bg-ash">
             {zh ? "填入群問卷" : "Open the intake form"}
           </a>
         </div>
@@ -238,8 +238,8 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
         <dl className="border-t border-fog">
           {MAINTAINER.map((row) => (
             <div key={row.head.en} className="grid md:grid-cols-[200px_1fr] gap-2 md:gap-6 py-4 border-b border-fog">
-              <dt className="text-[14px] text-ink">{pick(row.head)}</dt>
-              <dd className="text-[14px] leading-[1.6] text-graphite">
+              <dt className="text-[16px] text-ink">{pick(row.head)}</dt>
+              <dd className="text-[16px] leading-[1.6] text-graphite">
                 {pick(row.body)}
                 {row.link && (
                   <>
@@ -252,17 +252,17 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
           ))}
         </dl>
         <div className="mt-5 flex flex-wrap gap-3">
-          <a href={MAINTAINER_APPLICATION} className="inline-flex items-center px-5 py-2.5 bg-ink text-paper text-[14px] hover:opacity-90">
+          <a href={MAINTAINER_APPLICATION} className="inline-flex items-center px-5 py-2.5 bg-ink text-paper text-[16px] hover:opacity-90">
             {zh ? "申請成為維護者（公開）" : "Apply to become a maintainer (public)"}
           </a>
-          <span className="inline-flex items-center px-5 py-2.5 border border-fog text-[14px] text-ink select-all">{CONTACT}</span>
+          <span className="inline-flex items-center px-5 py-2.5 border border-fog text-[16px] text-ink select-all">{CONTACT}</span>
         </div>
-        <p className="mt-3 text-[13px] text-stone">
+        <p className="mt-3 text-[15px] text-stone">
           {zh ? "想私下申請就寄信到上面的地址，內容照表單的欄位寫。" : "To apply privately, email the address above with the same fields as the form."}
         </p>
       </section>
 
-      <p id="lab" className="mt-14 border-t border-ink pt-6 text-[14px] leading-[1.6] text-graphite max-w-[620px] scroll-mt-24">
+      <p id="lab" className="mt-14 border-t border-ink pt-6 text-[16px] leading-[1.6] text-graphite max-w-[740px] scroll-mt-24">
         {zh ? `${LAB_NAME} 研究並維護 ATR，不在這兩種身分裡，有自己的網站。` : `${LAB_NAME} researches and maintains ATR. It is separate from these two roles and has its own website.`}{" "}
         <Link href={`${prefix}/lab`} className="text-blue hover:underline underline-offset-4">{zh ? `看 ${LAB_NAME}` : `See ${LAB_NAME}`}</Link>
       </p>
@@ -272,8 +272,8 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
         <ol className="border-t border-fog">
           {STEPS.map((step, i) => (
             <li key={step.en} className="grid grid-cols-[40px_1fr] gap-3 py-4 border-b border-fog">
-              <span className="font-data text-[12px] text-mist pt-0.5">{String(i + 1).padStart(2, "0")}</span>
-              <span className="text-[14px] leading-[1.6] text-graphite">{pick(step)}</span>
+              <span className="font-data text-[13px] text-mist pt-0.5">{String(i + 1).padStart(2, "0")}</span>
+              <span className="text-[16px] leading-[1.6] text-graphite">{pick(step)}</span>
             </li>
           ))}
         </ol>
@@ -284,12 +284,12 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
         <dl className="border-t border-fog">
           {PRIVACY.map((p) => (
             <div key={p.head.en} className="grid md:grid-cols-[200px_1fr] gap-2 md:gap-6 py-4 border-b border-fog">
-              <dt className="text-[14px] text-ink">{pick(p.head)}</dt>
-              <dd className="text-[14px] leading-[1.6] text-graphite">{pick(p.body)}</dd>
+              <dt className="text-[16px] text-ink">{pick(p.head)}</dt>
+              <dd className="text-[16px] leading-[1.6] text-graphite">{pick(p.body)}</dd>
             </div>
           ))}
         </dl>
-        <p className="mt-3 font-data text-[12px] text-stone">{zh ? `最後更新 ${PRIVACY_UPDATED}` : `Last updated ${PRIVACY_UPDATED}`}</p>
+        <p className="mt-3 font-data text-[13px] text-stone">{zh ? `最後更新 ${PRIVACY_UPDATED}` : `Last updated ${PRIVACY_UPDATED}`}</p>
       </section>
       </div>
       </SheetRow>

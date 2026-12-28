@@ -149,7 +149,7 @@ export default async function RuleDetailPage({
 
       <>
       <SheetRow>
-      <div className="pt-16 pb-24 px-6 md:px-14 max-w-[1012px]">
+      <div className="pt-16 pb-24 px-6 md:px-14 max-w-[1080px] mx-auto">
         {/* Breadcrumb */}
         <nav className="font-data text-xs text-stone mb-6 flex items-center gap-2">
           <Link href={prefix} className="hover:text-ink transition-colors">ATR</Link>
@@ -164,9 +164,9 @@ export default async function RuleDetailPage({
         {/* Header — one template for every rule: identity, one-sentence
             statement, keywords, attribute row, crosswalk grid. */}
         <div className="mb-10 border-y border-ink py-7 md:py-9 text-center">
-          <div className="text-[12px] tracking-[0.18em] text-stone"><span className="font-spec text-[15px] tracking-normal text-ink mr-2">{categoryLetter(rule.category)}</span>{categoryDisplay}</div>
-          <div className="font-title mt-3 text-[30px] sm:text-[40px] md:text-[48px] leading-none tracking-[0.1em] text-ink">{rule.id}</div>
-          <div className="mt-4 text-[12px] text-stone">
+          <div className="text-[13.5px] tracking-[0.18em] text-stone"><span className="font-spec text-[17px] tracking-normal text-ink mr-2">{categoryLetter(rule.category)}</span>{categoryDisplay}</div>
+          <div className="font-title mt-3 text-[36px] sm:text-[50px] md:text-[60px] leading-none tracking-[0.1em] text-ink">{rule.id}</div>
+          <div className="mt-4 text-[13.5px] text-stone">
             {[
               rule.date && `${zh ? "收錄於" : "Recorded"} ${rule.date.replace(/\//g, "-")}`,
               rule.author && `${zh ? "作者" : "Author"} ${rule.author}`,
@@ -175,13 +175,13 @@ export default async function RuleDetailPage({
               .join("  ·  ")}
           </div>
         </div>
-        <h1 className="text-[28px] md:text-[34px] leading-[1.2] text-ink text-balance">
+        <h1 className="text-[34px] md:text-[42px] leading-[1.2] text-ink text-balance">
           {rule.title}
         </h1>
-        <p className="mt-4 text-[17px] leading-[1.6] text-graphite text-pretty">{leadSentence(rule.description)}</p>
+        <p className="mt-4 text-[19px] leading-[1.6] text-graphite text-pretty">{leadSentence(rule.description)}</p>
 
         {keywords.length > 0 && (
-          <p className="mt-5 font-data text-[12px] text-stone">{keywords.join("  ·  ")}</p>
+          <p className="mt-5 font-data text-[13px] text-stone">{keywords.join("  ·  ")}</p>
         )}
 
         {/* Attributes as a record, one per line. Signs from components/Sign.tsx:
@@ -202,10 +202,10 @@ export default async function RuleDetailPage({
           ].map((row) => (
             <div key={row.label} className="grid grid-cols-[20px_96px_1fr] sm:grid-cols-[24px_140px_1fr] gap-x-2 items-baseline py-3 border-b border-fog">
               <span className="self-center text-ink">{row.sign && <Sign name={row.sign} size={14} />}</span>
-              <dt className="text-[13px] text-stone">{row.label}</dt>
-              <dd className={`text-[14px] ${lanes.length === 0 && row.label === (zh ? "車道" : "Lanes") ? "text-stone" : "text-ink"}`}>
+              <dt className="text-[15px] text-stone">{row.label}</dt>
+              <dd className={`text-[16px] ${lanes.length === 0 && row.label === (zh ? "車道" : "Lanes") ? "text-stone" : "text-ink"}`}>
                 {row.value}
-                {row.note && <span className="ml-3 text-[13px] text-stone">{row.note}</span>}
+                {row.note && <span className="ml-3 text-[15px] text-stone">{row.note}</span>}
               </dd>
             </div>
           ))}
@@ -213,18 +213,18 @@ export default async function RuleDetailPage({
 
         {crosswalks.length > 0 && (
           <section className="mt-10" aria-labelledby="crosswalks-heading">
-            <h2 id="crosswalks-heading" className="font-body text-[13px] text-stone mb-2">
+            <h2 id="crosswalks-heading" className="font-body text-[15px] text-stone mb-2">
               {zh ? "框架對應" : "Framework mappings"}
             </h2>
             <dl className="border-t border-fog">
               {crosswalks.map((cw) => (
                 <div key={cw.name} className="grid grid-cols-[20px_1fr] sm:grid-cols-[24px_200px_1fr] gap-x-2 gap-y-1 items-baseline py-3 border-b border-fog">
                   <span className="self-center text-ink"><Sign name="asteriskos" size={16} /></span>
-                  <dt className="text-[13px] text-ink" title={cw.help}>{cw.name}</dt>
+                  <dt className="text-[15px] text-ink" title={cw.help}>{cw.name}</dt>
                   <dd className="col-start-2 sm:col-start-3">
                     <ul className="flex flex-col gap-1">
                       {cw.items.map((item) => (
-                        <li key={item.text} className="text-[13px] leading-snug">
+                        <li key={item.text} className="text-[15px] leading-snug">
                           {item.href ? (
                             <a href={item.href} target="_blank" rel="noopener noreferrer" className="text-blue hover:underline underline-offset-4">{item.text}</a>
                           ) : (
@@ -237,26 +237,26 @@ export default async function RuleDetailPage({
                 </div>
               ))}
             </dl>
-            <p className="mt-3 text-[12px] text-stone">
+            <p className="mt-3 text-[13.5px] text-stone">
               {zh ? "這些對應是 ATR 自己做的，框架方沒有審查或背書。" : "ATR wrote these mappings. The framework owners have not reviewed or endorsed them."}
             </p>
           </section>
         )}
 
         <section className="mt-10 pt-8 border-t border-fog">
-          <h2 className="font-body text-[13px] text-stone mb-3">{zh ? "說明" : "Description"}</h2>
-          <p className="text-[15px] text-graphite leading-[1.8]">{rule.description}</p>
+          <h2 className="font-body text-[15px] text-stone mb-3">{zh ? "說明" : "Description"}</h2>
+          <p className="text-[17px] text-graphite leading-[1.8]">{rule.description}</p>
           {rule.responseActions && rule.responseActions.length > 0 && (
             <div className="mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <span className="text-[13px] text-stone">{zh ? "建議回應" : "Suggested response"}</span>
+              <span className="text-[15px] text-stone">{zh ? "建議回應" : "Suggested response"}</span>
               {rule.responseActions.map((action) => (
-                <span key={action} className="font-data text-[12px] text-ink">
+                <span key={action} className="font-data text-[13px] text-ink">
                   {action.replace(/_/g, " ")}
                 </span>
               ))}
             </div>
           )}
-          <div className="mt-6 font-data text-[12px] text-stone">
+          <div className="mt-6 font-data text-[13px] text-stone">
             {zh ? "作者：" : "Author: "}{rule.author}
             {rule.date && <> · {zh ? "建立" : "Created"} {rule.date.replace(/\//g, "-")}</>}
             {detail?.lastModified && <> · {zh ? "最後修改" : "Last modified"} {detail.lastModified}</>}
@@ -309,7 +309,7 @@ export default async function RuleDetailPage({
                 {zh ? "偵測條件" : "Detection conditions"}
               </h2>
               {detail.detectionCombinator && (
-                <span className="text-[13px] text-stone">
+                <span className="text-[15px] text-stone">
                   {zh ? "組合方式：" : "Combinator: "}{detail.detectionCombinator}
                 </span>
               )}
@@ -318,14 +318,14 @@ export default async function RuleDetailPage({
               {detail.detectionConditions.map((c, i) => (
                 <li key={i} className="border-t border-fog py-3 md:py-4">
                   <div className="flex items-start gap-3">
-                    <span className="font-data text-[12px] text-mist shrink-0 mt-0.5">
+                    <span className="font-data text-[13px] text-mist shrink-0 mt-0.5">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <div className="min-w-0 flex-1">
                       {c.description && (
                         <div className="text-sm text-ink leading-[1.6] mb-1.5">{c.description}</div>
                       )}
-                      <div className="font-data text-[12px] md:text-[12px] text-stone flex flex-wrap gap-x-3 gap-y-1">
+                      <div className="font-data text-[13px] md:text-[13px] text-stone flex flex-wrap gap-x-3 gap-y-1">
                         {c.field && <span>{zh ? "欄位：" : "field: "}{c.field}</span>}
                         {c.operator && <span>{zh ? "運算子：" : "op: "}{c.operator}</span>}
                       </div>
@@ -347,7 +347,7 @@ export default async function RuleDetailPage({
               {detail.truePositives.map((tc, i) => (
                 <li key={i} className="border-l-2 border-alert pl-4 py-2">
                   {tc.matched_condition && (
-                    <div className="text-[13px] text-stone mb-2">
+                    <div className="text-[15px] text-stone mb-2">
                       {zh ? "觸發條件：" : "Matches: "}{tc.matched_condition}
                     </div>
                   )}
@@ -375,7 +375,7 @@ export default async function RuleDetailPage({
               {detail.trueNegatives.map((tc, i) => (
                 <li key={i} className="border-l-2 border-fog pl-4 py-2">
                   {tc.description && (
-                    <div className="text-[13px] text-stone mb-2">
+                    <div className="text-[15px] text-stone mb-2">
                       {tc.description}
                     </div>
                   )}
@@ -415,7 +415,7 @@ export default async function RuleDetailPage({
               {detail.evasionTests.map((ev, i) => (
                 <li key={i} className="border-l-2 border-alert pl-4 py-2">
                   {ev.bypass_technique && (
-                    <div className="text-[13px] text-stone mb-2">
+                    <div className="text-[15px] text-stone mb-2">
                       {zh ? "手法：" : "Technique: "}{ev.bypass_technique.replace(/_/g, " ")}
                     </div>
                   )}
@@ -522,7 +522,7 @@ export default async function RuleDetailPage({
  *  opens in place under a "show all" control, so nothing is cut off silently. */
 function YamlBlock({ yaml, zh }: { yaml: string; zh: boolean }) {
   const lines = yaml.replace(/\n+$/, "").split("\n");
-  const PRE = "font-data text-[12px] md:text-xs text-graphite leading-[1.7] w-max min-w-full";
+  const PRE = "font-data text-[13px] md:text-xs text-graphite leading-[1.7] w-max min-w-full";
   if (lines.length <= YAML_HEAD_LINES + 10) {
     return (
       <div className="border-t border-ink pt-4">
@@ -539,7 +539,7 @@ function YamlBlock({ yaml, zh }: { yaml: string; zh: boolean }) {
         <pre className={PRE}>{lines.slice(0, YAML_HEAD_LINES).join("\n")}</pre>
       </ScrollX>
       <details className="group mt-2">
-        <summary className="cursor-pointer list-none text-[13px] text-blue hover:underline underline-offset-4 [&::-webkit-details-marker]:hidden">
+        <summary className="cursor-pointer list-none text-[15px] text-blue hover:underline underline-offset-4 [&::-webkit-details-marker]:hidden">
           <span className="group-open:hidden">{zh ? `顯示全部（還有 ${rest} 行）` : `Show all (${rest} more lines)`}</span>
           <span className="hidden group-open:inline">{zh ? "收起" : "Show less"}</span>
         </summary>

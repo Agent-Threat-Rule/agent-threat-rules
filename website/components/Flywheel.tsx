@@ -87,7 +87,7 @@ export function Flywheel({ locale = "en" }: { locale?: string }) {
   }, []);
 
   return (
-    <div ref={containerRef} className="max-w-[720px]">
+    <div ref={containerRef} className="max-w-[860px]">
       {/* Step indicators — horizontal row */}
       <div className="flex items-center mb-8">
         {STEPS.map((step, i) => {
@@ -150,7 +150,7 @@ export function Flywheel({ locale = "en" }: { locale?: string }) {
           className="border border-fog p-6 md:p-8"
         >
           <div className="flex items-baseline gap-3 mb-2">
-            <span className="text-[13px] text-stone">
+            <span className="text-[15px] text-stone">
               {zh ? STEPS[active].labelZh : STEPS[active].label}
             </span>
             <span className="text-xs text-mist">
@@ -169,7 +169,7 @@ export function Flywheel({ locale = "en" }: { locale?: string }) {
       {/* Loop annotation */}
       <div className="mt-4 md:flex md:items-center md:gap-2">
         <div className="h-px flex-1 bg-fog hidden md:block" />
-        <span className="text-[13px] text-stone block text-center">
+        <span className="text-[15px] text-stone block text-center">
           {zh ? "回報的端點越多，規則就越好" : "The more endpoints report in, the better the rules get"}
         </span>
         <div className="h-px flex-1 bg-fog hidden md:block" />

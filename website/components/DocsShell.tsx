@@ -40,11 +40,11 @@ export function DocsShell({
       <SheetRow>
         <div className="grid lg:grid-cols-[minmax(0,1fr)_260px]">
           <article className="min-w-0 px-6 md:px-14 pt-20 pb-16">
-            <div className="text-[13px] text-stone">{eyebrow}</div>
-            <h1 className="mt-3 text-[32px] md:text-[48px] leading-[1.12] tracking-[-0.01em] text-ink text-balance">{title}</h1>
-            {lead && <p className="mt-4 text-[16px] leading-[1.6] text-ink/75 max-w-[680px] text-pretty">{lead}</p>}
+            <div className="text-[15px] text-stone">{eyebrow}</div>
+            <h1 className="mt-3 text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] text-ink text-balance">{title}</h1>
+            {lead && <p className="mt-4 text-[18px] leading-[1.6] text-ink/75 max-w-[820px] text-pretty">{lead}</p>}
             <div className="mt-10">{children}</div>
-            <div className="mt-16 pt-6 border-t border-fog flex flex-wrap items-center justify-between gap-3 text-[13px] text-stone">
+            <div className="mt-16 pt-6 border-t border-fog flex flex-wrap items-center justify-between gap-3 text-[15px] text-stone">
               <span>{zh ? <>本頁產生於 <span className="font-data">{generatedAt}</span></> : <>Page generated <span className="font-data">{generatedAt}</span></>}</span>
               <a href={feedback} target="_blank" rel="noopener noreferrer" className="hover:text-ink">
                 {zh ? "哪裡寫錯或漏了？開 issue 回報" : "Something wrong or missing? Open an issue"}<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
@@ -63,11 +63,11 @@ export function DocsShell({
                 return (
                   <div key={section.key} className={open ? "mb-5" : "mb-2"}>
                     {open ? (
-                      <div className="text-[13px] text-stone mb-2">
+                      <div className="text-[15px] text-stone mb-2">
                         {section.numeral}. {pick(section.label, locale)}
                       </div>
                     ) : (
-                      <Link href={`${prefix}${first.path}`} className="block text-[13px] text-stone hover:text-ink">
+                      <Link href={`${prefix}${first.path}`} className="block text-[15px] text-stone hover:text-ink">
                         {section.numeral}. {pick(section.label, locale)}
                       </Link>
                     )}
@@ -80,7 +80,7 @@ export function DocsShell({
                               <Link
                                 href={`${prefix}${link.path}`}
                                 aria-current={active ? "page" : undefined}
-                                className={`block text-[13px] leading-snug py-1.5 pl-3 border-l ${
+                                className={`block text-[15px] leading-snug py-1.5 pl-3 border-l ${
                                   active ? "border-blue text-blue" : "border-fog text-stone hover:text-ink hover:border-stone"
                                 }`}
                               >
@@ -107,8 +107,8 @@ export function DocsShell({
 export function Callout({ label, children }: { label: string; children: ReactNode }) {
   return (
     <Phrased>
-    <div className="border-t border-fog pt-4 text-[14px] leading-[1.6] text-graphite max-w-[720px]">
-      <span className="text-[13px] text-ink mr-2">{label}</span>
+    <div className="border-t border-fog pt-4 text-[16px] leading-[1.6] text-graphite max-w-[860px]">
+      <span className="text-[15px] text-ink mr-2">{label}</span>
       {children}
     </div>
     </Phrased>
@@ -122,8 +122,8 @@ export function GlanceTable({ rows }: { rows: ReadonlyArray<{ label: string; val
     <dl className="border-t border-fog">
       {rows.map((r) => (
         <div key={r.label} className="grid grid-cols-[160px_1fr] gap-4 py-3 border-b border-fog">
-          <dt className="text-[13px] text-stone">{r.label}</dt>
-          <dd className="text-[14px] text-ink">{r.value}</dd>
+          <dt className="text-[15px] text-stone">{r.label}</dt>
+          <dd className="text-[16px] text-ink">{r.value}</dd>
         </div>
       ))}
     </dl>

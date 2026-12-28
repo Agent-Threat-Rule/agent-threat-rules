@@ -33,7 +33,7 @@ export function SheetRow({
 /** "FIG. 02 — TITLE" label for drawings and diagrams. */
 export function FigureLabel({ fig, title }: { fig: string; title: string }) {
   return (
-    <div className="font-data text-[11px] uppercase tracking-[0.12em] text-stone leading-tight">
+    <div className="font-data text-[12.5px] uppercase tracking-[0.12em] text-stone leading-tight">
       <div>FIG. {fig}</div>
       <div className="text-ink">{title}</div>
     </div>
@@ -43,7 +43,7 @@ export function FigureLabel({ fig, title }: { fig: string; title: string }) {
 /** Section eyebrow: a small square marker and a label, as on a drawing sheet. */
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-center gap-2 text-[13px] text-stone">
+    <div className="flex items-center gap-2 text-[15px] text-stone">
       <span className="inline-block w-2 h-2 bg-ink" aria-hidden="true" />
       {children}
     </div>
@@ -52,7 +52,7 @@ export function Eyebrow({ children }: { children: ReactNode }) {
 
 /** Small solid button with an arrow box, for "view" actions. */
 export function ArrowButton({ href, children, external = false }: { href: string; children: ReactNode; external?: boolean }) {
-  const cls = "inline-flex items-stretch bg-ink text-white text-[13px] leading-none hover:bg-black transition-colors";
+  const cls = "inline-flex items-stretch bg-ink text-white text-[15px] leading-none hover:bg-black transition-colors";
   const inner = (
     <>
       <span className="px-3 py-2">{children}</span>
@@ -69,7 +69,7 @@ export function ArrowButton({ href, children, external = false }: { href: string
 /** Primary and secondary hero buttons, small and square-cornered. */
 export function SolidButton({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="inline-flex items-center bg-ink text-white text-[13px] px-3.5 py-2 hover:bg-black transition-colors">
+    <Link href={href} className="inline-flex items-center bg-ink text-white text-[15px] px-3.5 py-2 hover:bg-black transition-colors">
       {children}
     </Link>
   );
@@ -77,7 +77,7 @@ export function SolidButton({ href, children }: { href: string; children: ReactN
 
 export function OutlineButton({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="inline-flex items-center bg-white text-ink text-[13px] px-3.5 py-2 border border-fog hover:border-ink transition-colors">
+    <Link href={href} className="inline-flex items-center bg-white text-ink text-[15px] px-3.5 py-2 border border-fog hover:border-ink transition-colors">
       {children}
     </Link>
   );

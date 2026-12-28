@@ -38,19 +38,19 @@ export default async function GovernancePage({
 
   return (
     <Phrased>
-    <div className="pt-20 pb-20 px-6 md:px-14 max-w-[972px]">
+    <div className="pt-20 pb-20 px-6 md:px-14 lab-page">
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "治理" : "Governance"}
         </div>
       </Reveal>
       <Reveal delay={0.05}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink mb-5">
+        <h1 className="text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] text-ink mb-5">
           {zh ? "ATR 怎麼治理，都寫在公開紀錄裡。" : "Governance is on the public record."}
         </h1>
       </Reveal>
       <Reveal delay={0.1}>
-        <p className="text-base text-stone max-w-[640px] leading-[1.8] mb-12">
+        <p className="text-base text-stone max-w-[770px] leading-[1.8] mb-12">
           {zh
             ? "誰在維護、規則怎麼進來、spec 怎麼改、首席維護者有什麼利益衝突，全部寫在這一頁，也都能在 GitHub 上查。ATR 以 MIT 授權公開，正邁向開放標準，不隸屬任何公司。"
             : "This page says who maintains ATR, how a rule gets in, how the spec changes and what conflicts the lead maintainer has. All of it can be checked on GitHub. ATR is MIT-licensed and on its way to an open standard, and no company owns it."}
@@ -59,10 +59,10 @@ export default async function GovernancePage({
 
       {/* Current maintainers */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "現任維護者" : "Current maintainers"}
         </div>
-        <h2 className="font-display text-xl font-medium tracking-[-0.5px] mb-6">
+        <h2 className="font-display text-[26px] md:text-[34px] tracking-[-0.012em] mb-6">
           {zh ? "負責規則品質、PR 審查和發版。" : "Responsible for rule quality, PR review and releases."}
         </h2>
       </Reveal>
@@ -109,15 +109,15 @@ export default async function GovernancePage({
 
       {/* Merge policy */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "合併政策" : "Merge policy"}
         </div>
-        <h2 className="font-display text-xl font-medium tracking-[-0.5px] mb-4">
+        <h2 className="font-display text-[26px] md:text-[34px] tracking-[-0.012em] mb-4">
           {zh ? "每條規則要過六道關，才能合併。" : "Six gates before any rule merges."}
         </h2>
       </Reveal>
       <Reveal delay={0.05}>
-        <p className="text-sm text-graphite leading-[1.7] max-w-[640px] mb-5">
+        <p className="text-sm text-graphite leading-[1.7] max-w-[770px] mb-5">
           {zh
             ? "第 5 道是人工審查，其餘五道由機器執行，每一道都在公開的 CI log 留下紀錄。一條規則為什麼通過、為什麼被擋，誰都看得到。品質除了靠維護者的眼光，也靠誰都能重跑的測試。"
             : "Gate 5 is a human review. Machines enforce the other five, and each leaves a trace in a public CI log. Anyone can see why a rule passed or why it was blocked. Quality rests on a maintainer's judgment and on tests anyone can re-run."}
@@ -164,7 +164,7 @@ export default async function GovernancePage({
             },
           ].map((item) => (
             <div key={item.gate} className="py-4 border-b border-fog">
-              <div className="text-[13px] text-stone mb-2">{item.gate}</div>
+              <div className="text-[15px] text-stone mb-2">{item.gate}</div>
               <p className="text-sm text-graphite leading-[1.7]">{item.desc}</p>
             </div>
           ))}
@@ -173,15 +173,15 @@ export default async function GovernancePage({
 
       {/* Decision-making */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "決策流程" : "Decision-making"}
         </div>
-        <h2 className="font-display text-xl font-medium tracking-[-0.5px] mb-4">
+        <h2 className="font-display text-[26px] md:text-[34px] tracking-[-0.012em] mb-4">
           {zh ? "改什麼，就過什麼樣的關。" : "Different changes have different bars."}
         </h2>
       </Reveal>
       <Reveal delay={0.05}>
-        <p className="text-sm text-graphite leading-[1.7] max-w-[640px] mb-5">
+        <p className="text-sm text-graphite leading-[1.7] max-w-[770px] mb-5">
           {zh
             ? "規則錯了，可以撤下，也可以修正。spec 是每一個符合規格（符規）的引擎都依賴的契約，要改，就得讓所有實作者都看得到，也來得及反應。門檻多高，看這個改動會牽動多少人。"
             : "A wrong rule can be deprecated or revised. The spec is the contract every conforming engine relies on, so a change to it has to reach every implementer with time to react. The more people a change affects, the higher the bar."}
@@ -242,7 +242,7 @@ export default async function GovernancePage({
                   <div className="font-display text-sm font-semibold text-ink">{row.kind}</div>
                 </div>
                 <div>
-                  <div className="text-[13px] text-stone mb-2">
+                  <div className="text-[15px] text-stone mb-2">
                     {row.quorum}
                   </div>
                   <p className="text-sm text-graphite leading-[1.7]">{row.detail}</p>
@@ -255,10 +255,10 @@ export default async function GovernancePage({
 
       {/* Working group */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "工作小組" : "Working group"}
         </div>
-        <h2 className="font-display text-xl font-medium tracking-[-0.5px] mb-4">
+        <h2 className="font-display text-[26px] md:text-[34px] tracking-[-0.012em] mb-4">
           {zh ? "三個實作者開口，就開始固定開會。" : "When three implementers ask, regular meetings start."}
         </h2>
       </Reveal>
@@ -279,10 +279,10 @@ export default async function GovernancePage({
 
       {/* Become a maintainer */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "想成為維護者" : "Become a maintainer"}
         </div>
-        <h2 className="font-display text-xl font-medium tracking-[-0.5px] mb-4">
+        <h2 className="font-display text-[26px] md:text-[34px] tracking-[-0.012em] mb-4">
           {zh ? "我們在找維護者。" : "We are looking for maintainers."}
         </h2>
       </Reveal>
@@ -339,10 +339,10 @@ export default async function GovernancePage({
 
       {/* Succession plan */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "延續" : "Continuity"}
         </div>
-        <h2 className="font-display text-xl font-medium tracking-[-0.5px] mb-4">
+        <h2 className="font-display text-[26px] md:text-[34px] tracking-[-0.012em] mb-4">
           {zh ? "已經發布的東西，不會因為一個人不在就消失。" : "What is published does not disappear when one person is away."}
         </h2>
       </Reveal>
@@ -379,10 +379,10 @@ export default async function GovernancePage({
 
       {/* Conflict of interest */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "利益衝突揭露" : "Conflict-of-interest disclosure"}
         </div>
-        <h2 className="font-display text-xl font-medium tracking-[-0.5px] mb-4">
+        <h2 className="font-display text-[26px] md:text-[34px] tracking-[-0.012em] mb-4">
           {zh ? "為什麼要揭露。" : "Why this disclosure exists."}
         </h2>
       </Reveal>
@@ -415,7 +415,7 @@ export default async function GovernancePage({
 
       {/* Contribution rights */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "貢獻者權利" : "Contributor rights"}
         </div>
       </Reveal>
