@@ -3,8 +3,9 @@ import type { ReactNode } from "react";
 import { Sign } from "@/components/Sign";
 
 /**
- * Drawing-sheet primitives. Every redone page is one "sheet" between two
- * hairline rails; each row starts on a hairline with a mark at both corners.
+ * Page-column primitives. Every page sits in one column (.sheet in
+ * globals.css); each row starts on a hairline. The corner-mark spans are kept
+ * in the markup but are not drawn.
  */
 
 export function SheetRow({

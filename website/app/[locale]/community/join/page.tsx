@@ -222,7 +222,7 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
           {zh ? "不用申請列名。填入群問卷，最後一頁就是邀請連結。問卷是英文的，四題必填。" : "To join the Slack you do not need to apply for a listing. Fill in the intake form; its last page gives you the invite. Four questions are required."}
         </p>
         <div className="mt-4">
-          <a href={SLACK_INTAKE_FORM} target="_blank" rel="noopener noreferrer" className="inline-flex items-center px-5 py-2.5 border border-ink text-[14px] text-ink hover:bg-white">
+          <a href={SLACK_INTAKE_FORM} target="_blank" rel="noopener noreferrer" className="inline-flex items-center px-5 py-2.5 border border-ink text-[14px] text-ink hover:bg-ash">
             {zh ? "填入群問卷" : "Open the intake form"}
           </a>
         </div>

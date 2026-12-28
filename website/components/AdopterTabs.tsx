@@ -37,7 +37,7 @@ export function AdopterTabs({ items, locale }: { items: AdopterItem[]; locale: s
             aria-selected={i === active}
             onClick={() => setActive(i)}
             className={`relative flex items-center justify-center h-24 px-4 text-center border-r border-b md:border-b-0 border-fog md:last:border-r-0 transition-colors ${
-              i === active ? "bg-white text-ink" : "text-stone hover:text-ink hover:bg-white/60"
+              i === active ? "bg-white text-ink" : "text-stone hover:text-ink hover:bg-ash"
             }`}
           >
             {i === active && <span className="absolute left-0 right-0 top-0 h-[2px] bg-brand" aria-hidden="true" />}

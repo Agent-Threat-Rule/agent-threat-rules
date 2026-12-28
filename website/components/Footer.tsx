@@ -19,22 +19,18 @@ export async function Footer({ locale }: { locale: Locale }) {
   const stats = loadSiteStats();
   const specVersion = getSpecMeta().specVersion;
   const versions = await loadVersionLabels();
-  const linkClass = "text-[13px] text-stone hover:text-ink transition-colors";
+  const linkClass = "text-[15.5px] leading-snug text-stone hover:text-ink transition-colors";
 
   return (
     <Phrased>
-    <footer>
-      <div className="sheet sheet-row px-6 md:px-14 pt-12 pb-8">
-        <span className="corner-mark corner-mark-l" aria-hidden="true" />
-        <span className="corner-mark corner-mark-r" aria-hidden="true" />
-        <div className="text-[13px] text-stone mb-10">
-          <div className="text-ink">{zh ? "網站索引" : "Site index"}</div>
-        </div>
+    <footer lang={zh ? "zh-Hant" : "en"} className="border-t border-fog">
+      <div className="sheet px-6 md:px-14 pt-14 pb-10">
+        <div className="lab-kicker !mb-10">{zh ? "網站索引" : "Site index"}</div>
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-x-6 gap-y-10">
           {NAV_GROUPS.map((group) => (
             <div key={group.key}>
-              <div className="text-[13px] text-ink mb-3">{pick(group.label, locale)}</div>
-              <ul className="flex flex-col gap-2">
+              <div className="text-[17px] text-ink mb-3.5">{pick(group.label, locale)}</div>
+              <ul className="flex flex-col gap-2.5">
                 {group.links.map((link) => (
                   <li key={link.path}>
                     <Link href={`${prefix}${link.path}`} className={linkClass}>
@@ -46,7 +42,7 @@ export async function Footer({ locale }: { locale: Locale }) {
             </div>
           ))}
           <div>
-            <div className="text-[13px] text-ink mb-3">{zh ? "更多" : "More"}</div>
+            <div className="text-[17px] text-ink mb-3.5">{zh ? "更多" : "More"}</div>
             <ul className="flex flex-col gap-2">
               {FOOTER_EXTRA.map((link) => (
                 <li key={link.path}>
@@ -61,9 +57,9 @@ export async function Footer({ locale }: { locale: Locale }) {
           </div>
         </div>
 
-        <div className="mt-12 pt-6 border-t border-fog flex flex-col md:flex-row md:items-start gap-4 md:gap-10 text-[12px] text-stone">
-          <img src="/atr-logo-ink.png" alt="ATR" className="h-8 w-auto opacity-80 self-start" />
-          <div className="space-y-1">
+        <div className="mt-14 pt-7 border-t border-ink flex flex-col md:flex-row md:items-start gap-5 md:gap-12 text-[14.5px] text-stone">
+          <img src="/atr-logo-ink.png" alt="ATR" className="h-9 w-auto self-start" />
+          <div className="space-y-1.5">
             <div className="flex flex-wrap gap-x-4 gap-y-1">
               <Link href={`${prefix}/spec`} className="hover:text-ink">{zh ? "ATR 規格" : "ATR specification"} {specVersion}</Link>
               <a href={NPM_PACKAGE_URL} className="hover:text-ink">{versions.npmVerified ? "npm" : "package.json"} {versions.npm}</a>

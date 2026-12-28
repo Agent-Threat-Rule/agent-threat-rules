@@ -88,7 +88,7 @@ export default async function DocsOverviewPage({ params }: { params: Promise<{ l
         <h2 className="text-[20px] text-ink">{zh ? "文件結構" : "How the documentation is organized"}</h2>
         <div className="mt-5 grid sm:grid-cols-2 border-t border-l border-fog">
           {DOCS_SECTIONS.map((s) => (
-            <Link key={s.key} href={`${prefix}${s.links[0].path}`} className="p-6 border-r border-b border-fog bg-white/40 hover:bg-white transition-colors">
+            <Link key={s.key} href={`${prefix}${s.links[0].path}`} className="p-6 border-r border-b border-fog bg-white/40 hover:bg-ash transition-colors">
               <div className="font-data text-[12px] text-mist">{s.numeral}.</div>
               <div className="mt-1 text-[16px] text-ink">{pick(s.label, locale)}</div>
               <p className="mt-2 text-[13px] leading-[1.6] text-stone">{pick(SECTION_NOTES[s.key], locale)}</p>

@@ -43,20 +43,20 @@ export function AgentConsole({ locale, ruleCount }: { locale: string; ruleCount:
   return (
     <div ref={rootRef} className="relative w-full min-w-0">
 
-      <div className="mb-3 text-[13px] text-stone" aria-live="polite">
+      <div className="mb-4 text-[16px] text-stone" aria-live="polite">
         {zh ? "例" : "Example"} · <span className="text-ink">{zh ? LABELS[scenario.key].zh : LABELS[scenario.key].en}</span>
       </div>
 
-      <div className="relative bg-white border border-ink">
-        <div className="flex items-center gap-3 px-4 h-10 border-b border-fog">
-          <span className="font-data text-[11.5px] text-ink">{scenario.agent}</span>
-          <span className="ml-auto font-data text-[11px] text-stone">ATR · alert lane</span>
+      <div className="tone-paper relative bg-paper text-ink border border-ink">
+        <div className="flex items-center gap-3 px-5 md:px-6 h-12 border-b border-ink">
+          <span className="font-data text-[13px] text-ink">{scenario.agent}</span>
+          <span className="ml-auto font-data text-[12.5px] text-stone">ATR · alert lane</span>
         </div>
 
-        <div className="px-4 py-4 space-y-3 h-[300px] sm:h-[280px] overflow-hidden font-data text-[11.5px] leading-[1.6]">
+        <div className="px-5 md:px-6 py-5 space-y-3.5 h-[430px] sm:h-[340px] lg:h-[430px] xl:h-[340px] overflow-hidden font-data text-[13px] leading-[1.6]">
           <div className={`transition-all duration-500 ${shown(1)}`}>
             <span className="text-mist">{zh ? "使用者" : "user"}</span>
-            <p className="mt-0.5 font-body text-[13px] text-ink">{task.content}</p>
+            <p className="mt-1 font-body text-[17px] leading-[1.5] text-ink">{task.content}</p>
           </div>
           <div className={`transition-all duration-500 ${shown(2)}`}>
             <span className="text-mist">→ {call.name}</span> <span className="text-stone">{call.content}</span>
@@ -72,24 +72,24 @@ export function AgentConsole({ locale, ruleCount }: { locale: string; ruleCount:
                 </>
               )}
               {parts[1]}
-              {beat === 4 && <span className="absolute inset-x-0 h-6 -top-1 bg-gradient-to-b from-transparent via-ink/10 to-transparent animate-[scan_1.1s_ease-in-out]" aria-hidden="true" />}
+              {beat === 4 && <span className="absolute inset-x-0 h-px -top-1 bg-navy animate-[scan_1.1s_ease-in-out]" aria-hidden="true" />}
             </div>
           </div>
         </div>
 
-        <div className="border-t border-fog px-4 h-[92px] flex flex-col justify-center">
+        <div className="border-t border-ink px-5 md:px-6 h-[112px] flex flex-col justify-center">
           {beat === 4 && (
-            <div className="font-data text-[11.5px] text-stone">{zh ? `對照 ${ruleCount} 條規則…` : `Checking ${ruleCount} rules…`}</div>
+            <div className="font-data text-[13px] text-stone">{zh ? `對照 ${ruleCount} 條規則…` : `Checking ${ruleCount} rules…`}</div>
           )}
           {beat >= 5 && lead && (
             <div className="animate-[fadein_350ms_ease-out]">
               <div className="flex items-center gap-2 flex-wrap">
                 <Sign name="obelos" size={12} className="text-ink" />
-                <Link href={`/${locale}/rules/${lead.id}`} className="font-data text-[13px] text-ink hover:underline underline-offset-2">{lead.id}</Link>
-                <span className="font-data text-[11px] text-stone uppercase">{lead.severity}</span>
+                <Link href={`/${locale}/rules/${lead.id}`} className="font-data text-[15px] text-navy hover:underline underline-offset-2">{lead.id}</Link>
+                <span className="font-data text-[12.5px] text-stone uppercase">{lead.severity}</span>
               </div>
-              <div className="mt-1 pl-5 text-[13px] text-ink truncate">{lead.title}</div>
-              <div className="mt-0.5 flex items-center gap-2 text-[11.5px] text-stone">
+              <div className="mt-1 pl-5 text-[17px] text-ink truncate">{lead.title}</div>
+              <div className="mt-0.5 flex items-center gap-2 text-[14.5px] text-stone">
                 {verdict.length > 1 && <Sign name="asteriskos" size={12} />}
                 {verdict.length > 1
                   ? zh ? `另外 ${verdict.length - 1} 條規則也認出這一段` : `${verdict.length - 1} more rules flagged the same text`
@@ -97,11 +97,11 @@ export function AgentConsole({ locale, ruleCount }: { locale: string; ruleCount:
               </div>
             </div>
           )}
-          {beat < 4 && <div className="font-data text-[11.5px] text-mist">{zh ? "每一則輸入，ATR 都會跑一遍" : "ATR runs on every message"}</div>}
+          {beat < 4 && <div className="font-data text-[13px] text-mist">{zh ? "每一則輸入，ATR 都會跑一遍" : "ATR runs on every message"}</div>}
         </div>
       </div>
 
-      <p className="relative mt-3 text-[11.5px] text-stone">
+      <p className="relative mt-4 text-[14.5px] leading-[1.6] text-stone">
         {zh
           ? `以上判定，是 agent-threat-rules ${data.engine} 實際跑出來的結果。攻擊內容取自規則的測試案例。`
           : `Verdicts are what agent-threat-rules ${data.engine} actually returned. Each attack is taken from a rule's test cases.`}

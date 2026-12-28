@@ -122,7 +122,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
             <a href={SLACK_INTAKE_FORM} target="_blank" rel="noopener noreferrer" className="bg-ink text-paper px-5 py-2.5 text-[14px] hover:opacity-90 transition-opacity">
               {zh ? "加入 Slack" : "Join the Slack"}
             </a>
-            <a href={`/${locale}/community/join`} className="border border-ink text-ink px-5 py-2.5 text-[14px] hover:bg-white transition-colors">
+            <a href={`/${locale}/community/join`} className="border border-ink text-ink px-5 py-2.5 text-[14px] hover:bg-ash transition-colors">
               {zh ? "申請加入" : "Apply to join"}
             </a>
             <a href="#invitation" className="text-[14px] text-blue hover:underline underline-offset-4">

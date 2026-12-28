@@ -14,15 +14,15 @@ export function AdoptGuide({ locale }: { locale: string }) {
 
   return (
     <Phrased>
-    <ol className="border-t border-ink">
+    <ol className="lab-rule">
       {AUDIENCES.map((a) => (
-        <li key={a.key} className="grid lg:grid-cols-[240px_1fr] gap-x-8 gap-y-2 py-6 border-b border-fog">
-          <h3 className="font-title text-[21px] leading-snug text-ink">{pick(a.who)}</h3>
-          <div className="max-w-[680px]">
-            <p className="text-[16px] leading-[1.6] text-ink text-pretty">{pick(a.need)}</p>
-            <p className="mt-2 text-[15px] leading-[1.7] text-graphite text-pretty">{pick(a.how)}</p>
+        <li key={a.key} className="grid lg:grid-cols-[300px_1fr] gap-x-10 gap-y-2 py-8 border-b border-fog">
+          <h3 className="font-title text-[26px] md:text-[30px] leading-[1.2] text-ink">{pick(a.who)}</h3>
+          <div className="max-w-[760px]">
+            <p className="text-[19px] leading-[1.55] text-ink text-pretty">{pick(a.need)}</p>
+            <p className="mt-2.5 lab-note text-pretty">{pick(a.how)}</p>
             <div className="mt-3">
-              <Link href={`${prefix}${a.first.href}`} className="text-[15px] text-ink underline underline-offset-[6px] decoration-ink/30 hover:decoration-ink">
+              <Link href={`${prefix}${a.first.href}`} className="lab-link">
                 {pick(a.first.label)}
               </Link>
             </div>

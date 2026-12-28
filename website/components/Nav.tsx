@@ -14,10 +14,11 @@ export interface HeaderMeta {
 }
 
 /**
- * Announcement bar, then a two-row header laid out on the sheet's columns:
- * row one is the logo and the facts every page is true as of; row two is the
- * six navigation groups on the left and two fixed actions in ruled cells on
- * the right.
+ * The site header: one ruled row, as on Rho Security Lab's site. The logo, the
+ * six navigation groups (each opens its pages), the language switch and one
+ * outlined action. The group you are in is marked by a short navy rule that
+ * sits on the header's own bottom line. Below 1024px the groups fold into the
+ * drawer the Menu button opens. The version labels live in the footer.
  */
 export function Nav({ locale, meta }: { locale: Locale; meta: HeaderMeta }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -32,68 +33,40 @@ export function Nav({ locale, meta }: { locale: Locale; meta: HeaderMeta }) {
   const activeGroupKey = NAV_GROUPS.map((g) => ({ key: g.key, len: Math.max(...g.links.map((l) => matchLength(l.path))) }))
     .filter((g) => g.len >= 0)
     .sort((a, b) => b.len - a.len)[0]?.key;
-  const cell = "hidden md:flex flex-col justify-center px-4 border-l border-fog w-[200px]";
+  const otherHref = `/${otherLocale}${pathname.replace(/^\/(en|zh)/, "")}`;
 
   return (
     <>
-      <header className="sticky top-0 z-50 bg-paper/95 backdrop-blur-sm">
-        <div className="max-w-[1120px] mx-auto border-x border-fog">
-          <div className="flex items-stretch h-16 border-b border-fog">
-            <Link href={prefix} className="flex items-center px-6 mr-auto" aria-label={zh ? "ATR 首頁" : "ATR home"}>
-              <img src="/atr-logo-ink.png" alt="Agent Threat Rules (ATR)" className="h-11 w-auto" />
-            </Link>
-            <div className={cell}>
-              <span className="text-[11px] text-stone leading-tight">{zh ? "規格與發布" : "Spec and release"}</span>
-              <span className="text-[13px] text-ink leading-tight mt-1 whitespace-nowrap">
-                {meta.specVersion} · {meta.npmLabel} {meta.npmVersion}
-              </span>
-            </div>
-            <div className={cell}>
-              <span className="text-[11px] text-stone leading-tight">{zh ? "治理" : "Governance"}</span>
-              <span className="text-[13px] text-ink leading-tight mt-1 whitespace-nowrap">{zh ? "技術指導委員會籌組中" : "Steering committee forming"}</span>
-            </div>
-            <Link
-              href={`/${otherLocale}${pathname.replace(/^\/(en|zh)/, "")}`}
-              className="flex items-center justify-center px-4 border-l border-fog font-data text-[11px] text-stone hover:text-ink min-w-[56px]"
-              aria-label={otherLocale === "zh" ? "Switch to Chinese" : "Switch to English"}
-            >
-              {otherLocale === "zh" ? "中文" : "EN"}
-            </Link>
-            <button
-              onClick={() => setMenuOpen(!menuOpen)}
-              className="md:hidden flex flex-col gap-1.5 items-center justify-center px-5 border-l border-fog"
-              aria-label={menuOpen ? (zh ? "關閉選單" : "Close menu") : zh ? "開啟選單" : "Open menu"}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-nav-drawer"
-            >
-              <span className={`block w-5 h-px bg-ink transition-transform ${menuOpen ? "rotate-45 translate-y-[3.5px]" : ""}`} />
-              <span className={`block w-5 h-px bg-ink ${menuOpen ? "opacity-0" : ""}`} />
-              <span className={`block w-5 h-px bg-ink transition-transform ${menuOpen ? "-rotate-45 -translate-y-[3.5px]" : ""}`} />
-            </button>
-          </div>
+      <header lang={zh ? "zh-Hant" : "en"} className="sticky top-0 z-50 bg-paper border-b border-fog">
+        <div className="sheet flex items-stretch gap-6 xl:gap-9 h-[72px] px-6 md:px-14">
+          <Link href={prefix} className="flex items-center mr-auto" aria-label={zh ? "ATR 首頁" : "ATR home"}>
+            <img src="/atr-logo-ink.png" alt="Agent Threat Rules (ATR)" className="h-9 w-auto" />
+          </Link>
 
-          <nav className="relative hidden md:flex items-stretch h-11 border-b border-fog" aria-label={zh ? "主選單" : "Main"}>
-            <span className="corner-mark corner-mark-l !top-auto -bottom-[4px]" aria-hidden="true" />
-            <span className="corner-mark corner-mark-r !top-auto -bottom-[4px]" aria-hidden="true" />
-            <ul className="flex items-stretch mr-auto pl-3">
+          <nav className="hidden lg:flex items-stretch" aria-label={zh ? "主選單" : "Main"}>
+            <ul className="flex items-stretch gap-6 xl:gap-9">
               {NAV_GROUPS.map((group) => {
                 const active = group.key === activeGroupKey;
                 return (
                   <li key={group.key} className="relative group flex">
                     <Link
                       href={`${prefix}${group.path}`}
-                      className={`relative px-3 inline-flex items-center text-[14px] transition-colors ${active ? "text-ink" : "text-stone hover:text-ink"}`}
+                      className={`relative inline-flex items-center text-[16.5px] whitespace-nowrap transition-colors ${active ? "text-ink" : "text-stone hover:text-ink group-focus-within:text-ink"}`}
                       aria-haspopup="true"
+                      aria-current={active ? "true" : undefined}
                     >
                       {pick(group.label, locale)}
-                      {active && <span className="absolute left-3 right-3 -bottom-px h-[2px] bg-brand" aria-hidden="true" />}
+                      <span
+                        className={`absolute inset-x-0 -bottom-px h-[2px] bg-navy origin-left transition-transform duration-300 ${active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100 group-focus-within:scale-x-100"}`}
+                        aria-hidden="true"
+                      />
                     </Link>
-                    <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 transition-opacity absolute top-full left-0 min-w-[240px] bg-paper border border-fog shadow-[0_8px_24px_rgba(0,0,0,0.06)] py-2 z-50">
+                    <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 transition-opacity absolute top-full -left-5 min-w-[260px] bg-paper border border-fog border-t-ink py-3 z-50">
                       {group.links.map((link) => (
                         <Link
                           key={link.path}
                           href={`${prefix}${link.path}`}
-                          className={`block px-4 py-2 text-[13px] hover:bg-ash ${isActive(link.path) ? "text-ink" : "text-graphite"}`}
+                          className={`block px-5 py-2 text-[16px] leading-snug hover:bg-ash ${isActive(link.path) ? "text-ink" : "text-graphite"}`}
                         >
                           {pick(link.label, locale)}
                         </Link>
@@ -103,39 +76,67 @@ export function Nav({ locale, meta }: { locale: Locale; meta: HeaderMeta }) {
                 );
               })}
             </ul>
-            <Link href={`${prefix}/spec`} className="flex items-center px-4 border-l border-fog w-[200px] text-[14px] text-ink hover:bg-white transition-colors">
-              {zh ? "讀規格" : "Read the spec"}
-            </Link>
-            <Link href={`${prefix}/community`} className="flex items-center px-4 border-l border-fog w-[200px] text-[14px] text-ink hover:bg-white transition-colors">
-              {zh ? "社群" : "Community"}
-            </Link>
           </nav>
-        </div>
 
+          <div className="flex items-center self-center h-[38px] text-[15px]" role="group" aria-label={zh ? "語言" : "Language"}>
+            <LangOption label="EN" lang="en" current={!zh} href={otherHref} className="pr-2.5 text-[14px] tracking-[0.06em]" />
+            <LangOption label="中文" lang="zh-Hant" current={zh} href={otherHref} className="pl-2.5 border-l border-fog" />
+          </div>
+
+          <Link
+            href={`${prefix}/spec`}
+            className="hidden sm:inline-flex items-center self-center h-[38px] px-5 border border-ink text-[16px] text-ink whitespace-nowrap hover:bg-ink hover:text-paper transition-colors"
+          >
+            {zh ? "讀規格" : "Read the spec"}
+          </Link>
+
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="lg:hidden flex items-center gap-2.5 self-center h-[38px] text-[16px] text-ink"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav-drawer"
+          >
+            <span className="relative block w-5 h-[9px]" aria-hidden="true">
+              <span className="absolute inset-x-0 top-0 h-[1.5px] bg-ink" />
+              <span className="absolute inset-x-0 bottom-0 h-[1.5px] bg-ink" />
+            </span>
+            {zh ? "選單" : "Menu"}
+          </button>
+        </div>
       </header>
       {menuOpen && (
-        <div id="mobile-nav-drawer" role="dialog" aria-modal="true" aria-label={zh ? "主選單" : "Main menu"} className="fixed inset-0 z-[60] md:hidden">
-          <div className="absolute inset-0 bg-ink/10" onClick={() => setMenuOpen(false)} aria-hidden="true" />
+        <div id="mobile-nav-drawer" role="dialog" aria-modal="true" aria-label={zh ? "主選單" : "Main menu"} className="fixed inset-0 z-[60] lg:hidden">
+          <div className="absolute inset-0 bg-ink/20" onClick={() => setMenuOpen(false)} aria-hidden="true" />
           <div className="absolute top-0 right-0 w-80 max-w-full h-full overflow-y-auto bg-paper border-l border-fog px-6 pb-6">
-            <div className="sticky top-0 -mx-6 mb-4 px-6 h-16 flex items-center justify-end bg-paper border-b border-fog">
-              <button onClick={() => setMenuOpen(false)} className="text-[22px] leading-none text-ink px-2 py-1" aria-label={zh ? "關閉選單" : "Close menu"}>×</button>
+            <div className="sticky top-0 -mx-6 mb-4 px-6 h-[72px] flex items-center justify-end bg-paper border-b border-fog">
+              <button onClick={() => setMenuOpen(false)} className="text-[16px] text-ink underline underline-offset-4 decoration-stone">{zh ? "關閉" : "Close"}</button>
             </div>
             {NAV_GROUPS.map((group) => (
               <div key={group.key} className="mb-6">
-                <div className="text-[13px] text-stone mb-2">{pick(group.label, locale)}</div>
+                <div className="text-[15px] text-navy mb-2">{pick(group.label, locale)}</div>
                 {group.links.map((link) => (
-                  <Link key={link.path} href={`${prefix}${link.path}`} onClick={() => setMenuOpen(false)} className="block py-2 text-[15px] text-ink border-b border-fog">
+                  <Link key={link.path} href={`${prefix}${link.path}`} onClick={() => setMenuOpen(false)} className="block py-2.5 text-[17px] text-ink border-b border-fog">
                     {pick(link.label, locale)}
                   </Link>
                 ))}
               </div>
             ))}
-            <div className="font-data text-[11px] text-stone leading-relaxed">
+            <div className="font-data text-[12px] text-stone leading-relaxed">
               {zh ? "規格" : "Spec"} {meta.specVersion} · {meta.npmLabel} {meta.npmVersion} · {zh ? "更新" : "Updated"} {meta.updated}
             </div>
           </div>
         </div>
       )}
     </>
+  );
+}
+
+/** One side of the language switch: text for the language in use, a link for the other. */
+function LangOption({ label, lang, current, href, className }: { label: string; lang: string; current: boolean; href: string; className: string }) {
+  const cls = `leading-none ${className}`;
+  return current ? (
+    <span lang={lang} aria-current="true" className={`${cls} text-ink`}>{label}</span>
+  ) : (
+    <Link href={href} lang={lang} hrefLang={lang} className={`${cls} text-stone hover:text-ink`}>{label}</Link>
   );
 }

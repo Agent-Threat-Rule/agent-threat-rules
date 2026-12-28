@@ -60,7 +60,7 @@ export default async function IntegrationsMatrixPage({ params }: { params: Promi
         <h2 className="text-[20px] text-ink">{zh ? "按元件看" : "By component"}</h2>
         <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-fog">
           {byComponent.map(({ c, rows: rs }) => (
-            <a key={c.key} href={`#${c.key}`} className="p-5 border-r border-b border-fog bg-white/40 hover:bg-white transition-colors">
+            <a key={c.key} href={`#${c.key}`} className="p-5 border-r border-b border-fog bg-white/40 hover:bg-ash transition-colors">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-[14px] text-ink">{pick(c.label)}</span>
                 <span className="font-data text-[18px] text-ink tabular-nums">{rs.length}</span>

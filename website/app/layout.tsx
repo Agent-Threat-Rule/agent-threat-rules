@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Source_Serif_4, Noto_Serif_TC } from "next/font/google";
-import { GeistSans } from "geist/font/sans";
+import { STIX_Two_Text, Noto_Serif_TC } from "next/font/google";
 import { GeistMono } from "geist/font/mono";
 import { loadSiteStats } from "@/lib/stats";
 import { BASE_OPEN_GRAPH, SITE_URL } from "@/lib/seo";
@@ -8,21 +7,17 @@ import "./globals.css";
 
 const stats = loadSiteStats();
 
-// Geist for interface and headings, Geist Mono for identifiers and metadata,
-// loaded from the geist package (local files, OFL) rather than Google Fonts:
-// Turbopack fails to resolve the multi-subset Google CSS for Geist Mono, and
-// local files keep the build independent of a font CDN.
-
-// Serif for spec body — gives W3C / IETF document feel.
-// Applied via `font-spec` utility on .spec-document wrappers.
-const sourceSerif = Source_Serif_4({
-  variable: "--font-source-serif",
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
+// One text face, shared with Rho Security Lab's site: STIX Two Text for Latin
+// and Greek (the category letters on the home page are Greek capitals), with
+// Noto Serif TC behind the system Songti for Chinese. Geist Mono, from the
+// geist package (local files, OFL), is kept for identifiers and code.
+const stix = STIX_Two_Text({
+  variable: "--font-stix",
+  subsets: ["latin", "greek"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
-// Traditional Chinese serif companion (used on zh-TW spec pages).
 const notoSerifTC = Noto_Serif_TC({
   variable: "--font-noto-serif-tc",
   subsets: ["latin"],
@@ -122,7 +117,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${GeistSans.variable} ${GeistMono.variable} ${sourceSerif.variable} ${notoSerifTC.variable} h-full`}
+      className={`${GeistMono.variable} ${stix.variable} ${notoSerifTC.variable} h-full`}
     >
       <body className="min-h-full flex flex-col antialiased">
         <script

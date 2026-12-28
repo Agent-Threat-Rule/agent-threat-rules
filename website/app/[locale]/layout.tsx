@@ -37,9 +37,10 @@ export default async function LocaleLayout({
       </a>
       <HtmlLang locale={lang} />
       <Nav locale={lang} meta={meta} />
-      {/* Every page sits on the same sheet: two hairline rails, continuous
-          from the header to the footer. */}
-      <main id="main-content" className="flex-1 w-full sheet">{children}</main>
+      {/* Every page sits in the same column as the header and the footer. The
+          language is set here as well as on <html> (HtmlLang sets that one
+          after hydration), so :lang() rules hold in the first paint. */}
+      <main id="main-content" lang={lang === "zh" ? "zh-Hant" : "en"} className="flex-1 w-full sheet">{children}</main>
       <Footer locale={lang} />
     </>
   );
