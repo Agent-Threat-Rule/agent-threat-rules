@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     template: "%s | ATR",
   },
   description:
-    `Open-source detection standard for AI agent security. ${stats.ruleCount} effective rules, ${stats.megaScanTotal.toLocaleString()} agent skills scanned in the wild, RFC-001 quality standard. MIT Licensed.`,
+    `Open-source detection rules for AI agent security, on the way to an open standard. ${stats.ruleCount} effective rules, ${stats.megaScanTotal.toLocaleString()} agent skills scanned in the wild, RFC-001 quality standard. MIT Licensed.`,
   metadataBase: new URL(SITE_URL),
   // No `alternates` here: a canonical set in a layout is inherited by every
   // page that does not set its own. Each page sets it through lib/seo.ts.
@@ -45,14 +45,14 @@ export const metadata: Metadata = {
     ...BASE_OPEN_GRAPH,
     title: "ATR - Agent Threat Rules",
     description:
-      `The open detection standard for AI agent security. ${stats.ruleCount} effective rules. ${stats.megaScanTotal.toLocaleString()} agent skills scanned in the wild. MIT Licensed.`,
+      `Open detection rules for AI agent security, on the way to an open standard. ${stats.ruleCount} effective rules. ${stats.megaScanTotal.toLocaleString()} agent skills scanned in the wild. MIT Licensed.`,
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
     title: "ATR - Agent Threat Rules",
     description:
-      `The open detection standard for AI agent security. ${stats.ruleCount} effective rules. ${stats.megaScanTotal.toLocaleString()} agent skills scanned in the wild. MIT Licensed.`,
+      `Open detection rules for AI agent security, on the way to an open standard. ${stats.ruleCount} effective rules. ${stats.megaScanTotal.toLocaleString()} agent skills scanned in the wild. MIT Licensed.`,
     images: ["https://agentthreatrule.org/og-image.png"],
   },
   keywords: [
@@ -86,7 +86,7 @@ const jsonLd = {
       url: "https://agentthreatrule.org",
       logo: "https://agentthreatrule.org/atr-logo-black.png",
       description:
-        "The open detection standard for AI agent security. Community-driven rules to protect AI agents from prompt injection, tool poisoning, and context exfiltration.",
+        "Open detection rules for AI agent security, on the way to an open standard. Community-driven rules to protect AI agents from prompt injection, tool poisoning, and context exfiltration.",
       sameAs: [
         "https://github.com/Agent-Threat-Rule/agent-threat-rules",
         "https://www.npmjs.com/package/agent-threat-rules",
@@ -97,7 +97,7 @@ const jsonLd = {
       "@type": "SoftwareSourceCode",
       name: "agent-threat-rules",
       description:
-        `Open-source detection standard for AI agent security. ${stats.ruleCount} effective rules, ${stats.megaScanTotal.toLocaleString()} agent skills scanned in the wild. By default the engine runs in process, with no network or model calls.`,
+        `Open-source detection rules for AI agent security, on the way to an open standard. ${stats.ruleCount} effective rules, ${stats.megaScanTotal.toLocaleString()} agent skills scanned in the wild. By default the engine runs in process, with no network or model calls.`,
       codeRepository: "https://github.com/Agent-Threat-Rule/agent-threat-rules",
       programmingLanguage: ["YAML", "TypeScript"],
       license: "https://opensource.org/licenses/MIT",

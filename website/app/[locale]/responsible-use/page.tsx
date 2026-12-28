@@ -22,7 +22,7 @@ export async function generateMetadata({
     path: "/responsible-use",
     title: "Responsible Use",
     description:
-      "ATR's responsible-use policy: what the rules are for, what counts as misuse, why the standard is dual-use, and where to report abuse.",
+      "ATR's responsible-use policy: what the rules are for, what counts as misuse, why the rules are dual-use, and where to report abuse.",
   });
 }
 
@@ -46,14 +46,14 @@ export default async function ResponsibleUsePage({
       </Reveal>
       <Reveal delay={0.05}>
         <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink mb-5">
-          {zh ? "公開的攻擊偵測標準，躲不掉雙重用途這一題。" : "A public attack-detection standard must answer for dual use."}
+          {zh ? "公開的攻擊偵測規則，躲不掉雙重用途這一題。" : "Public attack-detection rules must answer for dual use."}
         </h1>
       </Reveal>
       <Reveal delay={0.1}>
         <p className="text-base text-stone max-w-[640px] leading-[1.8] mb-12">
           {zh
-            ? `ATR 的 ${stats.ruleCount} 條規則寫的是 AI agent 會遇到的攻擊手法，寫下來是為了偵測。可是把攻擊寫清楚的標準，也可能被人當成攻擊的配方來讀。CVE、Sigma、YARA、ATT&CK 都碰過同樣的問題。ATR 的做法是攤開來，規則公開，誰都能審，界線就寫在這一頁。下面講設計用途、已知的雙重用途風險、ATR 抓不到什麼，還有看到濫用要找誰。`
-            : `ATR's ${stats.ruleCount} rules describe attack patterns against AI agents so that they can be detected. A standard that documents attacks can also be misread as a recipe for them. CVE, Sigma, YARA and ATT&CK all carry the same tension. ATR's answer is transparency: the rules are public and reviewable, and the boundaries are written down here instead of relying on obscurity. This page covers the design intent, the known dual-use risks, what ATR does not catch, and how to report misuse.`}
+            ? `ATR 的 ${stats.ruleCount} 條規則寫的是 AI agent 會遇到的攻擊手法，寫下來是為了偵測。可是把攻擊寫清楚的規則，也可能被人當成攻擊的配方來讀。CVE、Sigma、YARA、ATT&CK 都碰過同樣的問題。ATR 的做法是攤開來，規則公開，誰都能審，界線就寫在這一頁。下面講設計用途、已知的雙重用途風險、ATR 抓不到什麼，還有看到濫用要找誰。`
+            : `ATR's ${stats.ruleCount} rules describe attack patterns against AI agents so that they can be detected. A rule set that documents attacks can also be misread as a recipe for them. CVE, Sigma, YARA and ATT&CK all carry the same tension. ATR's answer is transparency: the rules are public and reviewable, and the boundaries are written down here instead of relying on obscurity. This page covers the design intent, the known dual-use risks, what ATR does not catch, and how to report misuse.`}
         </p>
       </Reveal>
 
@@ -63,7 +63,7 @@ export default async function ResponsibleUsePage({
           {zh ? "設計用途" : "Intended use"}
         </div>
         <h2 className="font-display text-xl font-medium tracking-[-0.5px] mb-4">
-          {zh ? "ATR 是防禦端的偵測標準。" : "ATR is a defensive detection standard."}
+          {zh ? "ATR 是防禦端的偵測規則。" : "ATR is a defensive set of detection rules."}
         </h2>
       </Reveal>
       <Reveal delay={0.1}>
@@ -82,9 +82,9 @@ export default async function ResponsibleUsePage({
                 : "Within an authorized scope, use ATR rules to measure how much of what your red-team tool finds already has detection coverage, and how much is new. The new part is where the next rule comes from.",
             },
             {
-              title: zh ? "標準映射與合規文件" : "Standards mapping and compliance documentation",
+              title: zh ? "標準映射與法規對照文件" : "Standards mapping and compliance documentation",
               desc: zh
-                ? "每條 ATR 規則都標了它對到 OWASP、MITRE ATLAS、NIST AI RMF、EU AI Act、ISO 42001 的哪幾條，寫合規文件時可以拿來當索引。這些對應是 ATR 自己標的，請當參考，不要當成稽核證據。"
+                ? "每條 ATR 規則都標了它對到 OWASP、MITRE ATLAS、NIST AI RMF、EU AI Act、ISO 42001 的哪幾條，寫法規對照文件時可以拿來當索引。這些對應是 ATR 自己標的，請當參考，不要當成稽核證據。"
                 : "Every ATR rule carries crosswalks to OWASP, MITRE ATLAS, NIST AI RMF, EU AI Act and ISO 42001, which you can use as an index when writing compliance documentation. ATR wrote these mappings. Use them as a reference, not as audit evidence.",
             },
             {
@@ -115,8 +115,8 @@ export default async function ResponsibleUsePage({
         <div className="border-t border-ink pt-6 mb-6">
           <p className="text-sm text-graphite leading-[1.7] mb-4">
             {zh
-              ? "每條 ATR 規則都有一段描述攻擊手法的 regex，還有 true_positives 和 true_negatives 兩組 test case。test case 的用處是證明規則真的抓得到，也不會把正常輸入誤判成攻擊。它們是拿來驗證這個標準的，別當成現成的攻擊 payload。"
-              : "Each ATR rule contains a regex describing an attack pattern, plus test cases covering both true_positives and true_negatives. Those test_cases exist to prove the rule detects what it claims and does not fire on benign input. They are how the standard stays conformance-testable. They are not a supply of ready-made attack payloads."}
+              ? "每條 ATR 規則都有一段描述攻擊手法的 regex，還有 true_positives 和 true_negatives 兩組 test case。test case 的用處是證明規則真的抓得到，也不會把正常輸入誤判成攻擊。它們是拿來驗證規則的，別當成現成的攻擊 payload。"
+              : "Each ATR rule contains a regex describing an attack pattern, plus test cases covering both true_positives and true_negatives. Those test_cases exist to prove the rule detects what it claims and does not fire on benign input. They are how the rules stay testable. They are not a supply of ready-made attack payloads."}
           </p>
           <p className="text-sm text-graphite leading-[1.7] mb-4">
             {zh
@@ -149,8 +149,8 @@ export default async function ResponsibleUsePage({
       <Reveal delay={0.1}>
         <p className="text-sm text-stone leading-[1.7] max-w-[640px] mb-12">
           {zh
-            ? "MIT 授權什麼用途都允許，商業使用和 fork 都行，所以這份濫用定義沒有法律效力。標準管不了別人怎麼用它，也不該假裝管得了。這裡寫的是設計時的本意，讓要採用的人評估風險時有一份可以引用的依據。"
-            : "The MIT license permits any use, including commercial use and forks. This definition of misuse is not a legal restriction. A standard cannot control how it is used, and should not pretend to. It is a clear statement of design intent that adopters can cite when they evaluate risk."}
+            ? "MIT 授權什麼用途都允許，商業使用和 fork 都行，所以這份濫用定義沒有法律效力。規則管不了別人怎麼用它，也不該假裝管得了。這裡寫的是設計時的本意，讓要採用的人評估風險時有一份可以引用的依據。"
+            : "The MIT license permits any use, including commercial use and forks. This definition of misuse is not a legal restriction. A public rule set cannot control how it is used, and should not pretend to. It is a clear statement of design intent that adopters can cite when they evaluate risk."}
         </p>
       </Reveal>
 
@@ -160,7 +160,7 @@ export default async function ResponsibleUsePage({
           {zh ? "雙重用途揭露" : "Dual-use disclosure"}
         </div>
         <h2 className="font-display text-xl font-medium tracking-[-0.5px] mb-4">
-          {zh ? "這個標準有雙重用途，這件事攤開來講。" : "This standard is dual-use, and this page says so in the open."}
+          {zh ? "這套規則有雙重用途，這件事攤開來講。" : "This rule set is dual-use, and this page says so in the open."}
         </h2>
       </Reveal>
       <Reveal delay={0.1}>
@@ -219,8 +219,8 @@ export default async function ResponsibleUsePage({
         <div className="border-t border-ink pt-6 mb-12">
           <p className="text-sm text-graphite leading-[1.7] mb-6">
             {zh
-              ? "標準本身擋不了濫用，也不該假裝擋得了。MIT 授權沒辦法限制用途，硬要擋在工程上也不是好設計。不過濫用的案例我們想知道，它會讓文件和規則下一版寫得更清楚，也更難被反過來利用。看到 ATR 被濫用，請告訴維護者。"
-              : "A standard cannot prevent misuse, and should not pretend to. The MIT license leaves no room to restrict use, and trying would not be good engineering. Misuse cases are still worth knowing about. They feed back into the documentation and the rule design, so the next revision is clearer and harder to turn around. If you see ATR being misused, tell the maintainer."}
+              ? "規則本身擋不了濫用，也不該假裝擋得了。MIT 授權沒辦法限制用途，硬要擋在工程上也不是好設計。不過濫用的案例我們想知道，它會讓文件和規則下一版寫得更清楚，也更難被反過來利用。看到 ATR 被濫用，請告訴維護者。"
+              : "A rule set cannot prevent misuse, and should not pretend to. The MIT license leaves no room to restrict use, and trying would not be good engineering. Misuse cases are still worth knowing about. They feed back into the documentation and the rule design, so the next revision is clearer and harder to turn around. If you see ATR being misused, tell the maintainer."}
           </p>
           <div className="flex flex-col gap-3">
             <div>

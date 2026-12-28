@@ -2,6 +2,8 @@
  * taken from the Firmament declaration as finalised, in both languages; where
  * a sentence is ours it states only what the governance page already states. */
 
+import { LAB_NAME } from "./rho-lab";
+
 export const CONTEXT = {
   kicker: { zh: "社群", en: "Community" },
   title: { zh: "一個開放的全球工作社群", en: "An open global working community" },
@@ -19,15 +21,15 @@ export const CONTEXT = {
     zh: "誰決定什麼、怎麼參與，寫在治理頁。",
     en: "Who decides what, and how to take part, is on the governance page.",
   },
-  lab: { zh: "研究在 ATR Lab 做", en: "The research is done in ATR Lab" },
+  lab: { zh: `研究由 ${LAB_NAME} 進行`, en: `The research is done by ${LAB_NAME}` },
 } as const;
 
 export const INVITATION = {
   label: { zh: "我們的邀請", en: "Our invitation" },
   title: { zh: "來一起訂這一次的標準", en: "Come and set the standard this time" },
   body: {
-    zh: "標準要由用它的人一起訂。技術指導委員會還有兩個外部席次空著，照章程提名。方法的研究和審查在 ATR Lab 進行，那是另一頁。",
-    en: "A standard is set by the people who use it. The Technical Steering Committee still has two external seats unfilled, to be filled by nomination under the charter. Research on the methods, and the review of them, happens in ATR Lab, which has its own page.",
+    zh: `標準要由用它的人一起訂。技術指導委員會還有兩個外部席次空著，照章程提名。方法的研究和審閱由 ${LAB_NAME} 進行，實驗室有自己的網站。`,
+    en: `A standard is set by the people who use it. The Technical Steering Committee still has two external seats unfilled, to be filled by nomination under the charter. Research on the methods, and the review of them, is done by ${LAB_NAME}, which has its own website.`,
   },
   // Declaration, "Our invitation", verbatim.
   to: [
@@ -50,7 +52,7 @@ export const INVITATION = {
   ],
   ways: [
     { what: { zh: "看章程與席次", en: "Read the charter and the seats" }, path: "/charter" },
-    { what: { zh: "看 ATR Lab", en: "See ATR Lab" }, path: "/lab" },
+    { what: { zh: `看 ${LAB_NAME}`, en: `See ${LAB_NAME}` }, path: "/lab" },
   ],
 } as const;
 

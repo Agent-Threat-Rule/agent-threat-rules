@@ -27,7 +27,7 @@ export const messages: Record<Locale, Record<string, string>> = {
     "hero.past": "We used to protect people.",
     "hero.now": "Now we protect agents.",
     "hero.sub":
-      "The open detection standard for AI agent threats. YAML rules. MIT Licensed. No lock-in.",
+      "Open detection rules for AI agent threats, toward an open standard. YAML rules. MIT Licensed. No lock-in.",
     "hero.cta.primary": "Add ATR to Your Platform",
     "hero.cta.secondary": "Explore Rules",
     "hero.stat.rules": "Rules",
@@ -227,7 +227,7 @@ export const messages: Record<Locale, Record<string, string>> = {
 
     // Footer
     "footer.note":
-      "ATR is a community-maintained open standard. MIT licensed. Not affiliated with any vendor.",
+      "ATR is community-maintained and on its way to an open standard. MIT licensed. Not affiliated with any vendor.",
 
     // ── Standards site additions ───────────────────────────────
     // Document Status banner
@@ -393,7 +393,7 @@ export const messages: Record<Locale, Record<string, string>> = {
     "hero.past": "我們過去保護人。",
     "hero.now": "現在我們保護 Agent。",
     "hero.sub":
-      "AI Agent 威脅的開放偵測標準。YAML 規則、MIT 授權、零鎖定。",
+      "AI Agent 威脅的開放偵測規則，邁向開放標準。YAML 規則、MIT 授權、零鎖定。",
     "hero.cta.primary": "將 ATR 加入你的平台",
     "hero.cta.secondary": "瀏覽規則",
     "hero.stat.rules": "Rules",
@@ -611,7 +611,7 @@ export const messages: Record<Locale, Record<string, string>> = {
 
     // Footer
     "footer.note":
-      "ATR 是社群維護的開放標準。MIT 授權。不隸屬於任何廠商。",
+      "ATR 由社群維護，正邁向開放標準。MIT 授權。不隸屬於任何廠商。",
 
     // ── Standards site additions ───────────────────────────────
     "spec.canonical": "正式網址",

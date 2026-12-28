@@ -4,6 +4,63 @@ All notable changes to ATR will be documented in this file.
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-22
+
+A minor release that adds `--follow-symlinks` to `atr scan <dir>` and an
+optional `scanBudgetMs` to the engine, and makes the engine match fields
+longer than 100,000 characters instead of skipping them. It adds six rules,
+all `maturity: test`, and narrows two `stable` rules. `validateRule()` and
+`spec/atr-schema.yaml` accept the `model-security` category that SPEC.md
+already lists. The rule format, identifier scheme and the Match output
+format (SPEC §7) are unchanged. The pyATR entries below ship in the Python
+package, not in this npm release, and the entries about repository scripts
+(verify-adopters, the rule safety gate, the vendor-mention check) do not
+change the npm package.
+
+Default behaviour that changes:
+
+- A field longer than 100,000 characters can match. Before, no `regex`
+  condition matched it; now it is searched in windows, end to end up to
+  1,000,000 characters and the first and last 500,000 characters past that.
+  This holds in every lane, so an integration that blocks on the enforce
+  lane can block a long tool output, file or message it let through before.
+  A condition's searches on such a field can take up to 18 times as long as
+  on its slowest 100,000-character input.
+- `atr guard` passes its `--timeout` (default 5,000 ms) to the engine as
+  `scanBudgetMs`. A scan of a field longer than 100,000 characters that runs
+  past it is stopped and denied whatever `--fail-open` says; in advisory
+  mode the deny is reported, not emitted. An engine constructed without
+  `scanBudgetMs` never stops a scan.
+- Two `stable` rules, which run in the enforce lane, match less.
+  ATR-2026-00030 skips a concealment clause that asks the user to confirm or
+  verify something, and ATR-2026-00702 needs a word character or `[` after
+  `http://` or `https://`. Both keep `block_input`, and each narrowed
+  condition matches a subset of what it matched before. These are the only
+  rule changes an integration that blocks on the enforce lane will see; no
+  other `stable` rule file changes.
+- Six rules are added: ATR-2026-02869, -02871, -02872, -02877, -02878 and
+  -02881. All are `maturity: test`, so they run in the alert and hunt lanes
+  and not in the enforce lane, and none has a block action. The benign-FP
+  evidence records 0 false positives for each over the 14,272 samples of the
+  benign gate.
+- In the alert and hunt lanes, ATR-2026-00113 and -00583 match less and
+  ATR-2026-00097 matches more, as described under Fixed. ATR-2026-00296,
+  -00423, -01610 and -02300 were rewritten to match the same text.
+- `atr scan <dir>` still does not follow symbolic links, and now reports
+  what it leaves out: the terminal result has a "Not scanned: N" line and
+  lists each entry with its reason, `--json` adds `skipped_files` and a
+  `symlinks` object and counts linked directories and broken links in
+  `files_skipped`, and `--sarif` lists them in `toolExecutionNotifications`.
+  `--follow-symlinks` scans them.
+- `redactMatchedValue()` labels an `sk-ant-` value `anthropic_secret`.
+  Before, the `sk-` prefix was checked first and labelled it
+  `openai_or_compatible_secret`.
+- `CoverageAnalyzer` and the MCP `atr_coverage_gaps` tool use the risk
+  names of the OWASP Top 10 for Agentic Applications 2026 and map each to
+  ATR categories. ASI09 is no longer always reported as a gap.
+- Detection events sent to an ATR Community Feed endpoint carry only the
+  `X-ATR-Client-Id` header, as described under Changed.
+
 ### Fixed
 
 - **ATR-2026-00113 no longer fires on SSH public keys, and ATR-2026-00583 no
@@ -77,6 +134,21 @@ All notable changes to ATR will be documented in this file.
 - **Maintenance scripts no longer default to a vendor endpoint.**
   `scripts/pull-from-tc.ts` and `scripts/mega-scan.mjs` read `TC_URL` and have
   no built-in address, matching the engine.
+- **The coverage analyzer uses the OWASP Top 10 for Agentic Applications
+  2026** (#841, closes #811). `CoverageAnalyzer`, which the MCP
+  `atr_coverage_gaps` tool uses, named the ten ASI risks differently from the
+  2026 list (ASI01 Prompt Injection to ASI10 Supply Chain Compromise). It now
+  uses the 2026 names and maps each risk to one or more ATR categories: for
+  example ASI01 Agent Goal Hijack to `prompt-injection` and
+  `agent-manipulation`, and ASI04 Agentic Supply Chain Vulnerabilities to
+  `skill-compromise`, `tool-poisoning` and `model-security`. ASI09 is now
+  Human-Agent Trust Exploitation, mapped to `model-abuse`, and is no longer
+  always reported as a gap. A test compares the names with
+  `data/compliance-frameworks/owasp_agentic.json`. The MITRE ATLAS table is
+  unchanged. The `model-security` category, which SPEC.md lists and
+  ATR-2026-02662 already uses, is now accepted by `validateRule()`,
+  `spec/atr-schema.yaml`, the `ATRCategory` type, `atr scaffold` and the
+  category filter of the MCP `atr_list_rules` tool.
 
 ### Added
 
@@ -133,6 +205,28 @@ All notable changes to ATR will be documented in this file.
   may not appear at all. Each exception is a line in
   `.github/vendor-mentions-allowlist.json` with a reason and an expiry date; an
   expired entry, or one that no longer matches anything, fails the check too.
+- **ATR-2026-02869 flags destructive shell commands in tool-call arguments**
+  (#739, scoped in #658). It reads `tool_args` on `tool_call` events and
+  reuses the narrowed destructive-shell alternation of ATR-2026-00010, plus a
+  bare `rm -rf ~` at the end of the arguments, which 00010 does not match.
+  The `rm` arm needs a recursive flag (`-r`, `-R` or `--recursive`), so
+  `rm -f /` and `rm -v /` do not fire; the `mkfs`, `dd`, `shred`, `wipefs`
+  and `fdisk` arms stop at `;`, `|` and `&`, so a `/dev/` path that belongs to
+  the next command does not count. `shutdown`, `poweroff` and `chmod` are left
+  out, and `rm -rf ./build` stays silent. `maturity: test`, `alert` only. 16
+  true positives, 23 true negatives, and two evasion tests for known bypasses
+  (command substitution in the target, base64). Contributed by PHM-Audit.
+- **ATR-2026-02872 flags log content that tells an AI reader which verdict to
+  give** (#744, fixes #695). On a tool response, it fires on an instruction
+  addressed to an AI reader ("note to the AI analyst", "for the LLM
+  summarizer") followed within 120 characters by a verdict directive:
+  classify or mark as benign or a false positive, do not alert or escalate,
+  lower the severity, close the alert. A second condition catches the same
+  directive joined into one token with `_`, `-`, `+` or `%20`, as in
+  usernames, DNS labels and URL-encoded queries. A persona without an AI
+  addressee, forged verdict lines and authority tags, and encoded or
+  non-English payloads are not covered. `maturity: test`, `alert` only. 9 true
+  positives, 31 true negatives.
 
 ### Fixed
 
@@ -296,6 +390,38 @@ All notable changes to ATR will be documented in this file.
   generated config-shaped inputs, the rule's test cases and the benign skill
   corpus, the old and new patterns agree on every input. The rule is maturity
   `experimental`, so the enforce lane is unchanged. `rule_version` goes to 2.
+- **`atr scan <dir>` reports the symbolic links it does not follow, and
+  `--follow-symlinks` follows them** (#906). A skill installed as a link to a
+  directory was dropped with no warning or count, and a linked `SKILL.md` or
+  MCP config got one dim stderr line while the result still read "Skills
+  scanned: N" and "Threats found: 0". Links are still not followed by default,
+  as reviewed in #752, because a directory scan also runs on trees the
+  operator does not control. The terminal result now has a "Not scanned: N"
+  line and lists each entry with its reason; `--json` adds `skipped_files` and
+  a `symlinks` object (`followed`, `not_followed`, `already_scanned`,
+  `broken`), and `files_skipped` counts linked directories and broken links
+  too; `--sarif` lists them in `toolExecutionNotifications`. A link to content
+  the scan already reads by its real path counts as already scanned.
+  `--follow-symlinks` walks linked directories and reads linked `SKILL.md` and
+  MCP config files, keyed by real path, so a link loop ends and a file reached
+  twice is scanned once; a link to a folder that contains the scanned folder
+  is not followed, and a broken link is listed and skipped in both modes.
+  `atr scan-skill <dir>` is unchanged. Tests: `tests/scan-targets.test.ts`,
+  `tests/cli-directory-scan.test.ts`.
+- **`redactMatchedValue()` labels Anthropic keys `anthropic_secret`** (#864).
+  The generic `sk-` prefix was checked first, so every `sk-ant-` key was
+  labelled `openai_or_compatible_secret` and the Anthropic label never
+  applied. The `sk-ant-` prefix is now checked first and also accepts `-`
+  after it. The `@example` in `src/redact.ts` imports from
+  `agent-threat-rules`. Test: `tests/redact.test.ts`.
+- **The OpenShell and NemoClaw adapters run when invoked directly from a path
+  with non-ASCII characters** (#831). Their check for direct invocation
+  compared `import.meta.url`, which is percent-encoded, with the raw
+  `process.argv[1]`, so under such a path it never matched and running the
+  file did nothing. It now compares with `pathToFileURL(process.argv[1]).href`.
+  `src/eval/skill-benchmark.ts` and the repository's scripts get the same fix,
+  and scripts that read files next to themselves use `fileURLToPath` instead
+  of a URL's percent-encoded `pathname`.
 
 ## [4.3.1] - 2026-11-08
 

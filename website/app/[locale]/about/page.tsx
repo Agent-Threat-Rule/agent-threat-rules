@@ -7,6 +7,8 @@ import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import Phrased from "@/components/Phrased";
 import { Sign } from "@/components/Sign";
+import { LabLink } from "@/components/RhoLab";
+import { LAB_HERO, LAB_MENTION } from "@/lib/rho-lab";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -23,7 +25,7 @@ export async function generateMetadata({
     path: "/about",
     title: "About",
     description:
-      "ATR is the open detection standard for AI agent threats. Where it came from, how it is run, and who maintains it.",
+      "ATR is a set of open detection rules for AI agent threats, on its way to an open standard. Where it came from, how it is run, and who maintains it.",
   });
 }
 
@@ -179,6 +181,39 @@ const MILESTONES: Milestone[] = [
       zh: "每個採用者 PR 的狀態都回 GitHub 重新對過一次，新上線的整合也一起記進來，有 FINOS、SigmaHQ、rulezet/CIRCL、AMD GAIA、AG2。這個網站上的規則數、規格版本和採用者牆，現在每次部署都從 repo 重新產生。",
     },
   },
+  {
+    date: "2026-08-22",
+    title: {
+      en: "v4.0.0 released · blocking becomes opt-in",
+      zh: "v4.0.0 發布 · 攔截改為自行開啟",
+    },
+    detail: {
+      en: "By default ATR now reports what it detects and leaves the permission decision to the host. Blocking has to be switched on.",
+      zh: "預設只回報偵測到什麼，要不要放行，交給執行 agent 的程式自己的權限流程。要攔截，得自己開。",
+    },
+  },
+  {
+    date: "2026-11",
+    title: {
+      en: "ATR Eval source public · site redesigned as a public record",
+      zh: "ATR Eval 原始碼公開 · 官網改版成公開紀錄",
+    },
+    detail: {
+      en: "atr-eval, the program that runs the agent hijacking tests, is a public repository. The site was redesigned as a public record of the rules, with a member directory that lists people only after they confirm their entry.",
+      zh: "執行 agent 劫持測試的程式 atr-eval 是公開的 repo。官網改版成規則的公開紀錄，並加上成員名錄，本人確認過才會列名。",
+    },
+  },
+  {
+    date: "2026-12-19",
+    title: {
+      en: "Rho Security Lab's website goes live",
+      zh: "Rho Security Lab 網站上線",
+    },
+    detail: {
+      en: "The lab that researches and maintains ATR has its own website, rhosecuritylab.org. Its research directions, the method drafts open for review and its work on sovereign security are there.",
+      zh: "研究並維護 ATR 的實驗室有了自己的網站 rhosecuritylab.org。研究方向、徵求審閱的方法草案與主權資安方向都在那裡。",
+    },
+  },
 ];
 
 export default async function AboutPage({
@@ -206,7 +241,7 @@ export default async function AboutPage({
       </Reveal>
       <Reveal delay={0.05}>
         <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink">
-          {zh ? "一個開放標準。" : "An open standard."}
+          {zh ? "開放的規則，邁向開放標準。" : "Open rules, toward an open standard."}
           <br />
           {zh ? "從一位維護者開始。" : "Started by one maintainer."}
         </h1>
@@ -214,8 +249,8 @@ export default async function AboutPage({
       <Reveal delay={0.1}>
         <p className="text-sm md:text-base text-graphite max-w-[640px] mt-5 md:mt-6 leading-[1.8]">
           {zh
-            ? "ATR 是一套開放標準，用來偵測衝著 AI agent 來的攻擊。這一頁講它做什麼、一路怎麼走到現在，還有現在誰在維護。"
-            : "ATR is the open detection standard for AI agent security threats. This page covers what it does, how it got here and who maintains it."}
+            ? "ATR 是一套開放的偵測規則，用來偵測衝著 AI agent 來的攻擊，目標是成為開放標準。這一頁講它做什麼、一路怎麼走到現在，還有現在誰在維護。"
+            : "ATR is a set of open detection rules for AI agent security threats, on its way to an open standard. This page covers what it does, how it got here and who maintains it."}
         </p>
       </Reveal>
 
@@ -269,6 +304,25 @@ export default async function AboutPage({
             </li>
           ))}
         </ol>
+      </Section>
+
+      {/* The lab */}
+      <Section label={zh ? "研究與維護" : "Research and maintenance"} delay={0.22}>
+        <p className="text-sm md:text-base text-graphite leading-[1.8]">
+          {zh ? LAB_HERO.lead.zh : LAB_HERO.lead.en}
+        </p>
+        <p className="text-sm md:text-base text-graphite leading-[1.8] mt-4">
+          {zh ? LAB_MENTION.governed.zh : LAB_MENTION.governed.en}{zh ? "" : " "}
+          {zh ? LAB_MENTION.sovereign.zh : LAB_MENTION.sovereign.en}
+        </p>
+        <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
+          <LabLink locale={locale} className="font-data text-xs md:text-sm text-blue hover:underline">
+            {zh ? LAB_MENTION.site.zh : LAB_MENTION.site.en}<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
+          </LabLink>
+          <LabLink locale={locale} page="/sovereign" className="font-data text-xs md:text-sm text-blue hover:underline">
+            {zh ? LAB_MENTION.sovereignLink.zh : LAB_MENTION.sovereignLink.en}<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
+          </LabLink>
+        </div>
       </Section>
 
       {/* Governance */}

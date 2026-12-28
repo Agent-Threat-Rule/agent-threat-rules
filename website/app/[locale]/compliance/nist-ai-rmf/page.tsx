@@ -59,7 +59,7 @@ export default async function NistAiRmfPage({
       {/* Header eyebrow */}
       <Reveal>
         <div className="text-[13px] text-stone mb-5">
-          {zh ? "合規 · NIST AI RMF" : "Compliance · NIST AI RMF"}
+          {zh ? "法規與框架對照 · NIST AI RMF" : "Compliance · NIST AI RMF"}
         </div>
       </Reveal>
 
@@ -131,8 +131,8 @@ export default async function NistAiRmfPage({
               {zh ? "不代表什麼" : "What this is not"}
             </span>
             {zh
-              ? "NIST 沒有替 ATR 背書。看完這一頁，也不代表通過了 NIST AI RMF 的任何認證。ATR 是 MIT 授權的獨立開放標準。NIST 哪天正式採用了什麼，以 NIST 自己的公告為準。"
-              : "NIST has not endorsed ATR, and nothing on this page is a NIST AI RMF certification. ATR is an independent, MIT-licensed open standard. Any formal adoption on NIST's side will be announced by NIST, not by this page."}
+              ? "NIST 沒有替 ATR 背書。看完這一頁，也不代表通過了 NIST AI RMF 的任何認證。ATR 獨立運作，以 MIT 授權公開。NIST 哪天正式採用了什麼，以 NIST 自己的公告為準。"
+              : "NIST has not endorsed ATR, and nothing on this page is a NIST AI RMF certification. ATR is independent and MIT-licensed. Any formal adoption on NIST's side will be announced by NIST, not by this page."}
           </div>
           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
             <a

@@ -8,6 +8,7 @@ import { SheetRow } from "@/components/Sheet";
 import { EvalRun } from "@/components/EvalRun";
 import { ToolHero, ToolFigure, ToolPoints, ToolLimits, ToolNext } from "@/components/ToolPage";
 import Phrased from "@/components/Phrased";
+import { LAB_NAME, labUrl } from "@/lib/rho-lab";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -89,8 +90,8 @@ export default async function EvalPage({ params }: { params: Promise<{ locale: s
       <ToolLimits zh={zh} title={{ en: "Where it stands", zh: "現況" }}>
         <p>
           {zh
-            ? "測試庫有 10 題自己寫的，加上從公開基準匯入的題目。規格是 0.9 草案，寫的是一題測試、一次執行和一張收據必須符合的格式。第一輪實驗怎麼做，寫在另一份方法草稿（0.4.0），由 ATR Lab 開放登記審查。照著收據把整輪重跑，在同一台機器上驗證過。"
-            : "The library has 10 tests of its own plus tests imported from public benchmarks. The specification is a 0.9 draft and sets the form a test, a run and a receipt must take. How the first round of experiments is done is a separate document, method draft 0.4.0, which ATR Lab has opened for review registration. Running everything again from the receipt has been verified on the same machine."}
+            ? `測試庫有 10 題自己寫的，加上從公開基準匯入的題目。規格是 0.9 草案，寫的是一題測試、一次執行和一張收據必須符合的格式。一次完整評測要包含什麼，寫在另一份評測方法，是公開草案，由 ${LAB_NAME} 徵求審閱。照著收據把整輪重跑，在同一台機器上驗證過。`
+            : `The library has 10 tests of its own plus tests imported from public benchmarks. The specification is a 0.9 draft and sets the form a test, a run and a receipt must take. What a full evaluation of one agent release has to contain is set out in a separate document, the evaluation method. It is a public draft, and ${LAB_NAME} has opened it for review. Running everything again from the receipt has been verified on the same machine.`}
         </p>
         <p>
           {zh
@@ -101,7 +102,7 @@ export default async function EvalPage({ params }: { params: Promise<{ locale: s
           {zh ? "程式碼在 " : "The source is at "}
           <a href="https://github.com/Agent-Threat-Rule/atr-eval" className="text-blue hover:underline underline-offset-4">github.com/Agent-Threat-Rule/atr-eval</a>
           {zh ? "，照 README 就能裝來跑。" : ". The README covers how to install and run it."}{" "}
-          <a href={`/${locale}/lab#review`} className="text-blue hover:underline underline-offset-4">{zh ? "申請審查方法草稿" : "Apply to review the method draft"}</a>
+          <a href={labUrl(locale, "/review")} target="_blank" rel="noopener noreferrer" className="text-blue hover:underline underline-offset-4">{zh ? `到 ${LAB_NAME} 審閱方法草案` : `Review the method draft at ${LAB_NAME}`}</a>
         </p>
       </ToolLimits>
 

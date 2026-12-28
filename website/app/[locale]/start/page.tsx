@@ -4,6 +4,7 @@ import { Reveal } from "@/components/Reveal";
 import { locales, type Locale } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/seo";
 import { START_ROUTES } from "@/lib/start-routes";
+import { labUrl } from "@/lib/rho-lab";
 import Phrased from "@/components/Phrased";
 
 export function generateStaticParams() {
@@ -26,6 +27,8 @@ export async function generateMetadata({
         : "Find the part of ATR you came for: reviewing the methods or doing research together, representing a government or standards body, integrating it, writing rules, procurement and audit, citing it, or governance.",
   });
 }
+
+const ROUTE_LINK = "text-ink underline underline-offset-[6px] decoration-ink/30 hover:decoration-ink";
 
 export default async function StartPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
@@ -61,11 +64,17 @@ export default async function StartPage({ params }: { params: Promise<{ locale: 
               <div>
                 <p className="text-[15px] text-graphite leading-[1.7] text-pretty">{zh ? route.body.zh : route.body.en}</p>
                 <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-[14px]">
-                  {route.links.map((link) => (
-                    <Link key={link.href} href={`${prefix}${link.href}`} className="text-ink underline underline-offset-[6px] decoration-ink/30 hover:decoration-ink">
-                      {zh ? link.label.zh : link.label.en}
-                    </Link>
-                  ))}
+                  {route.links.map((link) =>
+                    link.lab !== undefined ? (
+                      <a key={link.href} href={labUrl(locale, link.lab)} target="_blank" rel="noopener noreferrer" className={ROUTE_LINK}>
+                        {zh ? link.label.zh : link.label.en}
+                      </a>
+                    ) : (
+                      <Link key={link.href} href={`${prefix}${link.href}`} className={ROUTE_LINK}>
+                        {zh ? link.label.zh : link.label.en}
+                      </Link>
+                    ),
+                  )}
                 </div>
               </div>
             </li>

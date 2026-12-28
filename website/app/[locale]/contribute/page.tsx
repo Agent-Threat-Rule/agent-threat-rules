@@ -47,8 +47,8 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
       <Reveal delay={0.2}>
         <p className="text-base text-stone mb-10 max-w-[560px]">
           {zh
-            ? "ATR 是公共財，任何人都能提規則。規則通過公開的 PR 審查和安全閘，就會收進這套防守方共用的標準。MIT 授權，不需要專屬工具，也不用簽 CLA。可以先從回報一個繞過手法開始，只要 15 分鐘。"
-            : "ATR is a public good. Anyone can propose a rule. Once it clears a public PR and the safety gate, it is part of a standard every defender shares. MIT licensed, with no proprietary tooling and no CLA. Start by reporting an evasion. It takes fifteen minutes."}
+            ? "ATR 是公共財，任何人都能提規則。規則通過公開的 PR 審查和安全閘，就會收進這套防守方共用的規則。MIT 授權，不需要專屬工具，也不用簽 CLA。可以先從回報一個繞過手法開始，只要 15 分鐘。"
+            : "ATR is a public good. Anyone can propose a rule. Once it clears a public PR and the safety gate, it is part of a rule set every defender shares. MIT licensed, with no proprietary tooling and no CLA. Start by reporting an evasion. It takes fifteen minutes."}
         </p>
       </Reveal>
 
@@ -69,8 +69,8 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
             </h3>
             <p className="text-sm text-stone leading-relaxed mb-3">
               {zh
-                ? "任何引擎都可以實作這個標準，這條路是給正在實作的人。表單是結構化的，5 分鐘填完。需要 spec 導讀、設計審查、你那個語言的範例程式碼，或合規框架對應，就走這條。維護者七天內回覆。"
-                : "Any engine may implement the standard. This path is for the people building one. The intake form is structured and takes five minutes. Use it when you need a spec walkthrough, a design review, sample code for your language, or a mapping to compliance frameworks. Maintainers respond within seven days."}
+                ? "任何引擎都可以實作這份規格，這條路是給正在實作的人。表單是結構化的，5 分鐘填完。需要 spec 導讀、設計審查、你那個語言的範例程式碼，或法規與框架的對照，就走這條。維護者七天內回覆。"
+                : "Any engine may implement the specification. This path is for the people building one. The intake form is structured and takes five minutes. Use it when you need a spec walkthrough, a design review, sample code for your language, or a mapping to compliance frameworks. Maintainers respond within seven days."}
             </p>
             <a
               href="https://github.com/Agent-Threat-Rule/agent-threat-rules/issues/new?template=integration-request.yml"

@@ -123,7 +123,7 @@ export default async function CompliancePage({
     <div className="pt-20 pb-20 px-6 md:px-14">
       <Reveal>
         <div className="text-[13px] text-stone mb-3">
-          {zh ? "合規對應" : "Compliance coverage"}
+          {zh ? "法規與框架對照" : "Compliance coverage"}
         </div>
       </Reveal>
       <Reveal delay={0.05}>
@@ -150,7 +150,7 @@ export default async function CompliancePage({
           follows the note in data/compliance-frameworks/cen_jtc21.json. */}
       <p>
         {zh
-          ? "EU AI Act 的第 9 到 15 條，只適用於高風險 AI 系統。是不是高風險，要看第 6 條和附件 III。這些義務主要落在提供者（provider）身上，部署者（deployer）另外有第 26 條要守。規則對到這些條文，是說它的偵測可能跟那項義務有關，營運方可以拿來當風險管理的線索。合不合規，還是由營運方自己評估。部分規則也引用 CEN-CENELEC JTC 21 的標準。這裡引用這些標準，不等於拿到第 40 條說的符合性推定。"
+          ? "EU AI Act 的第 9 到 15 條，只適用於高風險 AI 系統。是不是高風險，要看第 6 條和附件 III。這些義務主要落在提供者（provider）身上，部署者（deployer）另外有第 26 條要守。規則對到這些條文，是說它的偵測可能跟那項義務有關，營運方可以拿來當風險管理的線索。是否符合法規，還是由營運方自己評估。部分規則也引用 CEN-CENELEC JTC 21 的標準。這裡引用這些標準，不等於拿到第 40 條說的符合性推定。"
           : "Articles 9 to 15 of the EU AI Act apply to high-risk AI systems, as classified under Article 6 and Annex III. The obligations sit mainly with the provider. A deployer has its own duties under Article 26. An ATR mapping to one of these articles means the rule's detection may relate to that duty, and an operator can use it as a lead in its own risk management. Compliance is decided by the operator's own assessment. Some rules also cite CEN-CENELEC JTC 21 standards. Citing a standard here does not create a presumption of conformity under Article 40."}
       </p>
       </div>
@@ -164,8 +164,8 @@ export default async function CompliancePage({
             </div>
             <p className="text-sm text-graphite leading-[1.7]">
               {zh
-                ? "每條規則的對應寫在它自己的 YAML 裡，各框架可以引用哪些編號，放在 repo 的 data/compliance-frameworks/。一筆對應代表什麼，合規對應政策有寫。審的人不必先相信 ATR，每一條都能自己驗。"
-                : "Each rule's mappings live in its own YAML file, and the identifiers each framework allows live in data/compliance-frameworks/ in the repo. The coverage policy says what a mapping means and what it does not. Because ATR is an open standard, a reviewer doesn't have to trust it. They can check every mapping themselves."}
+                ? "每條規則的對應寫在它自己的 YAML 裡，各框架可以引用哪些編號，放在 repo 的 data/compliance-frameworks/。一筆對應代表什麼，對照政策有寫。審的人不必先相信 ATR，每一條都能自己驗。"
+                : "Each rule's mappings live in its own YAML file, and the identifiers each framework allows live in data/compliance-frameworks/ in the repo. The coverage policy says what a mapping means and what it does not. Because the rules and their mappings are public, a reviewer doesn't have to trust ATR. They can check every mapping themselves."}
             </p>
           </div>
           <div className="flex flex-col gap-3 flex-shrink-0">
@@ -175,7 +175,7 @@ export default async function CompliancePage({
               rel="noopener noreferrer"
               className="text-[14px] text-ink underline underline-offset-[6px] decoration-ink/30 hover:decoration-ink"
             >
-              {zh ? "讀合規對應政策" : "Read the coverage policy"}<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
+              {zh ? "讀對照政策" : "Read the coverage policy"}<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
             </a>
             <a
               href="https://github.com/Agent-Threat-Rule/agent-threat-rules/tree/main/data/compliance-frameworks"

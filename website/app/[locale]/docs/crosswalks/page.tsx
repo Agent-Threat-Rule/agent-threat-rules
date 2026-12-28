@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: locale === "zh" ? "框架對應" : "Framework crosswalks",
     description:
       locale === "zh"
-        ? "把 ATR 規則對到外部框架與指引的文件，由 ATR 維護者撰寫。框架方沒有背書，也不能當成合規保證。"
+        ? "把 ATR 規則對到外部框架與指引的文件，由 ATR 維護者撰寫。框架方沒有背書，也不保證符合任何法規。"
         : "Documents that map ATR rules to outside frameworks and guidance. ATR wrote them. The framework owners have not endorsed them, and they are not a compliance guarantee.",
   });
 }
@@ -42,7 +42,7 @@ export default async function CrosswalksIndexPage({ params }: { params: Promise<
       title={zh ? "框架對應" : "Framework crosswalks"}
       lead={
         zh
-          ? "每份對應文件都是 ATR 維護者寫的，列出哪些規則對到框架裡的哪些條目。框架方沒有審過這些文件，拿來查對應可以，別當成合規證明。"
+          ? "每份對應文件都是 ATR 維護者寫的，列出哪些規則對到框架裡的哪些條目。框架方沒有審過這些文件，拿來查對應可以，不能當成符合法規的依據。"
           : "ATR maintainers write each crosswalk. It says which rules answer which items in a framework. The framework owners have not reviewed or endorsed them, and a mapping is not evidence of compliance with any regulation."
       }
       generatedAt={versions.generatedAt}

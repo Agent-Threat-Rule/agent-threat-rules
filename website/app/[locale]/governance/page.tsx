@@ -5,6 +5,8 @@ import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import Phrased from "@/components/Phrased";
 import { Sign } from "@/components/Sign";
+import { LabLink } from "@/components/RhoLab";
+import { LAB_MENTION, LAB_NAME } from "@/lib/rho-lab";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -50,8 +52,8 @@ export default async function GovernancePage({
       <Reveal delay={0.1}>
         <p className="text-base text-stone max-w-[640px] leading-[1.8] mb-12">
           {zh
-            ? "誰在維護、規則怎麼進來、spec 怎麼改、首席維護者有什麼利益衝突，全部寫在這一頁，也都能在 GitHub 上查。ATR 是 MIT 授權的開放標準，不隸屬任何公司。"
-            : "This page says who maintains ATR, how a rule gets in, how the spec changes and what conflicts the lead maintainer has. All of it can be checked on GitHub. ATR is an MIT-licensed open standard, and no company owns it."}
+            ? "誰在維護、規則怎麼進來、spec 怎麼改、首席維護者有什麼利益衝突，全部寫在這一頁，也都能在 GitHub 上查。ATR 以 MIT 授權公開，正邁向開放標準，不隸屬任何公司。"
+            : "This page says who maintains ATR, how a rule gets in, how the spec changes and what conflicts the lead maintainer has. All of it can be checked on GitHub. ATR is MIT-licensed and on its way to an open standard, and no company owns it."}
         </p>
       </Reveal>
 
@@ -93,6 +95,13 @@ export default async function GovernancePage({
               {zh
                 ? "現在有三個人在維護。Adam Lin 之外的兩位，也能在 GitHub 上審查和合併 PR。發版和安全通報由 Adam Lin 負責，每一項決定最後也由他拍板。技術指導委員會（TSC）目前兩位，都是維護者，章程另外留了產業和社群兩個外部席次。ATR 不是法人，經費放在財務託管機構 Open Source Collective。"
                 : "Three people maintain ATR. Besides Adam Lin, two others can review and merge pull requests on GitHub. Adam Lin handles releases and security reports, and he makes the final call on every decision. The Technical Steering Committee has two members today, both maintainers, and its charter also provides for an industry seat and a community seat. ATR is not a legal entity, and its funds are held by its fiscal host, Open Source Collective."}
+            </p>
+          </div>
+          <div className="py-6 border-b border-fog">
+            <p className="text-sm text-stone leading-[1.7]">
+              <LabLink locale={locale} className="text-blue hover:underline">{LAB_NAME}</LabLink>
+              {zh ? LAB_MENTION.roleAfterName.zh : LAB_MENTION.roleAfterName.en}{zh ? "" : " "}
+              {zh ? LAB_MENTION.merging.zh : LAB_MENTION.merging.en}
             </p>
           </div>
         </div>
@@ -387,8 +396,8 @@ export default async function GovernancePage({
             </p>
             <p>
               {zh
-                ? "ATR（Agent Threat Rules）是 MIT 授權的開放標準，在 Agent-Threat-Rule 這個 GitHub 組織底下維護。這件事我們直接寫出來。維護者確實有利益，所以 ATR 把決策過程公開，讓任何人都能檢查這些利益有沒有影響決定。"
-                : "ATR (Agent Threat Rules) is an MIT-licensed open standard maintained under the Agent-Threat-Rule GitHub organization. We state the interest above plainly. The lead maintainer has interests, so the decision process is open and anyone can check whether they bent a decision."}
+                ? "ATR（Agent Threat Rules）以 MIT 授權公開，在 Agent-Threat-Rule 這個 GitHub 組織底下維護。這件事我們直接寫出來。維護者確實有利益，所以 ATR 把決策過程公開，讓任何人都能檢查這些利益有沒有影響決定。"
+                : "ATR (Agent Threat Rules) is MIT-licensed and maintained under the Agent-Threat-Rule GitHub organization. We state the interest above plainly. The lead maintainer has interests, so the decision process is open and anyone can check whether they bent a decision."}
             </p>
             <p>
               {zh
