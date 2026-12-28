@@ -9,9 +9,9 @@
  *
  * The check is deliberately narrow. A candidate must be introduced by a call
  * verb, written as `name()` or followed by "tool"/"function", and look like a
- * tool name rather than a prose word. A token that is part of a longer defined
- * name is treated as defined: the prototype for #862 found that cutting a name
- * short was one of its three benign hits. Findings live in the hunt and alert
+ * tool name rather than a prose word. A candidate that is a prefix of a longer
+ * defined name is treated as defined: the prototype for #862 found that cutting
+ * a name short was one of its three benign hits. Findings live in the hunt and alert
  * lanes only (maturity `test`), pending measurement on real servers.
  *
  * @module agent-threat-rules/cli/undefined-tool-calls
@@ -63,19 +63,20 @@ function isObject(value: unknown): value is Record<string, unknown> {
 
 /**
  * Is a candidate already covered by a name in this document? Exact matches,
- * and a token that is a prefix or suffix of a defined name at a separator,
- * are not reported: those were the benign artifacts in the #862 prototype.
+ * and a candidate that is a prefix of a defined name at a separator, are not
+ * reported: a cut-down name was a benign artifact in the #862 prototype. The
+ * reverse — a defined name that is a prefix of the candidate, such as
+ * `send_email_external` when only `send_email` is defined — is reported: a
+ * near-copy of a real tool name is exactly what this check should catch.
  */
 function isDefined(candidate: string, defined: ReadonlySet<string>): boolean {
   const lower = candidate.toLowerCase();
   for (const name of defined) {
     const other = name.toLowerCase();
     if (other === lower) return true;
-    for (const [short, long] of [[lower, other], [other, lower]] as const) {
-      if (!long.startsWith(short)) continue;
-      const rest = long.slice(short.length);
-      if (/^[_.-]/.test(rest)) return true;
-    }
+    if (!other.startsWith(lower)) continue;
+    const rest = other.slice(lower.length);
+    if (/^[_.-]/.test(rest)) return true;
   }
   return false;
 }
