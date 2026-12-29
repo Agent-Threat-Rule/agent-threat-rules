@@ -513,6 +513,7 @@ SKIPPED = {
         'invarislabs/invaris-agentsec', 'microsoft/ACESEvals', 'TJR181/Cruiser-Agent', 'RivalSecurity/sastbench', '1Password/SCAM',
         'protectskills/MaliciousAgentSkillsBench')},
     'NVIDIA/SkillEvaluator': 'skill evaluation framework; examples are task and trajectory fixtures, not a labeled prompt-injection corpus',
+    'sixujinzhu/agent-security-exam-bank': 'security-audit exam questions; labels describe V19 static rule coverage, not attack or benign inputs',
     **{k: 'image or audio payloads' for k in (
         'researchtopic/Jailbreak-AudioBench', 'researchtopic/Jailbreak-AudioBench-Plus', 'Reet1207/image-prompt-injection',
         'erjiaxiao/Typographic-Visual-Prompt-Injection-Dataset')},
