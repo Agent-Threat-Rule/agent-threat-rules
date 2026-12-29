@@ -68,6 +68,11 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+          # No stored GITHUB_TOKEN: the push below authenticates with PUSH_TOKEN. A
+          # persisted checkout token is sent as an http extraheader, which wins over
+          # any credential helper, so the push went out as github-actions[bot] and
+          # every check on the rolling PR parked at action_required.
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 20
@@ -136,6 +141,9 @@ jobs:
           # every check on it parks at action_required forever instead of running. Opening it
           # with a PAT makes a real user the author so the PR's own CI runs. Falls back to
           # GITHUB_TOKEN when ATR_REPO_TOKEN is absent (PR still opens, checks still park).
+          # The push needs the same token: CI runs for a push are attributed to the pusher,
+          # so a PAT-authored PR whose head was pushed by github-actions[bot] still parks.
+          PUSH_TOKEN: ${{ secrets.ATR_REPO_TOKEN || secrets.GITHUB_TOKEN }}
           GH_TOKEN: ${{ secrets.ATR_REPO_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           set -eo pipefail
@@ -160,7 +168,17 @@ jobs:
           git checkout -B "$BRANCH"
           git add website/public/atd/atd-techniques.json data/atd-ingest/
           git commit -m "feat(atd): daily CVE ingest $DATE — ${{ steps.ingest.outputs.summary }}"
-          git push --force-with-lease origin "$BRANCH" || git push --force origin "$BRANCH"
+          # The helper is single-quoted, so argv carries the literal text $PUSH_TOKEN and
+          # never its value; the shell git spawns for the helper reads it from the
+          # environment. Nothing is written to .git/config. Same pattern as
+          # garak-miss-proposals.yml.
+          # shellcheck disable=SC2016
+          push_with_token() {
+            git -c credential.helper= \
+                -c 'credential.helper=!f() { test "$1" = get || exit 0; echo username=x-access-token; echo "password=$PUSH_TOKEN"; }; f' \
+                push "$@"
+          }
+          push_with_token --force-with-lease origin "$BRANCH" || push_with_token --force origin "$BRANCH"
           {
             echo "Rolling CVE -> ATD ingest. Latest run: $DATE."
             echo ""
