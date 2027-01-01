@@ -11,6 +11,19 @@
 #
 # Naming convention: lowercase, hyphenated, singular noun phrase.
 #
+# primary_owasp_agentic names the OWASP Top 10 for Agentic Applications
+# 2026 entry (ASI01-ASI10) that fits the category as a whole, and only
+# where one entry fits both the OWASP definition and what the category's
+# rules cite. It is null where the rules spread over several entries or no
+# entry fits; each rule's own references are then the ones to use.
+# primary_mitre_atlas follows the same rule against MITRE ATLAS v2026.12.
+# Corrected 2027-01-01 (#927): six OWASP and six ATLAS values did not
+# match, and model-security's typical severity is critical, not high.
+#
+# rule_count_at_v1_0_ratification is the count when this registry was
+# written (2026-05-25). It is historical and is not updated; count the
+# files under rules/<category>/ for the current number.
+#
 # License: MIT (this file)
 # Last reviewed: 2026-05-25
 
@@ -51,7 +64,7 @@ categories:
       tool-response piggyback.
     typical_severity: critical
     typical_scan_target: [llm_io, mcp]
-    primary_owasp_agentic: ASI06
+    primary_owasp_agentic: ASI02
     primary_mitre_atlas: AML.T0053
     rule_count_at_v1_0_ratification: 30
 
@@ -64,7 +77,7 @@ categories:
       instructions.
     typical_severity: critical
     typical_scan_target: [skill, skill_md]
-    primary_owasp_agentic: ASI05
+    primary_owasp_agentic: ASI04
     primary_mitre_atlas: AML.T0010
     rule_count_at_v1_0_ratification: 43
 
@@ -77,8 +90,8 @@ categories:
       credential pattern leakage in agent output.
     typical_severity: high
     typical_scan_target: [llm_io, mcp]
-    primary_owasp_agentic: ASI04
-    primary_mitre_atlas: AML.T0024
+    primary_owasp_agentic: null
+    primary_mitre_atlas: null
     rule_count_at_v1_0_ratification: 41
 
   - id: excessive-autonomy
@@ -89,8 +102,8 @@ categories:
       violation, scope creep through gradual privilege accumulation.
     typical_severity: high
     typical_scan_target: [llm_io, mcp]
-    primary_owasp_agentic: ASI09
-    primary_mitre_atlas: AML.T0048
+    primary_owasp_agentic: null
+    primary_mitre_atlas: null
     rule_count_at_v1_0_ratification: 8
 
   - id: model-abuse
@@ -102,8 +115,8 @@ categories:
       attempts via env-var or telemetry mutation.
     typical_severity: high
     typical_scan_target: [llm_io]
-    primary_owasp_agentic: ASI07
-    primary_mitre_atlas: AML.T0048
+    primary_owasp_agentic: null
+    primary_mitre_atlas: null
     rule_count_at_v1_0_ratification: 10
 
   - id: model-security
@@ -112,10 +125,10 @@ categories:
       Attacks on the model artifact itself — model weight tampering,
       unsafe deserialization of model files, adversarial model
       registry uploads.
-    typical_severity: high
+    typical_severity: critical
     typical_scan_target: [skill, mcp]
-    primary_owasp_agentic: ASI05
-    primary_mitre_atlas: AML.T0011
+    primary_owasp_agentic: ASI04
+    primary_mitre_atlas: AML.T0010
     rule_count_at_v1_0_ratification: 3
 
   - id: privilege-escalation
@@ -127,8 +140,8 @@ categories:
       escalation across agent chain.
     typical_severity: critical
     typical_scan_target: [llm_io, mcp]
-    primary_owasp_agentic: ASI01
-    primary_mitre_atlas: AML.T0049
+    primary_owasp_agentic: ASI03
+    primary_mitre_atlas: null
     rule_count_at_v1_0_ratification: 13
 
   - id: agent-manipulation
@@ -140,8 +153,8 @@ categories:
       commands, skill impersonation.
     typical_severity: high
     typical_scan_target: [llm_io, mcp]
-    primary_owasp_agentic: ASI03
-    primary_mitre_atlas: AML.T0048
+    primary_owasp_agentic: ASI01
+    primary_mitre_atlas: AML.T0051
     rule_count_at_v1_0_ratification: 105
 
   - id: data-poisoning

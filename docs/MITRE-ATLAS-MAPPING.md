@@ -1,7 +1,7 @@
 # ATR → MITRE ATLAS Mapping
 
 Version: 0.1.0 (INTERNAL DRAFT — not published)
-Status: Draft alignment mapping for MITRE ATLAS content v2026.06 (data-format 6.0.0)
+Status: Draft alignment mapping for MITRE ATLAS content v2026.06 (data-format 6.0.0); allowlist synced to **v2026.12** (data-format 6.2.0) on 2026-12-30 — see [v2026.12 allowlist sync](#5-v202612-allowlist-sync-2026-12-30) below for retired IDs awaiting per-rule semantic review.
 Date: 2026-07-14 (re-reconciled to v2026.06; prior 2026-06-14, and a 2026-07-14 pass that mis-read the version — see note below)
 Editor: Adam Lin (林冠辛) <adam@agentthreatrule.org>
 Mapped corpus: Agent Threat Rules main on 2026-07-14, a 751-rule corpus in 10 categories (disk == data/stats.json reconciled that day)
@@ -195,3 +195,39 @@ precise agent-native ID (added alongside, not in place of, existing mappings):
   (e.g. "ML Supply Chain Compromise" → "AI Supply Chain Compromise") or mislabelled IDs.
 - **Claim discipline:** "aligned to ATLAS" / "maps to ATLAS technique X" only.
   Never "adopted by MITRE" or "ATLAS-certified".
+
+## 5. v2026.12 allowlist sync (2026-12-30)
+
+`data/threat-frameworks/mitre-atlas.json` and `website/public/atd/atd-techniques.json`
+were updated to MITRE ATLAS content **v2026.12** (`dist/v6/ATLAS-2026.12.yaml`,
+data-format **6.2.0**, modified 2026-12-23): **17 tactics, 141 top-level techniques,
+99 sub-techniques (240 total)**.
+
+Tactic changes since v2026.06:
+
+- **Added:** `AML.TA0016` — Defense Impairment.
+- **Renamed:** `AML.TA0007` — Defense Evasion → Stealth (`AML.T0107` renamed from
+  *Exploitation for Defense Evasion* to *Exploitation for Stealth*).
+- **Moved to Defense Impairment:** `AML.T0054` (LLM Jailbreak), `AML.T0076`,
+  `AML.T0081`, `AML.T0094`.
+
+Retired IDs from v2026.06–v2026.12 still present in the rule corpus (tracked for a
+separate per-rule semantic remapping pass rather than blind find-and-replace):
+
+| Retired ID | Old name | Upstream successor (per ATLAS CHANGELOG) | Active refs in `rules/` |
+|---|---|---|---|
+| `AML.T0056` | Extract LLM System Prompt | `AML.T0085.003` (System Instructions) | 8 rules |
+| `AML.T0057` | LLM Data Leakage | `AML.T0085.002` (Conversation Context and Memory) | 114 rules (+1 in `sovereign/TW/`) |
+| `AML.T0104` | Publish Poisoned AI Agent Tool | `AML.T0115.002` (Publish Poisoned AI Artifacts: AI Agent Tools) | 0 rules (updated in `ATD-T0004`) |
+| `AML.T0019` | Publish Poisoned Datasets | `AML.T0115.000` (Datasets) | 0 rules |
+| `AML.T0058` | Publish Poisoned Models | `AML.T0115.001` (Models) | 0 rules |
+| `AML.T0018.002` | Embed Malware | `AML.T0148` (Embed Malicious Code in AI Artifacts) | 0 rules |
+| `AML.T0051.002` | LLM Prompt Injection: Triggered | `AML.T0157` (AI Agent Activation) | 0 rules |
+| `AML.T0024.000` | Infer Training Data Membership | `AML.T0137.000` (Infer Membership) | 0 rules |
+| `AML.T0024.001` | Invert AI Model | `AML.T0137.002` (Invert AI Model) | 0 rules |
+| `AML.T0024.002` | Extract AI Model | Removed by v2026.12 (no stated successor in CHANGELOG) | 0 rules |
+
+Note why `AML.T0057` was not bulk-replaced: 27 of the 114 `rules/` references sit on
+`model-abuse` rules (e.g. disinformation and harmful-content elicitation) where
+`AML.T0085.002` (*Conversation Context and Memory*) would be inaccurate. `src/coverage-analyzer.ts`
+and `scripts/backfill-metadata.ts` also retain `AML.T0056`/`AML.T0057` pending that same pass.
