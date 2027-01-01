@@ -32,6 +32,14 @@
  *   inert, the status breakdown, and — since 2026-09-22 — `byCategory` /
  *   `categories` / `version` in data/stats.json.
  *
+ *   Since 2026-12-22 the root stats.json `version` and `lastUpdated` are owned
+ *   here too. The file's own comment used to say "bump version here" by hand,
+ *   and nobody did: it read 4.1.5 from 2026-10-07 until the package was at
+ *   4.3.1, and sync-stats.ts copied that into README's "Working Draft at
+ *   version" line and CITATION.cff. `version` now tracks package.json;
+ *   `lastUpdated` is stamped on the run that moves it, which is the release
+ *   bump in publish.yml (see setReleaseVersion).
+ *
  *   This header used to say byCategory "remains owned by its existing
  *   generator (sync-stats.ts / sync-stats-from-measurements.ts)". Neither of
  *   those ever wrote it: sync-stats.ts reads the root stats.json and writes
@@ -258,6 +266,42 @@ export function setTopLevelString(text, field, value) {
   return { text: text.replace(re, `$1${value}$3`), before: match[2], changed: true };
 }
 
+const RELEASE_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * The date written beside a version that has just moved: today in UTC, which is
+ * right when publish.yml runs this during the release bump. ATR_RELEASE_DATE
+ * (YYYY-MM-DD) overrides it for recording a release after the fact, as the
+ * catch-up from 4.1.5 to 4.3.1 had to.
+ */
+export function resolveReleaseDate(env = process.env, now = new Date()) {
+  const override = env.ATR_RELEASE_DATE;
+  if (override === undefined || override === '') return now.toISOString().slice(0, 10);
+  // Round-trip, not just Date.parse: that accepts 2026-02-30 and rolls it over
+  // to March, and the string would be written as it came.
+  const parsed = RELEASE_DATE_RE.test(override) ? new Date(`${override}T00:00:00Z`) : null;
+  const valid = parsed !== null && !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === override;
+  if (!valid) {
+    throw new Error(`ATR_RELEASE_DATE must be a calendar date as YYYY-MM-DD, got "${override}"`);
+  }
+  return override;
+}
+
+/**
+ * Root stats.json: set `version`, and when it moved, set `lastUpdated` to the
+ * date that version was released. The date is left alone when the version is
+ * unchanged, so an ordinary rules merge does not restamp it. Returns null when
+ * either field is absent.
+ */
+export function setReleaseVersion(text, version, releaseDate) {
+  const versioned = setTopLevelString(text, 'version', version);
+  if (versioned === null) return null;
+  if (!versioned.changed) return versioned;
+  const dated = setTopLevelString(versioned.text, 'lastUpdated', releaseDate);
+  if (dated === null) return null;
+  return { text: dated.text, before: versioned.before, changed: true };
+}
+
 // ---------------------------------------------------------------------------
 // Reconcile
 // ---------------------------------------------------------------------------
@@ -332,11 +376,15 @@ function reconcileDerivedExtras(state, relPath, counts) {
 }
 
 /**
- * @param derivedExtras true for the cache that also carries byCategory /
- *   categories / version. Passed explicitly rather than inferred from the block
- *   name so adding a third cache is a decision, not an accident.
+ * @param options.derivedExtras true for the cache that also carries byCategory /
+ *   categories / version (data/stats.json).
+ * @param options.releaseVersion true for the cache whose `version` and
+ *   `lastUpdated` describe the released package (root stats.json).
+ *   Both are passed explicitly rather than inferred from the block name so
+ *   adding a third cache is a decision, not an accident.
  */
-function reconcile(relPath, blockKey, counts, log, derivedExtras = false) {
+function reconcile(relPath, blockKey, counts, log, options = {}) {
+  const { derivedExtras = false, releaseVersion = false } = options;
   const abs = join(REPO_ROOT, relPath);
   const state = { text: readFileSync(abs, 'utf8'), drift: false, log };
   // Each newly inserted field becomes the anchor for the next, so a run of
@@ -352,6 +400,11 @@ function reconcile(relPath, blockKey, counts, log, derivedExtras = false) {
   }
 
   if (derivedExtras) reconcileDerivedExtras(state, relPath, counts);
+  if (releaseVersion) {
+    const version = packageVersion();
+    apply(state, relPath, 'version', version,
+      setReleaseVersion(state.text, version, resolveReleaseDate()));
+  }
 
   // `generatedAt` describes when these numbers were derived, so it moves only
   // when one of them actually did. Stamping it on every run would produce a
@@ -400,7 +453,8 @@ function printReport(counts) {
 export function verifyWritten(counts, read = readRepoJson) {
   const problems = [];
 
-  const root = read('stats.json').ruleCount;
+  const rootStats = read('stats.json');
+  const root = rootStats.ruleCount;
   if (root.total !== counts.total) problems.push(`stats.json ruleCount.total=${root.total}, disk has ${counts.total}`);
 
   const data = read('data/stats.json');
@@ -419,6 +473,13 @@ export function verifyWritten(counts, read = readRepoJson) {
   if (data.version !== version) {
     problems.push(`data/stats.json version=${data.version} but package.json is ${version}`);
   }
+  if (rootStats.version !== version) {
+    problems.push(
+      `stats.json version=${rootStats.version} but package.json is ${version}. ` +
+        'Fix: node scripts/reconcile-rule-count.mjs, then npx tsx scripts/sync-stats.ts ' +
+        '(set ATR_RELEASE_DATE=YYYY-MM-DD if that version was released on an earlier day)',
+    );
+  }
   return problems;
 }
 
@@ -431,8 +492,8 @@ export function main() {
 
   const log = [];
   const drifted = [
-    reconcile('stats.json', 'ruleCount', counts, log),
-    reconcile('data/stats.json', 'rules', counts, log, true),
+    reconcile('stats.json', 'ruleCount', counts, log, { releaseVersion: true }),
+    reconcile('data/stats.json', 'rules', counts, log, { derivedExtras: true }),
   ];
   console.log(log.join('\n'));
   console.log(
@@ -452,7 +513,7 @@ export function main() {
       for (const p of problems) console.error(`  - ${p}`);
       return 4;
     }
-    console.log('[reconcile] OK: byCategory sums to total, categories match, version tracks package.json');
+    console.log('[reconcile] OK: byCategory sums to total, categories match, both caches carry the package.json version');
   }
   return 0;
 }

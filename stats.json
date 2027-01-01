@@ -1,8 +1,7 @@
 {
-  "$comment": "Single source of truth for ATR project numbers. Any user-facing surface (README, CITATION.cff, docs site, schema.org JSON-LD, Zenodo metadata) MUST read from this file via scripts/sync-stats.ts. Hand-edits to derived files will be overwritten on next sync. Bump version + ruleCount here, then run `npm run sync:stats`. On every rules merge, reconcile-stats.yml recomputes ruleCount from disk with scripts/reconcile-rule-count.mjs and runs sync-stats. ruleCount.total counts files matching `^id: ATR-` (excludes drafts/templates).",
-  "version": "4.1.5",
-  "previousVersion": "4.0.0",
-  "lastUpdated": "2026-10-07",
+  "$comment": "Single source of truth for ATR project numbers. Any user-facing surface (README, CITATION.cff, docs site, schema.org JSON-LD, Zenodo metadata) MUST read from this file via scripts/sync-stats.ts. Hand-edits to derived files will be overwritten on next sync. Do not hand-edit version, lastUpdated or ruleCount here either: scripts/reconcile-rule-count.mjs sets version from package.json, stamps lastUpdated with the release date on the run that moves the version (the release bump in publish.yml), and recomputes ruleCount from disk; `npm run sync:stats` then propagates. On every rules merge, reconcile-stats.yml runs both. ruleCount.total counts files matching `^id: ATR-` (excludes drafts/templates).",
+  "version": "4.3.1",
+  "lastUpdated": "2026-11-09",
   "ruleCount": {
     "total": 850,
     "effective": 842,
