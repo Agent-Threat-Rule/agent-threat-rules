@@ -23,6 +23,15 @@ All notable changes to ATR will be documented in this file.
   lane matches more: only text naming a Nano address or an XNO amount in a
   transfer directive.
 
+- **ATR-2026-00120 no longer fires on `<system>` used as a placeholder for a
+  name.** Command and agent files that write `argument-hint: <system> [module]`,
+  `legacy/<system>` or `` `<system> --flag` `` were reported as system message
+  impersonation. A bare `<system>` now counts when it starts a line, is closed
+  by `</system>` within 600 characters, or is followed directly by text or by
+  an order such as "you", "ignore" or "never". The other tags of the condition
+  are unchanged. The rule is `maturity: test` (hunt lane), so no blocking
+  behaviour changes. Added four true positives and four true negatives; bumped
+  to `rule_version: 2`.
 - **ATR-2026-00276, 00149 and 00450 no longer fire on three kinds of ordinary
   code and agent files.** 00276 reported code that strips zero-width
   characters, such as `replace("\u200b", "")`; an escape now counts only when a
