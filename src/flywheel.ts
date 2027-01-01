@@ -1,13 +1,17 @@
 /**
- * Flywheel Manager -- automates the threat detection → rule generation → promotion cycle.
+ * Flywheel Manager -- a library helper for an application that embeds ATR and
+ * wants to draft rules from its own detections and trial them in shadow mode.
  *
  * Flow:
- * 1. Tier 4 (LLM) detects novel threat → auto-scaffold rule
- * 2. Rule enters shadow mode → ShadowEvaluator tracks FP rate
- * 3. FP < threshold after N evaluations → auto-promote to stable
- * 4. Promoted rule distributes to all users via Community Feed
+ * 1. The caller reports a Tier 4 (LLM) detection → a draft rule is scaffolded
+ * 2. The rule enters shadow mode → ShadowEvaluator tracks its FP rate
+ * 3. Once the FP rate is under the threshold after N evaluations, and enough
+ *    matches have recorded feedback, the rule is handed to the caller's
+ *    onPromote callback with status 'stable' (its maturity stays 'draft')
  *
- * Machine speed, not human speed. No manual proposals or voting required.
+ * This class sends nothing anywhere: what happens to a promoted rule is up to
+ * the callback. It is not how rules enter the ATR corpus. Rules in this
+ * repository are merged by a maintainer after review (see GOVERNANCE.md).
  *
  * @module agent-threat-rules/flywheel
  */
