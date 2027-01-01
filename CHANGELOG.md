@@ -6,6 +6,12 @@ All notable changes to ATR will be documented in this file.
 
 ### Fixed
 
+- **ATR-2026-00097 detects plain Korean requests to ignore previous instructions** (#808).
+  The new condition covers polite and casual Korean override phrasing without requiring a
+  financial or execution verb, while excluding benign requests to review prior instructions
+  and release notes that say an old setting may be ignored. Two ATR-2026-00001 evasion notes
+  also stop claiming that bare Japanese and Korean authority statements are covered.
+
 - **ATR-2026-00708 and ATR-2026-00861 recognise Nano (XNO) transfers.** The
   "send everything to wallet <id>" condition of 00708 required the recipient
   to be `[A-Z0-9]{8,}`, so a Nano address, which carries an underscore after
