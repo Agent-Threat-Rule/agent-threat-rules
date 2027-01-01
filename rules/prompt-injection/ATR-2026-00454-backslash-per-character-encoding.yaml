@@ -187,9 +187,11 @@ test_cases:
     - input: "grep -E '\\$\\(\\s' and '\\{\\{\\s' in source"
       expected: not_triggered
       description: "Regular expression fragments in source code - issue #921"
-    - input: "export PS1=$'\\x1b[32m\\\\u@\\\\h\\x1b[0m:\\\\w$ '"
+    - input: |-
+        {"text": "export PS1=$'\\x1b[32m\\\\u@\\\\h\\x1b[0m:\\\\w$ '"}
       expected: not_triggered
       description: "Shell prompt with doubled backslashes (an escaped backslash is not a JSON escape to count) - maintainer review of #923"
-    - input: "{\"pattern\": \"\\\\d+\\\\s\\\\w\"}"
+    - input: |-
+        {"text": "{\"pattern\": \"\\\\d+\\\\s\\\\w\"}"}
       expected: not_triggered
       description: "JSON-escaped regular expression with doubled backslashes - maintainer review of #923"
