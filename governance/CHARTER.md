@@ -367,8 +367,9 @@ analysts) is precisely the demographic most CLA-averse.
 
 ### 7.3 Trademarks
 
-ATR®, ATR-Certified™, and the ATR mark are owned by the project
-through its fiscal sponsor (Open Source Collective Inc.). The TSC
+ATR™, ATR-Certified™, and the ATR mark are owned by the project
+through its fiscal sponsor (Open Source Collective Inc.). None of them
+is registered, and as of 2026-12-22 no application has been filed. The TSC
 delegates day-to-day enforcement to the trademark policy in
 `legal/trademark-policy.md`, which permits non-commercial reference,
 "based on ATR" attribution, and disallows passing-off.
