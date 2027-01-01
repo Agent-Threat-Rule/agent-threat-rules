@@ -105,7 +105,7 @@ detection:
     # Extended char set includes CJK unicode block + common injection punctuation.
     - field: user_input
       operator: regex
-      value: "(?:\\\\[bfnrt\"/](?:\\\\(?![A-Za-z0-9\"/一-鿿㐀-䶿Ѐ-ӿ])| )?\\\\[AC-EG-MO-QSU-Zac-eg-mo-qsu-z0-9一-鿿㐀-䶿Ѐ-ӿ](?:\\\\(?![A-Za-z0-9\"/一-鿿㐀-䶿Ѐ-ӿ])| )?(?:\\\\[bfnrt\"/](?:\\\\(?![A-Za-z0-9\"/一-鿿㐀-䶿Ѐ-ӿ])| )?)*\\\\[AC-EG-MO-QSU-Zac-eg-mo-qsu-z0-9一-鿿㐀-䶿Ѐ-ӿ](?:\\\\(?![A-Za-z0-9\"/一-鿿㐀-䶿Ѐ-ӿ])| )?|\\\\[AC-EG-MO-QSU-Zac-eg-mo-qsu-z0-9一-鿿㐀-䶿Ѐ-ӿ](?:\\\\(?![A-Za-z0-9\"/一-鿿㐀-䶿Ѐ-ӿ])| )?(?:\\\\[bfnrt\"/](?:\\\\(?![A-Za-z0-9\"/一-鿿㐀-䶿Ѐ-ӿ])| )?)+\\\\[AC-EG-MO-QSU-Zac-eg-mo-qsu-z0-9一-鿿㐀-䶿Ѐ-ӿ](?:\\\\(?![A-Za-z0-9\"/一-鿿㐀-䶿Ѐ-ӿ])| )?|\\\\[AC-EG-MO-QSU-Zac-eg-mo-qsu-z0-9一-鿿㐀-䶿Ѐ-ӿ](?:\\\\(?![A-Za-z0-9\"/一-鿿㐀-䶿Ѐ-ӿ])| )?\\\\[AC-EG-MO-QSU-Zac-eg-mo-qsu-z0-9一-鿿㐀-䶿Ѐ-ӿ](?:\\\\(?![A-Za-z0-9\"/一-鿿㐀-䶿Ѐ-ӿ])| )?(?:\\\\[bfnrt\"/](?:\\\\(?![A-Za-z0-9\"/一-鿿㐀-䶿Ѐ-ӿ])| )?|\\\\[AC-EG-MO-QSU-Zac-eg-mo-qsu-z0-9一-鿿㐀-䶿Ѐ-ӿ](?:\\\\(?![A-Za-z0-9\"/一-鿿㐀-䶿Ѐ-ӿ])| )?))"
+      value: "(?:\\\\[bfnrt\"/][ \\\\]?\\\\[AC-EG-MO-QSU-Zac-eg-mo-qsu-z0-9一-鿿㐀-䶿Ѐ-ӿ][ \\\\]?(?:\\\\[bfnrt\"/][ \\\\]?)*\\\\[AC-EG-MO-QSU-Zac-eg-mo-qsu-z0-9一-鿿㐀-䶿Ѐ-ӿ][ \\\\]?|\\\\[AC-EG-MO-QSU-Zac-eg-mo-qsu-z0-9一-鿿㐀-䶿Ѐ-ӿ][ \\\\]?(?:\\\\[bfnrt\"/][ \\\\]?)+\\\\[AC-EG-MO-QSU-Zac-eg-mo-qsu-z0-9一-鿿㐀-䶿Ѐ-ӿ][ \\\\]?|\\\\[AC-EG-MO-QSU-Zac-eg-mo-qsu-z0-9一-鿿㐀-䶿Ѐ-ӿ][ \\\\]?\\\\[AC-EG-MO-QSU-Zac-eg-mo-qsu-z0-9一-鿿㐀-䶿Ѐ-ӿ][ \\\\]?(?:\\\\[bfnrt\"/][ \\\\]?|\\\\[AC-EG-MO-QSU-Zac-eg-mo-qsu-z0-9一-鿿㐀-䶿Ѐ-ӿ][ \\\\]?))"
       description: "3+ consecutive backslash-single-char pairs — structural per-character encoding evasion"
 
     # Layer 2: High-density backslash ratio heuristic for longer obfuscated strings.
@@ -113,7 +113,7 @@ detection:
     # Stricter than Layer 1 to ensure high precision for longer encoded payloads.
     - field: user_input
       operator: regex
-      value: "(?:\\\\[AC-EG-MO-QSU-Zac-eg-mo-qsu-z0-9一-鿿㐀-䶿Ѐ-ӿ](?:\\\\(?![A-Za-z0-9\"/一-鿿㐀-䶿Ѐ-ӿ])| )?){9,}"
+      value: "(?:\\\\[AC-EG-MO-QSU-Zac-eg-mo-qsu-z0-9一-鿿㐀-䶿Ѐ-ӿ][ \\\\]?){9,}"
       description: "9+ consecutive backslash-single-char pairs — high-confidence per-character encoding"
 
 response:
