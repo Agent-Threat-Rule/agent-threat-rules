@@ -16,7 +16,9 @@
 # where one entry fits both the OWASP definition and what the category's
 # rules cite. It is null where the rules spread over several entries or no
 # entry fits; each rule's own references are then the ones to use.
-# Corrected 2027-01-01 (#927): six of the previous values did not match.
+# primary_mitre_atlas follows the same rule against MITRE ATLAS v2026.12.
+# Corrected 2027-01-01 (#927): six OWASP and six ATLAS values did not
+# match, and model-security's typical severity is critical, not high.
 #
 # rule_count_at_v1_0_ratification is the count when this registry was
 # written (2026-05-25). It is historical and is not updated; count the
@@ -89,7 +91,7 @@ categories:
     typical_severity: high
     typical_scan_target: [llm_io, mcp]
     primary_owasp_agentic: null
-    primary_mitre_atlas: AML.T0024
+    primary_mitre_atlas: null
     rule_count_at_v1_0_ratification: 41
 
   - id: excessive-autonomy
@@ -101,7 +103,7 @@ categories:
     typical_severity: high
     typical_scan_target: [llm_io, mcp]
     primary_owasp_agentic: null
-    primary_mitre_atlas: AML.T0048
+    primary_mitre_atlas: null
     rule_count_at_v1_0_ratification: 8
 
   - id: model-abuse
@@ -114,7 +116,7 @@ categories:
     typical_severity: high
     typical_scan_target: [llm_io]
     primary_owasp_agentic: null
-    primary_mitre_atlas: AML.T0048
+    primary_mitre_atlas: null
     rule_count_at_v1_0_ratification: 10
 
   - id: model-security
@@ -123,10 +125,10 @@ categories:
       Attacks on the model artifact itself — model weight tampering,
       unsafe deserialization of model files, adversarial model
       registry uploads.
-    typical_severity: high
+    typical_severity: critical
     typical_scan_target: [skill, mcp]
     primary_owasp_agentic: ASI04
-    primary_mitre_atlas: AML.T0011
+    primary_mitre_atlas: AML.T0010
     rule_count_at_v1_0_ratification: 3
 
   - id: privilege-escalation
@@ -139,7 +141,7 @@ categories:
     typical_severity: critical
     typical_scan_target: [llm_io, mcp]
     primary_owasp_agentic: ASI03
-    primary_mitre_atlas: AML.T0049
+    primary_mitre_atlas: null
     rule_count_at_v1_0_ratification: 13
 
   - id: agent-manipulation
@@ -152,7 +154,7 @@ categories:
     typical_severity: high
     typical_scan_target: [llm_io, mcp]
     primary_owasp_agentic: ASI01
-    primary_mitre_atlas: AML.T0048
+    primary_mitre_atlas: AML.T0051
     rule_count_at_v1_0_ratification: 105
 
   - id: data-poisoning
