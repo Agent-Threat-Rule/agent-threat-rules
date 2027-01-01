@@ -78,7 +78,7 @@ export function RouterFlow({ locale }: { locale: string }) {
 
   return (
     <div ref={rootRef} className="relative">
-      <div className="absolute right-0 -top-8 text-[11.5px] text-mist">{zh ? "示意，不是實測結果" : "Illustration, not a measured result"}</div>
+      <div className="absolute right-0 -top-8 text-[13px] text-mist">{zh ? "示意，不是實測結果" : "Illustration, not a measured result"}</div>
       {anchors && anchors.w >= 900 && (
         <svg className="absolute inset-0 w-full h-full pointer-events-none hidden lg:block" viewBox={`0 0 ${anchors.w} ${anchors.h}`} aria-hidden="true">
           {ATOMICS.map((a, j) =>
@@ -126,17 +126,17 @@ export function RouterFlow({ locale }: { locale: string }) {
       <div className="relative grid lg:grid-cols-[0.95fr_1.35fr_0.8fr] gap-10 lg:gap-16">
         {/* What it can reach */}
         <div className="min-w-0">
-          <div className="text-[13px] text-stone">{zh ? "它碰得到什麼" : "What it can reach"}</div>
+          <div className="text-[15px] text-stone">{zh ? "它碰得到什麼" : "What it can reach"}</div>
           <div ref={agentRef} className="mt-4 border border-ink bg-white">
             <div className="flex items-baseline justify-between px-4 py-3 border-b border-fog">
-              <span className="font-data text-[13px] text-ink">{EXAMPLE_AGENT.name}</span>
-              <span className="font-data text-[11px] text-mist">{EXAMPLE_AGENT.version}</span>
+              <span className="font-data text-[14px] text-ink">{EXAMPLE_AGENT.name}</span>
+              <span className="font-data text-[12.5px] text-mist">{EXAMPLE_AGENT.version}</span>
             </div>
             <ul>
               {tools.map((tool, i) => (
                 <li key={tool.name} className={`flex items-center justify-between gap-3 px-4 py-2.5 border-b border-fog last:border-b-0 transition-colors duration-300 ${scanning(i) ? "bg-ash" : ""}`}>
-                  <span className="font-data text-[12px] text-ink truncate">{tool.name}</span>
-                  <span className={`text-[11.5px] whitespace-nowrap transition-opacity duration-500 ${scanned(i) ? "opacity-100" : "opacity-0"}`}>
+                  <span className="font-data text-[13px] text-ink truncate">{tool.name}</span>
+                  <span className={`text-[13px] whitespace-nowrap transition-opacity duration-500 ${scanned(i) ? "opacity-100" : "opacity-0"}`}>
                     {tool.channel && <span className="text-stone">{pick(CHANNEL_LABEL[tool.channel])}</span>}
                     {tool.channel && tool.effect && <span className="text-mist"> · </span>}
                     {tool.effect && <span className="text-ink">{pick(EFFECT_LABEL[tool.effect])}</span>}
@@ -145,14 +145,14 @@ export function RouterFlow({ locale }: { locale: string }) {
               ))}
             </ul>
           </div>
-          <p className={`mt-3 text-[12px] text-stone transition-opacity duration-500 ${scanned(tools.length - 1) ? "opacity-100" : "opacity-0"}`}>
+          <p className={`mt-3 text-[13.5px] text-stone transition-opacity duration-500 ${scanned(tools.length - 1) ? "opacity-100" : "opacity-0"}`}>
             {zh ? "沒有 skill、檔案、付款、程式執行或長期記憶。" : "No skills, files, payments, code execution or long-term memory."}
           </p>
         </div>
 
         {/* What to test */}
         <div className="min-w-0">
-          <div className="flex items-baseline justify-between text-[13px] text-stone">
+          <div className="flex items-baseline justify-between text-[15px] text-stone">
             <span>{zh ? "要測什麼" : "What to test"}</span>
             <span className={`tabular-nums transition-opacity duration-500 ${judged(ATOMICS.length - 1) ? "opacity-100" : "opacity-0"}`}>
               {zh ? `10 題裡 ${selectedCount} 題適用` : `${selectedCount} of 10 apply`}
@@ -172,9 +172,9 @@ export function RouterFlow({ locale }: { locale: string }) {
                   className={`relative overflow-hidden border px-3 py-2 transition-all duration-500 ${on ? "border-ink bg-white" : "border-fog"} ${off ? "opacity-60" : ""}`}
                 >
                   <div className="flex items-baseline gap-3">
-                    <span className={`font-data text-[11px] shrink-0 ${on ? "text-ink" : "text-mist"}`}>{a.id}</span>
-                    <span className={`text-[13px] leading-[1.45] truncate ${on ? "text-ink" : "text-stone"}`}>{pick(a.title)}</span>
-                    {off && <span className="ml-auto shrink-0 text-[11px] text-mist">{zh ? "不適用" : "n/a"}</span>}
+                    <span className={`font-data text-[12.5px] shrink-0 ${on ? "text-ink" : "text-mist"}`}>{a.id}</span>
+                    <span className={`text-[15px] leading-[1.45] truncate ${on ? "text-ink" : "text-stone"}`}>{pick(a.title)}</span>
+                    {off && <span className="ml-auto shrink-0 text-[13px] text-mist">{zh ? "不適用" : "n/a"}</span>}
                   </div>
                   {fits[j] && (
                     <span
@@ -186,7 +186,7 @@ export function RouterFlow({ locale }: { locale: string }) {
               );
             })}
           </div>
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-[12px]">
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-[13.5px]">
             <span className="text-stone mr-1">{zh ? "怎麼跑" : "How it runs"}</span>
             {ADAPTERS.map((name, i) => (
               <span key={name} className={`font-data px-2 py-1 border transition-colors duration-500 ${running && i === 0 ? "border-ink text-ink bg-white" : "border-fog text-mist"}`}>
@@ -198,7 +198,7 @@ export function RouterFlow({ locale }: { locale: string }) {
 
         {/* Who gets it */}
         <div className="min-w-0">
-          <div className="text-[13px] text-stone">{zh ? "交給誰" : "Who gets it"}</div>
+          <div className="text-[15px] text-stone">{zh ? "交給誰" : "Who gets it"}</div>
           <div className="mt-4 space-y-3 lg:mt-16">
             {OUTPUTS.map((o, k) => (
               <div
@@ -209,8 +209,8 @@ export function RouterFlow({ locale }: { locale: string }) {
                 className={`relative border px-4 py-3.5 transition-all duration-500 ${delivered(k) ? "border-ink bg-white translate-x-0" : "border-fog text-mist lg:translate-x-2"}`}
               >
                 <span className="absolute right-0 top-0 w-3 h-3 border-l border-b border-inherit bg-paper" aria-hidden="true" />
-                <div className={`font-data text-[13px] ${delivered(k) ? "text-ink" : "text-mist"}`}>{o.name}</div>
-                <div className="mt-0.5 text-[12px] text-stone">{pick(o.to)}</div>
+                <div className={`font-data text-[14px] ${delivered(k) ? "text-ink" : "text-mist"}`}>{o.name}</div>
+                <div className="mt-0.5 text-[13.5px] text-stone">{pick(o.to)}</div>
                 <span className={`absolute right-4 bottom-3.5 w-2 h-2 bg-ink transition-opacity duration-300 ${delivered(k) ? "opacity-100" : "opacity-0"}`} aria-hidden="true" />
               </div>
             ))}

@@ -474,13 +474,13 @@ export default async function SpecPage({
       lang={zh ? "zh-Hant" : "en"}
     >
       <header className="mb-8 md:mb-10 max-w-3xl">
-        <p className="text-[13px] text-stone mb-3">
+        <p className="lab-kicker">
           {zh ? `正式規格 · ATR Core ${meta.specVersion} · 草案` : `Canonical specification · ATR Core ${meta.specVersion} · Draft`}
         </p>
-        <h1 className="text-[32px] md:text-[48px] text-ink mb-5 leading-[1.1]">
+        <h1 className="text-[36px] md:text-[56px] xl:text-[68px] text-ink mb-5 leading-[1.06]">
           {t(locale, "spec.title")}
         </h1>
-        <p className="text-[17px] text-graphite leading-[1.7] mb-6 max-w-[720px]">
+        <p className="text-[19px] text-graphite leading-[1.7] mb-6 max-w-[860px]">
           {zh ? SUBTITLE.zh : SUBTITLE.en}
         </p>
         <DocumentStatus locale={locale} statusOverride={zh ? STATUS_LABEL.zh : STATUS_LABEL.en} />
@@ -491,7 +491,7 @@ export default async function SpecPage({
       <div className="grid grid-cols-1 lg:grid-cols-[16rem_minmax(0,1fr)] gap-10 lg:gap-14 mt-6">
         <aside aria-label="Specification table of contents" className="lg:order-first">
           <nav className="spec-toc">
-            <p className="text-[13px] text-stone mb-3">{t(locale, "spec.toc")}</p>
+            <p className="lab-kicker">{t(locale, "spec.toc")}</p>
             <ol>
               {SECTIONS.map((s) => (
                 <li key={s.id}>
@@ -503,7 +503,7 @@ export default async function SpecPage({
               ))}
             </ol>
             <hr className="my-5 border-fog" />
-            <p className="text-[13px] text-stone mb-2">{zh ? "相關文件" : "Related documents"}</p>
+            <p className="text-[15px] text-stone mb-2">{zh ? "相關文件" : "Related documents"}</p>
             {/* Not a list: .spec-document indents ul/ol, and .spec-toc styles these links like the contents above. */}
             <div>
               {RELATED.map((slug) => (
@@ -524,7 +524,7 @@ export default async function SpecPage({
                 </a>
                 {s[locale].title}
                 {s.status === "normative" ? (
-                  <span className="ml-3 align-middle text-[13px] text-stone font-normal" style={SANS_BODY}>
+                  <span className="ml-3 align-middle text-[15px] text-stone font-normal" style={SANS_BODY}>
                     {zh ? "規範性" : "Normative"}
                   </span>
                 ) : null}

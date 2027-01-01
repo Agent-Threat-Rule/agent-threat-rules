@@ -98,7 +98,7 @@ export function renderMarkdown(source: string, ctx: Ctx): ReactNode[] {
       i++;
       while (i < lines.length && !/^```/.test(lines[i])) body.push(lines[i++]);
       i++;
-      out.push(<pre key={key()} className="font-data text-[12px] leading-[1.6] bg-ash border border-fog p-4 overflow-x-auto my-5">{body.join("\n")}</pre>);
+      out.push(<pre key={key()} className="font-data text-[13px] leading-[1.6] bg-ash border border-fog p-4 overflow-x-auto my-5">{body.join("\n")}</pre>);
       continue;
     }
 
@@ -107,7 +107,7 @@ export function renderMarkdown(source: string, ctx: Ctx): ReactNode[] {
       i++;
       const level = h[1].length;
       if (level === 1 && !droppedTitle) { droppedTitle = true; continue; }
-      const cls = level <= 2 ? "mt-12 mb-4 text-[22px] text-ink" : level === 3 ? "mt-8 mb-3 text-[17px] text-ink" : "mt-6 mb-2 text-[15px] text-ink";
+      const cls = level <= 2 ? "mt-12 mb-4 text-[25px] text-ink" : level === 3 ? "mt-8 mb-3 text-[19px] text-ink" : "mt-6 mb-2 text-[17px] text-ink";
       const Tag = (level <= 2 ? "h2" : level === 3 ? "h3" : "h4") as "h2" | "h3" | "h4";
       out.push(<Tag key={key()} className={cls}>{renderInline(h[2], ctx)}</Tag>);
       continue;
@@ -122,7 +122,7 @@ export function renderMarkdown(source: string, ctx: Ctx): ReactNode[] {
       while (i < lines.length && lines[i].trim().startsWith("|")) rows.push(splitRow(lines[i++]));
       out.push(
         <div key={key()} className="my-6 overflow-x-auto">
-          <table className="w-full text-left border-t border-fog text-[12.5px] min-w-[560px]">
+          <table className="w-full text-left border-t border-fog text-[14px] min-w-[560px]">
             <thead>
               <tr className="border-b border-fog">
                 {head.map((c, ci) => <th key={ci} className="py-2.5 pr-4 font-data text-[10px] uppercase tracking-[0.06em] text-mist font-normal align-bottom">{renderInline(c, ctx)}</th>)}
@@ -145,7 +145,7 @@ export function renderMarkdown(source: string, ctx: Ctx): ReactNode[] {
       const body: string[] = [];
       while (i < lines.length && /^\s*>/.test(lines[i])) body.push(lines[i++].replace(/^\s*>\s?/, ""));
       out.push(
-        <blockquote key={key()} className="my-5 border-l-2 border-navy pl-4 text-[14px] leading-[1.7] text-graphite">
+        <blockquote key={key()} className="my-5 border-l-2 border-navy pl-4 text-[16px] leading-[1.7] text-graphite">
           {renderMarkdown(body.join("\n"), { ...ctx })}
         </blockquote>,
       );
@@ -163,7 +163,7 @@ export function renderMarkdown(source: string, ctx: Ctx): ReactNode[] {
       const ordered = items[0]?.ordered ?? false;
       const List = (ordered ? "ol" : "ul") as "ol" | "ul";
       out.push(
-        <List key={key()} className={`my-4 flex flex-col gap-1.5 text-[14px] leading-[1.65] text-graphite ${ordered ? "list-decimal" : "list-disc"} pl-5`}>
+        <List key={key()} className={`my-4 flex flex-col gap-1.5 text-[16px] leading-[1.65] text-graphite ${ordered ? "list-decimal" : "list-disc"} pl-5`}>
           {items.map((it, ii) => <li key={ii} style={{ marginLeft: `${it.depth * 1.25}rem` }}>{renderInline(it.text, ctx, `l${ii}`)}</li>)}
         </List>,
       );
@@ -175,7 +175,7 @@ export function renderMarkdown(source: string, ctx: Ctx): ReactNode[] {
       para.push(lines[i++].trim());
     }
     if (para.length === 0) { para.push(lines[i++].trim()); }
-    out.push(<p key={key()} className="my-4 text-[14.5px] leading-[1.75] text-graphite">{renderInline(para.join(" "), ctx)}</p>);
+    out.push(<p key={key()} className="my-4 text-[16.5px] leading-[1.75] text-graphite">{renderInline(para.join(" "), ctx)}</p>);
   }
   return out;
 }

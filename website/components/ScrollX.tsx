@@ -55,7 +55,7 @@ export function ScrollX({
           className={`pointer-events-none absolute top-0 right-0 bottom-0 w-10 bg-gradient-to-l ${FADE[tone]} to-transparent transition-opacity duration-200 ${more ? "opacity-100" : "opacity-0"}`}
         />
       </div>
-      {wide && <div className="mt-1.5 text-[12px] text-mist md:hidden">{zh ? "左右滑動看完整內容" : "Scroll sideways to see all of it"}</div>}
+      {wide && <div className="mt-1.5 text-[13.5px] text-mist md:hidden">{zh ? "左右滑動看完整內容" : "Scroll sideways to see all of it"}</div>}
     </div>
   );
 }

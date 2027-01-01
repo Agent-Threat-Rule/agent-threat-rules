@@ -74,10 +74,10 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
     <div className="pt-20 pb-16 px-6 md:px-14">
       <StatsHydrator />
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">{t(locale, "research.label")}</div>
+        <div className="lab-kicker">{t(locale, "research.label")}</div>
       </Reveal>
       <Reveal delay={0.1}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium mb-5">
+        <h1 className="text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] mb-5">
           {t(locale, "research.heading")}
         </h1>
       </Reveal>
@@ -85,7 +85,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
         <p className="text-base text-stone mb-4">
           {t(locale, "research.sub")}
         </p>
-        <p className="text-sm text-stone leading-[1.8] mb-10 max-w-[640px]">
+        <p className="text-sm text-stone leading-[1.8] mb-10 max-w-[770px]">
           {locale === "zh" ? LAB_MENTION.research.zh : LAB_MENTION.research.en}{" "}
           <LabLink locale={locale} page="/research" className="text-blue hover:underline whitespace-nowrap">
             {locale === "zh" ? LAB_MENTION.researchLink.zh : LAB_MENTION.researchLink.en}<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
@@ -121,7 +121,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
           {/* Malware campaign research report */}
           <div className="bg-paper p-5 md:p-6">
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-[13px] text-stone">{locale === "zh" ? "新" : "New"}</span>
+              <span className="text-[15px] text-stone">{locale === "zh" ? "新" : "New"}</span>
               <span className="font-data text-xs text-mist">{zh ? "2026 年 4 月" : "April 2026"}</span>
             </div>
             <div className="font-display text-base font-semibold text-ink mb-1">
@@ -162,7 +162,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
           {/* MCP attack surface paper */}
           <div className="bg-paper p-5 md:p-6">
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-[13px] text-stone">{locale === "zh" ? "新" : "New"}</span>
+              <span className="text-[15px] text-stone">{locale === "zh" ? "新" : "New"}</span>
               <span className="font-data text-xs text-mist">{zh ? "2026 年 4 月 · 18 頁 · 30 篇參考文獻" : "April 2026 · 18 pages · 30 references"}</span>
             </div>
             <div className="font-display text-base font-semibold text-ink mb-1">
@@ -183,7 +183,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
 
       {/* Benchmarks */}
       <Reveal>
-        <h2 id="measurements" className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16 scroll-mt-28">{t(locale, "research.benchmarks")}</h2>
+        <h2 id="measurements" className="font-display text-2xl tracking-[-1px] mb-3 mt-16 scroll-mt-28">{t(locale, "research.benchmarks")}</h2>
         <p className="text-sm text-stone mb-6">{t(locale, "research.benchmarks.sub")}</p>
       </Reveal>
       {pintRun && selfTestRun && (
@@ -191,7 +191,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
           <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-fog mb-8">
             {/* PINT */}
             <div className="bg-paper p-6">
-              <div className="text-[13px] text-stone mb-4">{t(locale, "research.pint")}</div>
+              <div className="text-[15px] text-stone mb-4">{t(locale, "research.pint")}</div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <MetricCell value={pintRun.precision} label={`${t(locale, "research.precision")} · hunt`} />
                 <RecallCell m={pintRun} label={t(locale, "research.recall")} zh={zh} />
@@ -208,7 +208,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
             </div>
             {/* Self-test */}
             <div className="bg-paper p-6">
-              <div className="text-[13px] text-stone mb-4">{zh ? "回歸檢查：ATR 自己的測試案例" : "Regression check on ATR's own test cases"}</div>
+              <div className="text-[15px] text-stone mb-4">{zh ? "回歸檢查：ATR 自己的測試案例" : "Regression check on ATR's own test cases"}</div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <MetricCell value={selfTestRun.precision} label="Precision · hunt" />
                 <RecallCell m={selfTestRun} label="Recall" zh={zh} />
@@ -244,8 +244,8 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
       {/* How to read each corpus */}
       <Reveal>
         <div className="border-t border-ink pt-5 mb-8">
-          <h3 className="text-[17px] text-ink mb-3">{zh ? "這些數字怎麼讀" : "How to read the figures"}</h3>
-          <p className="text-sm text-graphite leading-[1.7] mb-2 max-w-[760px]">
+          <h3 className="text-[19px] text-ink mb-3">{zh ? "這些數字怎麼讀" : "How to read the figures"}</h3>
+          <p className="text-sm text-graphite leading-[1.7] mb-2 max-w-[910px]">
             {zh
               ? `每個召回率都標了車道。先寫 hunt，有量 enforce 的再接著寫 enforce。${toFullWidth(LANES_EXPLAINED.zh)}誤報數字只在 hunt 車道量過。PINT 格式、HackAPrompt、garak 和廠商測試套件，都有規則是照它們寫的，所以這幾份的數字有一部分等於看過考題。`
               : `Every recall names its lane. Hunt comes first, then enforce wherever it was measured. ${LANES_EXPLAINED.en} False-positive figures were measured in the hunt lane only. Rules were written from the PINT-format, HackAPrompt, garak and vendor-suite corpora, so part of each of those figures is on samples the rules have already seen.`}
@@ -253,8 +253,8 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
           <dl>
             {readingNotes(stats, zh).map((note) => (
               <div key={note.name} className="grid md:grid-cols-[220px_minmax(0,1fr)] gap-x-8 gap-y-1 py-4 border-b border-fog">
-                <dt className="text-[15px] leading-snug text-ink">{note.name}</dt>
-                <dd className="text-sm text-graphite leading-[1.7] max-w-[680px]">{note.verdict}</dd>
+                <dt className="text-[17px] leading-snug text-ink">{note.name}</dt>
+                <dd className="text-sm text-graphite leading-[1.7] max-w-[820px]">{note.verdict}</dd>
               </div>
             ))}
           </dl>
@@ -266,13 +266,13 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
 
       {/* Ecosystem Scan Data */}
       <Reveal>
-        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16">{t(locale, "research.scan")}</h2>
+        <h2 className="font-display text-[30px] md:text-[40px] tracking-[-1px] mb-3 mt-16">{t(locale, "research.scan")}</h2>
         <p className="text-sm text-stone mb-6">{t(locale, "research.scan.sub")}</p>
       </Reveal>
       <Reveal delay={0.1}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-fog mb-8">
           <div className="bg-paper p-6">
-            <div className="text-[13px] text-stone mb-3">{locale === "zh" ? "野外生態系掃描（5 個來源）" : "Wild ecosystem scan (5 sources)"}</div>
+            <div className="lab-kicker">{locale === "zh" ? "野外生態系掃描（5 個來源）" : "Wild ecosystem scan (5 sources)"}</div>
             <div className="font-data text-3xl font-bold text-ink mb-1"><CountUp target={stats.megaScanTotal} useComma liveKey="megaScanTotal" /></div>
             <div className="text-sm text-stone mb-3">{locale === "zh" ? "個 skill 掃過" : "skills scanned"}</div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
@@ -296,7 +296,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
             </p>
           </div>
           <div className="bg-paper p-6">
-            <div className="text-[13px] text-stone mb-3">{zh ? "ClawHub registry 掃描" : "ClawHub registry scan"}</div>
+            <div className="lab-kicker">{zh ? "ClawHub registry 掃描" : "ClawHub registry scan"}</div>
             <div className="font-data text-3xl font-bold text-ink mb-1"><CountUp target={stats.clawHubCrawled} useComma /></div>
             <div className="text-sm text-stone mb-3">{locale === "zh" ? "個 skill 爬下來" : "skills crawled"}</div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
@@ -322,7 +322,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
         </div>
       </Reveal>
       <Reveal delay={0.15}>
-        <p className="text-sm text-graphite leading-[1.7] mb-6 max-w-[760px]">
+        <p className="text-sm text-graphite leading-[1.7] mb-6 max-w-[910px]">
           {locale === "zh"
             ? `上面的野外掃描是 ${stats.megaScanDate} 跑的。規則不只從掃描來，也來自 CVE 與安全公告、benchmark 漏抓的樣本，還有貢獻者送進來的。規則從 462 條長到現在 main 上的 ${stats.ruleCount} 條生效規則，另有 ${stats.ruleInertCount} 條草稿或停用的（${npmReleaseText(versions, true)}，頁面產生於 ${versions.generatedAt}）。`
             : `The wild scan above ran on ${stats.megaScanDate}. Rules also come from CVE and advisory sweeps, from benchmark misses and from contributors. The ruleset has grown from 462 to the ${stats.ruleCount} effective rules on main today, plus ${stats.ruleInertCount} inert (${npmReleaseText(versions, false)}, as of ${versions.generatedAt}).`}
@@ -341,7 +341,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
 
       {/* Methodology */}
       <Reveal>
-        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16">
+        <h2 className="font-display text-[30px] md:text-[40px] tracking-[-1px] mb-3 mt-16">
           {locale === "zh" ? "數字怎麼來的" : "How the numbers are made"}
         </h2>
         <p className="text-sm text-stone mb-6">
@@ -409,7 +409,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
 
       {/* External Citations */}
       <Reveal>
-        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16">
+        <h2 className="font-display text-[30px] md:text-[40px] tracking-[-1px] mb-3 mt-16">
           {locale === "zh" ? "外部引用" : "External citations"}
         </h2>
         <p className="text-sm text-stone mb-6">
@@ -429,7 +429,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
           </p>
           <div className="mt-4 pt-4 border-t border-fog space-y-3">
             <div>
-              <div className="text-[13px] text-stone mb-1">
+              <div className="text-[15px] text-stone mb-1">
                 {locale === "zh" ? "引用 ATR" : "Cite ATR"}
               </div>
               <p className="text-xs text-mist leading-[1.7]">
@@ -439,7 +439,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
               </p>
             </div>
             <div>
-              <div className="text-[13px] text-stone mb-1">
+              <div className="text-[15px] text-stone mb-1">
                 {locale === "zh" ? "原始論文" : "Originating paper"}
               </div>
               <p className="text-xs text-mist leading-[1.7]">
@@ -462,7 +462,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
 
       {/* Upcoming Research */}
       <Reveal>
-        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16">
+        <h2 className="font-display text-[30px] md:text-[40px] tracking-[-1px] mb-3 mt-16">
           {locale === "zh" ? "接下來的研究" : "What's next"}
         </h2>
         <p className="text-sm text-stone mb-6">
@@ -478,7 +478,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
               <div className="font-display text-sm md:text-base font-semibold text-ink">
                 {locale === "zh" ? "Tier 3 行為評估層" : "Tier 3 Behavioral Evaluator"}
               </div>
-              <span className="font-data text-[12px] text-blue bg-ink/10 px-2 py-0.5  uppercase tracking-wide">
+              <span className="font-data text-[13px] text-blue bg-ink/10 px-2 py-0.5  uppercase tracking-wide">
                 {locale === "zh" ? "進行中" : "In progress"}
               </span>
             </div>
@@ -493,7 +493,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
               <div className="font-display text-sm md:text-base font-semibold text-ink">
                 {locale === "zh" ? "Tier 4：LLM 判定，再寫回規則" : "Tier 4: LLM judge, written back into rules"}
               </div>
-              <span className="font-data text-[12px] text-stone bg-stone/10 px-2 py-0.5  uppercase tracking-wide">
+              <span className="font-data text-[13px] text-stone bg-stone/10 px-2 py-0.5  uppercase tracking-wide">
                 {locale === "zh" ? "設計中" : "Design"}
               </span>
             </div>
@@ -508,7 +508,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
               <div className="font-display text-sm md:text-base font-semibold text-ink">
                 {locale === "zh" ? "轉成 Sigma / YARA" : "Sigma / YARA output"}
               </div>
-              <span className="font-data text-[12px] text-stone bg-stone/10 px-2 py-0.5  uppercase tracking-wide">
+              <span className="font-data text-[13px] text-stone bg-stone/10 px-2 py-0.5  uppercase tracking-wide">
                 {locale === "zh" ? "部分可用" : "Partly available"}
               </span>
             </div>
@@ -523,7 +523,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
               <div className="font-display text-sm md:text-base font-semibold text-ink">
                 {locale === "zh" ? "訓練期和 runtime 之間的斷層" : "The gap between training and runtime"}
               </div>
-              <span className="font-data text-[12px] text-stone bg-stone/10 px-2 py-0.5  uppercase tracking-wide">
+              <span className="font-data text-[13px] text-stone bg-stone/10 px-2 py-0.5  uppercase tracking-wide">
                 {locale === "zh" ? "開放問題" : "Open problem"}
               </span>
             </div>
@@ -547,7 +547,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
 
       {/* Limitations */}
       <Reveal>
-        <h2 id="limits" className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16 scroll-mt-28">{t(locale, "research.limits")}</h2>
+        <h2 id="limits" className="font-display text-2xl tracking-[-1px] mb-3 mt-16 scroll-mt-28">{t(locale, "research.limits")}</h2>
         <p className="text-sm text-stone mb-6">{t(locale, "research.limits.sub")}</p>
       </Reveal>
       <Reveal delay={0.1}>
@@ -620,7 +620,7 @@ function SkillBenchmark({ run, zh }: { run: BenchmarkMeasurement; zh: boolean })
   return (
     <>
       <Reveal>
-        <h2 className="font-display text-2xl font-medium tracking-[-1px] mb-3 mt-16">
+        <h2 className="font-display text-[30px] md:text-[40px] tracking-[-1px] mb-3 mt-16">
           {zh ? "SKILL.md 偵測基準" : "SKILL.md detection benchmark"}
         </h2>
         <p className="text-sm text-stone mb-6">
@@ -640,7 +640,7 @@ function SkillBenchmark({ run, zh }: { run: BenchmarkMeasurement; zh: boolean })
 function SkillOverall({ run, zh }: { run: BenchmarkMeasurement; zh: boolean }) {
   return (
     <div className="bg-paper p-6">
-      <div className="text-[13px] text-stone mb-4">
+      <div className="text-[15px] text-stone mb-4">
         {zh ? "整體" : "Overall"}
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -667,7 +667,7 @@ function SkillLayers({ run, zh }: { run: BenchmarkMeasurement; zh: boolean }) {
   const fp = run.falsePositives === null ? null : count(run.falsePositives);
   return (
     <div className="bg-paper p-6">
-      <div className="text-[13px] text-stone mb-4">
+      <div className="text-[15px] text-stone mb-4">
         {zh ? "依攻擊層 · hunt 車道" : "By attack layer · hunt lane"}
       </div>
       <div className="space-y-4">

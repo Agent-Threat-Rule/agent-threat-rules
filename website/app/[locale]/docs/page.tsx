@@ -85,21 +85,21 @@ export default async function DocsOverviewPage({ params }: { params: Promise<{ l
       </div>
 
       <section className="mt-14">
-        <h2 className="text-[20px] text-ink">{zh ? "文件結構" : "How the documentation is organized"}</h2>
+        <h2 className="text-[26px] md:text-[32px] text-ink">{zh ? "文件結構" : "How the documentation is organized"}</h2>
         <div className="mt-5 grid sm:grid-cols-2 border-t border-l border-fog">
           {DOCS_SECTIONS.map((s) => (
-            <Link key={s.key} href={`${prefix}${s.links[0].path}`} className="p-6 border-r border-b border-fog bg-white/40 hover:bg-white transition-colors">
-              <div className="font-data text-[12px] text-mist">{s.numeral}.</div>
-              <div className="mt-1 text-[16px] text-ink">{pick(s.label, locale)}</div>
-              <p className="mt-2 text-[13px] leading-[1.6] text-stone">{pick(SECTION_NOTES[s.key], locale)}</p>
-              <div className="mt-3 font-data text-[12px] text-mist">{s.links.length} {zh ? "頁" : s.links.length === 1 ? "page" : "pages"}</div>
+            <Link key={s.key} href={`${prefix}${s.links[0].path}`} className="p-6 border-r border-b border-fog bg-white/40 hover:bg-ash transition-colors">
+              <div className="font-data text-[13px] text-mist">{s.numeral}.</div>
+              <div className="mt-1 text-[18px] text-ink">{pick(s.label, locale)}</div>
+              <p className="mt-2 text-[15px] leading-[1.6] text-stone">{pick(SECTION_NOTES[s.key], locale)}</p>
+              <div className="mt-3 font-data text-[13px] text-mist">{s.links.length} {zh ? "頁" : s.links.length === 1 ? "page" : "pages"}</div>
             </Link>
           ))}
         </div>
       </section>
 
       <section className="mt-14">
-        <h2 className="text-[20px] text-ink">{zh ? "給機器讀的" : "For machines"}</h2>
+        <h2 className="text-[26px] md:text-[32px] text-ink">{zh ? "給機器讀的" : "For machines"}</h2>
         <ul className="mt-4 border-t border-fog">
           {[
             { href: "/llms.txt", label: "llms.txt", note: zh ? "給 AI agent 讀的全站索引" : "Site index for AI agents" },
@@ -107,8 +107,8 @@ export default async function DocsOverviewPage({ params }: { params: Promise<{ l
             { href: "/rules/index.csv", label: "rules/index.csv", note: zh ? "同一份資料的 CSV" : "The same data as CSV" },
           ].map((x) => (
             <li key={x.href} className="flex justify-between gap-4 py-3 border-b border-fog">
-              <a href={x.href} className="font-data text-[13px] text-blue hover:underline underline-offset-4">{x.label}</a>
-              <span className="text-[13px] text-stone">{x.note}</span>
+              <a href={x.href} className="font-data text-[14px] text-blue hover:underline underline-offset-4">{x.label}</a>
+              <span className="text-[15px] text-stone">{x.note}</span>
             </li>
           ))}
         </ul>

@@ -30,7 +30,7 @@ export async function generateMetadata({
 
 function Code({ children }: { children: React.ReactNode }) {
   return (
-    <code className="font-data text-[13px] bg-ash px-1.5 py-0.5">{children}</code>
+    <code className="font-data text-[14px] bg-ash px-1.5 py-0.5">{children}</code>
   );
 }
 
@@ -50,7 +50,7 @@ export default async function Unit42SkillSupplyChainPage({
 
   return (
     <Phrased>
-    <div className="pt-20 pb-20 px-6 md:px-14 max-w-[872px]">
+    <div className="pt-20 pb-20 px-6 md:px-14 max-w-[1050px]">
       <Reveal>
         <Link
           href={`/${locale}/blog`}
@@ -63,13 +63,13 @@ export default async function Unit42SkillSupplyChainPage({
         <div className="font-data text-xs text-mist mt-6 mb-3">{post.date}</div>
       </Reveal>
       <Reveal delay={0.1}>
-        <h1 className="text-[26px] md:text-[34px] leading-[1.18] tracking-[-0.01em] font-medium text-ink mb-10">
+        <h1 className="text-[31px] md:text-[46px] leading-[1.12] tracking-[-0.01em] text-ink mb-10">
           {zh ? post.title.zh : post.title.en}
         </h1>
       </Reveal>
 
       {zh ? (
-        <article className="text-[15px] text-graphite leading-[1.9] space-y-5">
+        <article className="text-[17px] text-graphite leading-[1.9] space-y-5">
           <p>
             2026 年 6 月，Palo Alto Networks 的 Unit 42 發表了一份 agent-skill 供應鏈研究，
             提出 Behavioral Integrity Verification（BIV）。他們靜態掃了一個公開 registry 上的{" "}
@@ -84,7 +84,7 @@ export default async function Unit42SkillSupplyChainPage({
             <strong className="text-ink">agent-skill 供應鏈就是攻擊面。</strong>
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">BIV 和 ATR 是不同的兩層</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">BIV 和 ATR 是不同的兩層</h2>
           <p>
             這兩個差在哪，會影響你怎麼防。BIV 是<strong className="text-ink">驗證</strong>框架，
             它先看 skill 的 manifest 說自己有哪些能力，再從程式碼靜態推它<em>實際</em>有哪些，
@@ -97,7 +97,7 @@ export default async function Unit42SkillSupplyChainPage({
             有沒有規則會命中。兩層要一起用，安裝時靜態驗證，runtime 再抓攻擊。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">
             把他們的分類對過來之後，我們補了一條規則
           </h2>
           <p>
@@ -114,7 +114,7 @@ export default async function Unit42SkillSupplyChainPage({
             合併前它過了 repo 裡良性 skill 語料的 0 誤報安全閘，也過了泛化檢查。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">這裡 ATR 不做什麼</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">這裡 ATR 不做什麼</h2>
           <p>
             BIV 最核心的那一步，是拿 manifest 的宣告去比程式碼實際做的事。
             這一步 <strong className="text-ink">ATR 不做</strong>，因為 ATR 不解析 manifest。
@@ -127,8 +127,8 @@ export default async function Unit42SkillSupplyChainPage({
             。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">跑起來</h2>
-          <pre className="bg-ink text-paper font-data text-[13px] p-4 overflow-x-auto">
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">跑起來</h2>
+          <pre className="bg-ink text-paper font-data text-[14px] p-4 overflow-x-auto">
             <code>npm install -g agent-threat-rules{"\n"}npx agent-threat-rules scan .</code>
           </pre>
           <p>
@@ -136,27 +136,27 @@ export default async function Unit42SkillSupplyChainPage({
             這次補的那條 <Code>ATR-2026-02261</Code>，就是從一份公開研究的 payload 來的。
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">來源</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">來源</h2>
           <ul className="space-y-2">
             <li>
-              <a href={blogUrl} target="_blank" rel="noopener noreferrer" className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]">
+              <a href={blogUrl} target="_blank" rel="noopener noreferrer" className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]">
                 Palo Alto Unit 42: AI Agent Supply Chain Risks (Behavioral Integrity Verification)
               </a>
             </li>
             <li>
-              <a href={paperUrl} target="_blank" rel="noopener noreferrer" className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]">
+              <a href={paperUrl} target="_blank" rel="noopener noreferrer" className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]">
                 Behavioral Integrity Verification for AI Agent Skills — arXiv:2605.11770
               </a>
             </li>
             <li>
-              <a href={crosswalkUrl} target="_blank" rel="noopener noreferrer" className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]">
+              <a href={crosswalkUrl} target="_blank" rel="noopener noreferrer" className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]">
                 ATR → Unit 42 BIV crosswalk (7 families / 29 capabilities, per-item)
               </a>
             </li>
           </ul>
         </article>
       ) : (
-        <article className="text-[15px] text-graphite leading-[1.9] space-y-5">
+        <article className="text-[17px] text-graphite leading-[1.9] space-y-5">
           <p>
             In June 2026 Palo Alto Networks&rsquo; Unit 42 published research on the agent-skill supply
             chain, introducing Behavioral Integrity Verification (BIV). They statically scanned{" "}
@@ -173,7 +173,7 @@ export default async function Unit42SkillSupplyChainPage({
             <strong className="text-ink">the agent-skill supply chain is the attack surface.</strong>
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">BIV and ATR are two different layers</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">BIV and ATR are two different layers</h2>
           <p>
             The difference between the two affects how you defend. BIV is a{" "}
             <strong className="text-ink">verification</strong> framework. It reads which capabilities a
@@ -190,7 +190,7 @@ export default async function Unit42SkillSupplyChainPage({
             static verification at install and attack detection at runtime.
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">
             After mapping their taxonomy, we added a rule
           </h2>
           <p>
@@ -211,7 +211,7 @@ export default async function Unit42SkillSupplyChainPage({
             repo, and the generalization check.
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">What ATR does not do here</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">What ATR does not do here</h2>
           <p>
             BIV&rsquo;s core step is comparing what the manifest declares with what the code actually
             does. <strong className="text-ink">ATR does not do that step</strong>, because it does not
@@ -224,8 +224,8 @@ export default async function Unit42SkillSupplyChainPage({
             .
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">Run it</h2>
-          <pre className="bg-ink text-paper font-data text-[13px] p-4 overflow-x-auto">
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">Run it</h2>
+          <pre className="bg-ink text-paper font-data text-[14px] p-4 overflow-x-auto">
             <code>npm install -g agent-threat-rules{"\n"}npx agent-threat-rules scan .</code>
           </pre>
           <p>
@@ -234,20 +234,20 @@ export default async function Unit42SkillSupplyChainPage({
             <Code>ATR-2026-02261</Code> came from exactly that, a payload in public research.
           </p>
 
-          <h2 className="font-display text-xl font-bold text-ink pt-4">Sources</h2>
+          <h2 className="font-display text-[26px] md:text-[34px] font-bold text-ink pt-4">Sources</h2>
           <ul className="space-y-2">
             <li>
-              <a href={blogUrl} target="_blank" rel="noopener noreferrer" className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]">
+              <a href={blogUrl} target="_blank" rel="noopener noreferrer" className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]">
                 Palo Alto Unit 42: AI Agent Supply Chain Risks (Behavioral Integrity Verification)
               </a>
             </li>
             <li>
-              <a href={paperUrl} target="_blank" rel="noopener noreferrer" className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]">
+              <a href={paperUrl} target="_blank" rel="noopener noreferrer" className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]">
                 Behavioral Integrity Verification for AI Agent Skills — arXiv:2605.11770
               </a>
             </li>
             <li>
-              <a href={crosswalkUrl} target="_blank" rel="noopener noreferrer" className="text-[14px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]">
+              <a href={crosswalkUrl} target="_blank" rel="noopener noreferrer" className="text-[16px] leading-[1.6] text-blue hover:underline underline-offset-4 [overflow-wrap:anywhere]">
                 ATR → Unit 42 BIV crosswalk (7 families / 29 capabilities, per-item)
               </a>
             </li>

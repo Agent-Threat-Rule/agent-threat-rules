@@ -33,19 +33,19 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
     <Phrased>
     <div className="pt-20 pb-16 px-6 md:px-14">
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {t(locale, "contribute.label")}
         </div>
       </Reveal>
       <Reveal delay={0.1}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium mb-5 max-w-[600px]">
+        <h1 className="text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] mb-5 max-w-[850px]">
           {zh
             ? "你找到的攻擊，可以變成所有人的規則。"
             : "The attack you found can become everyone's rule."}
         </h1>
       </Reveal>
       <Reveal delay={0.2}>
-        <p className="text-base text-stone mb-10 max-w-[560px]">
+        <p className="text-base text-stone mb-10 max-w-[670px]">
           {zh
             ? "ATR 是公共財，任何人都能提規則。規則通過公開的 PR 審查和安全閘，就會收進這套防守方共用的規則。MIT 授權，不需要專屬工具，也不用簽 CLA。可以先從回報一個繞過手法開始，只要 15 分鐘。"
             : "ATR is a public good. Anyone can propose a rule. Once it clears a public PR and the safety gate, it is part of a rule set every defender shares. MIT licensed, with no proprietary tooling and no CLA. Start by reporting an evasion. It takes fifteen minutes."}
@@ -54,14 +54,14 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
 
       {/* ── Integrating ATR into your project (top — most asked path) ── */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "把 ATR 接到你的專案" : "Integrating ATR into your project"}
         </div>
       </Reveal>
       <Reveal delay={0.1}>
         <div className="border-y border-fog mb-12 grid grid-cols-1 md:grid-cols-2">
           <div className="py-6 md:py-7 md:pr-8 border-b md:border-b-0 md:border-r border-fog">
-            <div className="text-[13px] text-stone mb-2">
+            <div className="text-[15px] text-stone mb-2">
               {zh ? "規劃中 / 實作中" : "Planning or implementing"}
             </div>
             <h3 className="font-display text-base font-semibold text-ink mb-2">
@@ -82,7 +82,7 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
             </a>
           </div>
           <div className="py-6 md:py-7 md:pl-8">
-            <div className="text-[13px] text-stone mb-2">
+            <div className="text-[15px] text-stone mb-2">
               {zh ? "已經上線" : "Already shipped"}
             </div>
             <h3 className="font-display text-base font-semibold text-ink mb-2">
@@ -107,7 +107,7 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
 
       {/* ── Quick Actions (the most important part) ── */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "改進規則本身" : "Improve the rules themselves"}
         </div>
       </Reveal>
@@ -164,14 +164,14 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
             },
           ].map((item) => (
               <li key={item.title} className="grid md:grid-cols-[260px_1fr] gap-x-8 gap-y-2 py-6 border-b border-fog">
-                <h2 className="font-title text-[20px] leading-snug text-ink">{item.title}</h2>
+                <h2 className="font-title text-[26px] md:text-[32px] leading-snug text-ink">{item.title}</h2>
                 <div>
-                  <p className="text-[15px] text-graphite leading-[1.7]">{item.desc}</p>
+                  <p className="text-[17px] text-graphite leading-[1.7]">{item.desc}</p>
                   <a
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-2 inline-block text-[14px] text-ink underline underline-offset-[6px] decoration-ink/30 hover:decoration-ink"
+                    className="mt-2 inline-block text-[16px] text-ink underline underline-offset-[6px] decoration-ink/30 hover:decoration-ink"
                   >
                     {item.cta}
                   </a>
@@ -183,7 +183,7 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
 
       {/* ── What happens after you contribute (sets motivation) ── */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "送出後會發生什麼" : "What happens after you contribute"}
         </div>
       </Reveal>
@@ -231,7 +231,7 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
 
       {/* ── Spec amendments ── */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "想改 spec 本身" : "Want to change the spec itself"}
         </div>
       </Reveal>
@@ -276,7 +276,7 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
 
       {/* ── First-time contributors ── */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "第一次貢獻" : "First time contributing"}
         </div>
       </Reveal>
@@ -320,7 +320,7 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
 
       {/* ── Become a maintainer ── */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "想成為維護者" : "Want to become a maintainer"}
         </div>
       </Reveal>

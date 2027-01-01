@@ -133,13 +133,13 @@ export default async function ImplementersPage({
       {/* Header */}
       <header className="mb-8 md:mb-10 max-w-3xl">
         <p
-          className="text-[13px] text-stone mb-3"
+          className="lab-kicker"
           style={{ fontFamily: "var(--font-data)" }}
         >
           {zh ? "合併紀錄" : "Merge record"}
         </p>
         <h1
-          className="text-[32px] md:text-[48px] font-bold text-navy-ink mb-4 leading-[1.1]"
+          className="text-[40px] md:text-[60px] font-bold text-navy-ink mb-4 leading-[1.1]"
           style={{
             fontFamily: "var(--font-display)",
             letterSpacing: "-0.02em",
@@ -148,7 +148,7 @@ export default async function ImplementersPage({
           {zh ? "ATR 送出去、被對方合併的 pull request" : "Pull requests ATR sent and other projects merged"}
         </h1>
         <p
-          className="text-base md:text-[18px] text-graphite leading-[1.7] mb-6"
+          className="text-base md:text-[20px] text-graphite leading-[1.7] mb-6"
           style={{
             fontFamily: "var(--font-body)",
             maxWidth: "42em",
@@ -306,7 +306,7 @@ export default async function ImplementersPage({
 
         {/* Separate aside: standards-body submissions still in review */}
         <div className="border border-fog  p-4 mt-6 bg-paper" style={{ maxWidth: "42em" }}>
-          <p className="text-[13px] text-stone mb-2" style={{ fontFamily: "var(--font-data)" }}>
+          <p className="text-[15px] text-stone mb-2" style={{ fontFamily: "var(--font-data)" }}>
             {zh ? "送到標準機構、還在審的提案" : "Standards-body submissions in review"}
           </p>
           <p className="text-sm text-graphite" style={{ fontFamily: "var(--font-body)" }}>

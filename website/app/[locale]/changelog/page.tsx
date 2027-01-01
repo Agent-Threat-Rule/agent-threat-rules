@@ -42,21 +42,21 @@ export default async function ChangelogPage({
 
   return (
     <Phrased>
-    <div className="pt-20 pb-20 px-6 md:px-14 max-w-[972px]">
+    <div className="pt-20 pb-20 px-6 md:px-14 lab-page">
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "版本歷程" : "Changelog"}
         </div>
       </Reveal>
       <Reveal delay={0.05}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink">
+        <h1 className="text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] text-ink">
           {zh ? "每一次發布。" : "Every release."}
           <br />
           {zh ? "都查得到。" : "On the record."}
         </h1>
       </Reveal>
       <Reveal delay={0.1}>
-        <p className="text-sm md:text-base text-graphite max-w-[640px] mt-5 md:mt-6 leading-[1.8]">
+        <p className="text-sm md:text-base text-graphite max-w-[770px] mt-5 md:mt-6 leading-[1.8]">
           {zh ? (
             <>
               這頁在建置時由 <code className="font-data text-xs bg-ash px-1.5 py-0.5">CHANGELOG.md</code> 自動產生，內容就是那份檔案。規則 ID 發布後不會改號。rule_version 可以往上升，ID 不動，所以論文、CI 腳本、稽核紀錄都能放心引用。版號跟著 npm 的發布走，目前是 <code className="font-data text-xs bg-ash px-1.5 py-0.5">{releaseLabel}</code>，本頁產生於 {versions.generatedAt}。書面的核心規格 SPEC.md 有自己的版號，目前是 <code className="font-data text-xs bg-ash px-1.5 py-0.5">{specVersion}</code>，狀態是 Working Draft。完整的 commit 歷史在 GitHub。
@@ -91,7 +91,7 @@ export default async function ChangelogPage({
             <Reveal key={entry.version} delay={0.2 + i * 0.03}>
               <article className="border-t border-fog pt-8">
                 <div className="flex items-baseline justify-between gap-3 flex-wrap mb-6">
-                  <h2 className="text-[26px] md:text-[34px] leading-[1.18] tracking-[-0.01em] font-medium text-ink">
+                  <h2 className="text-[31px] md:text-[42px] leading-[1.18] tracking-[-0.01em] text-ink">
                     {/^\d/.test(entry.version) ? `v${entry.version}` : zh ? "尚未發布" : "Unreleased"}
                   </h2>
                   {entry.date && (
@@ -99,20 +99,20 @@ export default async function ChangelogPage({
                   )}
                 </div>
                 <details open={i < OPEN_RELEASES}>
-                <summary className="text-[14px] text-stone cursor-pointer mb-5">
+                <summary className="text-[16px] text-stone cursor-pointer mb-5">
                   {zh ? `${countItems(entry)} 項變更` : `${countItems(entry)} changes`}
                 </summary>
                 {entry.sections.map((section) => {
                   return (
                     <div key={section.heading} className="mb-6 last:mb-0">
-                      <div className="text-[13px] text-stone mb-3">
+                      <div className="lab-kicker">
                         {section.heading}
                       </div>
-                      <ul className="space-y-4 max-w-[760px]">
+                      <ul className="space-y-4 max-w-[910px]">
                         {section.items.map((item, idx) => (
                           <li
                             key={idx}
-                            className="text-[15px] text-graphite leading-[1.75] flex items-start gap-3"
+                            className="text-[17px] text-graphite leading-[1.75] flex items-start gap-3"
                           >
                             <span className="text-mist shrink-0" aria-hidden="true">·</span>
                             <span className="min-w-0 [overflow-wrap:anywhere]">{renderInline(item)}</span>
@@ -159,7 +159,7 @@ function renderInline(text: string): React.ReactNode {
       parts.push(
         <code
           key={key++}
-          className="font-data text-[12px] bg-ash px-1 py-0.5 rounded-[2px]"
+          className="font-data text-[13px] bg-ash px-1 py-0.5 rounded-[2px]"
         >
           {token.slice(1, -1)}
         </code>,

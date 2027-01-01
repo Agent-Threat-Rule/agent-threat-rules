@@ -3,6 +3,7 @@
  * rule, what the rules cover, the frameworks they map to, the three tools,
  * where to start, who maintains it, and the latest. Every number is read at build time. */
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { locales, type Locale } from "@/lib/i18n";
 import { loadSiteStats } from "@/lib/stats";
@@ -16,18 +17,21 @@ import { posts } from "@/lib/posts";
 import { CATEGORY_DESC } from "@/lib/category-desc";
 import { CATEGORY_ORDER, categoryLetter } from "@/lib/docs-nav";
 import { pageMetadata, SITE_NAME } from "@/lib/seo";
-import { SheetRow } from "@/components/Sheet";
 import { CategoryFrieze } from "@/components/classical/CategoryFrieze";
 import { AgentConsole } from "@/components/home/AgentConsole";
 import { RuleBirth, type BirthRule } from "@/components/home/RuleBirth";
+import { HomeSection, SectionLabel } from "@/components/home/HomeSection";
+import { BirthTimeline } from "@/components/home/BirthTimeline";
+import { ToolDrawing } from "@/components/home/ToolDrawings";
+import { PrecedentTimeline } from "@/components/PrecedentTimeline";
+import { Draw } from "@/components/Draw";
 import { AdoptGuide } from "@/components/AdoptGuide";
 import { TOOLS } from "@/lib/adopt-guide";
 import { clauses } from "@/lib/clauses";
 import Phrased from "@/components/Phrased";
-import { Sign } from "@/components/Sign";
 import { SLACK_PATH } from "@/lib/slack-rooms";
-import { LabDoorList } from "@/components/RhoLab";
-import { LAB_HOME, LAB_HOME_DOORS } from "@/lib/rho-lab";
+import { LabDoorList, LabLink } from "@/components/RhoLab";
+import { LAB_HOME, LAB_HOME_DOORS, LAB_LOGO } from "@/lib/rho-lab";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -79,11 +83,8 @@ function laneSentence(lanes: ReadonlyArray<Lane>, maturity: string, zh: boolean)
 
 const REFERENCES = ["MITRE ATLAS", "OWASP Agentic", "OWASP LLM", "NIST AI RMF", "EU AI Act", "ISO/IEC 42001"];
 
-const H2 = "text-[30px] md:text-[40px] leading-[1.18] tracking-[-0.01em] text-ink";
-const KICKER = "text-[13px] text-stone";
-/** A text link that leads on, marked with the diple (components/Sign.tsx). */
-const READ_ON = "inline-flex items-center gap-2 text-[16px] text-blue border-b border-current pb-0.5 hover:text-blue-hover";
-const TEXT_LINK = "text-[14px] text-ink underline underline-offset-[6px] decoration-2 hover:decoration-ink";
+const ROMAN = ["I", "II", "III"];
+const order = (i: number) => ({ "--i": i }) as CSSProperties;
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
@@ -142,233 +143,259 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   return (
     <Phrased>
     <>
-      {/* Hero */}
-      <SheetRow>
-        <div className="grid lg:grid-cols-[1fr_1.08fr] gap-12 lg:gap-14 items-center px-6 md:px-14 pt-14 md:pt-20 pb-16">
+      {/* First screen: a navy band from edge to edge, the statement on the
+          left and one agent session, as a sheet of paper, on the right. */}
+      <section className="lab-band tone-navy">
+        <div className="grid lg:grid-cols-[1fr_1.02fr] gap-12 lg:gap-16 xl:gap-24 items-center px-6 md:px-14 py-16 md:py-20 lg:py-24 lg:min-h-[min(80vh,860px)]">
           <div className="min-w-0">
-            <div className={KICKER}>
+            <p className="lab-kicker">
               {zh ? "邁向開放標準 · Agent Threat Rules" : "Toward an open standard · Agent Threat Rules"}
-            </div>
-            <h1 className="mt-6 text-[42px] sm:text-[56px] lg:text-[64px] leading-[1.06] tracking-[-0.01em] text-ink">
+            </p>
+            <h1 className="lab-h1">
               {zh ? <>AI agent 的<br />資安規則。</> : <>Security rules<br />for AI agents.</>}
             </h1>
-            <p className="mt-6 text-[17px] leading-[1.7] text-graphite max-w-[500px] text-pretty">
+            <p className="lab-lede">
               {zh
                 ? "agent 會讀網頁、收信、裝工具，也會照著藏在裡面的指令做事。ATR 把記錄過的攻擊寫成規則，每條都有編號和測試。規則在你自己的環境裡跑，比對到就回報。誰都可以用。"
                 : "Agents read web pages, open mail and install tools, and they follow instructions hidden inside them. ATR writes documented attacks down as rules, each with an ID and tests. The rules run in your own environment and report what they match. Anyone can use them."}
             </p>
-            <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
-              <Link href={`${prefix}/start`} className={READ_ON}>{zh ? "從這裡開始" : "Start here"}<Sign name="diple" size={12} /></Link>
-              <Link href={`${prefix}/rules`} className={READ_ON}>{zh ? "看全部規則" : "Browse the rules"}<Sign name="diple" size={12} /></Link>
+            <div className="mt-9 md:mt-11 flex flex-wrap items-center gap-x-8 gap-y-4">
+              <Link href={`${prefix}/start`} className="lab-act">{zh ? "從這裡開始" : "Start here"}</Link>
+              <Link href={`${prefix}/rules`} className="lab-link">{zh ? "看全部規則" : "Browse the rules"}</Link>
             </div>
           </div>
           <AgentConsole locale={locale} ruleCount={stats.ruleCount} />
         </div>
-        <dl className="flex flex-wrap gap-x-6 gap-y-2 border-t border-fog px-6 md:px-14 py-4 text-[13px]">
-          {figures.map(([value, label]) => (
-            <div key={label} className="flex items-baseline gap-1.5">
-              <dt className="text-stone">{label}</dt>
-              <dd className="font-data text-ink tabular-nums">{value}</dd>
+      </section>
+
+      {/* The four figures, hanging on one line */}
+      <section className="px-6 md:px-14 pt-14 md:pt-20">
+        <Draw>
+        <dl className="lab-figures">
+          {figures.map(([value, label], i) => (
+            <div key={label} className="flex flex-col-reverse justify-end" data-d="fade" style={order(i * 1.5)}>
+              <dt>{label}</dt>
+              <dd className="tabular-nums text-ink">{value}</dd>
             </div>
           ))}
         </dl>
-      </SheetRow>
+        </Draw>
+      </section>
 
       {/* Where ATR was sent and merged: organisation, then the repositories */}
-      <SheetRow>
-        <div className="px-6 md:px-14 py-10" data-nophrase="">
-          <div className="flex flex-wrap items-baseline justify-between gap-4">
-            <div className={KICKER}>{zh ? "這些開源專案收了 ATR，都是對方維護者看過才合併的" : "These open-source projects carry ATR work, each merged by the project's own maintainers"}</div>
-            <Link href={`${prefix}/ecosystem`} className="text-[13px] text-ink hover:underline underline-offset-4">{zh ? "每一筆的合併紀錄 →" : "Every merge, with evidence →"}</Link>
+      <section className="lab-sec px-6 md:px-14" data-nophrase="">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3">
+          <p className="lab-body max-w-[34em]">{zh ? "這些開源專案收了 ATR，都是對方維護者看過才合併的。" : "These open-source projects carry ATR work, each merged by the project's own maintainers."}</p>
+          <Link href={`${prefix}/ecosystem`} className="lab-link whitespace-nowrap">{zh ? "每一筆的合併紀錄" : "Every merge, with evidence"}</Link>
+        </div>
+        <ul className="lab-rule !mt-8 grid sm:grid-cols-2 lg:grid-cols-3">
+          {mergedByOrg.map((g) => (
+            <li key={g.org} className="py-5 pr-6 border-b border-fog">
+              <span className="block text-[24px] md:text-[28px] leading-tight tracking-[-0.01em] text-ink">{g.org}</span>
+              <span className="mt-1.5 block font-data text-[13px] leading-[1.7] text-stone">
+                {g.projects.map((p, i) => (
+                  <span key={p.repo}>
+                    {i > 0 && " · "}
+                    <a href={p.evidence} target="_blank" rel="noopener noreferrer" className="hover:text-ink hover:underline underline-offset-4">{p.repo.split("/")[1]}</a>
+                  </span>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Coverage */}
+      <HomeSection
+        n={1}
+        label={zh ? "涵蓋範圍" : "Coverage"}
+        title={title(zh ? "攻擊一旦記錄下來，就有了名字。" : "A documented attack gets a name.")}
+        lede={zh ? "十個類別，從下了毒的工具說明，到暗中被調包的目標。點任一格，就能看到這一類的規則。" : "Ten categories, from a poisoned tool description to a goal quietly swapped for another. Each panel opens the rules in its category."}
+      >
+        <div className="mt-12 md:mt-16">
+          <CategoryFrieze
+            countLabel={zh ? "條規則" : "rules"}
+            inscription={REFERENCES}
+            items={categories.map((c) => ({
+              key: c,
+              letter: categoryLetter(c),
+              name: categoryDisplayName(c, locale),
+              desc: pick(CATEGORY_DESC[c]),
+              count: effectiveByCategory.get(c) ?? 0,
+              href: `${prefix}/docs/categories/${c}`,
+            }))}
+          />
+        </div>
+      </HomeSection>
+
+      {/* Why now */}
+      <section className="lab-band bg-ash mt-[clamp(88px,10vw,168px)]">
+      <div className="px-6 md:px-14 py-[clamp(64px,7.5vw,128px)]">
+      <div className="grid lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-20 xl:gap-28">
+        <div>
+          <SectionLabel n={2}>{zh ? "為什麼是現在" : "Why now"}</SectionLabel>
+          <h2 className="lab-h2">{title(zh ? "以前，我們有幾十年可以慢慢來。" : "We used to have decades.")}</h2>
+        </div>
+        <div className="space-y-6 lab-body max-w-[34em] lg:pt-2">
+          <p>
+            {zh
+              ? "飛機發明四十年後，各國才坐下來訂出共同的航空規則。軟體漏洞有了全世界通用的編號，是網路普及之後的事。每一次，我們都等得起。"
+              : "Forty years passed between the first powered flight and the treaty that gave the world common rules for flying. Software flaws got shared numbers only after the internet was everywhere. Each time, we could afford to wait."}
+          </p>
+          <p>
+            {zh
+              ? "agent 不一樣。模型幾個禮拜就換一代，agent 已經在醫院、銀行、公家機關裡做事。攻擊傳得很快，防守的人卻還在互相寄信、等報告。"
+              : "Agents are different. Models turn over in weeks, and agents already work in hospitals, banks and government offices. Attacks spread fast. Defenders are still trading emails and waiting on reports."}
+          </p>
+          <p className="text-navy">
+            {zh
+              ? "ATR 做的事情很小：把記錄過的攻擊寫成規則，讓下一個人認得出同一招。"
+              : "ATR does one small thing: it writes down documented attacks so the next person can spot the same trick."}
+          </p>
+        </div>
+      </div>
+      <div className="mt-14 md:mt-20">
+        <PrecedentTimeline locale={locale} thisYear={new Date().getUTCFullYear()} caption={false} />
+      </div>
+      </div>
+      </section>
+
+      {/* How a rule is born */}
+      {birth && (
+        <HomeSection
+          n={3}
+          label={zh ? "一條規則怎麼來" : "How a rule is made"}
+          title={title(zh ? "一個人碰到的攻擊，變成所有人的規則。" : "An attack one person hit becomes everyone's rule.")}
+          lede={
+            <>
+              {zh ? `以 ${birth.id} 為例，從回報到使用者裝得到，花了 ${daysBetween(birth.reported, birth.firstNpmDate)} 天。` : `Take ${birth.id}: it reached users ${daysBetween(birth.reported, birth.firstNpmDate)} days after it was reported.`}{" "}
+              {laneSentence(birthLanes, birth.maturity, zh)}
+            </>
+          }
+        >
+          <div className="mt-12 md:mt-16">
+            <BirthTimeline
+              unit={zh ? "天" : "days"}
+              caption={zh ? "從有人回報，到使用者更新就拿得到。每個日期都查得到出處。" : "From the report to the release users can install. Every date has a public record."}
+              marks={[
+                { date: birth.reported, label: zh ? "回報" : "Reported" },
+                { date: birth.mergedToMain, label: zh ? "合進 main" : "Reached main" },
+                { date: birth.firstNpmDate, label: zh ? `npm ${birth.firstNpmVersion}` : `npm ${birth.firstNpmVersion}` },
+              ]}
+            />
           </div>
-          <ul className="mt-6 flex flex-wrap items-center gap-x-10 gap-y-4">
-            {mergedByOrg.map((g) => (
-              <li key={g.org} className="flex flex-wrap items-baseline gap-x-2.5">
-                <span className="text-[20px] md:text-[22px] tracking-[-0.01em] text-ink/70 whitespace-nowrap">{g.org}</span>
-                <span className="font-data text-[12px] text-stone">
-                  {g.projects.map((p, i) => (
-                    <span key={p.repo}>
-                      {i > 0 && " · "}
-                      <a href={p.evidence} target="_blank" rel="noopener noreferrer" className="hover:text-ink hover:underline underline-offset-4">{p.repo.split("/")[1]}</a>
-                    </span>
-                  ))}
-                </span>
+          <RuleBirth locale={locale} rule={birth} />
+        </HomeSection>
+      )}
+
+      {/* Crosswalks */}
+      <HomeSection
+        n={4}
+        label={zh ? "框架對應" : "Crosswalks"}
+        title={title(zh ? "一條規則，對應到你必須遵循的框架。" : "One rule, mapped to the frameworks you answer to.")}
+      >
+        <div className="mt-12 md:mt-16 grid lg:grid-cols-[minmax(0,440px)_1fr] gap-10 lg:gap-0 items-center">
+          {birth && (
+            <div className="relative border border-ink p-6 md:p-7 lg:mr-14">
+              <div className="font-data text-[14px] text-navy">{birth.id}</div>
+              <div className="mt-2 text-[20px] leading-snug text-ink">{birth.title}</div>
+              <ul className="mt-5 flex flex-wrap gap-2">
+                {[...birth.mappings, "EU AI Act Art. 14, 15", "NIST AI RMF Map · Measure · Manage"].map((m) => (
+                  <li key={m} className="font-data text-[13px] px-2 py-1 border border-fog text-graphite">{m}</li>
+                ))}
+              </ul>
+              <span className="hidden lg:block absolute top-1/2 -right-14 w-14 h-px bg-ink" aria-hidden="true" />
+            </div>
+          )}
+          <ul className="relative lg:border-l lg:border-ink grid sm:grid-cols-2 gap-x-10">
+            {crosswalks.map((c) => (
+              <li key={c.slug} className="relative lg:pl-9">
+                <span className="hidden lg:block absolute left-0 top-1/2 w-5 h-px bg-fog" aria-hidden="true" />
+                <Link href={`${prefix}/docs/crosswalks/${c.slug}`} className="block py-4 border-b border-fog group">
+                  <span className="block text-[15px] text-stone">{c.owner}</span>
+                  <span className="block text-[19px] leading-snug text-ink group-hover:underline underline-offset-4 decoration-1">{c.framework}</span>
+                </Link>
               </li>
             ))}
           </ul>
         </div>
-      </SheetRow>
-
-      {/* Coverage */}
-      <SheetRow>
-        <div className="px-6 md:px-14 py-20 md:py-24">
-          <div className={KICKER}><span className="font-title text-ink mr-2">§ 1</span>{zh ? "涵蓋範圍" : "Coverage"}</div>
-          <h2 className={`mt-4 ${H2} max-w-[820px]`}>{title(zh ? "攻擊一旦記錄下來，就有了名字。" : "A documented attack gets a name.")}</h2>
-          <p className="mt-5 text-[16px] leading-[1.75] text-graphite max-w-[620px]">
-            {zh ? "十個類別，從下了毒的工具說明，到暗中被調包的目標。點任一格，就能看到這一類的規則。" : "Ten categories, from a poisoned tool description to a goal quietly swapped for another. Each panel opens the rules in its category."}
-          </p>
-          <div className="mt-12">
-            <CategoryFrieze
-              countLabel={zh ? "條規則" : "rules"}
-              inscription={REFERENCES}
-              items={categories.map((c, i) => ({
-                key: c,
-                letter: categoryLetter(c),
-                name: categoryDisplayName(c, locale),
-                desc: pick(CATEGORY_DESC[c]),
-                count: effectiveByCategory.get(c) ?? 0,
-                href: `${prefix}/docs/categories/${c}`,
-              }))}
-            />
-          </div>
-        </div>
-      </SheetRow>
-
-      {/* Why now */}
-      <SheetRow>
-        <div className="px-6 md:px-14 py-20 md:py-24 grid lg:grid-cols-[1fr_1.15fr] gap-10 lg:gap-20">
-          <div>
-            <div className={KICKER}><span className="font-title text-ink mr-2">§ 2</span>{zh ? "為什麼是現在" : "Why now"}</div>
-            <h2 className={`mt-4 ${H2}`}>{title(zh ? "以前，我們有幾十年可以慢慢來。" : "We used to have decades.")}</h2>
-          </div>
-          <div className="space-y-5 text-[17px] md:text-[18px] leading-[1.8] text-graphite max-w-[600px]">
-            <p>
-              {zh
-                ? "飛機發明四十年後，各國才坐下來訂出共同的航空規則。軟體漏洞有了全世界通用的編號，是網路普及之後的事。每一次，我們都等得起。"
-                : "Forty years passed between the first powered flight and the treaty that gave the world common rules for flying. Software flaws got shared numbers only after the internet was everywhere. Each time, we could afford to wait."}
-            </p>
-            <p>
-              {zh
-                ? "agent 不一樣。模型幾個禮拜就換一代，agent 已經在醫院、銀行、公家機關裡做事。攻擊傳得很快，防守的人卻還在互相寄信、等報告。"
-                : "Agents are different. Models turn over in weeks, and agents already work in hospitals, banks and government offices. Attacks spread fast. Defenders are still trading emails and waiting on reports."}
-            </p>
-            <p className="text-ink">
-              {zh
-                ? "ATR 做的事情很小：把記錄過的攻擊寫成規則，讓下一個人認得出同一招。"
-                : "ATR does one small thing: it writes down documented attacks so the next person can spot the same trick."}
-            </p>
-          </div>
-        </div>
-      </SheetRow>
-
-      {/* How a rule is born */}
-      {birth && (
-        <SheetRow>
-          <div className="px-6 md:px-14 pt-20 md:pt-24 pb-20">
-            <div className={KICKER}><span className="font-title text-ink mr-2">§ 3</span>{zh ? "一條規則怎麼來" : "How a rule is made"}</div>
-            <h2 className={`mt-4 ${H2} max-w-[820px]`}>{title(zh ? "一個人碰到的攻擊，變成所有人的規則。" : "An attack one person hit becomes everyone's rule.")}</h2>
-            <p className="mt-5 text-[16px] leading-[1.75] text-graphite max-w-[620px]">
-              {zh ? `以 ${birth.id} 為例，從回報到使用者裝得到，花了 ${daysBetween(birth.reported, birth.firstNpmDate)} 天。` : `Take ${birth.id}: it reached users ${daysBetween(birth.reported, birth.firstNpmDate)} days after it was reported.`}{" "}
-              {laneSentence(birthLanes, birth.maturity, zh)}
-            </p>
-            <div className="mt-12">
-              <RuleBirth locale={locale} rule={birth} />
-            </div>
-          </div>
-        </SheetRow>
-      )}
-
-      {/* Crosswalks */}
-      <SheetRow>
-        <div className="px-6 md:px-14 py-20 md:py-24">
-          <div className={KICKER}><span className="font-title text-ink mr-2">§ 4</span>{zh ? "框架對應" : "Crosswalks"}</div>
-          <h2 className={`mt-4 ${H2} max-w-[820px]`}>{title(zh ? "一條規則，對應到你必須遵循的框架。" : "One rule, mapped to the frameworks you answer to.")}</h2>
-          <div className="mt-14 grid lg:grid-cols-[380px_1fr] gap-10 lg:gap-0 items-center">
-            {birth && (
-              <div className="relative bg-white border border-ink p-5 lg:mr-12">
-                <div className="font-data text-[12px] text-ink">{birth.id}</div>
-                <div className="mt-1 text-[14px] leading-snug text-ink">{birth.title}</div>
-                <ul className="mt-4 flex flex-wrap gap-1.5">
-                  {birth.mappings.map((m) => (
-                    <li key={m} className="font-data text-[12px] px-1.5 py-0.5 border border-fog text-graphite">{m}</li>
-                  ))}
-                  <li className="font-data text-[12px] px-1.5 py-0.5 border border-fog text-graphite">EU AI Act Art. 14, 15</li>
-                  <li className="font-data text-[12px] px-1.5 py-0.5 border border-fog text-graphite">NIST AI RMF Map · Measure · Manage</li>
-                </ul>
-                <span className="hidden lg:block absolute top-1/2 -right-12 w-12 h-px bg-ink" aria-hidden="true" />
-              </div>
-            )}
-            <ul className="relative lg:border-l lg:border-ink grid sm:grid-cols-2 gap-x-8">
-              {crosswalks.map((c) => (
-                <li key={c.slug} className="relative lg:pl-8">
-                  <span className="hidden lg:block absolute left-0 top-1/2 w-5 h-px bg-fog" aria-hidden="true" />
-                  <Link href={`${prefix}/docs/crosswalks/${c.slug}`} className="block py-3 border-b border-fog group">
-                    <span className="block text-[12px] text-stone">{c.owner}</span>
-                    <span className="block text-[14px] text-ink group-hover:underline underline-offset-4">{c.framework}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <p className="mt-6 text-[13px] text-stone">
-            {zh ? "左邊的對應直接取自規則檔，右邊每一份對照文件都公開在 repo 裡。這些對應是 ATR 自己標的，框架方沒有背書，請當參考，不要當成稽核證據。" : "The mappings on the left come from the rule file itself. Each crosswalk on the right is a public document in the repository. ATR wrote these crosswalks and the bodies named have not endorsed them. Use them as a reference, not as audit evidence."}{" "}
-            <Link href={`${prefix}/errata`} className="underline underline-offset-4 hover:text-ink">{zh ? "看勘誤" : "See the errata"}</Link>
-          </p>
-        </div>
-      </SheetRow>
+        <p className="mt-8 lab-note max-w-[46em]">
+          {zh ? "左邊的對應直接取自規則檔，右邊每一份對照文件都公開在 repo 裡。這些對應是 ATR 自己標的，框架方沒有背書，請當參考，不要當成稽核證據。" : "The mappings on the left come from the rule file itself. Each crosswalk on the right is a public document in the repository. ATR wrote these crosswalks and the bodies named have not endorsed them. Use them as a reference, not as audit evidence."}{" "}
+          <Link href={`${prefix}/errata`} className="underline underline-offset-4 decoration-1 hover:text-ink">{zh ? "看勘誤" : "See the errata"}</Link>
+        </p>
+      </HomeSection>
 
       {/* Three tools */}
-      <SheetRow>
-        <div className="px-6 md:px-14 pt-20 md:pt-24 pb-10">
-          <div className={KICKER}><span className="font-title text-ink mr-2">§ 5</span>{zh ? "三件工具" : "Three tools"}</div>
-          <h2 className={`mt-4 ${H2}`}>{title(zh ? "認出攻擊，挑對測試，再拿出證據。" : "Spot the attack, pick the tests, prove it.")}</h2>
-        </div>
-        <ul className="mx-6 md:mx-14 mb-10 grid md:grid-cols-3 border-t border-fog">
+      <HomeSection
+        n={5}
+        label={zh ? "三件工具" : "Three tools"}
+        title={title(zh ? "認出攻擊，挑對測試，再拿出證據。" : "Spot the attack, pick the tests, prove it.")}
+      >
+        <ul className="lab-rule grid md:grid-cols-3 gap-x-10 lg:gap-x-16">
           {(["rules", "router", "eval"] as const).map((key, i) => {
             const tool = TOOLS[key];
             return (
-              <li key={key} className={`border-fog ${i > 0 ? "border-t md:border-t-0 md:border-l" : ""}`}>
-                <Link href={`${prefix}${tool.href}`} className={`group flex flex-col h-full py-6 md:py-8 md:pr-8 ${i > 0 ? "md:pl-8" : ""}`}>
-                  <span className="font-title text-[30px] md:text-[44px] leading-none text-ink mb-5 md:mb-8" aria-hidden="true">{ROMAN[i]}</span>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-[17px] text-ink group-hover:underline underline-offset-4">{tool.name}</span>
-                    <span className="text-[12px] text-stone">{tool.state ? (zh ? tool.state.zh : tool.state.en) : tool.released ? (zh ? "已發布" : "Released") : zh ? "開發中" : "In development"}</span>
-                  </div>
-                  <p className="mt-2 text-[15px] text-ink">{pick(tool.line)}</p>
-                  <p className="mt-1.5 text-[14px] leading-[1.65] text-graphite flex-1">{pick(tool.body)}</p>
+              <li key={key} className="border-b border-fog md:border-b-0">
+                <Draw className="h-full">
+                <Link href={`${prefix}${tool.href}`} className="group flex flex-col h-full py-7 md:pt-8 md:pb-0">
+                  <span className="block bg-ash px-5 py-6 mb-7 transition-colors group-hover:bg-brand-tint">
+                    <ToolDrawing tool={key} />
+                  </span>
+                  <span className="text-[18px] text-navy" aria-hidden="true">{ROMAN[i]}</span>
+                  <span className="mt-3 text-[28px] md:text-[34px] leading-[1.15] text-ink group-hover:underline underline-offset-[6px] decoration-1">{tool.name}</span>
+                  <span className="mt-2 text-[15px] text-stone">{tool.state ? (zh ? tool.state.zh : tool.state.en) : tool.released ? (zh ? "已發布" : "Released") : zh ? "開發中" : "In development"}</span>
+                  <p className="mt-5 text-[19px] leading-[1.5] text-ink">{pick(tool.line)}</p>
+                  <p className="mt-2 lab-note flex-1">{pick(tool.body)}</p>
                 </Link>
+                </Draw>
               </li>
             );
           })}
         </ul>
-      </SheetRow>
+      </HomeSection>
 
       {/* Where to start */}
-      <SheetRow>
-        <div className="px-6 md:px-14 py-20 md:py-24">
-          <div className={KICKER}><span className="font-title text-ink mr-2">§ 6</span>{zh ? "怎麼採用" : "Adopting ATR"}</div>
-          <h2 className={`mt-4 mb-12 ${H2}`}>{title(zh ? "從哪裡開始，看你是誰。" : "Where you start depends on who you are.")}</h2>
-          <AdoptGuide locale={locale} />
-          <p className="mt-8 text-[15px] leading-[1.75] text-graphite">
-            {zh ? "還沒想好從哪裡接，可以到 Slack 問寫規則的人，先填四題就能進。" : "If you are not sure where to begin, ask the people who write the rules on Slack. Four short questions get you in."}{" "}
-            <Link href={`${prefix}${SLACK_PATH}`} className="text-ink underline underline-offset-[6px] decoration-ink/30 hover:decoration-ink whitespace-nowrap">{zh ? "看 Slack 裡有什麼" : "What is in the Slack"}</Link>
-          </p>
-        </div>
-      </SheetRow>
+      <HomeSection
+        n={6}
+        label={zh ? "怎麼採用" : "Adopting ATR"}
+        title={title(zh ? "從哪裡開始，看你是誰。" : "Where you start depends on who you are.")}
+      >
+        <AdoptGuide locale={locale} />
+        <p className="mt-8 lab-note max-w-[46em]">
+          {zh ? "還沒想好從哪裡接，可以到 Slack 問寫規則的人，先填四題就能進。" : "If you are not sure where to begin, ask the people who write the rules on Slack. Four short questions get you in."}{" "}
+          <Link href={`${prefix}${SLACK_PATH}`} className="text-ink underline underline-offset-4 decoration-1 decoration-stone hover:decoration-ink whitespace-nowrap">{zh ? "看 Slack 裡有什麼" : "What is in the Slack"}</Link>
+        </p>
+      </HomeSection>
 
-      {/* Who maintains it */}
-      <SheetRow>
-        <div className="px-6 md:px-14 py-20 md:py-24">
-          <div className={KICKER}><span className="font-title text-ink mr-2">§ 7</span>{pick(LAB_HOME.label)}</div>
-          <h2 className={`mt-4 ${H2} max-w-[820px]`}>{title(pick(LAB_HOME.title))}</h2>
-          <p className="mt-6 text-[16px] leading-[1.8] text-graphite max-w-[660px] text-pretty">
-            {pick(LAB_HOME.body)}{" "}
-            <Link href={`${prefix}/governance`} className="text-ink underline underline-offset-[6px] decoration-ink/30 hover:decoration-ink whitespace-nowrap">{pick(LAB_HOME.governance)}</Link>
-          </p>
-          <LabDoorList locale={locale} doors={LAB_HOME_DOORS} />
+      {/* Who maintains it: the statement on the left, the lab's own mark on the right */}
+      <section className="lab-sec px-6 md:px-14">
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] gap-10 lg:gap-20 items-end">
+          <div>
+            <SectionLabel n={7}>{pick(LAB_HOME.label)}</SectionLabel>
+            <h2 className="lab-h2">{title(pick(LAB_HOME.title))}</h2>
+            <p className="lab-lede">
+              {pick(LAB_HOME.body)}{" "}
+              <Link href={`${prefix}/governance`} className="text-ink underline underline-offset-4 decoration-1 decoration-stone hover:decoration-ink whitespace-nowrap">{pick(LAB_HOME.governance)}</Link>
+            </p>
+          </div>
+          <LabLink locale={locale} className="lab-panel flex items-center justify-center min-h-[200px] transition-colors hover:bg-brand-tint">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG; the export has no image optimiser */}
+            <img src={LAB_LOGO} alt="Rho Security Lab" width={1562} height={448} className="w-full max-w-[330px] h-auto" />
+          </LabLink>
         </div>
-      </SheetRow>
+        <LabDoorList locale={locale} doors={LAB_HOME_DOORS} />
+      </section>
 
       {/* Latest */}
-      <SheetRow>
-        <div className="px-6 md:px-14 pt-20 pb-8 flex items-end justify-between gap-6">
+      <section className="lab-sec px-6 md:px-14">
+        <div className="flex items-end justify-between gap-6">
           <div>
-            <div className={KICKER}><span className="font-title text-ink mr-2">§ 8</span>{zh ? "最新" : "Latest"}</div>
-            <h2 className={`mt-4 ${H2}`}>{zh ? "最近發生的事" : "Recent work"}</h2>
+            <SectionLabel n={8}>{zh ? "最新" : "Latest"}</SectionLabel>
+            <h2 className="lab-h2">{zh ? "最近發生的事" : "Recent work"}</h2>
           </div>
-          <Link href={`${prefix}/blog`} className="text-[13px] text-ink hover:underline underline-offset-4 whitespace-nowrap">{zh ? "全部文章" : "All posts"}<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" /></Link>
+          <Link href={`${prefix}/blog`} className="lab-link whitespace-nowrap">{zh ? "全部文章" : "All posts"}</Link>
         </div>
-        <ul className="mx-6 md:mx-14 mb-20 border-t border-ink">
+        <ul className="lab-rule">
           {latestRelease && (
             <LatestRow href={`${prefix}/changelog`} date={latestRelease.date} kind={zh ? "發版" : "Release"} title={zh ? `版本 ${latestRelease.version} 發布` : `Release ${latestRelease.version}`} />
           )}
@@ -376,42 +403,37 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <LatestRow key={post.slug} href={`${prefix}/blog/${post.slug}`} date={post.date} kind={zh ? "文章" : "Note"} title={pick(post.title)} />
           ))}
         </ul>
-      </SheetRow>
+      </section>
 
-      {/* Close */}
-      <SheetRow>
-        <div className="px-6 md:px-14 py-20 md:py-24">
-          <div>
-            <p className="font-title text-[28px] md:text-[40px] leading-[1.3] text-ink max-w-[820px] text-balance">
-              {title(zh ? "規則公開，免費使用，不接受付費收錄。" : "The rules are public and free to use. No rule is accepted for payment.")}
-            </p>
-            <p className="mt-5 font-data text-[12px] text-stone">
-              {zh ? "規格" : "Specification"} {specVersion} · {zh ? "論文 DOI" : "Paper DOI"} 10.5281/zenodo.19178002 · MIT
-            </p>
-            <div className="mt-10 flex flex-wrap items-center gap-2">
-              <Link href={`${prefix}/spec`} className={`${TEXT_LINK} decoration-ink/30`}>{zh ? "讀規格全文" : "Read the specification"}</Link>
-              <Link href={`${prefix}/contribute`} className={`ml-6 ${TEXT_LINK} decoration-ink/30`}>{zh ? "寫一條規則" : "Write a rule"}</Link>
-            </div>
+      {/* Close: the second navy band, so the page ends as it began */}
+      <section className="lab-band tone-navy mt-[clamp(88px,10vw,168px)]">
+        <div className="px-6 md:px-14 py-[clamp(72px,8.5vw,144px)]">
+          <p className="lab-h2 font-title !max-w-[19em] text-balance">
+            {title(zh ? "規則公開，免費使用，不接受付費收錄。" : "The rules are public and free to use. No rule is accepted for payment.")}
+          </p>
+          <p className="mt-6 font-data text-[13px] text-stone">
+            {zh ? "規格" : "Specification"} {specVersion} · {zh ? "論文 DOI" : "Paper DOI"} 10.5281/zenodo.19178002 · MIT
+          </p>
+          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <Link href={`${prefix}/spec`} className="lab-act">{zh ? "讀規格全文" : "Read the specification"}</Link>
+            <Link href={`${prefix}/contribute`} className="lab-link">{zh ? "寫一條規則" : "Write a rule"}</Link>
           </div>
         </div>
-      </SheetRow>
+      </section>
     </>
     </Phrased>
   );
 }
-
-/** Greek capitals used to letter the categories, in alphabet order. */
-const ROMAN = ["I", "II", "III"];
 
 /** One entry in the record of recent work: date, kind, title. */
 function LatestRow({ href, date, kind, title }: { href: string; date: string; kind: string; title: string }) {
   return (
     <Phrased>
     <li className="border-b border-fog">
-      <Link href={href} className="group grid grid-cols-[96px_1fr] sm:grid-cols-[120px_80px_1fr] gap-x-4 gap-y-1 py-5 items-baseline">
-        <span className="font-data text-[12px] text-stone tabular-nums">{date}</span>
-        <span className="hidden sm:block text-[13px] text-stone">{kind}</span>
-        <span className="text-[16px] leading-snug text-ink group-hover:underline underline-offset-4">{title}</span>
+      <Link href={href} className="group grid grid-cols-[110px_1fr] sm:grid-cols-[140px_100px_1fr] gap-x-6 gap-y-1 py-6 items-baseline">
+        <span className="font-data text-[14px] text-stone tabular-nums">{date}</span>
+        <span className="hidden sm:block text-[16px] text-stone">{kind}</span>
+        <span className="text-[20px] md:text-[22px] leading-snug text-ink group-hover:underline underline-offset-[5px] decoration-1">{title}</span>
       </Link>
     </li>
     </Phrased>

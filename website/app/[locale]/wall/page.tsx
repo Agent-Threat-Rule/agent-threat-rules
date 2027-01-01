@@ -72,22 +72,22 @@ export default async function WallPage({ params }: { params: Promise<{ locale: s
 
   return (
     <Phrased>
-    <div className="pt-20 pb-16 px-6 md:px-14 max-w-[972px]">
+    <div className="pt-20 pb-16 px-6 md:px-14 lab-page">
       {/* Hero */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "社群" : "Community"}
         </div>
       </Reveal>
       <Reveal delay={0.1}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium mb-5 max-w-[600px]">
+        <h1 className="text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] mb-5 max-w-[850px]">
           {zh
             ? <>一個標準的強度，<br />等於貢獻它的人。</>
             : <>A standard is only as strong<br className="hidden sm:block" /> as the people who maintain it.</>}
         </h1>
       </Reveal>
       <Reveal delay={0.2}>
-        <p className="text-sm md:text-base text-stone leading-[1.8] mb-10 max-w-[540px]">
+        <p className="text-sm md:text-base text-stone leading-[1.8] mb-10 max-w-[650px]">
           {zh
             ? "Sigma、CVE、YARA 之所以通用，不是因為某家公司擁有它們，而是因為夠多人選擇用同一套語言描述威脅。ATR 走的是同一條路——貢獻者寫規則、採用者把它接進產線、研究者回報繞過。每一筆都讓這套標準離「世界通用」近一點。一條在台北寫的規則，會擋下西雅圖首報的攻擊。"
             : "Sigma, CVE, and YARA became universal not because a company owned them, but because enough people chose to describe threats in one shared language. ATR follows the same path — contributors write rules, adopters wire them into production, researchers report the bypasses. Each one moves the standard a step closer to universal. A rule written in Taipei catches an attack first reported in Seattle."}
@@ -154,7 +154,7 @@ export default async function WallPage({ params }: { params: Promise<{ locale: s
       {/* What this project has shipped — context for why joining matters */}
       <Reveal>
         <div className="bg-ash border border-fog p-6 md:p-8 mb-10">
-          <div className="text-[13px] text-stone mb-4">
+          <div className="text-[15px] text-stone mb-4">
             {zh ? "這個社群做了什麼" : "What this community has shipped"}
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
@@ -188,7 +188,7 @@ export default async function WallPage({ params }: { params: Promise<{ locale: s
 
       {/* How to contribute — the real CTA */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-4">
+        <div className="text-[15px] text-stone mb-4">
           {zh ? "加入方式" : "How to Contribute"}
         </div>
       </Reveal>
@@ -269,7 +269,7 @@ export default async function WallPage({ params }: { params: Promise<{ locale: s
           <div className="font-display text-lg md:text-xl font-medium mb-2">
             {zh ? "把你的名字加上來。" : "Put your name on the wall."}
           </div>
-          <p className="text-sm text-white/60 mb-5 max-w-[480px] leading-relaxed">
+          <p className="text-sm text-white/60 mb-5 max-w-[580px] leading-relaxed">
             {zh
               ? "在 contributors.yaml 加一行，提一個 PR。你的 GitHub 頭像、國家、貢獻類型會顯示在這裡——和那些把開放標準推向世界通用的人並列。這份名單是公開的，永久留存。"
               : "Add one line to contributors.yaml and open a PR. Your GitHub avatar, country, and contribution types appear here — alongside everyone carrying an open standard toward universal. The list is public, and it stays."}
@@ -298,7 +298,7 @@ export default async function WallPage({ params }: { params: Promise<{ locale: s
       {/* Country presence */}
       {countries.length > 0 && (
         <Reveal>
-          <div className="text-[13px] text-stone mb-3">
+          <div className="lab-kicker">
             {zh ? "目前覆蓋" : "Current Reach"}
           </div>
           <div className="flex flex-wrap gap-3 mb-4">

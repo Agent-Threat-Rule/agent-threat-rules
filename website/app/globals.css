@@ -1,43 +1,80 @@
 @import "tailwindcss";
 
-:root {
-  /* Quiet standards-document palette: one paper, one ink, four greys, and
-     the brand sage from BRAND.md as the only accent. Severity colours appear
-     only on rule data. */
-  --brand: #2EA44F;
-  --brand-tint: #EAF6EE;
-  /* Text-safe shades of the brand colours (4.5:1 on white). */
-  --brand-ink: #1E7B38;
-  /* BRAND.md alert orange, and its text-safe shade. */
+:root,
+.tone-paper {
+  /* The palette is Rho Security Lab's (rhosecuritylab.org): one cream paper,
+     one ink, one navy that is used only for marks and links, and hairlines.
+     ATR is maintained by the lab, so both sites read as one publication.
+     Severity colours appear only on rule data. `.tone-paper` restores this
+     set inside a `.tone-navy` band (a paper panel lying on the navy). */
+  --paper: #FAF8F3;
+  --ash: #F1EDE2;
+  --fog: #D5D3CE;
+  --ink: #111111;
+  --graphite: #33312D;
+  --stone: #6A6862;
+  /* mist is used for small text, so it keeps 4.5:1 on the cream and on ash. */
+  --mist: #6C6A65;
+  /* Links and marks: the navy. The names are historical (--blue was once a
+     blue, then the brand green); every link on the site reads them. */
+  --blue: #0B1533;
+  --blue-hover: #111111;
+  --navy: #0B1533;
+  --navy-soft: #2B3350;
+  --navy-ink: #0B1533;
+  /* Marks that used the brand sage (the active tab, an open interval) are
+     navy on the site. BRAND.md's sage still governs documents and badges; its
+     alert orange stays here for the attack highlighted in an example. */
+  --brand: #0B1533;
+  --brand-tint: #E9E6DC;
+  --brand-ink: #0B1533;
   --alert: #FE7D37;
-  --alert-ink: #B04A0B;
-  --paper: #FFFFFF;
-  --ash: #F0F0EF;
-  --fog: #DFDFDF;
-  --ink: #1A1A1A;
-  --graphite: #3A3A3A;
-  --stone: #5F5F5F;
-  /* mist and high are used for small text, so both keep 4.5:1 on white. */
-  --mist: #737373;
-  /* Links: the text-safe brand green, so the site has one accent. */
-  --blue: #1E7B38;
-  --blue-hover: #165C2A;
-  --critical: #C2410C;
-  --high: #B45309;
-  --medium: #A16207;
-  --green: #15803D;
-  /* Former navy accents for spec headers and banners now read as ink;
-     BRAND.md has no navy. */
-  --navy: #1A1A1A;
-  --navy-soft: #3A3A3A;
-  --navy-ink: #111111;
+  --alert-ink: #A8450A;
+  --critical: #B93A0B;
+  --high: #A54B08;
+  --medium: #8F5606;
+  --green: #136F35;
   /* Spec accents */
-  --spec-rule: #C9C9C2;
-  --spec-tint: #F3F1EA;
+  --spec-rule: #C9C6BD;
+  --spec-tint: #F1EDE2;
+}
+
+/* A navy band: the home page's first screen. Inside it the same token names
+   carry the reversed set, so components need no second set of classes. */
+.tone-navy {
+  --paper: #0C1632;
+  --ash: #14204A;
+  --fog: rgba(250, 248, 243, 0.24);
+  --ink: #FAF8F3;
+  --graphite: rgba(250, 248, 243, 0.86);
+  --stone: rgba(250, 248, 243, 0.72);
+  --mist: rgba(250, 248, 243, 0.66);
+  --blue: #FAF8F3;
+  --blue-hover: #FFFFFF;
+  --navy: #FAF8F3;
+  --brand: #FAF8F3;
+  --brand-ink: #FAF8F3;
+  background: #0C1632;
+  color: var(--ink);
+}
+
+/* Named sizes, lifted to sit with the 17px serif body. */
+@theme {
+  --text-xs: 13.5px;
+  --text-sm: 15.5px;
+  --text-base: 17px;
+  --text-lg: 20px;
+  --text-xl: 23px;
+  --text-2xl: 29px;
+  --text-3xl: 38px;
+  --text-4xl: 46px;
 }
 
 @theme inline {
   --color-paper: var(--paper);
+  /* There is no pure white on the site: `bg-white` and `text-white` resolve
+     to the paper, so a panel never reads as a card on the cream. */
+  --color-white: var(--paper);
   --color-ash: var(--ash);
   --color-fog: var(--fog);
   --color-ink: var(--ink);
@@ -60,15 +97,22 @@
   --color-navy-ink: var(--navy-ink);
   --color-spec-rule: var(--spec-rule);
   --color-spec-tint: var(--spec-tint);
-  --font-display: var(--font-geist-sans);
-  --font-body: var(--font-geist-sans);
+  /* One text face, as on the lab's site: STIX Two Text for Latin and Greek,
+     the system Songti (macOS) or the Noto Serif TC web font for Chinese. */
+  --font-display: var(--serif);
+  --font-body: var(--serif);
   --font-data: var(--font-geist-mono);
-  --font-spec: var(--font-source-serif);
-  --font-spec-tc: var(--font-noto-serif-tc);
-  --text-xs--line-height: 1.6;
-  --text-sm--line-height: 1.7;
-  --text-base--line-height: 1.7;
-  --text-lg--line-height: 1.7;
+  --font-spec: var(--serif);
+  --font-spec-tc: var(--serif);
+}
+
+:root {
+  --serif: var(--font-stix), "STIX Two Text", "Songti TC", var(--font-noto-serif-tc), "Noto Serif TC", "Source Han Serif TC", "Noto Serif CJK TC", "PMingLiU", Georgia, serif;
+  /* The page column is as wide as the lab's: 1360px of content at most. Rows
+     carry their own padding (px-6 md:px-14), and from tablet width up the
+     sheet also stands in from the window edge. */
+  --gutter: clamp(0px, 9vw - 69px, 64px);
+  --sheet-w: min(1472px, 100% - 2 * var(--gutter));
 }
 
 html {
@@ -78,30 +122,33 @@ html {
 body {
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-body), system-ui, sans-serif;
-  font-size: 16px;
+  font-family: var(--serif);
+  font-size: 17px;
   line-height: 1.6;
+  font-feature-settings: "lnum", "kern";
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
-/* Page and section titles are set in the serif the specification itself uses,
-   so the site reads as one publication of a standard. Interface text stays in
-   the sans; identifiers stay in the mono. Utilities such as font-data still
-   win, because this sits in the base layer. */
+/* Titles and running text share the one serif. Utilities such as font-data
+   still win, because this sits in the base layer. */
 @layer base {
   h1,
   h2,
   .font-title {
-    font-family: var(--font-spec), var(--font-spec-tc), Georgia, "Songti TC", "Noto Serif TC", serif;
+    font-family: var(--serif);
     font-weight: 400;
-    letter-spacing: -0.01em;
-    font-feature-settings: "kern", "liga";
+    letter-spacing: -0.014em;
+    font-feature-settings: "kern", "liga", "lnum";
     text-wrap: balance;
   }
-  /* In Chinese pages the Latin words inside a title take the Chinese serif's
-     own Latin, so "AI agent" and the characters around it carry one weight. */
+  :lang(zh) h1,
+  :lang(zh) h2,
+  :lang(zh) .font-title {
+    letter-spacing: 0.01em;
+  }
   /* Running text: a comfortable measure, and no lone word on the last line.
      Utilities such as max-w-[560px] still win. */
   main p,
@@ -117,11 +164,32 @@ body {
   :lang(zh) main li:not([class]) {
     max-width: 42em;
   }
-  :lang(zh) h1,
-  :lang(zh) h2,
-  :lang(zh) .font-title {
-    font-family: var(--font-spec-tc), "Songti TC", "Noto Serif TC", var(--font-spec), Georgia, serif;
+  ::selection {
+    background: var(--navy);
+    color: var(--paper);
   }
+  :focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 4px;
+  }
+  /* Inside an ink or navy panel the navy ring would not show. */
+  .bg-ink :focus-visible,
+  .bg-navy :focus-visible {
+    outline-color: var(--paper);
+  }
+}
+
+/* A link in running text is ink with a thin rule under it, as on the lab's
+   site. The navy alone does not tell a link from the text beside it, so every
+   link that takes the link colour is underlined unless it draws its own rule. */
+main a[class*="text-blue"]:not([class*="border-b"]):not([class*="no-underline"]) {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--stone);
+}
+main a[class*="text-blue"]:not([class*="border-b"]):not([class*="no-underline"]):hover {
+  text-decoration-color: currentColor;
 }
 
 /* ══════════════════════════════════════════
@@ -241,7 +309,7 @@ html:not(.js-ready) .speed-line {
    anchors.
    ══════════════════════════════════════════ */
 .spec-document {
-  font-family: var(--font-spec), var(--font-spec-tc), Georgia, "Times New Roman", "Songti TC", "Noto Serif TC", serif;
+  font-family: var(--serif);
   font-feature-settings: "kern", "liga", "onum" 1;
   line-height: 1.75;
   color: var(--ink);
@@ -267,7 +335,7 @@ html:not(.js-ready) .speed-line {
 .spec-document h2,
 .spec-document h3,
 .spec-document h4 {
-  font-family: var(--font-spec), var(--font-spec-tc), Georgia, "Songti TC", serif;
+  font-family: var(--serif);
   font-weight: 600;
   letter-spacing: -0.005em;
   color: var(--ink);
@@ -295,7 +363,7 @@ html:not(.js-ready) .speed-line {
 .spec-document a:not([class]) {
   color: var(--navy);
   text-decoration: underline;
-  text-decoration-color: rgba(11, 29, 58, 0.3);
+  text-decoration-color: var(--stone);
   text-underline-offset: 3px;
   transition: text-decoration-color 0.15s ease;
 }
@@ -364,7 +432,7 @@ html:not(.js-ready) .speed-line {
   border-collapse: collapse;
   margin: 1.4rem 0;
   font-size: 0.92rem;
-  font-family: var(--font-body), system-ui, sans-serif;
+  font-family: var(--serif);
 }
 
 @media (max-width: 640px) {
@@ -469,7 +537,7 @@ html:not(.js-ready) .speed-line {
 
 /* Document status banner */
 .doc-status {
-  background: #FFFFFF;
+  background: var(--paper);
   color: var(--graphite);
   border: 1px solid var(--fog);
   font-family: var(--font-data), ui-monospace, monospace;
@@ -499,7 +567,7 @@ html:not(.js-ready) .speed-line {
   color: var(--blue);
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-color: rgba(31, 58, 138, 0.3);
+  text-decoration-color: var(--stone);
 }
 
 .doc-status a:hover {
@@ -537,7 +605,7 @@ html:not(.js-ready) .speed-line {
 .spec-toc a {
   display: block;
   padding: 0.35rem 0;
-  font-family: var(--font-body), system-ui, sans-serif;
+  font-family: var(--serif);
   font-size: 0.85rem;
   color: var(--stone);
   text-decoration: none;
@@ -618,7 +686,7 @@ html:not(.js-ready) .speed-line {
   max-width: 44ch;
 }
 .atd-masthead h1 {
-  font-family: var(--font-spec), var(--font-spec-tc), Georgia, serif;
+  font-family: var(--serif);
   font-size: clamp(2rem, 3.4vw, 3rem);
   line-height: 1.12;
   font-weight: 400;
@@ -629,7 +697,7 @@ html:not(.js-ready) .speed-line {
   max-width: 20ch;
 }
 .atd-masthead .atd-sub {
-  font-family: var(--font-body), system-ui, sans-serif;
+  font-family: var(--serif);
   font-size: clamp(1.02rem, 2.2vw, 1.25rem);
   line-height: 1.6;
   color: var(--graphite);
@@ -646,14 +714,13 @@ html:not(.js-ready) .speed-line {
 .atd-doc .spec-body table { font-size: 0.9rem; }
 
 /* ══════════════════════════════════════════
-   Drawing-sheet frame: hairline rails, corner marks, grid paper.
-   The page reads as one sheet: every section sits between the same two
-   vertical rails and starts on a hairline with a mark at each corner.
+   The page column and its rows. Every page sits in one column as wide as
+   the header; a row starts on a hairline. (The vertical rails and corner
+   marks of the earlier drawing-sheet frame are no longer drawn.)
    ══════════════════════════════════════════ */
 .sheet {
-  max-width: 1120px;
+  max-width: var(--sheet-w);
   margin-inline: auto;
-  border-inline: 1px solid var(--fog);
 }
 .sheet-row {
   position: relative;
@@ -729,11 +796,11 @@ html:not(.js-ready) .speed-line {
    ══════════════════════════════════════════ */
 main h1.font-display,
 main h2.font-display {
-  font-family: var(--font-spec), var(--font-spec-tc), Georgia, "Songti TC", serif;
+  font-family: var(--serif);
 }
 :lang(zh) main h1.font-display,
 :lang(zh) main h2.font-display {
-  font-family: var(--font-spec-tc), "Songti TC", var(--font-spec), Georgia, serif;
+  font-family: var(--serif);
 }
 main h1.font-display {
   font-size: clamp(32px, 3.4vw, 48px) !important;
@@ -754,13 +821,13 @@ main h3.font-display {
 /* Specification pages (charter, citations, errata ...) set their own face
    inline; their titles read in the site's title face like every other page. */
 main h1[style] {
-  font-family: var(--font-spec), var(--font-spec-tc), Georgia, serif !important;
+  font-family: var(--serif) !important;
   font-weight: 400 !important;
   letter-spacing: -0.01em !important;
 }
 :lang(zh) main h1[style],
 :lang(zh) .atd-masthead h1 {
-  font-family: var(--font-spec-tc), "Songti TC", var(--font-spec), Georgia, serif !important;
+  font-family: var(--serif) !important;
 }
 main h1.text-3xl.font-bold {
   font-size: clamp(30px, 3.4vw, 40px);
@@ -784,7 +851,7 @@ body {
   line-height: 1;
   padding: 5px 7px;
   white-space: nowrap;
-  background: #fff;
+  background: var(--paper);
   color: var(--ink);
   border: 1px solid var(--alert);
   will-change: transform, opacity;
@@ -851,4 +918,184 @@ pre,
 kbd,
 samp {
   font-variant-ligatures: none;
+}
+
+/* ══════════════════════════════════════════
+   Rho Security Lab's page manner, for pages laid out the way its site is:
+   large statements, few words to a screen, sections parted by space and by a
+   heavier ink rule over each block instead of by boxes. The home page is the
+   first page set this way.
+   ══════════════════════════════════════════ */
+/* Top padding only: the side padding is the row's own (px-6 md:px-14). */
+.lab-sec {
+  padding-top: clamp(88px, 10vw, 168px);
+}
+.lab-sec:last-child {
+  padding-bottom: clamp(88px, 10vw, 168px);
+}
+.lab-h1 {
+  font-size: clamp(40px, 5.1vw, 82px);
+  line-height: 1.03;
+  letter-spacing: -0.018em;
+}
+.lab-h2 {
+  max-width: 21em;
+  font-size: clamp(31px, 3.7vw, 58px);
+  line-height: 1.08;
+  letter-spacing: -0.014em;
+}
+.lab-kicker {
+  margin-bottom: clamp(14px, 1.4vw, 22px);
+  font-size: clamp(16px, 1.3vw, 20px);
+  font-style: italic;
+  color: var(--navy);
+}
+.lab-lede {
+  margin-top: clamp(18px, 2vw, 30px);
+  max-width: 33em;
+  font-size: clamp(19px, 1.6vw, 25px);
+  line-height: 1.42;
+  color: var(--stone);
+}
+.lab-body {
+  font-size: clamp(18px, 1.4vw, 21.5px);
+  line-height: 1.55;
+  color: var(--graphite);
+}
+.lab-note {
+  font-size: clamp(15px, 1.1vw, 17px);
+  line-height: 1.6;
+  color: var(--stone);
+}
+:lang(zh) .lab-h1 { line-height: 1.2; letter-spacing: 0.01em; }
+:lang(zh) .lab-h2 { line-height: 1.3; letter-spacing: 0.01em; }
+:lang(zh) .lab-kicker { font-style: normal; }
+:lang(zh) .lab-lede { line-height: 1.75; }
+:lang(zh) .lab-body { line-height: 1.85; }
+:lang(zh) .lab-note { line-height: 1.8; }
+
+/* The block under a section's title starts on a heavier ink rule. */
+.lab-rule {
+  margin-top: clamp(40px, 4.6vw, 76px);
+  border-top: 1.5px solid var(--ink);
+}
+
+/* A text link and a solid action, as on the lab's site. */
+.lab-link {
+  font-size: clamp(17px, 1.25vw, 19px);
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.26em;
+  text-decoration-color: var(--stone);
+}
+.lab-link:hover { text-decoration-color: currentColor; }
+.lab-act {
+  display: inline-flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 26px;
+  font-size: clamp(17px, 1.25vw, 19px);
+  background: var(--ink);
+  color: var(--paper);
+  white-space: nowrap;
+  transition: opacity 0.2s linear;
+}
+.lab-act:hover { opacity: 0.86; }
+
+/* The home page's first screen: a navy band from one window edge to the
+   other, although the page column is narrower. */
+.lab-band {
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+}
+.tone-navy .lab-kicker { color: var(--stone); }
+.tone-navy .lab-lede { color: var(--graphite); max-width: 24em; }
+
+/* Figures hanging on one line: a large numeral over its label. */
+.lab-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 3vw, 56px) clamp(22px, 3vw, 56px);
+}
+@media (min-width: 900px) {
+  .lab-figures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.lab-figures dd {
+  font-size: clamp(44px, 5.4vw, 88px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums;
+}
+.lab-figures dt {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--fog);
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 1.45;
+  color: var(--stone);
+}
+
+/* ══════════════════════════════════════════
+   Figures that draw themselves (components/Draw.tsx). A part marked data-d
+   is hidden once its figure is armed and plays when the figure scrolls into
+   view; --i orders the parts. Lines need pathLength="1" on the SVG element.
+   ══════════════════════════════════════════ */
+.fig-armed [data-d] {
+  opacity: 0;
+}
+.fig-armed.fig-play [data-d] {
+  opacity: 1;
+  animation-delay: calc(var(--i, 0) * 110ms);
+  animation-fill-mode: backwards;
+}
+.fig-play [data-d="line"] {
+  stroke-dasharray: 1;
+  animation-name: fig-line;
+  animation-duration: 0.8s;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+.fig-play [data-d="fade"] {
+  animation-name: fig-fade;
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+}
+.fig-play [data-d="pop"] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-name: fig-pop;
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fig-play [data-d="grow"] {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation-name: fig-grow;
+  animation-duration: 0.9s;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+@keyframes fig-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes fig-fade { from { opacity: 0; transform: translateY(8px); } }
+@keyframes fig-pop { from { opacity: 0; transform: scale(0.8); } }
+@keyframes fig-grow { from { transform: scaleX(0); } }
+
+/* A figure's ground: the lab's darker paper, never a card with a shadow. */
+.lab-panel {
+  background: var(--ash);
+  padding: clamp(22px, 3.2vw, 56px);
+}
+
+/* Chinese headings need more air between lines than the Latin setting gives. */
+main:lang(zh) h1:not(.lab-h1) { line-height: 1.2; }
+main:lang(zh) h2:not(.lab-h2) { line-height: 1.3; }
+
+/* A section label inside an ink panel takes the paper colour; navy would not show. */
+.bg-ink .lab-kicker { color: rgba(250, 248, 243, 0.72); }
+
+/* Pages that are mostly prose: the page is as wide as the sheet, the lines are not. */
+.lab-page :is(p, dd, li:not([class])) { max-width: 48em; }
+
+/* On paper a figure is simply there. */
+@media print {
+  .fig-armed [data-d] { opacity: 1 !important; animation: none !important; }
 }

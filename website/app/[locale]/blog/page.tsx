@@ -36,19 +36,19 @@ export default async function BlogIndexPage({
 
   return (
     <Phrased>
-    <div className="pt-20 pb-20 px-6 md:px-14 max-w-[972px]">
+    <div className="pt-20 pb-20 px-6 md:px-14 lab-page">
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "文章" : "Writing"}
         </div>
       </Reveal>
       <Reveal delay={0.05}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink">
+        <h1 className="text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] text-ink">
           {zh ? "部落格" : "Blog"}
         </h1>
       </Reveal>
       <Reveal delay={0.1}>
-        <p className="text-sm md:text-base text-graphite max-w-[640px] mt-5 md:mt-6 leading-[1.8]">
+        <p className="text-sm md:text-base text-graphite max-w-[770px] mt-5 md:mt-6 leading-[1.8]">
           {zh
             ? "寫新規則是從哪裡來的，也分析看到的攻擊活動。目前的文章都是 2026 年 6 月和 7 月寫的。"
             : "Where new rules come from, and what we see in attack campaigns. The posts so far date from June and July 2026."}
@@ -73,7 +73,7 @@ export default async function BlogIndexPage({
                 {post.atrRules.map((rule) => (
                   <span
                     key={rule}
-                    className="font-data text-[12px] text-stone bg-ash px-1.5 py-0.5"
+                    className="font-data text-[13px] text-stone bg-ash px-1.5 py-0.5"
                   >
                     {rule}
                   </span>

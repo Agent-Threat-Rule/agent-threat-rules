@@ -58,7 +58,7 @@ export default async function CrosswalkPage({ params }: { params: Promise<{ loca
           {zh && <> · 原文是英文</>}
         </Callout>
       </div>
-      <div className="mt-6 max-w-[780px]">{renderMarkdown(doc.body, { locale, baseDir })}</div>
+      <div className="mt-6 max-w-[940px]">{renderMarkdown(doc.body, { locale, baseDir })}</div>
     </DocsShell>
     </Phrased>
   );

@@ -68,9 +68,9 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
       <dl className="border-t border-fog">
         {rows.map((r) => (
           <div key={r.reason} className="grid md:grid-cols-[200px_1fr_1fr] gap-2 md:gap-4 py-4 border-b border-fog">
-            <dt className="text-[14px] text-ink">{r.reason}</dt>
-            <dd className="text-[14px]">{r.channel}</dd>
-            <dd className="text-[13px] text-stone">{r.note}</dd>
+            <dt className="text-[16px] text-ink">{r.reason}</dt>
+            <dd className="text-[16px]">{r.channel}</dd>
+            <dd className="text-[15px] text-stone">{r.note}</dd>
           </div>
         ))}
       </dl>

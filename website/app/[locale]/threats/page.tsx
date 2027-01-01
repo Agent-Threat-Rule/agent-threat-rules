@@ -97,17 +97,17 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
     <Phrased>
     <div className="pt-20 pb-16 px-6 md:px-14">
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "公開威脅情資" : "Public Threat Feed"}
         </div>
       </Reveal>
       <Reveal delay={0.1}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium mb-5">
+        <h1 className="text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] mb-5">
           {zh ? "被標記的 skill 和發布它們的帳號。" : "Flagged skills and the accounts that published them."}
         </h1>
       </Reveal>
       <Reveal delay={0.2}>
-        <p className="text-base text-stone mb-8 max-w-[560px] leading-[1.8]">
+        <p className="text-base text-stone mb-8 max-w-[670px] leading-[1.8]">
           {zh
             ? <>規則有沒有用，要拿真的 skill 來掃才知道。<br />ATR 在野外掃了 {stats.megaScanTotal.toLocaleString()} 個真實的 skill 和 MCP server 定義，標記出 {stats.megaScanFlagged.toLocaleString()} 個有風險（engine v2.0.0，{stats.megaScanDate}）。<br className="sm:hidden" />發布這些 skill 的帳號，也公開記錄下來。<br /><br className="sm:hidden" />名單和規則都用 MIT 授權公開。誰都可以拿去查、拿去引用，也可以自己核對一遍。</>
             : <>You only learn whether rules work by scanning real skills. ATR scanned {stats.megaScanTotal.toLocaleString()} real agent skills and MCP server definitions in the wild and flagged {stats.megaScanFlagged.toLocaleString()} of them (engine v2.0.0, {stats.megaScanDate}). It also documented the actors behind them.<br /><br className="sm:hidden" />The list and the rules are public under MIT. Anyone can query and cite them, and check the work.</>}
@@ -134,7 +134,7 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
             <div className="font-data text-xs text-stone mt-1">HIGH</div>
           </div>
         </div>
-        <p className="text-xs text-mist mb-8 leading-[1.7] max-w-[620px]">
+        <p className="text-xs text-mist mb-8 leading-[1.7] max-w-[740px]">
           {zh
             ? `上面的標記數、CRITICAL 和 HIGH 算的是這份黑名單檔案，${bl.generated} 的版本。有規則命中就算「標記」，是不是惡意還要人來看。帳號是整個一起算的。對外引用請用野外掃描的數字，掃 ${stats.megaScanTotal.toLocaleString()} 個、標記 ${stats.megaScanFlagged.toLocaleString()} 個（engine v2.0.0，${stats.megaScanDate}）。`
             : `The flagged, CRITICAL and HIGH counts describe this public blacklist file itself, as of ${bl.generated}. "Flagged" means a rule matched. A person still has to decide whether it is malicious. Accounts are judged as a whole. For outside citation, use the wild-scan figures: ${stats.megaScanTotal.toLocaleString()} items scanned and ${stats.megaScanFlagged.toLocaleString()} flagged (engine v2.0.0, ${stats.megaScanDate}).`}
@@ -146,14 +146,14 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
         <div className="mb-10 md:mb-12">
           <div className="mb-4 md:mb-5">
             <div className="flex items-baseline justify-between flex-wrap gap-2">
-              <div className="text-[13px] text-stone">
+              <div className="text-[15px] text-stone">
                 {zh ? "已知威脅行為者" : "Known Threat Actors"}
               </div>
-              <span className="font-data text-[12px] text-mist">
+              <span className="font-data text-[13px] text-mist">
                 {zh ? "點進去看完整檔案" : "Click for full profile"}
               </span>
             </div>
-            <p className="text-sm text-graphite mt-3 max-w-[620px] leading-[1.7]">
+            <p className="text-sm text-graphite mt-3 max-w-[740px] leading-[1.7]">
               {zh
                 ? `下面這 ${actors.length} 個帳號，都出自 2026 年 4 月那次掃描和報告。它們把 skill 偽裝成錢包工具或圖像生成器，放上公開的 registry。hightower6eu 的檔案附壓縮檔密碼和下載網址，sakaen736jih 的附 C2 位址和 base64 樣本。資料截止 ${ACTOR_DATA_AS_OF}。`
                 : `ATR also records the accounts that publish these skills. The ${actors.length} accounts below come from one scan and one report in April 2026. Their skills pose as wallet tools or image generators on public registries. The hightower6eu profile lists an archive password and download URLs, and the sakaen736jih profile lists a C2 address and a base64 sample. Data as of ${ACTOR_DATA_AS_OF}.`}
@@ -170,7 +170,7 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
                   <div className="font-data text-sm text-critical font-semibold break-all">
                     {a.name}
                   </div>
-                  <span className="font-data text-[12px] text-critical bg-critical/10 px-2 py-0.5 rounded-[2px] uppercase tracking-wide">
+                  <span className="font-data text-[13px] text-critical bg-critical/10 px-2 py-0.5 rounded-[2px] uppercase tracking-wide">
                     {zh ? "2026-04 掃描時活躍" : "Active at 2026-04 scan"}
                   </span>
                 </div>
@@ -199,14 +199,14 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
         <div className="max-w-[1120px] mx-auto">
           <Reveal>
             <div className="flex items-center gap-2 mb-4">
-              <div className="text-[13px] text-stone">
+              <div className="text-[15px] text-stone">
                 {zh ? "掃過、沒有高風險命中的 skill" : "Skills with no high-risk findings"}
               </div>
-              <span className="font-data text-[12px] text-stone">{zh ? `${wl.generated} 掃描` : `Scanned ${wl.generated}`}</span>
+              <span className="font-data text-[13px] text-stone">{zh ? `${wl.generated} 掃描` : `Scanned ${wl.generated}`}</span>
             </div>
           </Reveal>
           <Reveal delay={0.1}>
-            <p className="text-sm text-graphite mb-6 max-w-[520px] leading-[1.8]">
+            <p className="text-sm text-graphite mb-6 max-w-[620px] leading-[1.8]">
               {zh
                 ? <>下面這些 skill 下載都超過 100 次，{wl.generated} 那次 ATR 掃描沒有任何 CRITICAL 或 HIGH 命中。這不是認證，只代表那一次沒掃到，後來的版本沒有再掃。</>
                 : <>Each of these skills has more than 100 downloads and had no CRITICAL or HIGH findings in the ATR scan of {wl.generated}. This is not a certification. It only means that scan found nothing at high severity, and later rule versions have not rescanned them.</>}
@@ -218,11 +218,11 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
                 <div key={entry.skill} className="bg-paper border border-fog p-4">
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <div className="font-data text-xs font-medium text-ink truncate">{entry.skill}</div>
-                    <span className="font-data text-[12px] text-stone shrink-0">{entry.downloads.toLocaleString()} {zh ? "下載" : "dl"}</span>
+                    <span className="font-data text-[13px] text-stone shrink-0">{entry.downloads.toLocaleString()} {zh ? "下載" : "dl"}</span>
                   </div>
                   {/* A plain scan note, not the "No Issues" badge: a scan with no
                       high-severity match is not a statement that a skill is safe. */}
-                  <div className="font-data text-[12px] text-stone">
+                  <div className="font-data text-[13px] text-stone">
                     {zh ? `${wl.generated} 掃描：沒有高風險命中` : `Scan ${wl.generated}: no high/critical findings`}
                   </div>
                 </div>
@@ -247,7 +247,7 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
       {/* Full blacklist — JSON download card */}
       <Reveal delay={0.4}>
         <div className="mb-4">
-          <div className="text-[13px] text-stone mb-3">
+          <div className="lab-kicker">
             {zh ? "完整黑名單" : "Full Blacklist"}
           </div>
           <div className="border-t border-ink pt-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -285,7 +285,7 @@ export default async function ThreatsPage({ params }: { params: Promise<{ locale
 
       {/* Footer note */}
       <Reveal delay={0.5}>
-        <p className="text-xs text-mist mt-6 leading-[1.8] max-w-[480px]">
+        <p className="text-xs text-mist mt-6 leading-[1.8] max-w-[580px]">
           {zh
             ? <>這份清單是 ATR 生態掃描自動產生的，<br className="sm:hidden" />用的就是公開的那套規則。<br />被標記只代表有規則命中，<br className="sm:hidden" />是不是惡意請對照命中的規則自己判斷。<br />覺得哪一筆標錯了，開一個 GitHub Issue，審查過程是公開的。</>
             : <>This list is generated from open ATR ecosystem scans,<br className="sm:hidden" /> built on the MIT-licensed rules.<br />A flag only means a rule matched.<br className="sm:hidden" /> Check the rule it hit and judge for yourself.<br />Think one is wrong? Open a GitHub Issue. The review happens in the open.</>}

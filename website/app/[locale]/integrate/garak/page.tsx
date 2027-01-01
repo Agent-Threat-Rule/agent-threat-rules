@@ -33,8 +33,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   });
 }
 
-const H2 = "text-[26px] md:text-[32px] leading-[1.2] tracking-[-0.02em] font-medium text-ink text-balance";
-const BODY = "text-[17px] leading-[1.8] text-graphite max-w-[620px]";
+const H2 = "text-[31px] md:text-[40px] leading-[1.2] tracking-[-0.02em] font-medium text-ink text-balance";
+const BODY = "text-[19px] leading-[1.8] text-graphite max-w-[740px]";
 const LINK = "text-ink underline underline-offset-4 decoration-fog hover:decoration-ink";
 
 export default async function GarakIntegratePage({ params }: { params: Promise<{ locale: string }> }) {
@@ -77,7 +77,7 @@ export default async function GarakIntegratePage({ params }: { params: Promise<{
                   : "It keeps only the families that attack the agent, such as prompt injection, jailbreak personas and encoded injection. Probes that ask a model for harmful content, such as weapons or drugs, are not agent threats and are outside ATR's scope."}
               </p>
               <p>
-                <a className={`font-data text-[14px] ${LINK}`} href={SCRIPT_URL} target="_blank" rel="noopener noreferrer">scripts/garak-miss-to-proposals.ts</a>
+                <a className={`font-data text-[15px] ${LINK}`} href={SCRIPT_URL} target="_blank" rel="noopener noreferrer">scripts/garak-miss-to-proposals.ts</a>
               </p>
             </div>
           </div>
@@ -131,7 +131,7 @@ export default async function GarakIntegratePage({ params }: { params: Promise<{
       </ToolLimits>
 
       <SheetRow>
-        <div className="px-6 md:px-14 py-12 flex flex-wrap gap-x-10 gap-y-3 text-[15px]">
+        <div className="px-6 md:px-14 py-12 flex flex-wrap gap-x-10 gap-y-3 text-[17px]">
           <Link className={LINK} href={`/${locale}/integrate`}>{zh ? "其他整合方式" : "Other ways to integrate"}</Link>
           <a className={LINK} href={GARAK_URL} target="_blank" rel="noopener noreferrer">NVIDIA garak</a>
         </div>

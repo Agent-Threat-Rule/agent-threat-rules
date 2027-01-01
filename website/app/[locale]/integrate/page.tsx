@@ -190,10 +190,10 @@ export default async function IntegratePage({ params }: { params: Promise<{ loca
     <Phrased>
     <div className="pt-20 pb-16 px-6 md:px-14">
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">{t(locale, "integrate.label")}</div>
+        <div className="lab-kicker">{t(locale, "integrate.label")}</div>
       </Reveal>
       <Reveal delay={0.1}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium mb-5">
+        <h1 className="text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] mb-5">
           {t(locale, "integrate.heading")}
         </h1>
       </Reveal>
@@ -206,7 +206,7 @@ export default async function IntegratePage({ params }: { params: Promise<{ loca
       {/* Integration tiers — choose your level */}
       <Reveal>
         <div className="mb-12">
-          <div className="text-[13px] text-stone mb-4">
+          <div className="text-[15px] text-stone mb-4">
             {locale === "zh" ? "同一份規則，任何符合規格（符規）的引擎都能跑。要接多深，由你決定。" : "One ruleset, and any conforming engine can run it. Pick how deep you go."}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 border-t border-ink">
@@ -236,7 +236,7 @@ export default async function IntegratePage({ params }: { params: Promise<{ loca
                 <div className="text-xs text-stone mb-2">{tier.who}</div>
                 <div className="text-xs text-stone leading-[1.7] mb-2">{tier.how}</div>
                 <div className="text-xs text-ink font-medium leading-[1.7] mb-2">{tier.what}</div>
-                <div className="font-data text-[12px] text-mist mt-2 pt-2 border-t border-fog">{locale === "zh" ? "更新方式" : "Updates"}: {tier.update}</div>
+                <div className="font-data text-[13px] text-mist mt-2 pt-2 border-t border-fog">{locale === "zh" ? "更新方式" : "Updates"}: {tier.update}</div>
               </div>
             ))}
           </div>
@@ -247,7 +247,7 @@ export default async function IntegratePage({ params }: { params: Promise<{ loca
       <Reveal>
         <div className="border-t border-ink mb-12">
           <div className="py-4">
-            <h2 className="font-display text-lg font-semibold">{locale === "zh" ? "30 秒試一次" : "Try it in 30 seconds"}</h2>
+            <h2 className="font-display text-[23px] md:text-[28px] font-semibold">{locale === "zh" ? "30 秒試一次" : "Try it in 30 seconds"}</h2>
           </div>
           <div className="pb-6">
             <p className="text-sm text-graphite mb-4 leading-relaxed">
@@ -286,7 +286,7 @@ export default async function IntegratePage({ params }: { params: Promise<{ loca
 
       {/* SDK Integration Paths */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-4">
+        <div className="text-[15px] text-stone mb-4">
           {locale === "zh" ? "同一份規則，五種接法" : "Same rules, five ways to load them"}
         </div>
       </Reveal>
@@ -296,7 +296,7 @@ export default async function IntegratePage({ params }: { params: Promise<{ loca
           <Reveal key={path.title} delay={0.1 * i}>
             <div className="border-t border-ink">
               <div className="flex items-center justify-between py-4">
-                <h2 className="font-display text-lg font-semibold">{path.title}</h2>
+                <h2 className="font-display text-[23px] md:text-[28px] font-semibold">{path.title}</h2>
                 <a href={path.doc} target="_blank" rel="noopener noreferrer" className="font-data text-xs text-ink underline underline-offset-4 decoration-ink/30 hover:decoration-ink">
                   {locale === "zh" ? "文件" : "Docs"}<Sign name="diple" size={10} className="ml-1.5 align-[-1px]" />
                 </a>
@@ -325,7 +325,7 @@ export default async function IntegratePage({ params }: { params: Promise<{ loca
       <Reveal>
         <div className="mt-12 border-t border-ink">
           <div className="py-4">
-            <h2 className="font-display text-lg font-semibold">
+            <h2 className="font-display text-[23px] md:text-[28px] font-semibold">
               {locale === "zh" ? "用 GitHub Action 接進 CI" : "Use the GitHub Action in CI"}
             </h2>
           </div>
@@ -335,11 +335,11 @@ export default async function IntegratePage({ params }: { params: Promise<{ loca
                 ? <>把 ATR 掛進任何 GitHub repo 的 CI。結果寫成 SARIF，出現在 GitHub 的 Security 分頁，跟 CodeQL、Dependabot 在同一個地方。</>
                 : <>Wire ATR into any GitHub repo&apos;s CI. Results are written as SARIF and show up in the repo&apos;s Security tab, next to CodeQL and Dependabot.</>}
             </p>
-            <p className="text-[13px] text-stone">
+            <p className="text-[15px] text-stone">
               {locale === "zh" ? "設定範例見上方的「GitHub Action (CI/CD)」。" : "The workflow is shown above under GitHub Action (CI/CD)."}
             </p>
             <div>
-              <div className="text-[13px] text-stone mb-3">
+              <div className="lab-kicker">
                 {locale === "zh" ? "公開採用" : "Public adopters"}
               </div>
               <p className="text-sm text-graphite leading-[1.7]">
@@ -375,7 +375,7 @@ export default async function IntegratePage({ params }: { params: Promise<{ loca
       <Reveal>
         <div className="mt-12 border-t border-ink">
           <div className="py-4">
-            <h2 className="font-display text-lg font-semibold">{t(locale, "integrate.schema.title")}</h2>
+            <h2 className="font-display text-[23px] md:text-[28px] font-semibold">{t(locale, "integrate.schema.title")}</h2>
           </div>
           <div className="pb-6">
             <p className="text-sm text-graphite leading-relaxed mb-5">
@@ -429,10 +429,10 @@ export default async function IntegratePage({ params }: { params: Promise<{ loca
       <Reveal>
         <div className="mt-12 border-t border-ink">
           <div className="py-4">
-            <h2 className="font-display text-lg font-semibold">{t(locale, "integrate.why.title")}</h2>
+            <h2 className="font-display text-[23px] md:text-[28px] font-semibold">{t(locale, "integrate.why.title")}</h2>
           </div>
           <div className="pb-6">
-            <div className="hidden md:grid grid-cols-[160px_1fr_1fr] border-b border-ink text-[12px] text-stone">
+            <div className="hidden md:grid grid-cols-[160px_1fr_1fr] border-b border-ink text-[13.5px] text-stone">
               <div className="py-2 pr-4">{locale === "zh" ? "項目" : "Item"}</div>
               <div className="py-2 px-4 text-ink">ATR</div>
               <div className="py-2 px-4">{locale === "zh" ? "自建規則" : "Your own rules"}</div>
@@ -470,7 +470,7 @@ export default async function IntegratePage({ params }: { params: Promise<{ loca
       <Reveal>
         <div className="mt-12 border-t border-ink">
           <div className="py-4">
-            <h2 className="font-display text-lg font-semibold">{t(locale, "integrate.license.title")}</h2>
+            <h2 className="font-display text-[23px] md:text-[28px] font-semibold">{t(locale, "integrate.license.title")}</h2>
           </div>
           <div className="pb-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
@@ -495,7 +495,7 @@ export default async function IntegratePage({ params }: { params: Promise<{ loca
       {/* Integrated by */}
       <Reveal>
         <div className="mt-12 mb-px">
-          <div className="text-[13px] text-stone mb-5">
+          <div className="text-[15px] text-stone mb-5">
             {locale === "zh" ? "專案現況" : "The project at a glance"}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-x-6 border-t border-fog">
@@ -517,19 +517,19 @@ export default async function IntegratePage({ params }: { params: Promise<{ loca
       <Reveal>
         <div className="mt-12 border-t border-ink">
           <div className="py-4">
-            <h2 className="font-display text-lg font-semibold">{locale === "zh" ? "ATR 怎麼進到 Cisco AI Defense 的 skill-scanner" : "How ATR got into Cisco AI Defense's skill-scanner"}</h2>
+            <h2 className="font-display text-[23px] md:text-[28px] font-semibold">{locale === "zh" ? "ATR 怎麼進到 Cisco AI Defense 的 skill-scanner" : "How ATR got into Cisco AI Defense's skill-scanner"}</h2>
           </div>
           <div className="py-6 grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
-              <div className="font-title text-[28px] leading-tight text-ink mb-1">{locale === "zh" ? "規則包" : "rule pack"}</div>
+              <div className="font-title text-[34px] leading-tight text-ink mb-1">{locale === "zh" ? "規則包" : "rule pack"}</div>
               <div className="text-sm text-stone">{locale === "zh" ? "放在開源的 skill-scanner repo" : "in the open-source skill-scanner repo"}</div>
             </div>
             <div>
-              <div className="font-title text-[28px] leading-tight text-ink mb-1">{locale === "zh" ? "3 PR" : "3 PRs"}</div>
+              <div className="font-title text-[34px] leading-tight text-ink mb-1">{locale === "zh" ? "3 PR" : "3 PRs"}</div>
               <div className="text-sm text-stone">{locale === "zh" ? "PoC（#79）→ CLI（#80）→ 規則包（#99）" : "PoC (#79) → CLI (#80) → rule pack (#99)"}</div>
             </div>
             <div>
-              <div className="font-title text-[28px] leading-tight text-ink mb-1">{locale === "zh" ? "隔天" : "next day"}</div>
+              <div className="font-title text-[34px] leading-tight text-ink mb-1">{locale === "zh" ? "隔天" : "next day"}</div>
               <div className="text-sm text-stone">{locale === "zh" ? "第一個 PR 從開出到合併" : "first PR, opened to merged"}</div>
             </div>
           </div>
@@ -558,7 +558,7 @@ export default async function IntegratePage({ params }: { params: Promise<{ loca
           in the loop — integrate, ask if stuck, then list yourself. */}
       <Reveal>
         <div className="mt-12 border-t border-ink pt-6">
-          <div className="text-[13px] text-stone mb-4">
+          <div className="text-[15px] text-stone mb-4">
             {locale === "zh" ? "上線之後" : "After you ship"}
           </div>
           <ol className="grid grid-cols-1 md:grid-cols-3 gap-6 list-none">

@@ -77,18 +77,18 @@ export default async function ActorPage({
 
       {/* Header */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "威脅行為者檔案" : "Threat Actor Profile"}
         </div>
       </Reveal>
       <Reveal delay={0.05}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink break-all">
+        <h1 className="text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] text-ink break-all">
           {actor.name}
         </h1>
       </Reveal>
       <Reveal delay={0.1}>
         <div className="flex flex-wrap items-center gap-3 mt-4">
-          <span className="font-data text-[12px] md:text-xs font-bold text-critical bg-critical/10 px-2 py-1 rounded-[2px] uppercase tracking-wide">
+          <span className="font-data text-[13px] md:text-xs font-bold text-critical bg-critical/10 px-2 py-1 rounded-[2px] uppercase tracking-wide">
             {statusLabel[actor.status][locale]}
           </span>
           <span className="font-data text-xs text-stone">
@@ -107,7 +107,7 @@ export default async function ActorPage({
         </div>
       </Reveal>
       <Reveal delay={0.15}>
-        <p className="text-sm md:text-base text-graphite max-w-[720px] mt-5 md:mt-6 leading-[1.8]">
+        <p className="text-sm md:text-base text-graphite max-w-[860px] mt-5 md:mt-6 leading-[1.8]">
           {zh ? actor.summary.zh : actor.summary.en}
         </p>
       </Reveal>
@@ -207,7 +207,7 @@ export default async function ActorPage({
         </div>
         {actor.iocs.base64Samples && actor.iocs.base64Samples.length > 0 && (
           <div className="mt-6">
-            <div className="text-[13px] text-stone mb-2">
+            <div className="text-[15px] text-stone mb-2">
               {zh ? "Base64 樣本" : "Base64 samples"}
             </div>
             <div className="border-t border-ink pt-4 font-data text-xs text-graphite overflow-x-auto leading-[1.8]">
@@ -260,7 +260,7 @@ export default async function ActorPage({
       <Section label={zh ? "對應的框架" : "Framework Mappings"} delay={0.4}>
         <div className="space-y-5">
           <div>
-            <div className="text-[13px] text-stone mb-2">
+            <div className="text-[15px] text-stone mb-2">
               MITRE ATLAS
             </div>
             <div className="flex flex-wrap gap-2">
@@ -276,7 +276,7 @@ export default async function ActorPage({
           </div>
           {actor.owasp.map((group) => (
             <div key={group.framework}>
-              <div className="text-[13px] text-stone mb-2">
+              <div className="text-[15px] text-stone mb-2">
                 {group.framework}
               </div>
               <ul className="space-y-1.5">
@@ -347,7 +347,7 @@ export default async function ActorPage({
                 <span className="font-data text-xs md:text-sm text-ink">{r.id}</span>
               ) : null}
               <span
-                className={`font-data text-[12px] px-2 py-0.5 rounded-[2px] uppercase tracking-wide ${
+                className={`font-data text-[13px] px-2 py-0.5 rounded-[2px] uppercase tracking-wide ${
                   r.status === "open"
                     ? "bg-high/10 text-high"
                     : r.status === "closed"
@@ -388,7 +388,7 @@ function Section({
   return (
     <Reveal delay={delay}>
       <section className="mt-12 md:mt-16">
-        <div className="text-[13px] text-stone mb-4 md:mb-5">
+        <div className="lab-kicker">
           {label}
         </div>
         {children}
@@ -409,7 +409,7 @@ function SubSection({ title, children }: { title: string; children: React.ReactN
 function DataRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-paper p-4 md:p-5">
-      <dt className="text-[13px] text-stone mb-1.5">
+      <dt className="text-[15px] text-stone mb-1.5">
         {label}
       </dt>
       <dd className="text-sm text-ink leading-[1.6]">{value}</dd>
@@ -420,7 +420,7 @@ function DataRow({ label, value }: { label: string; value: string }) {
 function IocBlock({ title, items }: { title: string; items: string[] }) {
   return (
     <div>
-      <div className="text-[13px] text-stone mb-2">{title}</div>
+      <div className="text-[15px] text-stone mb-2">{title}</div>
       <ul className="space-y-1.5">
         {items.map((item, i) => (
           <li

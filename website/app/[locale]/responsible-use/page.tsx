@@ -38,19 +38,19 @@ export default async function ResponsibleUsePage({
 
   return (
     <Phrased>
-    <div className="pt-20 pb-20 px-6 md:px-14 max-w-[972px]">
+    <div className="pt-20 pb-20 px-6 md:px-14 lab-page">
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "負責任使用" : "Responsible use"}
         </div>
       </Reveal>
       <Reveal delay={0.05}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink mb-5">
+        <h1 className="text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] text-ink mb-5">
           {zh ? "公開的攻擊偵測規則，躲不掉雙重用途這一題。" : "Public attack-detection rules must answer for dual use."}
         </h1>
       </Reveal>
       <Reveal delay={0.1}>
-        <p className="text-base text-stone max-w-[640px] leading-[1.8] mb-12">
+        <p className="text-base text-stone max-w-[770px] leading-[1.8] mb-12">
           {zh
             ? `ATR 的 ${stats.ruleCount} 條規則寫的是 AI agent 會遇到的攻擊手法，寫下來是為了偵測。可是把攻擊寫清楚的規則，也可能被人當成攻擊的配方來讀。CVE、Sigma、YARA、ATT&CK 都碰過同樣的問題。ATR 的做法是攤開來，規則公開，誰都能審，界線就寫在這一頁。下面講設計用途、已知的雙重用途風險、ATR 抓不到什麼，還有看到濫用要找誰。`
             : `ATR's ${stats.ruleCount} rules describe attack patterns against AI agents so that they can be detected. A rule set that documents attacks can also be misread as a recipe for them. CVE, Sigma, YARA and ATT&CK all carry the same tension. ATR's answer is transparency: the rules are public and reviewable, and the boundaries are written down here instead of relying on obscurity. This page covers the design intent, the known dual-use risks, what ATR does not catch, and how to report misuse.`}
@@ -59,10 +59,10 @@ export default async function ResponsibleUsePage({
 
       {/* Intended use */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "設計用途" : "Intended use"}
         </div>
-        <h2 className="font-display text-xl font-medium tracking-[-0.5px] mb-4">
+        <h2 className="font-display text-[26px] md:text-[34px] tracking-[-0.012em] mb-4">
           {zh ? "ATR 是防禦端的偵測規則。" : "ATR is a defensive set of detection rules."}
         </h2>
       </Reveal>
@@ -104,10 +104,10 @@ export default async function ResponsibleUsePage({
 
       {/* What constitutes misuse */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "什麼算濫用" : "What constitutes misuse"}
         </div>
-        <h2 className="font-display text-xl font-medium tracking-[-0.5px] mb-4">
+        <h2 className="font-display text-[26px] md:text-[34px] tracking-[-0.012em] mb-4">
           {zh ? "ATR 規則不該被當成攻擊產生器。" : "ATR rules should not be used as attack generators."}
         </h2>
       </Reveal>
@@ -147,7 +147,7 @@ export default async function ResponsibleUsePage({
         </div>
       </Reveal>
       <Reveal delay={0.1}>
-        <p className="text-sm text-stone leading-[1.7] max-w-[640px] mb-12">
+        <p className="text-sm text-stone leading-[1.7] max-w-[770px] mb-12">
           {zh
             ? "MIT 授權什麼用途都允許，商業使用和 fork 都行，所以這份濫用定義沒有法律效力。規則管不了別人怎麼用它，也不該假裝管得了。這裡寫的是設計時的本意，讓要採用的人評估風險時有一份可以引用的依據。"
             : "The MIT license permits any use, including commercial use and forks. This definition of misuse is not a legal restriction. A public rule set cannot control how it is used, and should not pretend to. It is a clear statement of design intent that adopters can cite when they evaluate risk."}
@@ -156,10 +156,10 @@ export default async function ResponsibleUsePage({
 
       {/* Dual-use disclosure */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "雙重用途揭露" : "Dual-use disclosure"}
         </div>
-        <h2 className="font-display text-xl font-medium tracking-[-0.5px] mb-4">
+        <h2 className="font-display text-[26px] md:text-[34px] tracking-[-0.012em] mb-4">
           {zh ? "這套規則有雙重用途，這件事攤開來講。" : "This rule set is dual-use, and this page says so in the open."}
         </h2>
       </Reveal>
@@ -208,10 +208,10 @@ export default async function ResponsibleUsePage({
 
       {/* Abuse reporting */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "濫用回報" : "Abuse reporting"}
         </div>
-        <h2 className="font-display text-xl font-medium tracking-[-0.5px] mb-4">
+        <h2 className="font-display text-[26px] md:text-[34px] tracking-[-0.012em] mb-4">
           {zh ? "如果你看到 ATR 被濫用。" : "If you observe ATR being misused."}
         </h2>
       </Reveal>
@@ -224,7 +224,7 @@ export default async function ResponsibleUsePage({
           </p>
           <div className="flex flex-col gap-3">
             <div>
-              <div className="text-[13px] text-stone mb-1">
+              <div className="text-[15px] text-stone mb-1">
                 {zh ? "濫用回報" : "Abuse reports"}
               </div>
               <a
@@ -235,7 +235,7 @@ export default async function ResponsibleUsePage({
               </a>
             </div>
             <div>
-              <div className="text-[13px] text-stone mb-1">
+              <div className="text-[15px] text-stone mb-1">
                 {zh ? "一般問題" : "General questions"}
               </div>
               <a
@@ -246,7 +246,7 @@ export default async function ResponsibleUsePage({
               </a>
             </div>
             <div>
-              <div className="text-[13px] text-stone mb-1">
+              <div className="text-[15px] text-stone mb-1">
                 {zh ? "安全漏洞回報（ATR 本身）" : "Security vulnerability reports (ATR itself)"}
               </div>
               <a

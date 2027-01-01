@@ -132,10 +132,10 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
       <dl className="border-t border-fog">
         {items.map((it, i) => (
           <div key={it.q} className="py-6 border-b border-fog grid md:grid-cols-[48px_1fr] gap-3">
-            <span className="font-data text-[12px] text-mist">{String(i + 1).padStart(2, "0")}</span>
+            <span className="font-data text-[13px] text-mist">{String(i + 1).padStart(2, "0")}</span>
             <div>
-              <dt className="text-[17px] text-ink">{it.q}</dt>
-              <dd className="mt-2 text-[15px] leading-[1.7] text-graphite max-w-[700px]">{it.a}</dd>
+              <dt className="text-[19px] text-ink">{it.q}</dt>
+              <dd className="mt-2 text-[17px] leading-[1.7] text-graphite max-w-[840px]">{it.a}</dd>
             </div>
           </div>
         ))}

@@ -31,9 +31,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   });
 }
 
-const KICKER = "text-[13px] text-stone";
-const H2 = "text-[30px] md:text-[40px] leading-[1.18] tracking-[-0.01em] text-ink";
-const SOLID = "inline-flex items-center gap-2.5 bg-ink text-paper px-5 py-3 text-[15px] hover:bg-black transition-colors";
+const KICKER = "text-[15px] text-stone";
+const H2 = "text-[36px] md:text-[50px] leading-[1.18] tracking-[-0.01em] text-ink";
+const SOLID = "inline-flex items-center gap-2.5 bg-ink text-paper px-5 py-3 text-[17px] hover:bg-black transition-colors";
 const OUT = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 export default async function LabPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -54,11 +54,11 @@ export default async function LabPage({ params }: { params: Promise<{ locale: st
             <img src={LAB_LOGO} alt={LAB_NAME} width={1562} height={448} className="h-[52px] md:h-[64px] w-auto" />
           </a>
           <div className={`mt-10 ${KICKER}`}>{pick(LAB_HERO.kicker)}</div>
-          <h1 className="mt-4 text-[36px] sm:text-[48px] lg:text-[56px] leading-[1.1] tracking-[-0.01em] text-ink max-w-[860px] text-balance">
+          <h1 className="mt-4 text-[38px] sm:text-[56px] lg:text-[68px] leading-[1.06] tracking-[-0.01em] text-ink max-w-[1220px] text-balance">
             {title(pick(LAB_HERO.title))}
           </h1>
-          <p className="mt-7 text-[16px] md:text-[17px] leading-[1.8] text-graphite max-w-[660px] text-pretty">{pick(LAB_HERO.lead)}</p>
-          <p className="mt-4 text-[15px] leading-[1.8] text-stone max-w-[660px] text-pretty">{pick(LAB_HERO.moved)}</p>
+          <p className="mt-7 text-[18px] md:text-[19px] leading-[1.8] text-graphite max-w-[790px] text-pretty">{pick(LAB_HERO.lead)}</p>
+          <p className="mt-4 text-[17px] leading-[1.8] text-stone max-w-[790px] text-pretty">{pick(LAB_HERO.moved)}</p>
           <div className="mt-9">
             <a href={labUrl(locale)} {...OUT} className={SOLID}>{pick(LAB_HERO.go)}<Sign name="diple" size={12} /></a>
           </div>
@@ -78,13 +78,13 @@ export default async function LabPage({ params }: { params: Promise<{ locale: st
       <SheetRow>
         <div className="px-6 md:px-14 py-16 md:py-20">
           <div className={KICKER}><span className="font-title text-ink mr-2" data-nophrase="">§ 2</span>{pick(LAB_HERE_TEXT.label)}</div>
-          <h2 className={`mt-4 ${H2} max-w-[820px]`}>{title(pick(LAB_HERE_TEXT.title))}</h2>
+          <h2 className={`mt-4 ${H2} max-w-[980px]`}>{title(pick(LAB_HERE_TEXT.title))}</h2>
           <ul className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 border-t border-ink">
             {LAB_HERE.map((item) => (
               <li key={item.path} className="border-b border-fog">
                 <Link href={`${prefix}${item.path}`} className="group block py-5">
-                  <span className="block text-[16px] text-ink group-hover:underline underline-offset-4">{pick(item.title)}</span>
-                  <span className="mt-1 block text-[14px] leading-[1.65] text-graphite">{pick(item.body)}</span>
+                  <span className="block text-[18px] text-ink group-hover:underline underline-offset-4">{pick(item.title)}</span>
+                  <span className="mt-1 block text-[16px] leading-[1.65] text-graphite">{pick(item.body)}</span>
                 </Link>
               </li>
             ))}

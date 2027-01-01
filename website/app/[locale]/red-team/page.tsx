@@ -186,13 +186,13 @@ const TOOL_ZH: Readonly<Record<string, { hook: string; what: string }>> = {
 };
 
 /* Shared type scale: inner page, 48px title, serif section titles, sans body. */
-const KICKER = "text-[13px] text-stone mb-4";
-const H2 = "text-[30px] md:text-[36px] leading-[1.2] tracking-[-0.01em] text-ink mb-5 max-w-[760px]";
-const INTRO = "text-[16px] text-graphite leading-[1.75] max-w-[720px] mb-4";
-const BODY = "text-[15px] text-graphite leading-[1.75]";
-const NOTE = "text-[15px] text-graphite leading-[1.75] max-w-[720px] mb-4";
-const LINK = "text-[15px] text-blue underline underline-offset-[5px] decoration-1 hover:text-blue-hover";
-const SMALL_LINK = "text-[14px] text-blue underline underline-offset-[4px] decoration-1 hover:text-blue-hover";
+const KICKER = "text-[15px] text-stone mb-4";
+const H2 = "text-[36px] md:text-[44px] leading-[1.2] tracking-[-0.01em] text-ink mb-5 max-w-[910px]";
+const INTRO = "text-[18px] text-graphite leading-[1.75] max-w-[860px] mb-4";
+const BODY = "text-[17px] text-graphite leading-[1.75]";
+const NOTE = "text-[17px] text-graphite leading-[1.75] max-w-[860px] mb-4";
+const LINK = "text-[17px] text-blue underline underline-offset-[5px] decoration-1 hover:text-blue-hover";
+const SMALL_LINK = "text-[16px] text-blue underline underline-offset-[4px] decoration-1 hover:text-blue-hover";
 const SECTION = "px-6 md:px-14 mb-20 md:mb-28";
 const nowrap = (text: string) => <span className="whitespace-nowrap">{text}</span>;
 
@@ -234,13 +234,13 @@ export default async function RedTeamPage({
   const toolRow = (t: RedTeamTool) => (
     <div key={t.name} className="grid grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)] gap-x-8 gap-y-3 py-6 border-b border-fog">
       <div>
-        <h3 className="text-[17px] text-ink font-normal mb-1">{t.name}</h3>
-        <div className="text-[13px] text-stone">{t.org}</div>
-        <div className="text-[13px] text-stone mt-1">{statusLabel(t)}</div>
+        <h3 className="text-[19px] text-ink font-normal mb-1">{t.name}</h3>
+        <div className="text-[15px] text-stone">{t.org}</div>
+        <div className="text-[15px] text-stone mt-1">{statusLabel(t)}</div>
       </div>
-      <div className="max-w-[720px]">
+      <div className="max-w-[860px]">
         <p className={`${BODY} mb-3`}>{hookOf(t)}</p>
-        <p className="text-[15px] text-ink leading-[1.75] mb-3">{whatOf(t)}</p>
+        <p className="text-[17px] text-ink leading-[1.75] mb-3">{whatOf(t)}</p>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           <a href={t.homepage} target="_blank" rel="noopener noreferrer" className={SMALL_LINK}>
             {zh ? "工具" : "Tool"}<Diple />
@@ -331,7 +331,7 @@ export default async function RedTeamPage({
           <div className={KICKER}>{zh ? "給紅隊" : "For red teams"}</div>
         </Reveal>
         <Reveal delay={0.1}>
-          <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] text-ink mb-6 max-w-[820px]">
+          <h1 className="text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] text-ink mb-6 max-w-[1160px]">
             {zh ? (
               <>
                 你找到的攻擊，
@@ -352,7 +352,7 @@ export default async function RedTeamPage({
           </h1>
         </Reveal>
         <Reveal delay={0.2}>
-          <p className="text-[17px] text-graphite leading-[1.75] mb-8 max-w-[720px]">
+          <p className="text-[19px] text-graphite leading-[1.75] mb-8 max-w-[860px]">
             {zh ? (
               <>
                 拿 Semantic Kernel CVE-2026-26030 來說，Microsoft 在 {nowrap("2026-05-07")} 發文說明，對應的 ATR 規則 {nowrap("2026-05-11")} 就跟著 v2.1.2 上了 npm。攻擊只要寫下來一次，所有防守的人就能用同一個名字叫它。
@@ -392,11 +392,11 @@ export default async function RedTeamPage({
         <dl className="border-t border-ink">
           {ATTRIBUTION_STATS.map((s, i) => (
             <div key={i} className="grid md:grid-cols-[200px_minmax(0,1fr)] gap-x-8 gap-y-2 py-6 border-b border-fog">
-              <dt className="font-title text-[26px] md:text-[30px] leading-none text-ink tabular-nums whitespace-nowrap">
+              <dt className="font-title text-[31px] md:text-[36px] leading-none text-ink tabular-nums whitespace-nowrap">
                 {s.number === "RULECOUNT" ? stats.ruleCount : s.number === "SHIPPED" ? shippedCount : zh && s.numberZh ? s.numberZh : s.number}
               </dt>
-              <dd className="max-w-[720px]">
-                <div className="text-[16px] text-ink mb-2">{zh ? s.labelZh : s.label}</div>
+              <dd className="max-w-[860px]">
+                <div className="text-[18px] text-ink mb-2">{zh ? s.labelZh : s.label}</div>
                 <p className={BODY}>{zh ? s.detailZh : s.detail}</p>
                 {s.href ? (
                   <a href={`/${locale}${s.href}`} className={`${SMALL_LINK} inline-block mt-2`}>
@@ -425,9 +425,9 @@ export default async function RedTeamPage({
           {CONTRIBUTOR_BENEFITS.map((b, i) => (
             <Reveal key={i} delay={0.05 + i * 0.05}>
               <div className="grid grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)] gap-x-8 gap-y-2 py-6 border-b border-fog">
-                <h3 className="text-[17px] text-ink font-normal">{zh ? b.forZh : b.for}</h3>
-                <div className="max-w-[720px]">
-                  <p className="text-[16px] text-ink leading-[1.75] mb-2">{zh ? b.benefitZh : b.benefit}</p>
+                <h3 className="text-[19px] text-ink font-normal">{zh ? b.forZh : b.for}</h3>
+                <div className="max-w-[860px]">
+                  <p className="text-[18px] text-ink leading-[1.75] mb-2">{zh ? b.benefitZh : b.benefit}</p>
                   <p className={BODY}>{zh ? b.proofZh : b.proof}</p>
                 </div>
               </div>
@@ -488,10 +488,10 @@ export default async function RedTeamPage({
           ].map((step, i) => (
             <Reveal key={step.n} delay={0.1 + i * 0.05}>
               <li className="grid grid-cols-[40px_minmax(0,1fr)] md:grid-cols-[64px_minmax(0,1fr)] gap-x-6 py-6 border-b border-fog">
-                <span className="font-data text-[14px] text-stone pt-1">{step.n}</span>
-                <div className="max-w-[720px]">
-                  <h3 className="font-title text-[22px] text-ink mb-2">{step.title}</h3>
-                  <p className="text-[16px] text-graphite leading-[1.75] mb-2">{step.lead}</p>
+                <span className="font-data text-[15px] text-stone pt-1">{step.n}</span>
+                <div className="max-w-[860px]">
+                  <h3 className="font-title text-[25px] text-ink mb-2">{step.title}</h3>
+                  <p className="text-[18px] text-graphite leading-[1.75] mb-2">{step.lead}</p>
                   {step.note && <p className={BODY}>{step.note}</p>}
                 </div>
               </li>
@@ -537,7 +537,7 @@ export default async function RedTeamPage({
         <Reveal>
           <div className={KICKER}>{zh ? "2026-05 匯入語料" : "Corpus import, 2026-05"}</div>
           <h2 className={H2}>{zh ? "5 個語料庫，71 條新規則。" : "Five corpora, 71 new rules."}</h2>
-          <p className="text-[16px] text-ink leading-[1.75] max-w-[720px] mb-4">
+          <p className="text-[18px] text-ink leading-[1.75] max-w-[860px] mb-4">
             {zh
               ? "2026-05-12 匯入了五個外部語料庫，新增 71 個規則檔，編號 ATR-2026-00452..00522。完整的版本紀錄在 /changelog。"
               : "On 2026-05-12 five external corpora were ingested, adding 71 rule files, ATR-2026-00452..00522. The full version record is at /changelog."}
@@ -557,8 +557,8 @@ export default async function RedTeamPage({
           <dl className="border-t border-ink mb-10">
             {sprintCorpora.map((row) => (
               <div key={row.corpus} className="grid grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)] gap-x-8 gap-y-1.5 py-5 border-b border-fog">
-                <dt className="text-[16px] text-ink">{row.corpus}</dt>
-                <dd className="max-w-[720px] text-[15px] text-graphite leading-[1.7] space-y-1">
+                <dt className="text-[18px] text-ink">{row.corpus}</dt>
+                <dd className="max-w-[860px] text-[17px] text-graphite leading-[1.7] space-y-1">
                   <div>
                     <span className="text-stone">{zh ? "樣本：" : "Samples: "}</span>
                     {row.samples}
@@ -566,7 +566,7 @@ export default async function RedTeamPage({
                   <div>
                     <span className="text-stone">{zh ? "新規則：" : "Rules: "}</span>
                     {row.rules}
-                    {row.ruleIds && <span className="font-data text-[13px] text-ink ml-3 break-words">{row.ruleIds}</span>}
+                    {row.ruleIds && <span className="font-data text-[14px] text-ink ml-3 break-words">{row.ruleIds}</span>}
                   </div>
                 </dd>
               </div>
@@ -590,10 +590,10 @@ export default async function RedTeamPage({
           <dl className="border-t border-ink mb-10">
             {megaCorpora.map((row) => (
               <div key={row.corpus} className="grid grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)] gap-x-8 gap-y-1 py-4 border-b border-fog items-baseline">
-                <dt className="text-[16px] text-ink">{row.corpus}</dt>
+                <dt className="text-[18px] text-ink">{row.corpus}</dt>
                 <dd>
-                  {row.ruleIds && <span className="font-data text-[13px] text-ink break-words">{row.ruleIds}</span>}
-                  {row.note && <span className="text-[15px] text-stone">{row.note}</span>}
+                  {row.ruleIds && <span className="font-data text-[14px] text-ink break-words">{row.ruleIds}</span>}
+                  {row.note && <span className="text-[17px] text-stone">{row.note}</span>}
                 </dd>
               </div>
             ))}
@@ -626,11 +626,11 @@ export default async function RedTeamPage({
             {notImported.map((item) => (
               <div key={item.name} className="grid grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)] gap-x-8 gap-y-2 py-5 border-b border-fog">
                 <dt>
-                  <div className="text-[16px] text-ink mb-1">{item.name}</div>
-                  <div className="text-[13px] text-stone">{item.org}</div>
-                  <div className="text-[13px] text-ink mt-1">{item.decision}</div>
+                  <div className="text-[18px] text-ink mb-1">{item.name}</div>
+                  <div className="text-[15px] text-stone">{item.org}</div>
+                  <div className="text-[15px] text-ink mt-1">{item.decision}</div>
                 </dt>
-                <dd className={`${BODY} max-w-[720px]`}>{item.reason}</dd>
+                <dd className={`${BODY} max-w-[860px]`}>{item.reason}</dd>
               </div>
             ))}
           </dl>
@@ -649,7 +649,7 @@ export default async function RedTeamPage({
                 ? "填一張表，大約 3 到 5 分鐘。規則上會一直留著你的名字，每個採用 ATR 的防守者用的都是這一條。"
                 : "Spend 3 to 5 minutes on a form. Your name stays on the rule, and every defender who adopts ATR shares it."}
             </h2>
-            <p className="text-[16px] text-graphite leading-[1.75] mb-8 max-w-[720px]">
+            <p className="text-[18px] text-graphite leading-[1.75] mb-8 max-w-[860px]">
               {zh
                 ? "MIT 授權，不用簽 CLA，沒有遙測，永遠免費。攻擊本身要怎麼發表，權利全在你。ATR 只把它寫成一條偵測規則，誰都能用固定編號引用。"
                 : "MIT licensed, no CLA, no telemetry, free for good. You keep every right to publish the attack itself. ATR only carries the detection, as a rule anyone can cite by its stable ID."}
@@ -678,12 +678,12 @@ export default async function RedTeamPage({
           </div>
         </Reveal>
         <Reveal delay={0.1}>
-          <p className="text-[13px] text-stone leading-[1.7] mt-8 max-w-[720px]">
+          <p className="text-[15px] text-stone leading-[1.7] mt-8 max-w-[860px]">
             {zh
               ? `${stats.ruleCount} 條規則已發布，分在 ${stats.categoryCount} 個威脅類別。每一條都有 author 欄位和固定的規則編號。`
               : `${stats.ruleCount} rules published across ${stats.categoryCount} threat categories. Each has an author field and a stable rule ID.`}
           </p>
-          <p className="text-[13px] text-stone leading-[1.7] mt-3 max-w-[720px]">
+          <p className="text-[15px] text-stone leading-[1.7] mt-3 max-w-[860px]">
             {zh
               ? "利益揭露：維護者創辦並控制 PANGUARD AI, INC.，這家公司販售以 ATR 為基礎的 agent 資安產品。"
               : "Interests: the maintainer founded and controls PANGUARD AI, INC., which sells AI agent security products built on ATR."}

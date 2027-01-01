@@ -19,13 +19,13 @@ export function LabDoorList({
 }: { locale: string; doors: ReadonlyArray<LabDoor>; anchors?: boolean }) {
   const zh = locale === "zh";
   return (
-    <ul className="mt-10 border-t border-ink">
+    <ul className="lab-rule">
       {doors.map((door) => (
         <li key={door.id} id={anchors ? door.id : undefined} className="scroll-mt-28 border-b border-fog">
-          <a href={labUrl(locale, door.page)} {...OUT} className="group grid md:grid-cols-[240px_minmax(0,1fr)_auto] gap-x-8 gap-y-2 py-6 md:items-baseline">
-            <span className="font-title text-[20px] md:text-[22px] leading-snug text-ink group-hover:underline underline-offset-4">{zh ? door.title.zh : door.title.en}</span>
-            <span className="text-[15px] leading-[1.7] text-graphite text-pretty">{zh ? door.body.zh : door.body.en}</span>
-            <span className="font-data text-[12px] text-blue whitespace-nowrap inline-flex items-center gap-1.5" data-nophrase="">
+          <a href={labUrl(locale, door.page)} {...OUT} className="group grid md:grid-cols-[300px_minmax(0,1fr)_auto] gap-x-10 gap-y-2 py-7 md:items-baseline">
+            <span className="font-title text-[24px] md:text-[28px] leading-snug text-ink group-hover:underline underline-offset-[5px] decoration-1">{zh ? door.title.zh : door.title.en}</span>
+            <span className="lab-note text-pretty">{zh ? door.body.zh : door.body.en}</span>
+            <span className="font-data text-[13px] text-navy whitespace-nowrap inline-flex items-center gap-1.5" data-nophrase="">
               {labUrlLabel(locale, door.page)}<Sign name="diple" size={10} />
             </span>
           </a>

@@ -232,22 +232,22 @@ export default async function AboutPage({
 
   return (
     <Phrased>
-    <div className="pt-20 pb-20 px-6 md:px-14 max-w-[972px]">
+    <div className="pt-20 pb-20 px-6 md:px-14 lab-page">
       {/* Header */}
       <Reveal>
-        <div className="text-[13px] text-stone mb-3">
+        <div className="lab-kicker">
           {zh ? "關於 ATR" : "About ATR"}
         </div>
       </Reveal>
       <Reveal delay={0.05}>
-        <h1 className="text-[32px] md:text-[48px] leading-[1.15] tracking-[-0.01em] font-medium text-ink">
+        <h1 className="text-[36px] md:text-[56px] xl:text-[68px] leading-[1.06] tracking-[-0.01em] text-ink">
           {zh ? "開放的規則，邁向開放標準。" : "Open rules, toward an open standard."}
           <br />
           {zh ? "從一位維護者開始。" : "Started by one maintainer."}
         </h1>
       </Reveal>
       <Reveal delay={0.1}>
-        <p className="text-sm md:text-base text-graphite max-w-[640px] mt-5 md:mt-6 leading-[1.8]">
+        <p className="text-sm md:text-base text-graphite max-w-[770px] mt-5 md:mt-6 leading-[1.8]">
           {zh
             ? "ATR 是一套開放的偵測規則，用來偵測衝著 AI agent 來的攻擊，目標是成為開放標準。這一頁講它做什麼、一路怎麼走到現在，還有現在誰在維護。"
             : "ATR is a set of open detection rules for AI agent security threats, on its way to an open standard. This page covers what it does, how it got here and who maintains it."}
@@ -404,7 +404,7 @@ function Section({
   return (
     <Reveal delay={delay}>
       <section className="mt-12 md:mt-16">
-        <div className="text-[13px] text-stone mb-4 md:mb-5">
+        <div className="lab-kicker">
           {label}
         </div>
         {children}

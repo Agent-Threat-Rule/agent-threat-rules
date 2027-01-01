@@ -315,7 +315,7 @@ export default async function ATDPage({
         <aside aria-label="ATD table of contents" className="lg:order-first">
           <nav className="spec-toc">
             <p
-              className="text-[13px] text-stone mb-3"
+              className="lab-kicker"
               style={{ fontFamily: "var(--font-body)" }}
             >
               {locale === "zh" ? "目錄" : "Contents"}
@@ -352,7 +352,7 @@ export default async function ATDPage({
             </ol>
             <hr className="my-5 border-fog" />
             <p
-              className="text-[13px] text-stone mb-2"
+              className="text-[15px] text-stone mb-2"
               style={{ fontFamily: "var(--font-body)" }}
             >
               {locale === "zh" ? "相關文件" : "Related documents"}

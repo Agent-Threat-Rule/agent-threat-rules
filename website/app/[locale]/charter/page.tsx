@@ -80,13 +80,13 @@ export default async function CharterPage({
       {/* Header */}
       <header className="mb-8 md:mb-10 max-w-3xl">
         <p
-          className="text-[13px] text-stone mb-3"
+          className="lab-kicker"
           style={{ fontFamily: "var(--font-data)" }}
         >
           {zh ? "章程（Project Charter）" : "Project Charter"}
         </p>
         <h1
-          className="text-[32px] md:text-[48px] font-bold text-navy-ink mb-4 leading-[1.1]"
+          className="text-[40px] md:text-[60px] font-bold text-navy-ink mb-4 leading-[1.1]"
           style={{
             fontFamily: "var(--font-display)",
             letterSpacing: "-0.02em",
@@ -95,7 +95,7 @@ export default async function CharterPage({
           {t(locale, "charter.title")}
         </h1>
         <p
-          className="text-base md:text-[18px] text-graphite leading-[1.7] mb-6"
+          className="text-base md:text-[20px] text-graphite leading-[1.7] mb-6"
           style={{ fontFamily: "var(--font-body)", maxWidth: "42em" }}
         >
           {t(locale, "charter.subtitle")}
@@ -109,7 +109,7 @@ export default async function CharterPage({
         <aside aria-label="Table of contents" className="lg:order-first">
           <nav className="spec-toc" aria-label={t(locale, "spec.toc_aria")}>
             <p
-              className="text-[13px] text-stone mb-3"
+              className="lab-kicker"
               style={{ fontFamily: "var(--font-body)" }}
             >
               {t(locale, "spec.toc")}
@@ -154,7 +154,7 @@ export default async function CharterPage({
             </ol>
             <hr className="my-5 border-fog" />
             <p
-              className="text-[13px] text-stone mb-2"
+              className="text-[15px] text-stone mb-2"
               style={{ fontFamily: "var(--font-body)" }}
             >
               {zh ? "完整規格" : "Full Specification"}
@@ -197,7 +197,7 @@ export default async function CharterPage({
                 style={{ borderColor: "#0b1d3a" }}
               >
                 <p
-                  className="text-[13px] text-stone mb-3"
+                  className="lab-kicker"
                   style={{ fontFamily: "var(--font-data)" }}
                 >
                   <span
@@ -219,7 +219,7 @@ export default async function CharterPage({
               {/* Out of scope */}
               <div className="border-l-4 border-stone bg-paper  p-5">
                 <p
-                  className="text-[13px] text-stone mb-3"
+                  className="lab-kicker"
                   style={{ fontFamily: "var(--font-data)" }}
                 >
                   <span aria-hidden="true" className="inline-block mr-2">

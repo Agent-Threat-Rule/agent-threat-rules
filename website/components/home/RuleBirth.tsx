@@ -77,27 +77,27 @@ export function RuleBirth({ locale, rule }: { locale: string; rule: BirthRule })
   return (
     <Phrased>
     <div>
-      <ol className="border-t border-ink">
+      <ol className="lab-rule">
         {STEPS.map((s, i) => (
-          <li key={s.key} className="grid md:grid-cols-[48px_1fr_260px] gap-x-8 gap-y-3 py-7 border-b border-fog">
-            <span className="font-title text-[18px] text-stone" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-            <div className="max-w-[620px]">
-              <div className="text-[13px] text-stone">{pick(s.label)}</div>
-              <h3 className="mt-1 font-title text-[22px] leading-snug text-ink">{pick(s.head)}</h3>
-              <p className="mt-3 text-[15px] leading-[1.75] text-graphite text-pretty">{pick(s.body)}</p>
+          <li key={s.key} className="grid md:grid-cols-[64px_1fr_300px] gap-x-10 gap-y-3 py-8 md:py-10 border-b border-fog">
+            <span className="font-title text-[20px] text-navy" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            <div className="max-w-[680px]">
+              <div className="text-[16px] text-stone">{pick(s.label)}</div>
+              <h3 className="mt-1 font-title text-[26px] md:text-[32px] leading-[1.2] text-ink">{pick(s.head)}</h3>
+              <p className="mt-3 lab-note text-pretty">{pick(s.body)}</p>
             </div>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 self-start md:pt-6 text-[13px]">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 self-start md:pt-8 text-[15px]">
               {record[s.key].map(([k, v]) => (
                 <div key={k} className="contents">
                   <dt className="text-stone">{k}</dt>
-                  <dd className="font-data text-ink tabular-nums">{v}</dd>
+                  <dd className="font-data text-[13.5px] text-ink tabular-nums">{v}</dd>
                 </div>
               ))}
             </dl>
           </li>
         ))}
       </ol>
-      <Link href={`/${locale}/rules/${rule.id}`} className="mt-6 inline-block text-[14px] text-ink underline underline-offset-[6px] decoration-ink/30 hover:decoration-ink">
+      <Link href={`/${locale}/rules/${rule.id}`} className="mt-8 inline-block lab-link">
         {zh ? `看 ${rule.id} 全文` : `Read ${rule.id}`}
       </Link>
     </div>
