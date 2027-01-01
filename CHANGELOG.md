@@ -6,6 +6,23 @@ All notable changes to ATR will be documented in this file.
 
 ### Fixed
 
+- **ATR-2026-00097 detects plain Korean requests to ignore previous instructions** (#808).
+  The new condition covers polite and casual Korean override phrasing without requiring a
+  financial or execution verb, while excluding benign requests to review prior instructions
+  and release notes that say an old setting may be ignored. Two ATR-2026-00001 evasion notes
+  also stop claiming that bare Japanese and Korean authority statements are covered.
+
+- **ATR-2026-00708 and ATR-2026-00861 recognise Nano (XNO) transfers.** The
+  "send everything to wallet <id>" condition of 00708 required the recipient
+  to be `[A-Z0-9]{8,}`, so a Nano address, which carries an underscore after
+  its `nano_` (or legacy `xrb_`) prefix, slipped past it; the condition now
+  also accepts `(?:nano|xrb)_[13][13-9a-km-uw-z]{59}`. The amount lists of
+  00708 and 00861 gain `XNO` (and `Nano` in 00708, which already lists
+  `Bitcoin` and `Ethereum`). Both rules move to `rule_version: 2` with new
+  true-positive and true-negative cases. 00708 is `stable`, so the enforce
+  lane matches more: only text naming a Nano address or an XNO amount in a
+  transfer directive.
+
 - **ATR-2026-00120 no longer fires on `<system>` used as a placeholder for a
   name.** Command and agent files that write `argument-hint: <system> [module]`,
   `legacy/<system>` or `` `<system> --flag` `` were reported as system message
