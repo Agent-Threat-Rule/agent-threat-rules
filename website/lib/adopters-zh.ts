@@ -32,8 +32,6 @@ export const ADOPTER_INTEGRATION_ZH: Readonly<Record<string, string>> = {
     "IBM 的 AI 風險知識圖譜在 OWASP Agentic Skills Top 10 的關聯資料裡，把 Agent Threat Rules 列為外部參考，也列為建議措施（「Use Agent Threat Rules as a supplementary shareable detection layer」）。由 IBM 維護者 ingelise 撰寫並合併，不是 ATR 開的 PR。",
 
   // Tier 1
-  "Cisco AI Defense":
-    "ATR 規則包在開源的 cisco-ai-defense/skill-scanner repo 裡，截至 2026-12-13 在 main 上。這裡說的是那個 repo，不是任何 Cisco 產品。",
   "Gen Digital Sage":
     "改寫自 ATR 的 agent 層威脅模式，貢獻給 Sage 的 agentic AI 風險評分層。",
 
@@ -52,6 +50,8 @@ export const ADOPTER_INTEGRATION_ZH: Readonly<Record<string, string>> = {
     "AGT repo 裡有兩個 ATR 範例目錄，examples/acs-atr-annotator（ACS annotator adapter）和 examples/atr-import（把 ATR YAML 編譯成 ACS manifest 和 Rego bundle）。ATR 維護者送的，AGT 維護者合併，後來 AGT 維護者自己重構時也更新過這些範例（2026-07、2026-09）。",
   "Microsoft Agent Framework":
     "Agent Framework repo 裡的 Python 範例 `atr_validation_middleware.py`：一個結果可重現的 action-boundary 驗證 middleware，在工具執行前用 `pyatr` 引擎檢查這次工具呼叫的參數，命中 high 或 critical 等級的規則就擋下這次呼叫。由 ATR 維護者貢獻，Agent Framework 維護者 eavanvalkenburg 合併。",
+  "Cisco AI Defense":
+    "ATR 規則包在開源的 cisco-ai-defense/skill-scanner repo 裡，是選配的規則包，要加 `--rule-packs atr` 才會啟用，不在該掃描器的核心發版檢查範圍內；截至 2026-12-13 在 main 上。這裡說的是那個 repo，不是任何 Cisco 產品。",
   "Cisco AI BOM":
     "`security_enrichment.py` 用 pyatr 替偵測到的 skill、prompt、agent 與 MCP 元件標上 MITRE ATLAS 技術 ID。",
   "Google ADK":
@@ -65,9 +65,9 @@ export const ADOPTER_INTEGRATION_ZH: Readonly<Record<string, string>> = {
   "NVIDIA NeMo Guardrails":
     "替 NeMo Guardrails 函式庫加上 Agent Threat Rules 偵測 rail。",
   "atr-to-yaral":
-    "把 ATR YAML 規則轉成 Google SecOps（Chronicle）用的 YARA-L 2.0 規則，內含實際執行的 RE2 編譯檢查閘、Unicode 跳脫字元轉換，並拿每條規則自己的測試案例做 canary 測試。",
+    "把 ATR YAML 規則轉成 Google SecOps（Chronicle）用的 YARA-L 2.0 規則，內含實際執行的 RE2 編譯檢查閘、Unicode 跳脫字元轉換，並拿每條規則自己的測試案例做 canary 測試。由作者在自己的 repository 寫成，ATR 沒有參與撰寫；這一筆是作者自己對本 repository 開 PR 登記的（#603）。",
   "prompt-protection":
-    "`prompt-protection/atr` 把 ATR 規則包編譯進這個函式庫自己的評分引擎，輸出規格定義的 ScanResult 結構，並遵守 scan-target、agent-source、status 與 maturity 車道的篩選；轉不過去的條件會寫明原因後跳過，不拿差不多的條件頂替。",
+    "`prompt-protection/atr` 把 ATR 規則包編譯進這個函式庫自己的評分引擎，輸出規格定義的 ScanResult 結構，並遵守 scan-target、agent-source、status 與 maturity 車道的篩選；轉不過去的條件會寫明原因後跳過，不拿差不多的條件頂替。由函式庫作者寫成，ATR 沒有參與撰寫；這一筆是作者自己對本 repository 開 PR 登記的（#571）。",
   "Tencent AI-Infra-Guard":
     "一組偵測 MCP 威脅的 prompt 範本，ATR 的各類攻擊都有。ATR 維護者送的，AI-Infra-Guard 維護者合併進掃描器的 `data/mcp/` 規則集，格式用它自己的 `prompt_template` schema，每個新增檔案的作者都標 `ATR (Agent Threat Rules)`。",
   "Dify plugin marketplace":

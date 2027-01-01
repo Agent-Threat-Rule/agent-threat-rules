@@ -1,11 +1,32 @@
 # ADOPTERS
 
 Projects and organizations that have integrated Agent Threat Rules (ATR) into
-public, ongoing work. Inclusion here is self-declared by the adopter via PR
-and reflects the state at the time of the merge. Entries are sorted by
-adoption tier and then alphabetically. The maintainers reserve the right to
-move an entry between tiers if its public status changes (e.g. a project is
-archived) — entries are not removed without notice.
+public, ongoing work. Every entry points at public evidence, and a weekly job
+re-checks each evidence link against GitHub and writes the result to
+[data/adopters-verification.json](./data/adopters-verification.json).
+
+How the entries got here, so the list is not read as more than it is:
+
+- Most entries were recorded by the ATR maintainer from that evidence. Unless
+  an entry says otherwise, its evidence pull request was opened by the ATR
+  maintainer. For a `shipped` entry the project's own maintainers reviewed and
+  merged it; for an `in-review` entry they have not yet.
+- Where the project's own maintainers wrote the change, the entry says so
+  (as of 2026-11-17: IBM AI Atlas Nexus, NVIDIA NeMo Agent Toolkit and
+  xlabs-club/awesome-x-ops).
+- Some entries were added by the adopters themselves, by pull request to this
+  file, and those entries say so too (as of 2026-11-17: atr-to-yaral in
+  [#603](https://github.com/Agent-Threat-Rule/agent-threat-rules/pull/603)
+  and prompt-protection in
+  [#571](https://github.com/Agent-Threat-Rule/agent-threat-rules/pull/571)).
+  That is the route the template below describes, and it is open to anyone.
+
+A merged pull request shows that a project's maintainers accepted a change.
+It does not by itself show whether, or how, that project's users run ATR;
+each entry's Integration line says what was merged. Entries are grouped by
+adoption tier. The maintainers reserve the right to move an entry between
+tiers if its public status changes (e.g. a project is archived) — entries are
+not removed without notice.
 
 Entries the maintainers add themselves cite public evidence: a merged pull
 request, or a file in the project's own repository. An entry of the second
@@ -62,6 +83,7 @@ Adopters whose adoption is itself a public-good interoperability artefact
 - **Evidence**: <https://github.com/MISP/misp-taxonomies/pull/323> and <https://github.com/MISP/misp-galaxy/pull/1207>
 - **Since**: 2026-05-10
 - **Status**: shipped
+- **Still-present**: agent-threat-rules/machinetag.json contains "Agent Threat Rules"
 
 ### OWASP Agent Security Regression Harness
 - **Org**: OWASP Foundation
@@ -86,6 +108,7 @@ Adopters whose adoption is itself a public-good interoperability artefact
 - **Evidence**: <https://github.com/finos/common-cloud-controls/pull/986>
 - **Since**: 2026-07-02
 - **Status**: shipped
+- **Still-present**: catalogs/ai-ml/gen-ai/metadata.yaml contains "id: agent-threat-rules"
 
 ### FINOS AI Governance Framework
 - **Org**: FINOS (Fintech Open Source Foundation, a Linux Foundation project)
@@ -122,15 +145,6 @@ Adopters who ship ATR in a publicly-available customer-facing product or
 internal-but-public tooling. Listed when the adopter has confirmed the
 deployment publicly (merged PR, public docs, conference talk, etc.).
 
-### Cisco AI Defense
-- **Org**: Cisco
-- **Type**: rule-import
-- **Integration**: ATR rule pack merged into the open-source cisco-ai-defense/skill-scanner repository. This describes that repository, not any Cisco product. As of 2026-12-13 the pack is on main
-- **Evidence**: <https://github.com/cisco-ai-defense/skill-scanner/pull/99> (and predecessor PoC #79)
-- **Since**: 2026-04-22
-- **Status**: shipped
-- **Still-present**: skill_scanner/data/packs/atr/pack.yaml contains "name: atr"
-
 ### Gen Digital Sage
 - **Org**: Gen Digital (Norton / Avast / LifeLock parent)
 - **Type**: rule-import
@@ -138,6 +152,7 @@ deployment publicly (merged PR, public docs, conference talk, etc.).
 - **Evidence**: <https://github.com/gendigitalinc/sage/pull/33>
 - **Since**: 2026-05-11
 - **Status**: shipped
+- **Still-present**: threats/agent-layer.yaml contains "ATR (Agent Threat Rules)"
 
 ## Tier 2 — Open-source tooling & SDK integrations
 
@@ -176,6 +191,7 @@ Listed when the integration code has been merged or released.
 - **Evidence**: <https://github.com/SigmaHQ/sigma/pull/6015>
 - **Since**: 2026-05-09
 - **Status**: shipped
+- **Still-present**: README.md contains "Agent-Threat-Rule/agent-threat-rules"
 
 ### Microsoft PyRIT
 - **Org**: Microsoft
@@ -203,6 +219,15 @@ Listed when the integration code has been merged or released.
 - **Since**: 2026-07-08
 - **Still-present**: python/samples/02-agents/middleware/atr_validation_middleware.py contains "Agent Threat Rules"
 - **Status**: shipped
+
+### Cisco AI Defense
+- **Org**: Cisco
+- **Type**: rule-import
+- **Integration**: ATR rule pack merged into the open-source cisco-ai-defense/skill-scanner repository as an optional signature pack, enabled with `--rule-packs atr` and outside that scanner's core release gate. This describes that repository, not any Cisco product. As of 2026-12-13 the pack is on main
+- **Evidence**: <https://github.com/cisco-ai-defense/skill-scanner/pull/99> (and predecessor PoC #79)
+- **Since**: 2026-04-22
+- **Status**: shipped
+- **Still-present**: skill_scanner/data/packs/atr/pack.yaml contains "name: atr"
 
 ### Cisco AI BOM
 - **Org**: Cisco
@@ -258,20 +283,22 @@ Listed when the integration code has been merged or released.
 ### atr-to-yaral
 - **Org**: Ajay Nyayapathi
 - **Type**: adapter
-- **Integration**: Converts ATR YAML rules into YARA-L 2.0 rules for Google SecOps (Chronicle), including a real RE2 compile-check gate, Unicode-escape translation, and canary testing against each rule's own test cases
+- **Integration**: Converts ATR YAML rules into YARA-L 2.0 rules for Google SecOps (Chronicle), including a real RE2 compile-check gate, Unicode-escape translation, and canary testing against each rule's own test cases. Written by its author in their own repository — ATR did not write it; the author added this entry in Agent-Threat-Rule/agent-threat-rules#603
 - **Evidence**: <https://github.com/ajaynyayapathi/ATR-to-Yara-L-Converter/blob/main/atr-to-yaral/README.md>
 - **Since**: 2026-09-12
 - **Status**: shipped
+- **Still-present**: atr-to-yaral/README.md contains "Agent Threat Rules"
 
 ---
 
 ### prompt-protection
 - **Org**: Independent
 - **Type**: adapter
-- **Integration**: `prompt-protection/atr` compiles ATR rule packs into the library's own scoring engine and emits the spec ScanResult shape, honouring scan-target, agent-source, status and maturity-lane filtering; conditions it cannot express faithfully are skipped with a reason rather than approximated
+- **Integration**: `prompt-protection/atr` compiles ATR rule packs into the library's own scoring engine and emits the spec ScanResult shape, honouring scan-target, agent-source, status and maturity-lane filtering; conditions it cannot express faithfully are skipped with a reason rather than approximated. Written by the library's author — ATR did not write it; the author added this entry in Agent-Threat-Rule/agent-threat-rules#571
 - **Evidence**: <https://github.com/mughalhere/prompt-protection/blob/main/docs/ATR.md>
 - **Since**: 2026-09-15
 - **Status**: shipped
+- **Still-present**: docs/ATR.md contains "Agent Threat Rules"
 - **Categories**: prompt-injection, tool-poisoning, context-exfiltration, agent-manipulation, privilege-escalation, excessive-autonomy, data-poisoning, model-abuse, skill-compromise
 
 ### Tencent AI-Infra-Guard
@@ -476,6 +503,7 @@ discoverability.
 - **Evidence**: <https://github.com/OWASP/www-project-agentic-skills-top-10/pull/48>
 - **Since**: 2026-07-09
 - **Status**: shipped
+- **Still-present**: threat-intelligence.md contains "Agent-Threat-Rule/agent-threat-rules"
 
 ### AMD GAIA
 - **Org**: AMD
@@ -484,6 +512,7 @@ discoverability.
 - **Evidence**: <https://github.com/amd/gaia/pull/1809>
 - **Since**: 2026-06-24
 - **Status**: shipped
+- **Still-present**: docs/integrations/guard-proxy.mdx contains "Agent Threat Rules"
 
 ### ProjectRecon/awesome-ai-agents-security
 - **Org**: ProjectRecon (independent)
@@ -659,6 +688,7 @@ noted here with the reason and the original "Since" date preserved.
 - **OpenAI Guardrails** (was Tier 2 · since 2026-06-16) — evidence PR openai/openai-guardrails-python#77 was closed without merge by an OpenAI maintainer on 2026-08-18, who recommended a separately maintained integration instead. Removed 2026-08-23.
 - **TalEliyahu/Awesome-AI-Security** (was Tier 3 · since 2026-04-10) — the listing was merged but is no longer present in the project README; it was removed upstream some time before 2026-05-09. Removed 2026-08-23.
 - **Microsoft Agent Governance Toolkit** (was Tier 1 · since 2026-04-26) — the rule-pack YAML that evidence PR microsoft/agent-governance-toolkit#1277 added under examples/atr-community-rules was removed upstream on 2026-07-30 in AGT's v4-removal refactor (microsoft/agent-governance-toolkit#3451), and the weekly sync workflow for that directory is pinned to an old ATR release and opens no sync PRs. Removed from Tier 1 2026-10-15; the merged example directories (microsoft/agent-governance-toolkit#2308 and #3025) are listed under Tier 2 from that evidence.
+- **Cisco AI Defense** (was Tier 1 · since 2026-04-22) — the ATR rule pack in cisco-ai-defense/skill-scanner is an optional signature pack, enabled with `--rule-packs atr` and outside that scanner's core release gate, and on 2026-11-02 and 2026-11-05 its maintainers said they will most likely remove it because of its false-positive rate (cisco-ai-defense/skill-scanner#289). Removed from Tier 1 2026-11-17; the entry is listed under Tier 2 for as long as the pack remains in the repository.
 - **Cisco a2a-scanner** (was Tier 2 · since 2026-06-26) — evidence PR cisco-ai-defense/a2a-scanner#14 was withdrawn and closed by its ATR author on 2026-10-14 after no maintainer response. Removed 2026-10-15.
 - **e2b-dev/awesome-ai-agents** (was Tier 3 · since 2026-05-16) — evidence PR e2b-dev/awesome-ai-agents#959 was withdrawn and closed by its ATR author on 2026-10-15 after no maintainer response. Removed 2026-10-15.
 - **e2b-dev/awesome-ai-sdks** (was Tier 3 · since 2026-05-16) — evidence PR e2b-dev/awesome-ai-sdks#194 was withdrawn and closed by its ATR author on 2026-10-15 after no maintainer response. Removed 2026-10-15.
