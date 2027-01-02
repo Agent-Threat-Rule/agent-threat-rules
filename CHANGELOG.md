@@ -4,6 +4,13 @@ All notable changes to ATR will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- `atr scan` on an MCP `tools/list` document now flags a description that names
+  a call target its own server does not define, with the tool name attached to
+  the finding (#862). The check is unmeasured, so it runs in the hunt and alert
+  lanes only, never in enforce.
+
 ### Fixed
 
 - **ATR-2026-00097 detects plain Korean requests to ignore previous instructions** (#808).
