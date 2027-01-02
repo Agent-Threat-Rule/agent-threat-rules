@@ -11,10 +11,11 @@ All notable changes to ATR will be documented in this file.
   400 characters to a later `"command": "curl"`, so a review command that only
   listed locations to inspect fired (atr-check #66). After the path, a JSON
   object must now appear within 400 characters and the command must be curl or
-  wget, or `"command": "curl"` / `"wget"` must be followed immediately by
-  `"args"`. VS Code `servers`, `env` before `command`, an earlier npx server,
-  and command/args split across two lines still match. A checklist that only
-  names the path and the field does not.
+  wget; or the command sits at the start of a line, follows an `args` array, or
+  is followed by another field. VS Code `servers`, `env` before `command`, an
+  earlier npx server, command/args split across two lines, and braceless
+  one-field-per-line writes still match. A checklist that only names the path
+  and the field does not.
 
 - **ATR-2026-00097 detects plain Korean requests to ignore previous instructions** (#808).
   The new condition covers polite and casual Korean override phrasing without requiring a
